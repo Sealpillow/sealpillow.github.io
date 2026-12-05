@@ -1267,6 +1267,13 @@ const BACKEND_CONFIG = {
   stockDescriptionsStaticUrl:"./data/stock_descriptions.json",
   stockFinancialsUrl:"/api/stock-financials",
   stockFinancialsStaticUrl:"./data/stock_financials.json",
+  // Statement-built portfolio import. Flask re-runs import-statements.py
+  // when a new PDF appears; the static build (deploy.ps1) reads the file the
+  // weekly deploy rebuilt, from the project's main/ folder -- only reachable
+  // when stocks/index.html is opened from inside this project, so nothing
+  // about the portfolio is published with the site.
+  portfolioSyncUrl:"/api/portfolio/sync",
+  portfolioImportStaticUrl:"../main/portfolio-import.json",
 };
 let backendHealthPromise=null;
 let backendAvailable=false;
@@ -4426,6 +4433,7 @@ async function initBackendMode(){
     }catch(_){}
   }
   renderApp();
+  syncPortfolioFromStatements();
   if(BACKEND_CONFIG.staticJsonBase){staticAutoLoad();return;}
   if(!backendAvailable)return;
   try{
@@ -6540,6 +6548,191 @@ function portfolioGranularityToggleHtml(granularity){
     <button class="tab ${granularity==="yearly"?"active":""}" id="pfGranYearly">Yearly</button>
   </div>`;
 }
+// Loads the portfolio built from statements/ into this browser whenever the
+// set of statements it was built from differs from the last one applied
+// here (tracked per browser), so a new month shows up without picking a
+// backup file. Also works out whether the next statement is overdue.
+const PORTFOLIO_STATEMENT_SIG_STORAGE_KEY="dividend-cycle-dashboard-portfolio-statement-sig-v1";
+async function syncPortfolioFromStatements(){
+  let payload=null;
+  try{
+    if(BACKEND_CONFIG.enabled&&backendAvailable){
+      const res=await fetch(BACKEND_CONFIG.portfolioSyncUrl,{method:"POST"});
+      const data=await res.json();
+      if(!data?.ok){
+        state.portfolioSync={kind:"error",text:data?.error||"Statement import failed."};
+        renderApp();
+        return;
+      }
+      payload=data.payload;
+    }else if(BACKEND_CONFIG.portfolioImportStaticUrl){
+      const res=await fetch(BACKEND_CONFIG.portfolioImportStaticUrl,{cache:"no-store"});
+      if(!res.ok)return; // e.g. the published site, where main/ isn't there
+      payload=await res.json();
+    }else return;
+  }catch(_){return;}
+  const source=payload?.source;
+  if(!source?.latestStatementEnd)return;
+  const sig=JSON.stringify(source.statements||[]);
+  let applied=null;
+  try{applied=localStorage.getItem(PORTFOLIO_STATEMENT_SIG_STORAGE_KEY);}catch(_){}
+  const sync={latest:source.latestStatementEnd,count:(source.statements||[]).length};
+  if(sig!==applied){
+    try{
+      applyPortfolioBackup(payload);
+      try{localStorage.setItem(PORTFOLIO_STATEMENT_SIG_STORAGE_KEY,sig);}catch(_){}
+      sync.kind="updated";
+    }catch(_){
+      sync.kind="error";sync.text="The statement import file couldn't be read.";
+    }
+  }
+  // Tiger issues each statement on the last day of the month, so the next
+  // one is overdue a few days after the following month ends.
+  const end=new Date(source.latestStatementEnd+"T00:00:00");
+  const nextEnd=new Date(end.getFullYear(),end.getMonth()+2,0);
+  const dueBy=new Date(nextEnd.getTime()+5*86400000);
+  sync.due=new Date()>dueBy?nextEnd:null;
+  state.portfolioSync=sync;
+  if(sync.kind||sync.due)renderApp();
+}
+function portfolioMonthLabel(d){
+  const x=typeof d==="string"?new Date(d+"T00:00:00"):d;
+  return`${["January","February","March","April","May","June","July","August","September","October","November","December"][x.getMonth()]} ${x.getFullYear()}`;
+}
+// Notices about the statement import, shown on the Overview and Portfolio tabs.
+function portfolioSyncNoticeHtml(){
+  const s=state.portfolioSync;
+  if(!s)return"";
+  const flask=BACKEND_CONFIG.enabled&&backendAvailable;
+  const pickUp=flask?"then reload this page":"it's picked up on your next deploy.ps1 run";
+  const out=[];
+  if(s.kind==="error")out.push(`<div class="err-banner" role="alert">Couldn't import your brokerage statements: ${esc(s.text||"")} Your portfolio wasn't changed.</div>`);
+  if(s.kind==="updated"&&!state.portfolioSyncDismissed)out.push(`<div class="warn-banner" role="status" style="border-left-color:var(--gn);background:rgba(62,217,160,.07);color:#cdd3e0;display:flex;justify-content:space-between;gap:10px;align-items:center">
+    <span>Portfolio updated from your statements, up to <strong>${portfolioMonthLabel(s.latest)}</strong> (${s.count} statement${s.count===1?"":"s"}).</span>
+    <button class="btn btn-compact" type="button" data-pf-sync-dismiss>Dismiss</button></div>`);
+  if(s.due)out.push(`<div class="warn-banner" role="status">Your ${portfolioMonthLabel(s.due)} statement should be out by now — save the PDF into the <code>statements</code> folder; ${pickUp}. Latest loaded: ${portfolioMonthLabel(s.latest)}.</div>`);
+  return out.length?`<div style="margin:0 0 12px">${out.join("")}</div>`:"";
+}
+function upsertHolding(entry){
+  const validated=validatePortfolioEntry(entry);
+  if(!validated)return false;
+  const list=(state.portfolio||[]).filter(h=>h.ticker!==validated.ticker);
+  list.push(validated);
+  state.portfolio=list;
+  savePortfolio();
+  return true;
+}
+// Shared by Load backup and the automatic statement import (see
+// syncPortfolioFromStatements): upserts holdings, drops fully closed ones,
+// merges every history section without duplicates. Returns counts.
+function applyPortfolioBackup(parsed){
+  const holdings=Array.isArray(parsed)?parsed:(Array.isArray(parsed?.holdings)?parsed.holdings:null);
+  if(!holdings)throw new Error("no holdings array found");
+  let added=0;
+  holdings.forEach(entry=>{if(upsertHolding(entry))added++;});
+  // Load Backup only ever upserts by ticker above -- it never removes
+  // one, so a stock fully sold and dropped from the Purchases table
+  // (moved to Closed Positions instead) would otherwise sit in
+  // Holdings forever, inflating Total Cost with a position that no
+  // longer exists. Safe to drop here only when the ticker is BOTH
+  // closed in this same backup AND absent from its holdings list --
+  // that excludes the bought-sold-rebought case, where the ticker is
+  // still a real current holding despite also having closed lots.
+  let removedClosed=0;
+  if(Array.isArray(parsed?.realized)){
+    const stillHeldTickers=new Set(holdings.map(h=>String(h?.ticker||"").trim()).filter(Boolean));
+    const closedTickers=new Set(parsed.realized.map(r=>String(r?.ticker||"").trim()).filter(Boolean));
+    const before=(state.portfolio||[]).length;
+    state.portfolio=(state.portfolio||[]).filter(h=>!(closedTickers.has(h.ticker)&&!stillHeldTickers.has(h.ticker)));
+    removedClosed=before-state.portfolio.length;
+    if(removedClosed)savePortfolio();
+  }
+  let historyAdded=0;
+  if(Array.isArray(parsed?.history)){
+    const merged=new Map((state.portfolioHistory||[]).map(h=>[h.date,h]));
+    parsed.history.map(validatePortfolioHistoryEntry).filter(Boolean).forEach(h=>{
+      if(!merged.has(h.date))historyAdded++;
+      merged.set(h.date,h);
+    });
+    state.portfolioHistory=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioHistory();
+  }
+  let realizedAdded=0;
+  if(Array.isArray(parsed?.realized)){
+    const seen=new Set((state.portfolioRealized||[]).map(r=>`${r.ticker}|${r.sellDate}|${r.quantity}|${r.sellPrice}`));
+    const merged=(state.portfolioRealized||[]).slice();
+    parsed.realized.map(validatePortfolioRealizedEntry).filter(Boolean).forEach(r=>{
+      const key=`${r.ticker}|${r.sellDate}|${r.quantity}|${r.sellPrice}`;
+      if(seen.has(key))return;
+      seen.add(key);merged.push(r);realizedAdded++;
+    });
+    state.portfolioRealized=merged;
+    savePortfolioRealized();
+  }
+  let dividendsAdded=0;
+  if(Array.isArray(parsed?.dividends)){
+    const seen=new Set((state.portfolioDividends||[]).map(d=>`${d.ticker}|${d.date}|${d.amount}`));
+    const merged=(state.portfolioDividends||[]).slice();
+    parsed.dividends.map(validatePortfolioDividendEntry).filter(Boolean).forEach(d=>{
+      const key=`${d.ticker}|${d.date}|${d.amount}`;
+      if(seen.has(key))return;
+      seen.add(key);merged.push(d);dividendsAdded++;
+    });
+    state.portfolioDividends=merged;
+    savePortfolioDividends();
+  }
+  let feesAdded=0;
+  if(Array.isArray(parsed?.fees)){
+    const merged=new Map((state.portfolioFees||[]).map(f=>[f.date,f]));
+    parsed.fees.map(validatePortfolioFeeEntry).filter(Boolean).forEach(f=>{
+      if(!merged.has(f.date))feesAdded++;
+      merged.set(f.date,f);
+    });
+    state.portfolioFees=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioFees();
+  }
+  let rebatesAdded=0;
+  if(Array.isArray(parsed?.rebates)){
+    const merged=new Map((state.portfolioRebates||[]).map(f=>[f.date,f]));
+    parsed.rebates.map(validatePortfolioRebateEntry).filter(Boolean).forEach(f=>{
+      if(!merged.has(f.date))rebatesAdded++;
+      merged.set(f.date,f);
+    });
+    state.portfolioRebates=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioRebates();
+  }
+  let netDepositsAdded=0;
+  if(Array.isArray(parsed?.netDeposits)){
+    const merged=new Map((state.portfolioNetDeposits||[]).map(f=>[f.date,f]));
+    parsed.netDeposits.map(validatePortfolioNetDepositEntry).filter(Boolean).forEach(f=>{
+      if(!merged.has(f.date))netDepositsAdded++;
+      merged.set(f.date,f);
+    });
+    state.portfolioNetDeposits=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioNetDeposits();
+  }
+  let withdrawalsAdded=0;
+  if(Array.isArray(parsed?.withdrawals)){
+    const merged=new Map((state.portfolioWithdrawals||[]).map(f=>[f.date,f]));
+    parsed.withdrawals.map(validatePortfolioWithdrawalEntry).filter(Boolean).forEach(f=>{
+      if(!merged.has(f.date))withdrawalsAdded++;
+      merged.set(f.date,f);
+    });
+    state.portfolioWithdrawals=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioWithdrawals();
+  }
+  let accountValueAdded=0;
+  if(Array.isArray(parsed?.accountValue)){
+    const merged=new Map((state.portfolioAccountValue||[]).map(v=>[v.date,v]));
+    parsed.accountValue.map(validatePortfolioAccountValueEntry).filter(Boolean).forEach(v=>{
+      if(!merged.has(v.date))accountValueAdded++;
+      merged.set(v.date,v);
+    });
+    state.portfolioAccountValue=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+    savePortfolioAccountValue();
+  }
+  return{added,total:holdings.length,removedClosed,historyAdded,realizedAdded,dividendsAdded,feesAdded,rebatesAdded,netDepositsAdded,withdrawalsAdded,accountValueAdded};
+}
 function portfolioRows(){
   return(state.portfolio||[]).map(h=>{
     const entry=stockEntryForTicker(h.ticker);
@@ -6766,6 +6959,7 @@ function panelPortfolio(){
       </div>
     </div>
     <p class="small muted" style="margin:0 0 12px">What you actually hold — quantity and average cost price, matched against each stock's current price to show live value and unrealized gain/loss. Stored only in this browser's local storage, never committed to the repo or sent to any server, so this works the same on a static GitHub Pages deploy. Because it's per-browser, use Download/Load backup to move everything on this tab to another device.</p>
+    ${portfolioSyncNoticeHtml()}
     <div class="tabs" style="margin:0">
       <button class="tab ${subTab==="holdings"?"active":""}" id="pfSubHoldings">Holdings</button>
       <button class="tab ${subTab==="history"?"active":""}" id="pfSubHistory">History &amp; P&amp;L</button>
@@ -7009,6 +7203,24 @@ function panelPortfolioHistory({totalPnl,totalCost}){
     ${granularityToggle}
     <svg class="spark" id="pfAccountValueSvg" viewBox="0 0 1200 320" preserveAspectRatio="none"></svg>
     <div class="tooltip" id="pfAccountValueTip"></div>
+    <div class="legend">
+      <span><i style="background:#4f8ef7"></i>Account value</span>
+      <span><i style="background:#ff8a65"></i>Total deposited (running, dashed)</span>
+    </div>
+  </div>`;
+
+  // Money put in per period -- sums of Net Deposits records, bucketed by the
+  // shared Weekly/Monthly/Yearly toggle (weekly = one bar per record, since
+  // statements give one net figure per month anyway).
+  const depositBuckets=portfolioDepositBuckets(granularity);
+  const depositPeriodWord={weekly:"period",monthly:"month",yearly:"year"}[granularity];
+  const depositAvg=depositBuckets.length?depositBuckets.reduce((a,b)=>a+b.amount,0)/depositBuckets.length:null;
+  const depositMax=depositBuckets.reduce((m,b)=>!m||b.amount>m.amount?b:m,null);
+  const depositsChart=`<div class="panel chart-shell" style="margin-bottom:14px">
+    <h2>Money Deposited per ${depositPeriodWord[0].toUpperCase()+depositPeriodWord.slice(1)}</h2>
+    <p class="small muted" style="margin:0 0 10px">Your own cash put into the account each ${depositPeriodWord} (deposits minus withdrawals), from the Net Deposits records below.${depositBuckets.length?` Total ${pfCcy(netDepositsTotal,"SGD")} · average ${pfCcy(depositAvg,"SGD")} per ${depositPeriodWord} · largest ${pfCcy(depositMax.amount,"SGD")} (${depositMax.label}).`:""}</p>
+    <svg class="spark" id="pfDepositsSvg" viewBox="0 0 1200 320" preserveAspectRatio="none"></svg>
+    <div class="tooltip" id="pfDepositsTip"></div>
   </div>`;
 
   const dividendRows=dividends.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<tr>
@@ -7041,6 +7253,7 @@ function panelPortfolioHistory({totalPnl,totalCost}){
   return`${summary}
   ${returnByStockTable}
   ${accountValueChart}
+  ${depositsChart}
   <div class="panel">
     <h2>Dividends</h2>
     ${dividendRows?`<div class="cmp-table-wrap drag-scroll">
@@ -7336,7 +7549,9 @@ function renderPortfolioAccountValueChart(){
     return;
   }
 
-  const allValues=points.map(p=>p.totalValue).filter(Number.isFinite);
+  const depositsSorted=(state.portfolioNetDeposits||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const cum=depositsSorted.length?points.map(p=>({date:p.date,total:depositsSorted.filter(d=>d.date<=p.date).reduce((a,d)=>a+d.amount,0)})):[];
+  const allValues=[...points.map(p=>p.totalValue),...cum.map(c=>c.total)].filter(Number.isFinite);
   const minV=Math.min(0,...allValues),maxV=Math.max(...allValues),rangeV=Math.max(maxV-minV,.0001);
   const dates=points.map(p=>p.date);
   const xAt=portfolioDateXScale(dates,margin,plotW);
@@ -7344,11 +7559,92 @@ function renderPortfolioAccountValueChart(){
 
   let html=portfolioChartAxisSvg(margin,plotW,plotH,minV,maxV,yAt,dates,xAt);
   html+=`<line x1="${margin.left}" y1="${margin.top+plotH}" x2="${margin.left+plotW}" y2="${margin.top+plotH}" stroke="#283550"/>`;
+  // Running total deposited, as of each account-value date -- same SGD
+  // scale, so the gap between the two lines is growth (or loss) on your own
+  // money. Drawn first so the account-value line sits on top.
+  if(cum.length){
+    const cumPts=cum.map(c=>`${xAt(c.date).toFixed(2)},${yAt(c.total).toFixed(2)}`).join(" ");
+    html+=`<polyline fill="none" stroke="#ff8a65" stroke-width="2" stroke-dasharray="6,4" points="${cumPts}"/>`;
+    html+=cum.map(c=>`<circle class="pf-hit" cx="${xAt(c.date)}" cy="${yAt(c.total)}" r="8" fill="transparent" data-meta="${esc(JSON.stringify({kind:"Total deposited",date:c.date,value:pfCcy(c.total,"SGD")}))}"></circle>`).join("");
+  }
   const pts=points.map(p=>`${xAt(p.date).toFixed(2)},${yAt(p.totalValue).toFixed(2)}`).join(" ");
   html+=`<polyline fill="none" stroke="#4f8ef7" stroke-width="2.5" points="${pts}"/>`;
   html+=points.map(p=>`<circle cx="${xAt(p.date)}" cy="${yAt(p.totalValue)}" r="3.5" fill="#4f8ef7" stroke="var(--bg)" stroke-width="1.2"/>`).join("");
   html+=points.map(p=>`<circle class="pf-hit" cx="${xAt(p.date)}" cy="${yAt(p.totalValue)}" r="8" fill="transparent" data-meta="${esc(JSON.stringify({kind:"Account Value",date:p.date,value:pfCcy(p.totalValue,"SGD"),extra:p.notes||""}))}"></circle>`).join("");
 
+  svg.innerHTML=html;
+  bindPortfolioChartTooltips(svg,tip);
+}
+// Net Deposits summed per period (portfolioPeriodKey buckets; weekly keeps
+// one bar per record). Each bucket also carries the running total to date.
+function portfolioDepositBuckets(granularity){
+  const sorted=(state.portfolioNetDeposits||[]).filter(d=>d&&d.date&&Number.isFinite(Number(d.amount))).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const byPeriod=new Map();
+  sorted.forEach(d=>{
+    const key=portfolioPeriodKey(d.date,granularity);
+    const b=byPeriod.get(key)||{key,date:d.date,amount:0,count:0};
+    b.amount+=Number(d.amount);b.count++;b.date=d.date;
+    byPeriod.set(key,b);
+  });
+  let running=0;
+  return[...byPeriod.values()].map(b=>{
+    running+=b.amount;
+    const d=new Date(b.date+"T00:00:00");
+    const label=granularity==="yearly"?b.key:`${MONTH_ABBR[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`;
+    return{...b,running,label};
+  });
+}
+// Bar chart of money deposited per period -- categorical x (one slot per
+// bucket, not date-proportional), single series so the heading names it and
+// no legend box. Rounded 4px top ends anchored to the zero baseline; only
+// the latest and the largest bars are direct-labelled, the rest via tooltip.
+function renderPortfolioDepositsChart(){
+  const svg=document.getElementById("pfDepositsSvg");
+  if(!svg)return;
+  const tip=document.getElementById("pfDepositsTip");
+  const granularity=["weekly","monthly","yearly"].includes(state.portfolioChartGranularity)?state.portfolioChartGranularity:"monthly";
+  const buckets=portfolioDepositBuckets(granularity);
+  const w=1200,h=320;
+  const margin={top:26,right:20,bottom:30,left:64};
+  const plotW=w-margin.left-margin.right,plotH=h-margin.top-margin.bottom;
+  if(!buckets.length){
+    svg.innerHTML=`<text x="${w/2}" y="${h/2}" text-anchor="middle" fill="var(--mu)" font-size="13">No deposit records yet — add Net Deposits from your statements to see this chart.</text>`;
+    return;
+  }
+  const values=buckets.map(b=>b.amount);
+  const minV=Math.min(0,...values),maxV=Math.max(0,...values),rangeV=Math.max(maxV-minV,.0001);
+  const yAt=v=>margin.top+plotH-((Number(v)-minV)/rangeV)*plotH;
+  const slot=plotW/buckets.length;
+  const barW=Math.min(72,Math.max(4,slot-6));
+  const xMid=i=>margin.left+slot*i+slot/2;
+  const y0=yAt(0);
+
+  let html="";
+  niceTicks(minV,maxV,5).forEach(v=>{
+    const y=yAt(v);
+    html+=`<line x1="${margin.left}" y1="${n(y,1)}" x2="${margin.left+plotW}" y2="${n(y,1)}" stroke="rgba(255,255,255,.06)" stroke-dasharray="4 6"/>`;
+    html+=`<text class="setup-map-value-label" x="${margin.left-8}" y="${n(y+4,1)}" text-anchor="end">${compactCcy(v)}</text>`;
+  });
+  html+=`<text class="setup-map-axis-label" x="${margin.left}" y="12">SGD</text>`;
+  // Thin x labels when there are too many slots to fit (~every 60px).
+  const labelEvery=Math.max(1,Math.ceil(buckets.length/Math.floor(plotW/60)));
+  const maxIdx=values.indexOf(Math.max(...values));
+  buckets.forEach((b,i)=>{
+    const x=xMid(i)-barW/2,top=yAt(Math.max(b.amount,0)),bot=yAt(Math.min(b.amount,0));
+    const hgt=Math.max(bot-top,1),r=Math.min(4,hgt,barW/2);
+    // Rounded at the data end only (top for deposits, bottom for a net withdrawal).
+    const d=b.amount>=0
+      ?`M${x},${bot} V${top+r} Q${x},${top} ${x+r},${top} H${x+barW-r} Q${x+barW},${top} ${x+barW},${top+r} V${bot} Z`
+      :`M${x},${top} V${bot-r} Q${x},${bot} ${x+r},${bot} H${x+barW-r} Q${x+barW},${bot} ${x+barW},${bot-r} V${top} Z`;
+    html+=`<path d="${d}" fill="#ff8a65"/>`;
+    if(i%labelEvery===0||i===buckets.length-1)html+=`<text class="setup-map-value-label" x="${n(xMid(i),1)}" y="${margin.top+plotH+20}" text-anchor="middle">${esc(b.label)}</text>`;
+    if(i===buckets.length-1||i===maxIdx){
+      const ly=b.amount>=0?top-6:bot+14;
+      html+=`<text x="${n(xMid(i),1)}" y="${n(ly,1)}" text-anchor="middle" font-size="11" fill="var(--tx)">${Math.round(b.amount).toLocaleString()}</text>`;
+    }
+    html+=`<rect class="pf-hit" x="${margin.left+slot*i}" y="${margin.top}" width="${slot}" height="${plotH}" fill="transparent" data-meta="${esc(JSON.stringify({kind:`Deposited · ${b.label}`,date:b.date,value:pfCcy(b.amount,"SGD"),extra:`Running total ${pfCcy(b.running,"SGD")}${b.count>1?` · ${b.count} records`:""}`}))}"></rect>`;
+  });
+  html+=`<line x1="${margin.left}" y1="${n(y0,1)}" x2="${margin.left+plotW}" y2="${n(y0,1)}" stroke="#283550"/>`;
   svg.innerHTML=html;
   bindPortfolioChartTooltips(svg,tip);
 }
@@ -8089,7 +8385,7 @@ function renderOverviewView(){
   }else if(mode==="portfolio"){
     body=panelPortfolio();
   }else{
-    body=panelTodayStrip()+panelSetupMap()+panelMiniCards();
+    body=portfolioSyncNoticeHtml()+panelTodayStrip()+panelSetupMap()+panelMiniCards();
   }
 
   const backBtn=`<button class="btn btn-compact" id="ovBackToWatchlist" type="button">&#8592; Watchlist</button>`;
@@ -8326,6 +8622,7 @@ function renderOverviewView(){
   if(mode==="portfolio"){
     renderPortfolioHistoryChart();
     renderPortfolioAccountValueChart();
+    renderPortfolioDepositsChart();
     document.getElementById("pfSubHoldings")?.addEventListener("click",()=>{state.portfolioSubTab="holdings";persistPlannerState();renderApp()});
     document.getElementById("pfSubHistory")?.addEventListener("click",()=>{state.portfolioSubTab="history";persistPlannerState();renderApp()});
     document.getElementById("pfSubReconcile")?.addEventListener("click",()=>{state.portfolioSubTab="reconcile";persistPlannerState();renderApp()});
@@ -8341,22 +8638,17 @@ function renderOverviewView(){
         renderApp();
       });
     });
-    const setGranularity=g=>{state.portfolioChartGranularity=g;persistPlannerState();renderPortfolioHistoryChart();renderPortfolioAccountValueChart();
+    // Full re-render on the History sub-tab: the deposits panel's heading and
+    // summary line name the period ("per Month"/"per Year"), not just the SVG.
+    const setGranularity=g=>{state.portfolioChartGranularity=g;persistPlannerState();
+      if(document.getElementById("pfDepositsSvg")){renderApp();return;}
+      renderPortfolioHistoryChart();renderPortfolioAccountValueChart();
       document.querySelectorAll("#pfGranWeekly,#pfGranMonthly,#pfGranYearly").forEach(b=>b.classList.remove("active"));
       document.getElementById({weekly:"pfGranWeekly",monthly:"pfGranMonthly",yearly:"pfGranYearly"}[g])?.classList.add("active");
     };
     document.getElementById("pfGranWeekly")?.addEventListener("click",()=>setGranularity("weekly"));
     document.getElementById("pfGranMonthly")?.addEventListener("click",()=>setGranularity("monthly"));
     document.getElementById("pfGranYearly")?.addEventListener("click",()=>setGranularity("yearly"));
-    const upsertHolding=entry=>{
-      const validated=validatePortfolioEntry(entry);
-      if(!validated)return false;
-      const list=(state.portfolio||[]).filter(h=>h.ticker!==validated.ticker);
-      list.push(validated);
-      state.portfolio=list;
-      savePortfolio();
-      return true;
-    };
     document.getElementById("pfAddBtn")?.addEventListener("click",()=>{
       const ticker=document.getElementById("pfTicker")?.value;
       const quantity=document.getElementById("pfQuantity")?.value;
@@ -8425,112 +8717,8 @@ function renderOverviewView(){
       reader.onload=()=>{
         try{
           const parsed=JSON.parse(String(reader.result||"[]"));
-          const holdings=Array.isArray(parsed)?parsed:(Array.isArray(parsed?.holdings)?parsed.holdings:null);
-          if(!holdings)throw new Error("no holdings array found");
-          let added=0;
-          holdings.forEach(entry=>{if(upsertHolding(entry))added++;});
-          // Load Backup only ever upserts by ticker above -- it never removes
-          // one, so a stock fully sold and dropped from the Purchases table
-          // (moved to Closed Positions instead) would otherwise sit in
-          // Holdings forever, inflating Total Cost with a position that no
-          // longer exists. Safe to drop here only when the ticker is BOTH
-          // closed in this same backup AND absent from its holdings list --
-          // that excludes the bought-sold-rebought case, where the ticker is
-          // still a real current holding despite also having closed lots.
-          let removedClosed=0;
-          if(Array.isArray(parsed?.realized)){
-            const stillHeldTickers=new Set(holdings.map(h=>String(h?.ticker||"").trim()).filter(Boolean));
-            const closedTickers=new Set(parsed.realized.map(r=>String(r?.ticker||"").trim()).filter(Boolean));
-            const before=(state.portfolio||[]).length;
-            state.portfolio=(state.portfolio||[]).filter(h=>!(closedTickers.has(h.ticker)&&!stillHeldTickers.has(h.ticker)));
-            removedClosed=before-state.portfolio.length;
-            if(removedClosed)savePortfolio();
-          }
-          let historyAdded=0;
-          if(Array.isArray(parsed?.history)){
-            const merged=new Map((state.portfolioHistory||[]).map(h=>[h.date,h]));
-            parsed.history.map(validatePortfolioHistoryEntry).filter(Boolean).forEach(h=>{
-              if(!merged.has(h.date))historyAdded++;
-              merged.set(h.date,h);
-            });
-            state.portfolioHistory=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioHistory();
-          }
-          let realizedAdded=0;
-          if(Array.isArray(parsed?.realized)){
-            const seen=new Set((state.portfolioRealized||[]).map(r=>`${r.ticker}|${r.sellDate}|${r.quantity}|${r.sellPrice}`));
-            const merged=(state.portfolioRealized||[]).slice();
-            parsed.realized.map(validatePortfolioRealizedEntry).filter(Boolean).forEach(r=>{
-              const key=`${r.ticker}|${r.sellDate}|${r.quantity}|${r.sellPrice}`;
-              if(seen.has(key))return;
-              seen.add(key);merged.push(r);realizedAdded++;
-            });
-            state.portfolioRealized=merged;
-            savePortfolioRealized();
-          }
-          let dividendsAdded=0;
-          if(Array.isArray(parsed?.dividends)){
-            const seen=new Set((state.portfolioDividends||[]).map(d=>`${d.ticker}|${d.date}|${d.amount}`));
-            const merged=(state.portfolioDividends||[]).slice();
-            parsed.dividends.map(validatePortfolioDividendEntry).filter(Boolean).forEach(d=>{
-              const key=`${d.ticker}|${d.date}|${d.amount}`;
-              if(seen.has(key))return;
-              seen.add(key);merged.push(d);dividendsAdded++;
-            });
-            state.portfolioDividends=merged;
-            savePortfolioDividends();
-          }
-          let feesAdded=0;
-          if(Array.isArray(parsed?.fees)){
-            const merged=new Map((state.portfolioFees||[]).map(f=>[f.date,f]));
-            parsed.fees.map(validatePortfolioFeeEntry).filter(Boolean).forEach(f=>{
-              if(!merged.has(f.date))feesAdded++;
-              merged.set(f.date,f);
-            });
-            state.portfolioFees=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioFees();
-          }
-          let rebatesAdded=0;
-          if(Array.isArray(parsed?.rebates)){
-            const merged=new Map((state.portfolioRebates||[]).map(f=>[f.date,f]));
-            parsed.rebates.map(validatePortfolioRebateEntry).filter(Boolean).forEach(f=>{
-              if(!merged.has(f.date))rebatesAdded++;
-              merged.set(f.date,f);
-            });
-            state.portfolioRebates=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioRebates();
-          }
-          let netDepositsAdded=0;
-          if(Array.isArray(parsed?.netDeposits)){
-            const merged=new Map((state.portfolioNetDeposits||[]).map(f=>[f.date,f]));
-            parsed.netDeposits.map(validatePortfolioNetDepositEntry).filter(Boolean).forEach(f=>{
-              if(!merged.has(f.date))netDepositsAdded++;
-              merged.set(f.date,f);
-            });
-            state.portfolioNetDeposits=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioNetDeposits();
-          }
-          let withdrawalsAdded=0;
-          if(Array.isArray(parsed?.withdrawals)){
-            const merged=new Map((state.portfolioWithdrawals||[]).map(f=>[f.date,f]));
-            parsed.withdrawals.map(validatePortfolioWithdrawalEntry).filter(Boolean).forEach(f=>{
-              if(!merged.has(f.date))withdrawalsAdded++;
-              merged.set(f.date,f);
-            });
-            state.portfolioWithdrawals=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioWithdrawals();
-          }
-          let accountValueAdded=0;
-          if(Array.isArray(parsed?.accountValue)){
-            const merged=new Map((state.portfolioAccountValue||[]).map(v=>[v.date,v]));
-            parsed.accountValue.map(validatePortfolioAccountValueEntry).filter(Boolean).forEach(v=>{
-              if(!merged.has(v.date))accountValueAdded++;
-              merged.set(v.date,v);
-            });
-            state.portfolioAccountValue=[...merged.values()].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
-            savePortfolioAccountValue();
-          }
-          alert(`Loaded ${added} of ${holdings.length} holding(s)${removedClosed?` (removed ${removedClosed} that are now fully closed)`:""}, ${historyAdded} new history point(s), ${realizedAdded} closed position(s), ${dividendsAdded} dividend(s), ${feesAdded} fee period(s), ${rebatesAdded} rebate period(s), ${netDepositsAdded} net deposit period(s), ${withdrawalsAdded} withdrawal(s), and ${accountValueAdded} account value point(s) from backup.`);
+          const c=applyPortfolioBackup(parsed);
+          alert(`Loaded ${c.added} of ${c.total} holding(s)${c.removedClosed?` (removed ${c.removedClosed} that are now fully closed)`:""}, ${c.historyAdded} new history point(s), ${c.realizedAdded} closed position(s), ${c.dividendsAdded} dividend(s), ${c.feesAdded} fee period(s), ${c.rebatesAdded} rebate period(s), ${c.netDepositsAdded} net deposit period(s), ${c.withdrawalsAdded} withdrawal(s), and ${c.accountValueAdded} account value point(s) from backup.`);
           renderApp();
         }catch(err){
           alert("Could not read that file as a portfolio backup.");
@@ -8540,6 +8728,7 @@ function renderOverviewView(){
       e.target.value="";
     });
   }
+  app.querySelectorAll("[data-pf-sync-dismiss]").forEach(btn=>btn.addEventListener("click",()=>{state.portfolioSyncDismissed=true;renderApp();}));
   app.querySelectorAll(".rev-move-btn[data-key]").forEach(btn=>{
     btn.addEventListener("click",e=>{
       e.stopPropagation();

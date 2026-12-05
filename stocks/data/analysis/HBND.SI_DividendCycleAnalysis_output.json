@@ -5,13 +5,13 @@
     "active": false,
     "currency": "SGD",
     "exchange": "SGX",
-    "today": "2026-11-05",
+    "today": "2026-12-05",
     "frequency": "SEMI-ANNUAL",
     "frequency_display": "Semi-Annual",
     "adaptive_window_days": 152,
-    "mean_interval_days": 178.3,
-    "typical_interval_days": 178.3,
-    "payments_per_year": 2.05,
+    "mean_interval_days": 172.0,
+    "typical_interval_days": 172.0,
+    "payments_per_year": 2.12,
     "vol_threshold": 100000,
     "vol_threshold_source": "default_SGX",
     "price_growth_5yr_pct": null
@@ -28,9 +28,9 @@
       "Notes"
     ],
     "date_format_detected": "%d %b %Y",
-    "total_rows": 103,
-    "price_rows": 99,
-    "dividend_rows": 4,
+    "total_rows": 108,
+    "price_rows": 103,
+    "dividend_rows": 5,
     "zero_volume_rows": 0,
     "zero_volume_pct": 0.0,
     "issues_found": [],
@@ -53,7 +53,7 @@
     },
     {
       "id": "S2",
-      "label": "Series 2 — Jan/Dec ex-div",
+      "label": "Series 2 — Dec/Jan ex-div",
       "sub": "Semi-Annual",
       "color": "#10b981",
       "bg": "rgba(16,185,129,0.1)",
@@ -252,13 +252,13 @@
       "peak_vs_prevdp": 7.1006,
       "rebound": 14.1892,
       "wks_before": 16.8571,
-      "wks_to_peak": null,
+      "wks_to_peak": 14.0,
       "div_yield": 2.3195,
       "s1": 18.6667,
       "s1_floored": false,
       "s2": 7.1006,
       "degen": false,
-      "incomplete": true,
+      "incomplete": false,
       "outlier": false,
       "macro": false,
       "macro_detail": {
@@ -269,6 +269,63 @@
       "volume_entry_ratio": 0.8717,
       "volume_trend": "INCREASING",
       "max_drawdown_pre_exdiv": -6.6298,
+      "recovery_time_days": 118,
+      "success": true,
+      "pattern_stability_score": null,
+      "zone_hit": null,
+      "exit_analysis": {
+        "opt_exit_px": 1.03,
+        "opt_exit_date": "2026-09-18",
+        "opt_gain_pct": 39.1892,
+        "opt_wks_from_low": 28.0,
+        "opt_days_vs_exdiv": 78,
+        "opt_exit_before_exdiv": false,
+        "pre_exdiv_exit_date": "2026-06-12",
+        "pre_exdiv_exit_px": 0.905,
+        "pre_exdiv_gain_pct": 22.2973,
+        "pre_exdiv_peak_days_before_exdiv": 20,
+        "exdiv_date_exit_px": 0.795,
+        "exdiv_date_exit_date": "2026-07-03",
+        "post_exdiv_exit_gain_pct": 7.4324
+      }
+    },
+    {
+      "id": "S2_2026",
+      "series": "S2",
+      "exdiv_date": "2026-12-02",
+      "div_amt": 0.0231,
+      "prev_dp": 1.02,
+      "low_px": 0.795,
+      "low_date": "2026-07-03",
+      "peak_px": 1.03,
+      "peak_date": "2026-09-18",
+      "low_vs_prevdp": -22.0588,
+      "wopen_px": 0.795,
+      "wopen_date": "2026-07-03",
+      "low_vs_wopen": 0.0,
+      "prevdp_vs_wopen": 28.3019,
+      "peak_vs_wopen": 29.5597,
+      "exdiv_vs_prevdp": 0.0,
+      "peak_vs_prevdp": 0.9804,
+      "rebound": 28.3019,
+      "wks_before": 21.7143,
+      "wks_to_peak": null,
+      "div_yield": 2.2647,
+      "s1": 10.2667,
+      "s1_floored": false,
+      "s2": 0.9804,
+      "degen": false,
+      "incomplete": true,
+      "outlier": false,
+      "macro": false,
+      "macro_detail": {
+        "market_index_return": -4.4978,
+        "stock_excess_return": 32.7997
+      },
+      "volume_avg_30d": 2413412.0,
+      "volume_entry_ratio": 2.2997,
+      "volume_trend": "DECLINING",
+      "max_drawdown_pre_exdiv": -6.3107,
       "recovery_time_days": null,
       "success": true,
       "pattern_stability_score": null,
@@ -413,9 +470,10 @@
           "verdict": "approaching RELIABLE"
         },
         "peak_sequence": [
-          "NORMAL"
+          "NORMAL",
+          "LATE"
         ],
-        "next_peak_mode": "NORMAL",
+        "next_peak_mode": "LATE",
         "cal_window": {
           "low_months": [
             1,
@@ -447,12 +505,12 @@
       },
       "risk": {
         "max_drawdown_median": -7.6899,
-        "recovery_time_median": 95.0,
+        "recovery_time_median": 106.5,
         "success_rate": 100.0,
-        "success_rate_all": 200.0
+        "success_rate_all": 100.0
       },
       "exit_profile": {
-        "n_complete_cycles": 1,
+        "n_complete_cycles": 2,
         "exit_mode_verdict": "INSUFFICIENT_DATA",
         "exit_mode_verdict_display": "Insufficient data",
         "pct_opt_before_exdiv": null,
@@ -470,73 +528,75 @@
       "window_days": 152,
       "full": {
         "wks_before": {
-          "avg": 5.5,
-          "med": 5.5,
-          "std": 2.0714,
+          "avg": 10.9048,
+          "med": 7.5714,
+          "std": 7.8284,
           "min": 3.4286,
-          "max": 7.5714,
+          "max": 21.7143,
           "vals": [
             3.4286,
-            7.5714
+            7.5714,
+            21.7143
           ],
-          "cv": 37.66
+          "cv": 71.79
         },
         "low_vs_prevdp": {
-          "avg": -6.5089,
-          "med": -6.5089,
-          "std": 4.3191,
-          "min": -10.828,
+          "avg": -11.6922,
+          "med": -10.828,
+          "std": 8.1345,
+          "min": -22.0588,
           "max": -2.1898
         },
         "peak_vs_prevdp": {
-          "avg": 0.7299,
-          "med": 0.7299,
-          "std": 0.7299,
+          "avg": 0.8134,
+          "med": 0.9804,
+          "std": 0.6076,
           "min": 0.0,
           "max": 1.4599
         },
         "s2": {
-          "avg": 0.7299,
-          "med": 0.7299,
-          "std": 0.7299,
+          "avg": 0.8134,
+          "med": 0.9804,
+          "std": 0.6076,
           "min": 0.0,
           "max": 1.4599
         }
       },
       "clean": {
-        "n_clean": 2,
-        "n_effective": 2,
+        "n_clean": 3,
+        "n_effective": 3,
         "autocorr_rho": 0.0,
         "wks_before": {
-          "avg": 5.5,
-          "med": 5.5,
-          "std": 2.0714,
+          "avg": 10.9048,
+          "med": 7.5714,
+          "std": 7.8284,
           "min": 3.4286,
-          "max": 7.5714,
+          "max": 21.7143,
           "vals": [
             3.4286,
-            7.5714
+            7.5714,
+            21.7143
           ],
-          "cv": 37.66
+          "cv": 71.79
         },
         "low_vs_prevdp": {
-          "avg": -6.5089,
-          "med": -6.5089,
-          "std": 4.3191,
-          "min": -10.828,
+          "avg": -11.6922,
+          "med": -10.828,
+          "std": 8.1345,
+          "min": -22.0588,
           "max": -2.1898
         },
         "peak_vs_prevdp": {
-          "avg": 0.7299,
-          "med": 0.7299,
-          "std": 0.7299,
+          "avg": 0.8134,
+          "med": 0.9804,
+          "std": 0.6076,
           "min": 0.0,
           "max": 1.4599
         },
         "s2": {
-          "avg": 0.7299,
-          "med": 0.7299,
-          "std": 0.7299,
+          "avg": 0.8134,
+          "med": 0.9804,
+          "std": 0.6076,
           "min": 0.0,
           "max": 1.4599
         }
@@ -544,47 +604,50 @@
       "timing": {
         "vals": [
           3.4286,
-          7.5714
+          7.5714,
+          21.7143
         ],
         "ids": [
           "2025-01-13",
-          "2025-12-02"
+          "2025-12-02",
+          "2026-12-02"
         ],
-        "spread": 4.1428,
-        "cv": 37.66,
-        "dip_depth_cv": 66.36,
-        "avg": 5.5,
-        "med": 5.5,
-        "std": 2.0714,
+        "spread": 18.2857,
+        "cv": 71.79,
+        "dip_depth_cv": 69.57,
+        "avg": 10.9048,
+        "med": 7.5714,
+        "std": 7.8284,
         "min": 3.4286,
-        "max": 7.5714,
-        "rating": "UNRELIABLE",
-        "rating_display": "Unreliable",
-        "verdict": "cv=37.66% spread=4.1428wk",
+        "max": 21.7143,
+        "rating": "BIMODAL",
+        "rating_display": "Bimodal",
+        "verdict": "cv=71.79% spread=18.2857wk",
         "trade_implication": "price_zone_only",
-        "color": "red",
+        "color": "yellow",
         "price_zone_consistent": false,
         "entry_timing_reliable": false,
-        "bimodal_clust1_med_wks": null,
+        "bimodal_clust1_med_wks": 7.5714,
         "bimodal_clust2_med_wks": null,
-        "bimodal_clust1_sd_wks": null,
+        "bimodal_clust1_sd_wks": 7.8284,
         "bimodal_clust2_sd_wks": null,
         "bimodal_primary_cluster": null,
         "bimodal_cluster_recent_counts": {
           "early": 0,
           "late": 0
         },
-        "bimodal_clust1_count": null,
-        "bimodal_clust2_count": null,
+        "bimodal_clust1_count": 3,
+        "bimodal_clust2_count": 0,
         "bimodal_clust1_avg_dip": null,
         "bimodal_clust2_avg_dip": null,
         "epoch_recent": {
           "ids": [
             "2025-01-13",
-            "2025-12-02"
+            "2025-12-02",
+            "2026-12-02"
           ],
-          "cv": 37.66,
-          "spread": 4.1428,
+          "cv": 71.79,
+          "spread": 18.2857,
           "verdict": "not approaching RELIABLE"
         },
         "peak_sequence": [
@@ -595,18 +658,19 @@
         "cal_window": {
           "low_months": [
             12,
-            10
+            10,
+            7
           ],
           "modal_months": [
             10,
             12
           ],
           "cal_window_label": "Oct/Dec window",
-          "cal_spread_days": 71,
-          "cal_doy_cv": 11.11,
-          "cal_window_rating": "CALENDAR_MODERATE",
-          "cal_window_rating_display": "Moderate spread",
-          "n": 2
+          "cal_spread_days": 170,
+          "cal_doy_cv": 25.38,
+          "cal_window_rating": "CALENDAR_WIDE",
+          "cal_window_rating_display": "Wide spread",
+          "n": 3
         }
       },
       "stability": {
@@ -617,15 +681,15 @@
         "stability_recent_avg": 0.0
       },
       "liquidity": {
-        "avg_volume_30d": 2044208.0,
-        "volume_ratio_median": 0.9571,
+        "avg_volume_30d": 2167276.0,
+        "volume_ratio_median": 1.0,
         "adequacy_pct": 100.0
       },
       "risk": {
-        "max_drawdown_median": -5.5581,
+        "max_drawdown_median": -6.3107,
         "recovery_time_median": 38.5,
-        "success_rate": 50.0,
-        "success_rate_all": 50.0
+        "success_rate": 66.7,
+        "success_rate_all": 100.0
       },
       "exit_profile": {
         "n_complete_cycles": 2,
@@ -657,12 +721,12 @@
     },
     {
       "series_id": "S2",
-      "score": 25.73,
-      "median_s2": 0.7299,
-      "median_rebound": 7.1908,
-      "win_rate": 50.0,
-      "median_low_vs_prevdp": -6.5089,
-      "n_clean": 2,
+      "score": 34.31,
+      "median_s2": 0.9804,
+      "median_rebound": 12.1429,
+      "win_rate": 66.7,
+      "median_low_vs_prevdp": -10.828,
+      "n_clean": 3,
       "rank": 2,
       "verdict": ""
     }
@@ -670,15 +734,15 @@
   "proj_series": {
     "S1": {
       "proj_exdiv_date": "2027-09-11",
-      "anchor": 0.99,
+      "anchor": 0.97,
       "anchor_source": "provisional_current_price",
       "anchor_provisional": true,
       "window_open_date": "2027-05-14",
-      "zone_bot": 0.9652,
-      "zone_top": 0.9887,
+      "zone_bot": 0.9457,
+      "zone_top": 0.9687,
       "zone_degradation_adjusted": false,
       "zone_degradation_widen_pct": 0.0,
-      "est_low_px": 0.977,
+      "est_low_px": 0.9572,
       "low_timing_track_record": {
         "tested": 0,
         "window_hits": 0,
@@ -688,8 +752,8 @@
         "wide_wks_min": 13.6,
         "wide_wks_max": 16.9
       },
-      "est_exdiv_px": 1.0654,
-      "est_peak_px": 1.1675,
+      "est_exdiv_px": 1.0439,
+      "est_peak_px": 1.144,
       "est_low_date": "2027-05-28",
       "est_low_date_from": "2027-05-22",
       "est_low_date_to": "2027-06-02",
@@ -705,14 +769,14 @@
       "est_watch_window_note": null,
       "est_watch_window_primary_note": null,
       "est_peak_date": null,
-      "current_price_vs_zone": 2.5694,
+      "current_price_vs_zone": 2.5695,
       "entry_status": "ABOVE",
       "entry_status_display": "Above",
       "timing_rating": "RELIABLE",
       "timing_rating_display": "Reliable",
       "cluster_dominance": null,
-      "sample_size": "INSUFFICIENT",
-      "sample_size_display": "Insufficient",
+      "sample_size": "THIN",
+      "sample_size_display": "Thin",
       "price_zone_consistent": false,
       "entry_timing_reliable": true,
       "stability_verdict": "INSUFFICIENT_DATA",
@@ -724,48 +788,48 @@
       "div_trend_display": "Stable",
       "div_amt_lo": 0.0186,
       "div_amt_hi": 0.0206,
-      "div_yield_lo": 1.8813,
-      "div_yield_hi": 2.1343,
+      "div_yield_lo": 1.9201,
+      "div_yield_hi": 2.1783,
       "anchor_extreme_flag": "NORMAL",
       "historical_frequencies": {
         "entry_zone_hit_rate": 0.0,
         "exit_target_hit_rate": 100.0,
-        "avg_hold_days": 95.0,
+        "avg_hold_days": 106.5,
         "win_rate": 100.0,
-        "win_rate_all": 200.0,
+        "win_rate_all": 100.0,
         "avg_win_pct": 11.8392,
         "avg_loss_pct": 0.0
       },
       "scenarios": {
         "base": {
           "description": "Filled around the middle of the projected entry zone",
-          "entry_px": 0.9769,
-          "exit_px": 1.0654,
-          "expected_hold_days": 95,
+          "entry_px": 0.9572,
+          "exit_px": 1.0439,
+          "expected_hold_days": 106,
           "historical_frequency": "mid-zone fill"
         },
         "downside": {
           "description": "Filled near the top of the projected entry zone",
-          "entry_px": 0.9887,
-          "exit_px": 1.0654,
-          "expected_hold_days": 95,
+          "entry_px": 0.9687,
+          "exit_px": 1.0439,
+          "expected_hold_days": 112,
           "historical_frequency": "higher fill"
         },
         "upside": {
           "description": "Filled near the bottom of the projected entry zone",
-          "entry_px": 0.9652,
-          "exit_px": 1.0654,
-          "expected_hold_days": 95,
+          "entry_px": 0.9457,
+          "exit_px": 1.0439,
+          "expected_hold_days": 101,
           "historical_frequency": "lower fill"
         }
       },
       "risk_metrics": {
         "max_expected_drawdown": -2.6316,
-        "expected_recovery_days": 95.0,
+        "expected_recovery_days": 106.5,
         "liquidity_adequate": true,
         "gap_risk": "False",
         "success_rate_historical": 100.0,
-        "success_rate_all_historical": 200.0
+        "success_rate_all_historical": 100.0
       },
       "tail_risk": {
         "worst_drawdown_pct": -2.6316,
@@ -786,7 +850,7 @@
       "final_verdict": "Wait",
       "final_verdict_tone": "warn",
       "final_verdict_reason": "Price is too far above the entry zone right now.",
-      "potential_score": 76.3,
+      "potential_score": 78.6,
       "potential_eligible": false,
       "potential_ineligible_reasons": [
         "Years of history is below the minimum threshold"
@@ -797,27 +861,27 @@
       "structural_health_override_applied": false
     },
     "S2": {
-      "proj_exdiv_date": "2027-09-09",
-      "anchor": 0.99,
+      "proj_exdiv_date": "2027-11-11",
+      "anchor": 0.97,
       "anchor_source": "provisional_current_price",
       "anchor_provisional": true,
       "window_open_date": "2027-06-13",
-      "zone_bot": 0.9273,
-      "zone_top": 0.9867,
+      "zone_bot": 0.9467,
+      "zone_top": 0.97,
       "zone_degradation_adjusted": false,
       "zone_degradation_widen_pct": 0.0,
-      "est_low_px": 0.957,
+      "est_low_px": 0.97,
       "low_timing_track_record": {
         "tested": 0,
         "window_hits": 0,
         "wide_hits": 0,
-        "wide_from": "2027-07-18",
-        "wide_to": "2027-08-16",
+        "wide_from": "2027-06-12",
+        "wide_to": "2027-10-18",
         "wide_wks_min": 3.4,
-        "wide_wks_max": 7.6
+        "wide_wks_max": 21.7
       },
-      "est_exdiv_px": 0.9975,
-      "est_peak_px": 1.0316,
+      "est_exdiv_px": 0.9923,
+      "est_peak_px": 1.0153,
       "est_low_date": null,
       "est_low_date_from": null,
       "est_low_date_to": null,
@@ -828,61 +892,70 @@
       "est_low_date_cluster2_from": null,
       "est_low_date_cluster2_to": null,
       "est_low_date_cluster1_sd_wks": null,
-      "est_low_date_cluster2_sd_wks": null,
-      "est_low_date_note": "Timing unreliable - monitor the zone continuously, with no specific date target",
-      "est_watch_window_note": null,
+      "est_low_date_cluster2_sd_wks": 7.83,
+      "est_low_date_note": "Timing bimodal - monitor the zone continuously",
+      "est_watch_window_note": "Bimodal - monitor zone",
       "est_watch_window_primary_note": null,
       "est_peak_date": null,
-      "current_price_vs_zone": 6.7616,
-      "entry_status": "ABOVE",
-      "entry_status_display": "Above",
-      "timing_rating": "UNRELIABLE",
-      "timing_rating_display": "Unreliable",
-      "cluster_dominance": null,
-      "sample_size": "INSUFFICIENT",
-      "sample_size_display": "Insufficient",
+      "current_price_vs_zone": 2.4612,
+      "entry_status": "INSIDE",
+      "entry_status_display": "Inside",
+      "timing_rating": "BIMODAL",
+      "timing_rating_display": "Bimodal",
+      "cluster_dominance": {
+        "cluster1_count": 0,
+        "cluster2_count": 3,
+        "total": 3,
+        "dominant": 2,
+        "dominant_pct": 100,
+        "recent_primary": null,
+        "cluster1_avg_dip": null,
+        "cluster2_avg_dip": null
+      },
+      "sample_size": "THIN",
+      "sample_size_display": "Thin",
       "price_zone_consistent": false,
       "entry_timing_reliable": false,
       "stability_verdict": "INSUFFICIENT_DATA",
       "stability_verdict_display": "Insufficient data",
-      "med_div_amt": 0.0177,
+      "med_div_amt": 0.0231,
       "div_amt_announced": false,
       "div_amt_note": "Projected from the most recent clean same-series payment",
       "div_trend": "STABLE",
       "div_trend_display": "Stable",
-      "div_amt_lo": 0.0168,
-      "div_amt_hi": 0.0186,
-      "div_yield_lo": 1.7026,
-      "div_yield_hi": 2.0058,
+      "div_amt_lo": 0.0219,
+      "div_amt_hi": 0.0243,
+      "div_yield_lo": 2.2577,
+      "div_yield_hi": 2.5668,
       "anchor_extreme_flag": "NORMAL",
       "historical_frequencies": {
         "entry_zone_hit_rate": 0.0,
-        "exit_target_hit_rate": 50.0,
+        "exit_target_hit_rate": 66.7,
         "avg_hold_days": 38.5,
-        "win_rate": 50.0,
-        "win_rate_all": 50.0,
-        "avg_win_pct": 12.1429,
+        "win_rate": 66.7,
+        "win_rate_all": 100.0,
+        "avg_win_pct": 20.2224,
         "avg_loss_pct": 2.1898
       },
       "scenarios": {
         "base": {
           "description": "Filled around the middle of the projected entry zone",
-          "entry_px": 0.957,
-          "exit_px": 0.9975,
+          "entry_px": 0.9584,
+          "exit_px": 0.9923,
           "expected_hold_days": 38,
           "historical_frequency": "mid-zone fill"
         },
         "downside": {
           "description": "Filled near the top of the projected entry zone",
-          "entry_px": 0.9867,
-          "exit_px": 0.9975,
+          "entry_px": 0.97,
+          "exit_px": 0.9923,
           "expected_hold_days": 46,
           "historical_frequency": "higher fill"
         },
         "upside": {
           "description": "Filled near the bottom of the projected entry zone",
-          "entry_px": 0.9273,
-          "exit_px": 0.9975,
+          "entry_px": 0.9467,
+          "exit_px": 0.9923,
           "expected_hold_days": 31,
           "historical_frequency": "lower fill"
         }
@@ -892,29 +965,29 @@
         "expected_recovery_days": 38.5,
         "liquidity_adequate": true,
         "gap_risk": "False",
-        "success_rate_historical": 50.0,
-        "success_rate_all_historical": 50.0
+        "success_rate_historical": 66.7,
+        "success_rate_all_historical": 100.0
       },
       "tail_risk": {
         "worst_drawdown_pct": -6.6667,
-        "worst_tail_avg": -6.6667,
-        "tail_vs_zone_gap": -0.3333,
-        "tail_warning": "False",
-        "tail_level": "MODERATE",
-        "tail_level_display": "Moderate"
+        "worst_tail_avg": -2.2222,
+        "tail_vs_zone_gap": -4.2667,
+        "tail_warning": "True",
+        "tail_level": "CAUTION",
+        "tail_level_display": "Caution"
       },
       "zone_fragility": {
         "pct_cycles_outside_zone_clean": 100.0,
-        "pct_cycles_outside_zone_full": 100.0,
+        "pct_cycles_outside_zone_full": 33.3,
         "fragility_warning": true,
         "median_miss_pct": null,
         "fragility_percentile_band": "BOTTOM_25",
         "fragility_percentile_band_display": "Bottom 25%"
       },
-      "final_verdict": "Wait",
+      "final_verdict": "Small Trades Advised",
       "final_verdict_tone": "warn",
-      "final_verdict_reason": "Price is too far above the entry zone right now.",
-      "potential_score": 43.0,
+      "final_verdict_reason": "Price is in the zone and the setup is active now. Capped from Actionable Now: the projected zone is in the bottom 25% of the tracked universe for reliability.",
+      "potential_score": 62.4,
       "potential_eligible": false,
       "potential_ineligible_reasons": [
         "Years of history is below the minimum threshold"
@@ -939,10 +1012,11 @@
     },
     {
       "yr": 2026,
-      "count": 1,
-      "total": 0.0196,
+      "count": 2,
+      "total": 0.0427,
       "series": [
-        "S1"
+        "S1",
+        "S2"
       ],
       "partial": true,
       "note": ""
@@ -975,6 +1049,13 @@
       "series": "S1",
       "date": "2026-07-02",
       "amount": 0.0196,
+      "note": "Dividend"
+    },
+    {
+      "id": "S2_2026",
+      "series": "S2",
+      "date": "2026-12-02",
+      "amount": 0.0231,
       "note": "Dividend"
     }
   ],
@@ -1373,27 +1454,43 @@
     },
     {
       "d": "2026-11-06",
-      "c": 0.99
+      "c": 1.0
+    },
+    {
+      "d": "2026-11-13",
+      "c": 1.03
+    },
+    {
+      "d": "2026-11-20",
+      "c": 1.01
+    },
+    {
+      "d": "2026-11-27",
+      "c": 1.02
+    },
+    {
+      "d": "2026-12-04",
+      "c": 0.97
     }
   ],
-  "current_price": 0.99,
-  "anchor_price": 0.795,
-  "anchor_date": "2026-07-02",
+  "current_price": 0.97,
+  "anchor_price": 0.97,
+  "anchor_date": "2026-12-02",
   "data_window_start": "2024-12-20",
-  "data_window_end": "2026-11-06",
-  "years_covered": 1.88,
+  "data_window_end": "2026-12-04",
+  "years_covered": 1.95,
   "series_adequacy": {
     "S1": {
       "n_clean": 2,
       "n_effective": 2,
-      "sample_size": "INSUFFICIENT",
+      "sample_size": "THIN",
       "can_project": false
     },
     "S2": {
-      "n_clean": 2,
-      "n_effective": 2,
-      "sample_size": "INSUFFICIENT",
-      "can_project": false
+      "n_clean": 3,
+      "n_effective": 3,
+      "sample_size": "THIN",
+      "can_project": true
     }
   },
   "anomalies_excluded": []

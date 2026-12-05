@@ -5,16 +5,16 @@
     "active": false,
     "currency": "SGD",
     "exchange": "SGX",
-    "today": "2026-11-05",
+    "today": "2026-12-05",
     "frequency": "IRREGULAR",
     "frequency_display": "Irregular",
     "adaptive_window_days": 152,
-    "mean_interval_days": 1133.2,
-    "typical_interval_days": 1133.2,
+    "mean_interval_days": 1004.6,
+    "typical_interval_days": 1004.6,
     "payments_per_year": 0.0,
     "vol_threshold": 100000,
     "vol_threshold_source": "default_SGX",
-    "price_growth_5yr_pct": -31.6
+    "price_growth_5yr_pct": -43.0
   },
   "parse_preflight": {
     "columns_detected": [
@@ -28,13 +28,14 @@
       "Notes"
     ],
     "date_format_detected": "%d %b %Y",
-    "total_rows": 533,
+    "total_rows": 534,
     "price_rows": 522,
-    "dividend_rows": 11,
-    "zero_volume_rows": 275,
-    "zero_volume_pct": 52.7,
+    "dividend_rows": 12,
+    "zero_volume_rows": 272,
+    "zero_volume_pct": 52.1,
     "issues_found": [
-      "Zero-volume rows exceed 5% (275/522, 52.7%) â€” analysis continues, but thin trading may reduce reliability"
+      "1 rows share same date as dividend rows â€” verified safe: each pair is one price row + one dividend row on same ex-div date",
+      "Zero-volume rows exceed 5% (272/522, 52.1%) â€” analysis continues, but thin trading may reduce reliability"
     ],
     "halted": false
   },
@@ -51,7 +52,7 @@
   "series_meta": [
     {
       "id": "S1",
-      "label": "Series 1 — Aug ex-div",
+      "label": "Series 1 — Aug/Nov ex-div",
       "sub": "Irregular",
       "color": "#3b82f6",
       "bg": "rgba(59,130,246,0.1)",
@@ -172,6 +173,63 @@
         "exdiv_date_exit_date": "2026-03-20",
         "post_exdiv_exit_gain_pct": 48.6486
       }
+    },
+    {
+      "id": "S1_2026_2",
+      "series": "S1",
+      "exdiv_date": "2026-11-06",
+      "div_amt": 0.009,
+      "prev_dp": 0.26,
+      "low_px": 0.255,
+      "low_date": "2026-10-23",
+      "peak_px": 0.39,
+      "peak_date": "2026-08-21",
+      "low_vs_prevdp": -1.9231,
+      "wopen_px": 0.32,
+      "wopen_date": "2026-06-12",
+      "low_vs_wopen": -20.3125,
+      "prevdp_vs_wopen": -18.75,
+      "peak_vs_wopen": 21.875,
+      "exdiv_vs_prevdp": -1.8868,
+      "peak_vs_prevdp": 50.0,
+      "rebound": 1.9608,
+      "wks_before": 2.0,
+      "wks_to_peak": null,
+      "div_yield": 3.4615,
+      "s1": 180.0,
+      "s1_floored": false,
+      "s2": 50.0,
+      "degen": false,
+      "incomplete": true,
+      "outlier": false,
+      "macro": false,
+      "macro_detail": {
+        "market_index_return": 2.5586,
+        "stock_excess_return": -21.3086
+      },
+      "volume_avg_30d": 539975.0,
+      "volume_entry_ratio": 1.1436,
+      "volume_trend": "DECLINING",
+      "max_drawdown_pre_exdiv": -34.6154,
+      "recovery_time_days": null,
+      "success": false,
+      "pattern_stability_score": null,
+      "zone_hit": null,
+      "exit_analysis": {
+        "opt_exit_px": null,
+        "opt_exit_date": null,
+        "opt_gain_pct": null,
+        "opt_wks_from_low": null,
+        "opt_days_vs_exdiv": null,
+        "opt_exit_before_exdiv": null,
+        "pre_exdiv_exit_date": null,
+        "pre_exdiv_exit_px": null,
+        "pre_exdiv_gain_pct": null,
+        "pre_exdiv_peak_days_before_exdiv": null,
+        "exdiv_date_exit_px": null,
+        "exdiv_date_exit_date": null,
+        "post_exdiv_exit_gain_pct": null
+      }
     }
   ],
   "ss_series": {
@@ -179,121 +237,126 @@
       "window_days": 152,
       "full": {
         "wks_before": {
-          "avg": 16.0714,
-          "med": 16.0714,
-          "std": 3.3571,
-          "min": 12.7143,
+          "avg": 11.381,
+          "med": 12.7143,
+          "std": 7.1774,
+          "min": 2.0,
           "max": 19.4286,
           "vals": [
             19.4286,
-            12.7143
+            12.7143,
+            2.0
           ],
-          "cv": 20.89
+          "cv": 63.06
         },
         "low_vs_prevdp": {
-          "avg": -51.3377,
-          "med": -51.3377,
-          "std": 11.0151,
+          "avg": -34.8662,
+          "med": -40.3226,
+          "std": 24.9702,
           "min": -62.3529,
-          "max": -40.3226
+          "max": -1.9231
         },
         "peak_vs_prevdp": {
-          "avg": 5.6452,
-          "med": 5.6452,
-          "std": 5.6452,
+          "avg": 20.4301,
+          "med": 11.2903,
+          "std": 21.4111,
           "min": 0.0,
-          "max": 11.2903
+          "max": 50.0
         },
         "s2": {
-          "avg": 5.6452,
-          "med": 5.6452,
-          "std": 5.6452,
+          "avg": 20.4301,
+          "med": 11.2903,
+          "std": 21.4111,
           "min": 0.0,
-          "max": 11.2903
+          "max": 50.0
         }
       },
       "clean": {
-        "n_clean": 2,
-        "n_effective": 2,
+        "n_clean": 3,
+        "n_effective": 3,
         "autocorr_rho": 0.0,
         "wks_before": {
-          "avg": 16.0714,
-          "med": 16.0714,
-          "std": 3.3571,
-          "min": 12.7143,
+          "avg": 11.381,
+          "med": 12.7143,
+          "std": 7.1774,
+          "min": 2.0,
           "max": 19.4286,
           "vals": [
             19.4286,
-            12.7143
+            12.7143,
+            2.0
           ],
-          "cv": 20.89
+          "cv": 63.06
         },
         "low_vs_prevdp": {
-          "avg": -51.3377,
-          "med": -51.3377,
-          "std": 11.0151,
+          "avg": -34.8662,
+          "med": -40.3226,
+          "std": 24.9702,
           "min": -62.3529,
-          "max": -40.3226
+          "max": -1.9231
         },
         "peak_vs_prevdp": {
-          "avg": 5.6452,
-          "med": 5.6452,
-          "std": 5.6452,
+          "avg": 20.4301,
+          "med": 11.2903,
+          "std": 21.4111,
           "min": 0.0,
-          "max": 11.2903
+          "max": 50.0
         },
         "s2": {
-          "avg": 5.6452,
-          "med": 5.6452,
-          "std": 5.6452,
+          "avg": 20.4301,
+          "med": 11.2903,
+          "std": 21.4111,
           "min": 0.0,
-          "max": 11.2903
+          "max": 50.0
         }
       },
       "timing": {
         "vals": [
           19.4286,
-          12.7143
+          12.7143,
+          2.0
         ],
         "ids": [
           "2025-11-10",
-          "2026-03-18"
+          "2026-03-18",
+          "2026-11-06"
         ],
-        "spread": 6.7143,
-        "cv": 20.89,
-        "dip_depth_cv": 21.46,
-        "avg": 16.0714,
-        "med": 16.0714,
-        "std": 3.3571,
-        "min": 12.7143,
+        "spread": 17.4286,
+        "cv": 63.06,
+        "dip_depth_cv": 71.62,
+        "avg": 11.381,
+        "med": 12.7143,
+        "std": 7.1774,
+        "min": 2.0,
         "max": 19.4286,
         "rating": "BIMODAL",
         "rating_display": "Bimodal",
-        "verdict": "cv=20.89% spread=6.7143wk",
+        "verdict": "cv=63.06% spread=17.4286wk",
         "trade_implication": "price_zone_only",
         "color": "yellow",
-        "price_zone_consistent": true,
+        "price_zone_consistent": false,
         "entry_timing_reliable": false,
-        "bimodal_clust1_med_wks": 16.0714,
-        "bimodal_clust2_med_wks": null,
-        "bimodal_clust1_sd_wks": 3.3571,
-        "bimodal_clust2_sd_wks": null,
-        "bimodal_primary_cluster": null,
+        "bimodal_clust1_med_wks": 7.3571,
+        "bimodal_clust2_med_wks": 19.4286,
+        "bimodal_clust1_sd_wks": 5.3571,
+        "bimodal_clust2_sd_wks": 0.0,
+        "bimodal_primary_cluster": "LATE",
         "bimodal_cluster_recent_counts": {
-          "early": 0,
-          "late": 0
+          "early": 1,
+          "late": 2
         },
         "bimodal_clust1_count": 2,
-        "bimodal_clust2_count": 0,
-        "bimodal_clust1_avg_dip": null,
-        "bimodal_clust2_avg_dip": null,
+        "bimodal_clust2_count": 1,
+        "bimodal_clust1_avg_dip": -21.12,
+        "bimodal_clust2_avg_dip": -62.35,
         "epoch_recent": {
           "ids": [
             "2025-11-10",
-            "2026-03-18"
+            "2026-03-18",
+            "2026-11-06"
           ],
-          "cv": 20.89,
-          "spread": 6.7143,
+          "cv": 63.06,
+          "spread": 17.4286,
           "verdict": "not approaching RELIABLE"
         },
         "peak_sequence": [
@@ -304,7 +367,8 @@
         "cal_window": {
           "low_months": [
             6,
-            12
+            12,
+            10
           ],
           "modal_months": [
             6,
@@ -312,10 +376,10 @@
           ],
           "cal_window_label": "Jun-Dec window",
           "cal_spread_days": 175,
-          "cal_doy_cv": 32.83,
+          "cal_doy_cv": 26.34,
           "cal_window_rating": "CALENDAR_WIDE",
           "cal_window_rating_display": "Wide spread",
-          "n": 2
+          "n": 3
         }
       },
       "stability": {
@@ -326,14 +390,14 @@
         "stability_recent_avg": 0.0
       },
       "liquidity": {
-        "avg_volume_30d": 641502.0,
-        "volume_ratio_median": 0.962,
-        "adequacy_pct": 50.0
+        "avg_volume_30d": 607660.0,
+        "volume_ratio_median": 1.1436,
+        "adequacy_pct": 66.7
       },
       "risk": {
-        "max_drawdown_median": -23.2925,
+        "max_drawdown_median": -32.6316,
         "recovery_time_median": 112.5,
-        "success_rate": 100.0,
+        "success_rate": 66.7,
         "success_rate_all": 100.0
       },
       "exit_profile": {
@@ -355,124 +419,124 @@
   "cgc_ranking": null,
   "proj_series": {
     "S1": {
-      "proj_exdiv_date": "2028-07-18",
-      "anchor": 0.26,
+      "proj_exdiv_date": "2029-03-08",
+      "anchor": 0.225,
       "anchor_source": "provisional_current_price",
       "anchor_provisional": true,
-      "window_open_date": "2028-03-03",
-      "zone_bot": 0.2248,
-      "zone_top": 0.2437,
+      "window_open_date": "2028-10-12",
+      "zone_bot": 0.1885,
+      "zone_top": 0.2001,
       "zone_degradation_adjusted": false,
       "zone_degradation_widen_pct": 0.0,
-      "est_low_px": 0.2342,
+      "est_low_px": 0.1936,
       "low_timing_track_record": {
         "tested": 0,
         "window_hits": 0,
         "wide_hits": 0,
-        "wide_from": "2028-03-04",
-        "wide_to": "2028-04-20",
-        "wide_wks_min": 12.7,
+        "wide_from": "2028-10-23",
+        "wide_to": "2029-02-22",
+        "wide_wks_min": 2.0,
         "wide_wks_max": 19.4
       },
-      "est_exdiv_px": 0.4952,
-      "est_peak_px": 0.5336,
+      "est_exdiv_px": 0.3132,
+      "est_peak_px": 0.361,
       "est_low_date": null,
       "est_low_date_from": null,
       "est_low_date_to": null,
-      "est_low_date_cluster1": null,
-      "est_low_date_cluster1_from": null,
-      "est_low_date_cluster1_to": null,
-      "est_low_date_cluster2": null,
+      "est_low_date_cluster1": "2028-10-23",
+      "est_low_date_cluster1_from": "2028-10-23",
+      "est_low_date_cluster1_to": "2028-10-23",
+      "est_low_date_cluster2": "2029-01-15",
       "est_low_date_cluster2_from": null,
       "est_low_date_cluster2_to": null,
-      "est_low_date_cluster1_sd_wks": null,
-      "est_low_date_cluster2_sd_wks": 3.36,
-      "est_low_date_note": "Timing bimodal - monitor the zone continuously",
-      "est_watch_window_note": "Bimodal - monitor zone",
-      "est_watch_window_primary_note": null,
+      "est_low_date_cluster1_sd_wks": 0.0,
+      "est_low_date_cluster2_sd_wks": 5.36,
+      "est_low_date_note": "Bimodal - two timing clusters: early dip Oct 23 (19.4wk before) or late dip Jan 15 (7.4wk before). Set limit order in zone and monitor across the full window.",
+      "est_watch_window_note": "Cluster 1: Oct 23 · Cluster 2: Jan 15",
+      "est_watch_window_primary_note": "Primary cluster: Late (2 of last 3 clean cycles)",
       "est_peak_date": null,
-      "current_price_vs_zone": 15.6584,
+      "current_price_vs_zone": 19.3634,
       "entry_status": "ABOVE",
       "entry_status_display": "Above",
       "timing_rating": "BIMODAL",
       "timing_rating_display": "Bimodal",
       "cluster_dominance": {
-        "cluster1_count": 0,
+        "cluster1_count": 1,
         "cluster2_count": 2,
-        "total": 2,
+        "total": 3,
         "dominant": 2,
-        "dominant_pct": 100,
-        "recent_primary": null,
-        "cluster1_avg_dip": null,
-        "cluster2_avg_dip": null
+        "dominant_pct": 67,
+        "recent_primary": 2,
+        "cluster1_avg_dip": -62.35,
+        "cluster2_avg_dip": -21.12
       },
-      "sample_size": "INSUFFICIENT",
-      "sample_size_display": "Insufficient",
-      "price_zone_consistent": true,
+      "sample_size": "THIN",
+      "sample_size_display": "Thin",
+      "price_zone_consistent": false,
       "entry_timing_reliable": false,
       "stability_verdict": "INSUFFICIENT_DATA",
       "stability_verdict_display": "Insufficient data",
-      "med_div_amt": 0.0088,
+      "med_div_amt": 0.009,
       "div_amt_announced": false,
       "div_amt_note": "Projected from the most recent clean same-series payment",
-      "div_trend": "STABLE",
-      "div_trend_display": "Stable",
-      "div_amt_lo": 0.0084,
-      "div_amt_hi": 0.0092,
-      "div_yield_lo": 3.4469,
-      "div_yield_hi": 4.0925,
+      "div_trend": "RISING",
+      "div_trend_display": "Rising",
+      "div_amt_lo": 0.0085,
+      "div_amt_hi": 0.0099,
+      "div_yield_lo": 4.2479,
+      "div_yield_hi": 5.252,
       "anchor_extreme_flag": "NORMAL",
       "historical_frequencies": {
         "entry_zone_hit_rate": 0.0,
         "exit_target_hit_rate": 100.0,
         "avg_hold_days": 112.5,
-        "win_rate": 100.0,
+        "win_rate": 66.7,
         "win_rate_all": 100.0,
         "avg_win_pct": 116.5963,
-        "avg_loss_pct": 0.0
+        "avg_loss_pct": 1.9231
       },
       "scenarios": {
         "base": {
           "description": "Filled around the middle of the projected entry zone",
-          "entry_px": 0.2343,
-          "exit_px": 0.4952,
+          "entry_px": 0.1943,
+          "exit_px": 0.3132,
           "expected_hold_days": 112,
           "historical_frequency": "mid-zone fill"
         },
         "downside": {
           "description": "Filled near the top of the projected entry zone",
-          "entry_px": 0.2437,
-          "exit_px": 0.4952,
+          "entry_px": 0.2001,
+          "exit_px": 0.3132,
           "expected_hold_days": 124,
           "historical_frequency": "higher fill"
         },
         "upside": {
           "description": "Filled near the bottom of the projected entry zone",
-          "entry_px": 0.2248,
-          "exit_px": 0.4952,
+          "entry_px": 0.1885,
+          "exit_px": 0.3132,
           "expected_hold_days": 101,
           "historical_frequency": "lower fill"
         }
       },
       "risk_metrics": {
-        "max_expected_drawdown": -13.9535,
+        "max_expected_drawdown": -20.3125,
         "expected_recovery_days": 112.5,
         "liquidity_adequate": false,
-        "gap_risk": "False",
-        "success_rate_historical": 100.0,
+        "gap_risk": false,
+        "success_rate_historical": 66.7,
         "success_rate_all_historical": 100.0
       },
       "tail_risk": {
-        "worst_drawdown_pct": -13.9535,
-        "worst_tail_avg": -13.9535,
-        "tail_vs_zone_gap": -0.4036,
-        "tail_warning": "False",
+        "worst_drawdown_pct": -20.3125,
+        "worst_tail_avg": -13.3828,
+        "tail_vs_zone_gap": -4.0698,
+        "tail_warning": "True",
         "tail_level": "CAUTION",
         "tail_level_display": "Caution"
       },
       "zone_fragility": {
         "pct_cycles_outside_zone_clean": 100.0,
-        "pct_cycles_outside_zone_full": 100.0,
+        "pct_cycles_outside_zone_full": 66.7,
         "fragility_warning": true,
         "median_miss_pct": null,
         "fragility_percentile_band": "BOTTOM_25",
@@ -481,11 +545,10 @@
       "final_verdict": "Structurally Weak",
       "final_verdict_tone": "bad",
       "final_verdict_reason": "Structural health override: the projected zone is in the bottom 25% of the tracked universe for reliability; 5-year price growth is severely negative; free cash flow covers less than 0.7x of the dividend paid (financials as of 2025-06-30).",
-      "potential_score": 62.3,
+      "potential_score": 58.5,
       "potential_eligible": false,
       "potential_ineligible_reasons": [
-        "Dividend frequency is not one of the preferred cycle structures",
-        "Clean cycle sample is below the minimum threshold"
+        "Dividend frequency is not one of the preferred cycle structures"
       ],
       "structural_health_flags": [
         "FRAGILE_ZONE",
@@ -558,8 +621,8 @@
     },
     {
       "yr": 2026,
-      "count": 1,
-      "total": 0.0088,
+      "count": 2,
+      "total": 0.0178,
       "series": [
         "S1"
       ],
@@ -616,25 +679,16 @@
       "date": "2026-03-18",
       "amount": 0.0088,
       "note": "Dividend"
+    },
+    {
+      "id": "S1_2026_2",
+      "series": "S1",
+      "date": "2026-11-06",
+      "amount": 0.009,
+      "note": "Dividend"
     }
   ],
   "price_data": [
-    {
-      "d": "2016-11-11",
-      "c": 0.161
-    },
-    {
-      "d": "2016-11-18",
-      "c": 0.161
-    },
-    {
-      "d": "2016-11-25",
-      "c": 0.161
-    },
-    {
-      "d": "2016-12-02",
-      "c": 0.16
-    },
     {
       "d": "2016-12-09",
       "c": 0.16
@@ -2706,27 +2760,43 @@
     {
       "d": "2026-11-06",
       "c": 0.26
+    },
+    {
+      "d": "2026-11-13",
+      "c": 0.245
+    },
+    {
+      "d": "2026-11-20",
+      "c": 0.245
+    },
+    {
+      "d": "2026-11-27",
+      "c": 0.25
+    },
+    {
+      "d": "2026-12-04",
+      "c": 0.225
     }
   ],
-  "current_price": 0.26,
-  "anchor_price": 0.275,
-  "anchor_date": "2026-03-18",
-  "data_window_start": "2016-11-11",
-  "data_window_end": "2026-11-06",
+  "current_price": 0.225,
+  "anchor_price": 0.26,
+  "anchor_date": "2026-11-06",
+  "data_window_start": "2016-12-09",
+  "data_window_end": "2026-12-04",
   "years_covered": 9.98,
   "series_adequacy": {
     "S1": {
-      "n_clean": 2,
-      "n_effective": 2,
-      "sample_size": "INSUFFICIENT",
-      "can_project": false
+      "n_clean": 3,
+      "n_effective": 3,
+      "sample_size": "THIN",
+      "can_project": true
     }
   },
   "anomalies_excluded": [
     {
       "date": "2012-08-08",
       "amount": 0.05,
-      "reason": "special/bumper amount (0.0500 > 2.5x baseline 0.0150)"
+      "reason": "special/bumper amount (0.0500 > 2.5x baseline 0.0125)"
     },
     {
       "date": "2014-08-11",
