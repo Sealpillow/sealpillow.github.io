@@ -1,0 +1,261 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Type up to three letters and see them pressed into a leather tag. Leather and foil
+     are radio buttons: each sets a colour, so more can be added in the HTML alone.
+     Without the script the tag shows the example letters and the colours still work
+     through :has(). */
+  .mono {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr);
+    min-height: min(740px, 100vh);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #23201c;
+    background: #e9dcc3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mono *,
+  .mono *::before,
+  .mono *::after {
+    box-sizing: border-box;
+  }
+
+  .mono {
+    --leather: #7a3b22;
+    --foil: #e8c777;
+    --lit: rgba(255, 240, 200, 0.55);
+  }
+
+  .mono:has([value="black"]:checked) { --leather: #24211f; }
+  .mono:has([value="olive"]:checked) { --leather: #565a35; }
+  .mono:has([value="red"]:checked) { --leather: #9c2028; }
+  .mono:has([value="silver"]:checked) { --foil: #dfe3e8; }
+  .mono:has([value="none"]:checked) { --foil: color-mix(in srgb, var(--leather), #000 34%); --lit: rgba(255, 255, 255, 0.22); }
+
+  .mono__view {
+    display: grid;
+    place-items: center;
+    padding: 32px;
+    background: #cfa24a;
+    overflow: hidden;
+  }
+
+  .mono__view svg {
+    display: block;
+    width: min(100%, 460px);
+    overflow: visible;
+    transform: rotate(-7deg);
+    filter: drop-shadow(0 26px 22px rgba(70, 40, 0, 0.45));
+  }
+
+  .mono__tag {
+    fill: var(--leather);
+    transition: fill 0.3s;
+  }
+
+  .mono__stitch {
+    fill: none;
+    stroke: rgba(255, 245, 225, 0.6);
+    stroke-width: 3;
+    stroke-dasharray: 11 8;
+    stroke-linecap: round;
+  }
+
+  .mono__letters {
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: var(--size, 118px);
+    letter-spacing: 0.04em;
+    text-anchor: middle;
+    fill: var(--foil);
+    filter: drop-shadow(0 -1.6px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 1.6px 0 var(--lit));
+    transition: fill 0.3s;
+  }
+
+  .mono__form {
+    display: grid;
+    align-content: center;
+    gap: 26px;
+    margin: 0;
+    padding: 40px;
+  }
+
+  .mono__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 54px);
+    font-weight: 400;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .mono__field {
+    display: grid;
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .mono__field input {
+    width: 190px;
+    height: 68px;
+    padding: 0 16px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 36px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: inherit;
+    background: #fffaf0;
+    border: 1.5px solid #23201c;
+    border-radius: 0;
+  }
+
+  .mono__set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .mono__set legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 17px;
+  }
+
+  .mono__set div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 22px;
+  }
+
+  .mono__set label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .mono__set input {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+    background: var(--dot);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .mono__set input:checked {
+    box-shadow: 0 0 0 3px #e9dcc3, 0 0 0 5px #23201c;
+  }
+
+  .mono :is(input, button):focus-visible {
+    outline: 2px solid #23201c;
+    outline-offset: 7px;
+  }
+
+  .mono__field input:focus-visible {
+    outline-offset: 2px;
+  }
+
+  .mono button {
+    justify-self: start;
+    min-height: 52px;
+    padding: 0 28px;
+    font: inherit;
+    font-size: 18px;
+    color: #fffaf0;
+    background: #23201c;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .mono button:hover {
+    background: #4a433a;
+  }
+
+  @media (max-width: 767px) {
+    .mono {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
+    }
+
+    /* The tag lies on its side, so tag and controls fit one screen */
+    .mono__view {
+      padding: 26px 20px;
+    }
+
+    .mono__view svg {
+      width: min(62vw, 250px);
+    }
+
+    .mono__form {
+      gap: 20px;
+      padding: 26px 20px 34px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mono__tag,
+    .mono__letters {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="mono">
+  <div class="mono__view">
+    <svg viewBox="0 0 420 560" role="img" aria-label="Leather tag with the letters A L M">
+      <path fill="none" stroke="#23201c" stroke-width="13" d="M210 78C150 10 170-60 214-60s70 66-4 138"/>
+      <path class="mono__tag" fill-rule="evenodd" d="M130 20h160q18 0 30 14l66 78q12 14 12 32v360q0 34-34 34H56q-34 0-34-34V144q0-18 12-32l66-78q12-14 30-14zm80 40a24 24 0 1 0 0 48 24 24 0 0 0 0-48z"/>
+      <path class="mono__stitch" d="M136 40h148q12 0 20 10l62 74q10 12 10 26v346q0 22-22 22H66q-22 0-22-22V150q0-14 10-26l62-74q8-10 20-10z"/>
+      <text class="mono__letters" x="214" y="374">ALM</text>
+    </svg >
+  </div>
+  <form class="mono__form" action="#">
+    <h2 class="mono__title">Leave your letters on it</h2>
+    <label class="mono__field">Up to three letters
+      <input name="letters" value="ALM" maxlength="3" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    </label>
+    <fieldset class="mono__set"><legend>Leather</legend><div>
+      <label><input type="radio" name="leather" value="tan" checked style="--dot: #7a3b22">Chestnut</label>
+      <label><input type="radio" name="leather" value="black" style="--dot: #24211f">Black</label>
+      <label><input type="radio" name="leather" value="olive" style="--dot: #565a35">Olive</label>
+      <label><input type="radio" name="leather" value="red" style="--dot: #9c2028">Red</label>
+    </div></fieldset>
+    <fieldset class="mono__set"><legend>Foil</legend><div>
+      <label><input type="radio" name="foil" value="gold" checked style="--dot: #e8c777">Gold</label>
+      <label><input type="radio" name="foil" value="silver" style="--dot: #dfe3e8">Silver</label>
+      <label><input type="radio" name="foil" value="none" style="--dot: linear-gradient(135deg, #e9dcc3 47%, #23201c 47% 53%, #e9dcc3 53%)">None, just pressed</label>
+    </div></fieldset>
+    <button>Add the tag, $25</button>
+  </form>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.mono').forEach((root) => {
+      const input = root.querySelector('[name="letters"]');
+      const text = root.querySelector('.mono__letters');
+      const svg = root.querySelector('svg');
+
+      const press = () => {
+        // Letters, accents and digits only
+        const clean = [...input.value.normalize('NFC')].filter((c) => /[\p{L}\p{N}]/u.test(c)).slice(0, 3).join('');
+        if (clean !== input.value) input.value = clean;
+        const shown = clean.toLocaleUpperCase();
+        text.textContent = shown;
+        text.style.setProperty('--size', '150px');
+        const wide = text.getBBox().width;             // wide letters such as W get smaller
+        if (wide > 290) text.style.setProperty('--size', `${(150 * 290) / wide}px`);
+        svg.setAttribute('aria-label', shown ? `Leather tag with the letters ${[...shown].join(' ')}` : 'Plain leather tag');
+      };
+      input.addEventListener('input', (e) => { if (!e.isComposing) press(); });
+      input.addEventListener('compositionend', press);
+      press();
+    });
+  })();
+</script>

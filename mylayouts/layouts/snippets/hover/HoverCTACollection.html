@@ -1,0 +1,1670 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A collection of hover effects for links and buttons, to pick from.
+     Every li holds one effect: its own style element and its link. Nothing is shared, so
+     an effect can be taken out alone. The Copy button puts exactly that code together.
+     Effects take the text colour and font of the page; buttons read --fill and --on-fill.
+     The styles directly below belong to this page only, not to the effects. */
+  .cta-lab {
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1d1b18;
+    background: #f3f0e8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cta-lab *,
+  .cta-lab *::before,
+  .cta-lab *::after {
+    box-sizing: border-box;
+  }
+
+  .cta-lab__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px 40px;
+    padding: 44px 40px 8px;
+  }
+
+  .cta-lab__head h2 {
+    margin: 0;
+    font-size: clamp(38px, 5.4vw, 76px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .cta-lab__play,
+  .cta-lab__copy {
+    min-height: 44px;
+    font: inherit;
+    font-size: 17px;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .cta-lab__play {
+    padding: 0 22px;
+    color: #f3f0e8;
+    background: #1d1b18;
+    border: 0;
+    border-radius: 22px;
+  }
+
+  .cta-lab__group {
+    padding: 44px 40px 40px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .cta-lab__intro h3 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    line-height: 1;
+    letter-spacing: -0.03em;
+  }
+
+  .cta-lab__intro p,
+  .cta-lab__item p {
+    max-width: 52ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .cta-lab__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 36px 24px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cta-lab__item h4 {
+    margin: 14px 0 2px;
+    font-size: 16px;
+  }
+
+  .cta-lab__try {
+    display: flex;
+    align-items: end;
+    min-height: 72px;
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .cta-lab__copy {
+    padding: 0;
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+  }
+
+  .cta-lab button:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .cta-lab__play:focus-visible {
+    outline-color: #1d1b18;
+  }
+
+  @media (min-width: 1240px) {
+    .cta-lab__list {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 767px) {
+    .cta-lab__head {
+      padding: 32px 20px 4px;
+    }
+
+    .cta-lab__group {
+      padding: 36px 20px;
+    }
+
+    .cta-lab__list {
+      gap: 28px;
+    }
+
+    /* Room for the picture that looks over the button */
+    .cta-lab__item:has(.cta-peek) {
+      margin-top: 52px;
+    }
+  }
+</style>
+
+<section class="cta-lab">
+  <header class="cta-lab__head"><h2>Links worth<br>hovering over</h2></header>
+  <div class="cta-lab__group" style="--ink: #1d1b18; --paper: #f3f0e8">
+    <div class="cta-lab__intro"><h3>Lines</h3><p>The quiet ones. Good inside text and under product names.</p></div>
+    <ul class="cta-lab__list">
+      <li class="cta-lab__item" data-name="Draw through">
+        <style>
+          .cta-draw {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-draw::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 2px;
+            background: currentColor;
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.35s ease;
+          }
+          .cta-draw:is(:hover, :focus-visible)::after {
+            transform: scaleX(1);
+            transform-origin: left;
+          }
+          .cta-draw:active { opacity: 0.6; }
+          .cta-draw:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-draw::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-draw" href="#">Shop the collection</a></div>
+        <h4>Draw through</h4>
+        <p>Comes in from the left, leaves to the right.</p>
+      </li>
+      <li class="cta-lab__item" data-name="From the centre">
+        <style>
+          .cta-centre {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-centre::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 2px;
+            background: currentColor;
+            transform: scaleX(0.16);
+            transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+          }
+          .cta-centre:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+          .cta-centre:active { opacity: 0.6; }
+          .cta-centre:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-centre::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-centre" href="#">See the lookbook</a></div>
+        <h4>From the centre</h4>
+        <p>A short dash opens both ways.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Leave and return">
+        <style>
+          .cta-redraw {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-redraw::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 2px;
+            background: currentColor;
+          }
+          .cta-redraw:is(:hover, :focus-visible)::after { animation: cta-redraw 0.6s ease; }
+          @keyframes cta-redraw {
+            0% { transform: scaleX(1); transform-origin: right; }
+            45% { transform: scaleX(0); transform-origin: right; }
+            46% { transform: scaleX(0); transform-origin: left; }
+            100% { transform: scaleX(1); transform-origin: left; }
+          }
+          .cta-redraw:active { opacity: 0.6; }
+          .cta-redraw:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-redraw::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-redraw" href="#">Read the story</a></div>
+        <h4>Leave and return</h4>
+        <p>The line runs off, then comes back.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Highlighter">
+        <style>
+          .cta-marker {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            isolation: isolate;
+          }
+          .cta-marker::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 6px -5px 5px;
+            background: var(--marker, #ffd84a);
+            transform: scaleY(0.14);
+            transform-origin: bottom;
+            transition: transform 0.25s ease;
+          }
+          .cta-marker:is(:hover, :focus-visible)::after { transform: scaleY(1); }
+          .cta-marker:active { opacity: 0.6; }
+          .cta-marker:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-marker::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-marker" href="#">Get early access</a></div>
+        <h4>Highlighter</h4>
+        <p>The underline rises into a marker stroke.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Above and below">
+        <style>
+          .cta-pair {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-pair::before,
+          .cta-pair::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: currentColor;
+            transform: scaleX(0);
+            transition: transform 0.35s ease;
+          }
+          .cta-pair::before { top: 3px; transform-origin: right; }
+          .cta-pair::after { bottom: 3px; transform-origin: left; }
+          .cta-pair:is(:hover, :focus-visible)::before,
+          .cta-pair:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+          .cta-pair:active { opacity: 0.6; }
+          .cta-pair:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-pair::before, .cta-pair::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-pair" href="#">Shop the pair</a></div>
+        <h4>Above and below</h4>
+        <p>Two lines arrive from opposite sides.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Rise through">
+        <style>
+          .cta-rise {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-rise::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: calc(100% - 6px);
+            height: 2px;
+            background: currentColor;
+            transition: top 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+          }
+          .cta-rise:is(:hover, :focus-visible)::after { top: 4px; }
+          .cta-rise:active { opacity: 0.6; }
+          .cta-rise:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-rise::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-rise" href="#">Meet the makers</a></div>
+        <h4>Rise through</h4>
+        <p>The underline travels up and becomes a roof.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Running stitch">
+        <style>
+          .cta-dash {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-dash::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 2px;
+            background: linear-gradient(90deg, currentColor 60%, transparent 60%) 0 0 / 12px 100%;
+          }
+          .cta-dash:is(:hover, :focus-visible)::after { animation: cta-dash 0.5s linear infinite; }
+          @keyframes cta-dash {
+            to { background-position: 12px 0; }
+          }
+          .cta-dash:active { opacity: 0.6; }
+          .cta-dash:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-dash::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-dash" href="#">How it is sewn</a></div>
+        <h4>Running stitch</h4>
+        <p>A dashed line starts to move, like a seam.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Wave">
+        <style>
+          .cta-wave {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-wave::before,
+          .cta-wave::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 4px;
+            height: 2px;
+            background: currentColor;
+            transition: opacity 0.2s;
+          }
+          .cta-wave::after {
+            --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='8'%3E%3Cpath d='M0 4q5-6 10 0t10 0' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+            bottom: 1px;
+            height: 8px;
+            -webkit-mask: var(--wave) 0 0 / 20px 8px repeat-x;
+            mask: var(--wave) 0 0 / 20px 8px repeat-x;
+            opacity: 0;
+          }
+          .cta-wave:is(:hover, :focus-visible)::before { opacity: 0; }
+          .cta-wave:is(:hover, :focus-visible)::after { opacity: 1; animation: cta-wave 0.8s linear infinite; }
+          @keyframes cta-wave {
+            to { -webkit-mask-position: 20px 0; mask-position: 20px 0; }
+          }
+          .cta-wave:active { opacity: 0.6; }
+          .cta-wave:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-wave::before, .cta-wave::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-wave" href="#">Shop swimwear</a></div>
+        <h4>Wave</h4>
+        <p>The straight line loosens into a moving wave.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Hand-drawn line">
+        <style>
+          .cta-scribble {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-scribble svg {
+            position: absolute;
+            left: 0;
+            bottom: -3px;
+            width: 100%;
+            height: 12px;
+            fill: none;
+            stroke: var(--pen, #c8321a);
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-dasharray: 1 1.1;
+            stroke-dashoffset: 1.05;
+            transition: stroke-dashoffset 0.5s ease;
+          }
+          .cta-scribble:is(:hover, :focus-visible) svg { stroke-dashoffset: 0; }
+          .cta-scribble:active { opacity: 0.6; }
+          .cta-scribble:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-scribble svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-scribble" href="#">Our favourites <svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M2 8C40 2 78 3 112 6s58 3 86-2C160 8 120 9 74 12"/></svg ></a></div>
+        <h4>Hand-drawn line</h4>
+        <p>A quick pen stroke, drawn as you watch.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Circled">
+        <style>
+          .cta-circle {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-circle svg {
+            position: absolute;
+            inset: -4px -16px;
+            width: calc(100% + 32px);
+            height: calc(100% + 8px);
+            fill: none;
+            stroke: var(--pen, #c8321a);
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-dasharray: 1 1.1;
+            stroke-dashoffset: 1.05;
+            transition: stroke-dashoffset 0.6s ease;
+            pointer-events: none;
+          }
+          .cta-circle:is(:hover, :focus-visible) svg { stroke-dashoffset: 0; }
+          .cta-circle:active { opacity: 0.6; }
+          .cta-circle:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-circle svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-circle" href="#">Last pairs <svg viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M128 6C70-1 8 12 6 36s60 30 108 27 84-18 80-34S130 2 62 10"/></svg ></a></div>
+        <h4>Circled</h4>
+        <p>Someone rings it with a pen.</p>
+      </li>
+    </ul>
+  </div>
+  <div class="cta-lab__group" style="--ink: #f4ead8; --paper: #17392f">
+    <div class="cta-lab__intro"><h3>Arrows</h3><p>For the one link that should move people on.</p></div>
+    <ul class="cta-lab__list">
+      <li class="cta-lab__item" data-name="Step in">
+        <style>
+          .cta-chevron {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            padding-right: 1.1em;
+          }
+          .cta-chevron span {
+            display: inline-block;
+            transition: transform 0.3s ease;
+          }
+          .cta-chevron svg {
+            position: absolute;
+            left: -0.35em;
+            top: calc(50% - 0.5em);
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            opacity: 0;
+            transform: translateX(-0.3em);
+            transition: opacity 0.2s, transform 0.3s ease;
+          }
+          .cta-chevron:is(:hover, :focus-visible) span { transform: translateX(1.1em); }
+          .cta-chevron:is(:hover, :focus-visible) svg { opacity: 1; transform: none; }
+          .cta-chevron:active { opacity: 0.6; }
+          .cta-chevron:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-chevron span, .cta-chevron svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-chevron" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg ><span>Explore</span></a></div>
+        <h4>Step in</h4>
+        <p>The text moves over and a chevron takes its place.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Changes sides">
+        <style>
+          .cta-lead {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            padding-right: 1.4em;
+            overflow: hidden;
+          }
+          .cta-lead span {
+            display: inline-block;
+            transition: transform 0.35s ease;
+          }
+          .cta-lead svg {
+            position: absolute;
+            right: 0;
+            top: calc(50% - 0.5em);
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            transition: transform 0.35s ease;
+          }
+          .cta-lead svg:first-child {
+            right: auto;
+            left: 0;
+            transform: translateX(-1.4em);
+          }
+          .cta-lead:is(:hover, :focus-visible) span { transform: translateX(1.4em); }
+          .cta-lead:is(:hover, :focus-visible) svg { transform: translateX(1.4em); }
+          .cta-lead:is(:hover, :focus-visible) svg:first-child { transform: none; }
+          .cta-lead:active { opacity: 0.6; }
+          .cta-lead:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-lead span, .cta-lead svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-lead" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ><span>Shop shoes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></a></div>
+        <h4>Changes sides</h4>
+        <p>The arrow leaves on the right and leads from the left.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Line, then arrow">
+        <style>
+          .cta-line-arrow {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            padding-right: 1.6em;
+          }
+          .cta-line-arrow::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 1.6em;
+            bottom: 4px;
+            height: 2px;
+            background: currentColor;
+            transform: scaleX(0);
+          }
+          .cta-line-arrow svg {
+            position: absolute;
+            right: 0;
+            top: calc(50% - 0.5em);
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            opacity: 0;
+            transform: translateX(-0.8em);
+            transition: opacity 0.2s, transform 0.3s ease;
+          }
+          .cta-line-arrow:is(:hover, :focus-visible)::after { animation: cta-line-arrow 0.5s ease; }
+          .cta-line-arrow:is(:hover, :focus-visible) svg {
+            opacity: 1;
+            transform: none;
+            transition-delay: 0.3s;
+          }
+          @keyframes cta-line-arrow {
+            0% { transform: scaleX(0); transform-origin: left; }
+            50% { transform: scaleX(1); transform-origin: left; }
+            51% { transform: scaleX(1); transform-origin: right; }
+            100% { transform: scaleX(0); transform-origin: right; }
+          }
+          .cta-line-arrow:active { opacity: 0.6; }
+          .cta-line-arrow:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-line-arrow svg, .cta-line-arrow::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-line-arrow" href="#">Shop the edit <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></a></div>
+        <h4>Line, then arrow</h4>
+        <p>The line passes through, and an arrow takes its place.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Out and back in">
+        <style>
+          .cta-loop {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-loop span {
+            display: inline-block;
+            height: 1em;
+            margin-left: 0.3em;
+            overflow: hidden;
+            vertical-align: -0.12em;
+          }
+          .cta-loop svg {
+            display: block;
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+          }
+          .cta-loop:is(:hover, :focus-visible) svg { animation: cta-loop 0.45s ease; }
+          @keyframes cta-loop {
+            49% { transform: translateX(110%); }
+            50% { transform: translateX(-110%); }
+          }
+          .cta-loop:active { opacity: 0.6; }
+          .cta-loop:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-loop svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-loop" href="#">View all bags <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></span></a></div>
+        <h4>Out and back in</h4>
+        <p>The arrow flies out and returns from the other side.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Line becomes arrow">
+        <style>
+          .cta-stretch {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-stretch i {
+            position: relative;
+            display: inline-block;
+            width: 2.4em;
+            height: 0.6em;
+            margin-left: 0.4em;
+          }
+          .cta-stretch i::before,
+          .cta-stretch i::after {
+            content: "";
+            position: absolute;
+            transition: transform 0.35s ease, opacity 0.2s;
+          }
+          .cta-stretch i::before {
+            left: 0;
+            right: 1px;
+            top: calc(50% - 1px);
+            height: 2px;
+            background: currentColor;
+            transform: scaleX(0.4);
+            transform-origin: left;
+          }
+          .cta-stretch i::after {
+            right: 1px;
+            top: calc(50% - 0.22em);
+            width: 0.44em;
+            height: 0.44em;
+            border: solid currentColor;
+            border-width: 2px 2px 0 0;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: translateX(-1.4em) rotate(45deg);
+          }
+          .cta-stretch:is(:hover, :focus-visible) i::before { transform: scaleX(1); }
+          .cta-stretch:is(:hover, :focus-visible) i::after { opacity: 1; transform: rotate(45deg); }
+          .cta-stretch:active { opacity: 0.6; }
+          .cta-stretch:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-stretch i::before, .cta-stretch i::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-stretch" href="#">Find a store <i></i></a></div>
+        <h4>Line becomes arrow</h4>
+        <p>A dash stretches and grows a head.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Quarter turn">
+        <style>
+          .cta-turn {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-turn svg {
+            margin-left: 0.2em;
+            vertical-align: -0.12em;
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            transform: rotate(-45deg);
+            transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1);
+          }
+          .cta-turn:is(:hover, :focus-visible) svg { transform: none; }
+          .cta-turn:active { opacity: 0.6; }
+          .cta-turn:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-turn svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-turn" href="#">Visit the atelier <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></a></div>
+        <h4>Quarter turn</h4>
+        <p>Points up and out, then straight ahead.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Back">
+        <style>
+          .cta-back {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-back svg {
+            margin-right: 0.2em;
+            vertical-align: -0.12em;
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            transition: transform 0.25s ease;
+          }
+          .cta-back:is(:hover, :focus-visible) svg { transform: translateX(-0.35em); }
+          .cta-back:active { opacity: 0.6; }
+          .cta-back:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-back svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-back" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H4M11 5l-7 7 7 7"/></svg > Back to shoes</a></div>
+        <h4>Back</h4>
+        <p>Points left, so keep it for going back.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Ring fills">
+        <style>
+          .cta-ring {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-ring span {
+            position: relative;
+            display: inline-grid;
+            place-items: center;
+            width: 1.7em;
+            height: 1.7em;
+            margin: -0.4em 0 -0.4em 0.3em;
+            vertical-align: middle;
+            border: 1.5px solid;
+            border-radius: 50%;
+          }
+          .cta-ring span::before {
+            content: "";
+            position: absolute;
+            inset: -1px;
+            background: currentColor;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.3s ease;
+          }
+          .cta-ring svg {
+            position: relative;
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            transition: stroke 0.3s;
+          }
+          .cta-ring:is(:hover, :focus-visible) span::before { transform: scale(1); }
+          .cta-ring:is(:hover, :focus-visible) svg { stroke: var(--on-ring, #17392f); }
+          .cta-ring:active { opacity: 0.6; }
+          .cta-ring:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-ring span::before, .cta-ring svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-ring" href="#">Next look <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></span></a></div>
+        <h4>Ring fills</h4>
+        <p>The circle around the arrow fills up.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Chase">
+        <style>
+          .cta-chase {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-chase svg {
+            width: 1.8em;
+            height: 1em;
+            margin-left: 0.2em;
+            vertical-align: -0.12em;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 2;
+          }
+          .cta-chase path + path { opacity: 0.3; }
+          .cta-chase:is(:hover, :focus-visible) path { animation: cta-chase 0.8s infinite; }
+          .cta-chase:is(:hover, :focus-visible) path:nth-child(2) { animation-delay: 0.13s; }
+          .cta-chase:is(:hover, :focus-visible) path:nth-child(3) { animation-delay: 0.26s; }
+          @keyframes cta-chase {
+            0%, 60%, 100% { opacity: 0.3; }
+            20% { opacity: 1; }
+          }
+          .cta-chase:active { opacity: 0.6; }
+          .cta-chase:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-chase path { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-chase" href="#">Go to sale <svg viewBox="0 0 44 24" aria-hidden="true"><path d="M5 5l7 7-7 7"/><path d="M18 5l7 7-7 7"/><path d="M31 5l7 7-7 7"/></svg ></a></div>
+        <h4>Chase</h4>
+        <p>Three chevrons light up one after another.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Drops in">
+        <style>
+          .cta-down {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+          }
+          .cta-down svg {
+            margin-left: 0.2em;
+            vertical-align: -0.12em;
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            overflow: visible;
+          }
+          .cta-down:is(:hover, :focus-visible) path:first-child { animation: cta-down 0.55s ease; }
+          @keyframes cta-down {
+            0% { transform: none; }
+            30% { transform: translateY(-7px); }
+            60% { transform: translateY(3px); }
+          }
+          .cta-down:active { opacity: 0.6; }
+          .cta-down:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-down path { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-down" href="#">Size guide <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M6 9l6 6 6-6"/><path d="M4 21h16"/></svg ></a></div>
+        <h4>Drops in</h4>
+        <p>For downloads: the arrow lands in the tray.</p>
+      </li>
+    </ul>
+  </div>
+  <div class="cta-lab__group" style="--ink: #14243d; --paper: #cfe0ee">
+    <div class="cta-lab__intro"><h3>Words</h3><p>The text itself does the moving. One per page is plenty.</p></div>
+    <ul class="cta-lab__list">
+      <li class="cta-lab__item" data-name="Roll over">
+        <style>
+          .cta-roll {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            overflow: hidden;
+            border-bottom: 2px solid;
+          }
+          .cta-roll span {
+            position: relative;
+            display: block;
+            transition: transform 0.35s cubic-bezier(0.6, 0, 0.2, 1);
+          }
+          /* A second copy waits underneath. Keep data-text the same as the text. */
+          .cta-roll span::after {
+            content: attr(data-text);
+            content: attr(data-text) / "";  /* not read out twice */
+            position: absolute;
+            left: 0;
+            top: calc(100% + 16px);
+            white-space: nowrap;
+          }
+          .cta-roll:is(:hover, :focus-visible) span { transform: translateY(calc(-100% - 16px)); }
+          .cta-roll:active { opacity: 0.6; }
+          .cta-roll:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-roll span { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-roll" href="#"><span data-text="Shop new in">Shop new in</span></a></div>
+        <h4>Roll over</h4>
+        <p>The words roll up and the same words follow.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Letter by letter">
+        <style>
+          .cta-letters {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-letters span { display: inline-block; white-space: pre; }
+          .cta-letters:is(:hover, :focus-visible) span { animation: cta-letters 0.4s calc(var(--i) * 25ms) ease; }
+          @keyframes cta-letters {
+            45% { transform: translateY(-0.3em); }
+          }
+          .cta-letters:active { opacity: 0.6; }
+          .cta-letters:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-letters span { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-letters" href="#">Join the waitlist</a></div>
+        <h4>Letter by letter</h4>
+        <p>A small wave runs through the words.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Says more">
+        <style>
+          .cta-swap {
+            position: relative;
+            display: inline-grid;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-swap span {
+            grid-area: 1 / 1;
+            transition: transform 0.3s ease, opacity 0.2s;
+          }
+          .cta-swap span + span { opacity: 0; transform: translateY(0.6em); }
+          .cta-swap:is(:hover, :focus-visible) span { opacity: 0; transform: translateY(-0.6em); }
+          .cta-swap:is(:hover, :focus-visible) span + span { opacity: 1; transform: none; }
+          .cta-swap:active { opacity: 0.6; }
+          .cta-swap:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-swap span { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-swap" href="#"><span>Shop the bucket</span><span>From $119</span></a></div>
+        <h4>Says more</h4>
+        <p>A second message takes over, such as the price.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Brackets">
+        <style>
+          .cta-brackets {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            padding-inline: 0.7em;
+          }
+          .cta-brackets::before,
+          .cta-brackets::after {
+            content: "[";
+            content: "[" / "";
+            position: absolute;
+            left: 0.2em;
+            transition: transform 0.25s ease;
+          }
+          .cta-brackets::after { content: "]"; content: "]" / ""; left: auto; right: 0.2em; }
+          .cta-brackets:is(:hover, :focus-visible)::before { transform: translateX(-0.4em); }
+          .cta-brackets:is(:hover, :focus-visible)::after { transform: translateX(0.4em); }
+          .cta-brackets:active { opacity: 0.6; }
+          .cta-brackets:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-brackets::before, .cta-brackets::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-brackets" href="#">Book a fitting</a></div>
+        <h4>Brackets</h4>
+        <p>Two brackets step back to make room.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Tip over">
+        <style>
+          .cta-flip {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+            perspective: 300px;
+          }
+          .cta-flip span { display: block; }
+          .cta-flip:is(:hover, :focus-visible) span { animation: cta-flip 0.5s ease; }
+          @keyframes cta-flip {
+            49% { transform: rotateX(90deg); }
+            50% { transform: rotateX(-90deg); }
+          }
+          .cta-flip:active { opacity: 0.6; }
+          .cta-flip:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-flip span { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-flip" href="#"><span>See what is new</span></a></div>
+        <h4>Tip over</h4>
+        <p>The words turn like a sign on a hinge.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Colour wash">
+        <style>
+          .cta-wipe {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-wipe {
+            background: linear-gradient(90deg, var(--tint, #b3261e) 50%, currentColor 50%) 100% 0 / 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: background-position 0.4s ease;
+          }
+          .cta-wipe:is(:hover, :focus-visible) { background-position: 0 0; }
+          .cta-wipe:active { opacity: 0.6; }
+          .cta-wipe:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-wipe { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-wipe" href="#">Shop the reds</a></div>
+        <h4>Colour wash</h4>
+        <p>A second colour runs through the letters.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Outline">
+        <style>
+          .cta-outline {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-outline {
+            -webkit-text-fill-color: currentColor;
+            -webkit-text-stroke: 1px transparent;
+            transition: -webkit-text-fill-color 0.25s, -webkit-text-stroke-color 0.25s;
+          }
+          .cta-outline:is(:hover, :focus-visible) {
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke-color: currentColor;
+          }
+          .cta-outline:active { opacity: 0.6; }
+          .cta-outline:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-outline { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-outline" href="#">Try it on</a></div>
+        <h4>Outline</h4>
+        <p>Solid letters turn hollow.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Lean in">
+        <style>
+          .cta-lean {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-lean span {
+            display: block;
+            transform-origin: 0 100%;
+            transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
+          }
+          .cta-lean:is(:hover, :focus-visible) span { transform: skewX(-14deg); }
+          .cta-lean:active { opacity: 0.6; }
+          .cta-lean:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-lean span { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-lean" href="#"><span>Quick delivery</span></a></div>
+        <h4>Lean in</h4>
+        <p>The words lean forward, ready to go.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Typed again">
+        <style>
+          .cta-type {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+          }
+          .cta-type span { display: block; }
+          .cta-type::after {
+            content: "";
+            position: absolute;
+            left: 100%;
+            top: 9px;
+            bottom: 8px;
+            width: 2px;
+            background: currentColor;
+            opacity: 0;
+          }
+          .cta-type:is(:hover, :focus-visible) span { animation: cta-type 0.6s steps(11); }
+          .cta-type:is(:hover, :focus-visible)::after { opacity: 1; animation: cta-type-caret 0.6s steps(11); }
+          @keyframes cta-type {
+            from { clip-path: inset(0 100% 0 0); }
+            to { clip-path: inset(0); }
+          }
+          @keyframes cta-type-caret {
+            from { left: 0; }
+          }
+          .cta-type:active { opacity: 0.6; }
+          .cta-type:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-type span, .cta-type::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-type" href="#"><span>Write to us</span></a></div>
+        <h4>Typed again</h4>
+        <p>The text is typed out once more.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Shuffle">
+        <style>
+          .cta-scramble {
+            position: relative;
+            display: inline-block;
+            padding: 8px 0;
+            color: inherit;
+            text-decoration: none;
+            border-bottom: 2px solid;
+            white-space: nowrap;
+          }
+          .cta-scramble:is(:hover, :focus-visible) { border-bottom-style: dashed; }
+          .cta-scramble:active { opacity: 0.6; }
+          .cta-scramble:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-scramble { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-scramble" href="#">Surprise me</a></div>
+        <h4>Shuffle</h4>
+        <p>The letters mix, then find their places.</p>
+      </li>
+    </ul>
+  </div>
+  <div class="cta-lab__group" style="--ink: #fff4e6; --paper: #a8361d">
+    <div class="cta-lab__intro"><h3>Buttons</h3><p>For the main action, over a banner or beside a product.</p></div>
+    <ul class="cta-lab__list">
+      <li class="cta-lab__item" data-name="Fill from the left">
+        <style>
+          .cta-fill {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            isolation: isolate;
+            transition: color 0.3s;
+          }
+          .cta-fill::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: var(--fill, #fff4e6);
+            transform: scaleX(0);
+            transform-origin: right;
+            transition: transform 0.35s ease;
+          }
+          .cta-fill:is(:hover, :focus-visible) { color: var(--on-fill, #a8361d); }
+          .cta-fill:is(:hover, :focus-visible)::before { transform: scaleX(1); transform-origin: left; }
+          .cta-fill:active { opacity: 0.6; }
+          .cta-fill:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-fill, .cta-fill::before { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-fill" href="#">Shop the sale</a></div>
+        <h4>Fill from the left</h4>
+        <p>Colour slides across, and the text changes with it.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Fill from the cursor">
+        <style>
+          .cta-cursor {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            isolation: isolate;
+            transition: color 0.3s;
+          }
+          .cta-cursor::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: var(--fill, #fff4e6);
+            clip-path: circle(0 at var(--x, 50%) var(--y, 50%));
+            transition: clip-path 0.4s ease;
+          }
+          .cta-cursor:is(:hover, :focus-visible) { color: var(--on-fill, #a8361d); }
+          .cta-cursor:is(:hover, :focus-visible)::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+          .cta-cursor:active { opacity: 0.6; }
+          .cta-cursor:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-cursor, .cta-cursor::before { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-cursor" href="#">Add to bag</a></div>
+        <h4>Fill from the cursor</h4>
+        <p>Colour spreads from where the mouse comes in.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Border draws itself">
+        <style>
+          .cta-border {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+
+          }
+          .cta-border svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 5;
+            stroke-dasharray: 1;
+            stroke-dashoffset: 1;
+            transition: stroke-dashoffset 0.6s ease;
+          }
+          .cta-border::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1.5px solid;
+            opacity: 0.45;
+          }
+          .cta-border:is(:hover, :focus-visible) svg { stroke-dashoffset: 0; }
+          .cta-border:active { opacity: 0.6; }
+          .cta-border:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-border svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-border" href="#">Reserve now <svg aria-hidden="true"><rect width="100%" height="100%" pathLength="1"/></svg ></a></div>
+        <h4>Border draws itself</h4>
+        <p>A faint frame is traced over in full colour.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Make room">
+        <style>
+          .cta-aside {
+            position: relative;
+            display: inline-block;
+            padding: 14px 34px;
+            color: inherit;
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            overflow: hidden;
+          }
+          .cta-aside span { display: block; transition: transform 0.3s ease; }
+          .cta-aside svg {
+            position: absolute;
+            right: 14px;
+            top: calc(50% - 0.5em);
+            width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8;
+            opacity: 0;
+            transform: translateX(1.2em);
+            transition: transform 0.3s ease, opacity 0.2s;
+          }
+          .cta-aside:is(:hover, :focus-visible) span { transform: translateX(-0.6em); }
+          .cta-aside:is(:hover, :focus-visible) svg { opacity: 1; transform: none; }
+          .cta-aside:active { opacity: 0.6; }
+          .cta-aside:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-aside span, .cta-aside svg { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-aside" href="#"><span>Check out</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg ></a></div>
+        <h4>Make room</h4>
+        <p>The text steps aside and an arrow moves in.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Product peeks out">
+        <style>
+          .cta-peek {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: var(--on-fill, #a8361d);
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            background: var(--fill, #fff4e6);
+            border-color: var(--fill, #fff4e6);
+          }
+          .cta-peek img {
+            position: absolute;
+            left: calc(50% - 48px);
+            bottom: 100%;
+            width: 96px;
+            height: 96px;
+            object-fit: cover;
+            object-position: 50% 100%;
+            border-radius: 50% 50% 0 0;
+            clip-path: inset(0 0 100%);
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out, clip-path 0.3s ease-out;
+            pointer-events: none;
+          }
+          .cta-peek:is(:hover, :focus-visible) img { transform: none; clip-path: inset(0); }
+          .cta-peek:active { opacity: 0.6; }
+          .cta-peek:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-peek img { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-peek" href="#">Shop the bag<img src="../../media/c_newarrival_pw_productimage_3.webp" alt=""></a></div>
+        <h4>Product peeks out</h4>
+        <p>The product looks over the top of its button.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Press down">
+        <style>
+          .cta-press {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: var(--on-fill, #a8361d);
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            background: var(--fill, #fff4e6);
+            border-color: var(--fill, #fff4e6);
+            box-shadow: 6px 6px 0 var(--shadow, #4f150a);
+            transition: transform 0.15s, box-shadow 0.15s;
+          }
+          .cta-press:is(:hover, :focus-visible) {
+            box-shadow: 0 0 0 var(--shadow, #4f150a);
+            transform: translate(6px, 6px);
+          }
+          /* Keeps the area under the cursor covered while the button moves */
+          .cta-press:hover::after {
+            content: "";
+            position: absolute;
+            inset: -8px 0 0 -8px;
+          }
+          .cta-press:active { opacity: 0.6; }
+          .cta-press:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-press { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-press" href="#">Buy now</a></div>
+        <h4>Press down</h4>
+        <p>The button sinks onto its shadow.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Doors close">
+        <style>
+          .cta-doors {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            isolation: isolate;
+            transition: color 0.3s;
+          }
+          .cta-doors::before,
+          .cta-doors::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 49.8% 0 0;
+            background: var(--fill, #fff4e6);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.35s ease;
+          }
+          .cta-doors::after { inset: 0 0 0 49.8%; transform-origin: right; }
+          .cta-doors:is(:hover, :focus-visible) { color: var(--on-fill, #a8361d); }
+          .cta-doors:is(:hover, :focus-visible)::before,
+          .cta-doors:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+          .cta-doors:active { opacity: 0.6; }
+          .cta-doors:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-doors, .cta-doors::before, .cta-doors::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-doors" href="#">Enter store</a></div>
+        <h4>Doors close</h4>
+        <p>Colour comes in from both sides and meets.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Shine">
+        <style>
+          .cta-shine {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: var(--on-fill, #a8361d);
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            isolation: isolate;
+            overflow: hidden;
+            background: var(--fill, #fff4e6);
+            border-color: var(--fill, #fff4e6);
+          }
+          .cta-shine::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0 auto 0 -60%;
+            width: 45%;
+            background: var(--shine, #ffc48f);
+            transform: skewX(-20deg);
+          }
+          .cta-shine:is(:hover, :focus-visible)::after { animation: cta-shine 0.6s ease; }
+          @keyframes cta-shine {
+            to { left: 120%; }
+          }
+          .cta-shine:active { opacity: 0.6; }
+          .cta-shine:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-shine::after { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-shine" href="#">Gift cards</a></div>
+        <h4>Shine</h4>
+        <p>A band of light passes over once.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Corners meet">
+        <style>
+          .cta-corners {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+            --line: linear-gradient(currentColor 0 0);
+          }
+          .cta-corners {
+            background:
+              var(--line) 0 0, var(--line) 100% 0, var(--line) 0 100%, var(--line) 100% 100%,
+              var(--line) 0 0, var(--line) 100% 0, var(--line) 0 100%, var(--line) 100% 100%;
+            background-repeat: no-repeat;
+            background-size: 13px 2px, 13px 2px, 13px 2px, 13px 2px, 2px 13px, 2px 13px, 2px 13px, 2px 13px;
+            transition: background-size 0.35s ease;
+          }
+          .cta-corners:is(:hover, :focus-visible) {
+            background-size: 51% 2px, 51% 2px, 51% 2px, 51% 2px, 2px 51%, 2px 51%, 2px 51%, 2px 51%;
+          }
+          .cta-corners:active { opacity: 0.6; }
+          .cta-corners:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-corners { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-corners" href="#">View lookbook</a></div>
+        <h4>Corners meet</h4>
+        <p>Four corner marks grow into a full frame.</p>
+      </li>
+      <li class="cta-lab__item" data-name="Magnet">
+        <style>
+          .cta-magnet {
+            position: relative;
+            display: inline-block;
+            padding: 14px 28px;
+            color: inherit;
+            text-decoration: none;
+            border: 1.5px solid currentColor;
+            transition: transform 0.2s ease-out, background-color 0.2s, color 0.2s;
+          }
+          .cta-magnet:is(:hover, :focus-visible) {
+            color: var(--on-fill, #a8361d);
+            background: var(--fill, #fff4e6);
+            transform: translate(var(--x, 0), var(--y, 0));
+          }
+          .cta-magnet:active { opacity: 0.6; }
+          .cta-magnet:focus-visible { outline: 2px solid currentColor; outline-offset: 5px; }
+          @media (prefers-reduced-motion: reduce) {
+            .cta-magnet { transition: none !important; animation: none !important; }
+          }
+        </style>
+        <div class="cta-lab__try"><a class="cta-magnet" href="#">Come closer</a></div>
+        <h4>Magnet</h4>
+        <p>The button leans towards the cursor.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- This page only: Copy buttons, Play all and playing by tap -->
+<script>
+  (() => {
+    const tidy = (text) => {
+      const lines = text.replace(/^\s*\n|\s+$/g, '').split('\n');
+      const edge = Math.min(...lines.filter((l) => l.trim()).map((l) => l.match(/^ */)[0].length));
+      return lines.map((l) => l.slice(edge)).join('\n');
+    };
+    const put = async (text) => {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+        const box = document.createElement('textarea');
+        box.value = text;
+        document.body.append(box);
+        box.select();
+        const ok = document.execCommand('copy');
+        box.remove();
+        return ok;
+      }
+    };
+
+    document.querySelectorAll('.cta-lab').forEach((root) => {
+      const items = [...root.querySelectorAll('.cta-lab__item')];
+      const play = (item, time) => {
+        const link = item.querySelector('.cta-lab__try > a');
+        link.classList.remove('is-playing');
+        void link.offsetWidth;                          // lets an animation start again
+        link.classList.add('is-playing');
+        // Effects with a script wait for a pointer, so tell them there is one in the middle
+        const box = link.getBoundingClientRect();
+        link.dispatchEvent(new PointerEvent('pointerenter', { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 }));
+        clearTimeout(link.timer);
+        link.timer = setTimeout(() => link.classList.remove('is-playing'), time);
+      };
+
+      items.forEach((item) => {
+        const css = item.querySelector('style').textContent;
+        const link = item.querySelector('.cta-lab__try > a');
+        const name = item.dataset.name;
+        // Read before the effect's own script changes the link. The space in the closing
+        // tag keeps VS Code Live Server from cutting the page off.
+        const html = link.outerHTML.replaceAll('</svg' + '>', '</svg' + ' >');
+
+        // Same effect on a class, so it can also be shown without a mouse
+        const twin = document.createElement('style');
+        twin.textContent = css.replaceAll(':is(:hover, :focus-visible)', '.is-playing');
+        root.append(twin);
+
+        const copy = document.createElement('button');
+        copy.type = 'button';
+        copy.className = 'cta-lab__copy';
+        copy.textContent = 'Copy code';
+        copy.setAttribute('aria-label', `Copy code: ${name}`);
+        copy.addEventListener('click', async () => {
+          const script = document.querySelector(`script[data-for="${link.classList[0]}"]`);
+          const parts = [`<!-- CTA hover: ${name} -->`, html, `<style>\n${tidy(css)}\n</style>`];
+          if (script) parts.push(`<script>\n${tidy(script.textContent)}\n<` + '/script>');
+          const ok = await put(`${parts.join('\n\n')}\n`);
+          copy.textContent = ok ? 'Copied' : 'Copy failed';
+          copy.setAttribute('aria-label', `${copy.textContent}: ${name}`);
+          setTimeout(() => { copy.textContent = 'Copy code'; copy.setAttribute('aria-label', `Copy code: ${name}`); }, 1600);
+        });
+        item.append(copy);
+
+        link.addEventListener('click', (e) => {
+          e.preventDefault();                           // the links here lead nowhere
+          if (!matchMedia('(hover: hover)').matches) play(item, 1500);
+        });
+      });
+
+      const all = document.createElement('button');
+      all.type = 'button';
+      all.className = 'cta-lab__play';
+      all.textContent = 'Play all';
+      all.addEventListener('click', () => items.forEach((item, i) => setTimeout(play, i * 25, item, 1800)));
+      root.querySelector('.cta-lab__head').append(all);
+    });
+  })();
+</script>
+
+<!-- Part of the effect cta-letters -->
+<script data-for="cta-letters">
+  (() => {
+    document.querySelectorAll('.cta-letters').forEach((link) => {
+      const text = link.textContent.trim();
+      link.setAttribute('aria-label', text);
+      link.replaceChildren(...[...text].map((letter, i) => {
+        const span = document.createElement('span');
+        span.textContent = letter;
+        span.style.setProperty('--i', i);
+        span.setAttribute('aria-hidden', 'true');
+        return span;
+      }));
+    });
+  })();
+</script>
+
+<!-- Part of the effect cta-cursor -->
+<script data-for="cta-cursor">
+  (() => {
+    document.querySelectorAll('.cta-cursor').forEach((link) => {
+      const spot = (e) => {
+        const box = link.getBoundingClientRect();
+        link.style.setProperty('--x', `${e.clientX - box.left}px`);
+        link.style.setProperty('--y', `${e.clientY - box.top}px`);
+      };
+      link.addEventListener('pointerenter', spot);
+      link.addEventListener('pointerleave', spot);
+    });
+  })();
+</script>
+
+<!-- Part of the effect cta-scramble -->
+<script data-for="cta-scramble">
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    document.querySelectorAll('.cta-scramble').forEach((link) => {
+      const text = link.textContent.trim();
+      const letters = text.replace(/\s/g, '');
+      let timer = 0;
+      link.setAttribute('aria-label', text);
+      const run = () => {
+        let step = 0;
+        clearInterval(timer);
+        link.style.width = `${link.offsetWidth}px`;       // the width stays as it is
+        timer = setInterval(() => {
+          step += 1;
+          const fixed = Math.floor(step / 1.5);           // letters in place so far
+          link.textContent = [...text].map((c, i) => (i < fixed || c === ' ' ? c : letters[Math.floor(Math.random() * letters.length)])).join('');
+          if (fixed >= text.length) { clearInterval(timer); link.style.width = ''; }
+        }, 35);
+      };
+      link.addEventListener('pointerenter', run);
+      link.addEventListener('focus', () => { if (link.matches(':focus-visible')) run(); });
+    });
+  })();
+</script>
+
+<!-- Part of the effect cta-magnet -->
+<script data-for="cta-magnet">
+  (() => {
+    document.querySelectorAll('.cta-magnet').forEach((link) => {
+      link.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // offset from the middle, at most 9px sideways and 7px up or down
+        link.style.setProperty('--x', `${(e.offsetX / link.offsetWidth - 0.5) * 18}px`);
+        link.style.setProperty('--y', `${(e.offsetY / link.offsetHeight - 0.5) * 14}px`);
+      });
+    });
+  })();
+</script>

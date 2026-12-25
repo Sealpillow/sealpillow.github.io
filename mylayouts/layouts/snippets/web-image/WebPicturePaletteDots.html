@@ -1,0 +1,167 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A photo and the colours found in it. Each colour is a wide band with a link, and a
+     numbered dot of the same colour marks where in the photo it was picked.
+       --c      the colour          --ink   text on it
+       --part   how tall the band is, in proportion to the others
+       --x --y  the dot's place on the photo, in percent
+     No script. */
+  .palette {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    min-height: 720px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    background: #eceae4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .palette *,
+  .palette *::before,
+  .palette *::after {
+    box-sizing: border-box;
+  }
+
+  .palette__photo {
+    position: relative;
+    margin: 0;
+  }
+
+  .palette__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .palette__dot {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    background: var(--c);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .palette__bands {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .palette__bands > li {
+    display: flex;
+    flex: var(--part) 1 auto;
+  }
+
+  .palette__band {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 4px 12px;
+    width: 100%;
+    min-height: 78px;
+    padding: 16px 28px;
+    color: var(--ink);
+    text-decoration: none;
+    background: var(--c);
+  }
+
+  .palette__band span {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .palette__band b {
+    display: block;
+    font-size: clamp(22px, 2.1vw, 30px);
+    line-height: 1.15;
+  }
+
+  .palette__band:hover b {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  .palette__band:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: -8px;
+  }
+
+  .palette__head {
+    display: flex;
+    align-items: flex-end;
+    padding: 28px;
+    color: #1e1f22;
+  }
+
+  .palette__head h2 {
+    margin: 0;
+    font-size: clamp(34px, 4.2vw, 62px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  /* Pointing at a band lifts its dot */
+  .palette__dot { transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+  .palette:has(.palette__bands > li:nth-child(2) a:hover) .palette__dot:nth-of-type(1),
+  .palette:has(.palette__bands > li:nth-child(3) a:hover) .palette__dot:nth-of-type(2),
+  .palette:has(.palette__bands > li:nth-child(4) a:hover) .palette__dot:nth-of-type(3),
+  .palette:has(.palette__bands > li:nth-child(5) a:hover) .palette__dot:nth-of-type(4) {
+    transform: scale(1.7);
+  }
+
+  @media (max-width: 767px) {
+    .palette {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .palette__photo img {
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
+
+    .palette__band,
+    .palette__head {
+      padding: 16px 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palette__dot {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="palette">
+  <figure class="palette__photo">
+    <img src="../../media/portrait-1.jpg" alt="Man in a navy jacket, wide blue jeans and brown suede loafers on stone steps">
+    <span class="palette__dot" aria-hidden="true" style="--c: #1b2130; --ink: #fff; --x: 45; --y: 36">1</span>
+    <span class="palette__dot" aria-hidden="true" style="--c: #46617c; --ink: #fff; --x: 41; --y: 59">2</span>
+    <span class="palette__dot" aria-hidden="true" style="--c: #c6b896; --ink: #1e1f22; --x: 78; --y: 72">3</span>
+    <span class="palette__dot" aria-hidden="true" style="--c: #6a4431; --ink: #fff; --x: 36; --y: 88">4</span>
+  </figure>
+  <ul class="palette__bands">
+    <li class="palette__head" style="--part: 1.3"><h2>Four colours from one afternoon</h2></li>
+    <li style="--part: 1.6"><a class="palette__band" href="#" style="--c: #1b2130; --ink: #fff"><span>1</span><span><b>Midnight</b>Wool blazer, roll-neck</span><span>12 pieces</span></a></li>
+    <li style="--part: 2.2"><a class="palette__band" href="#" style="--c: #46617c; --ink: #fff"><span>2</span><span><b>Old denim</b>Wide jeans, work shirt</span><span>8 pieces</span></a></li>
+    <li style="--part: 1.4"><a class="palette__band" href="#" style="--c: #c6b896; --ink: #1e1f22"><span>3</span><span><b>Warm stone</b>Trench, canvas tote</span><span>9 pieces</span></a></li>
+    <li style="--part: 0.7"><a class="palette__band" href="#" style="--c: #6a4431; --ink: #fff"><span>4</span><span><b>Tobacco</b>Suede loafers, belt</span><span>5 pieces</span></a></li>
+  </ul>
+</section>

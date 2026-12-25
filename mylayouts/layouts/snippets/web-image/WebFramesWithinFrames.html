@@ -1,0 +1,147 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pictures set inside pictures, like looking down a corridor of doorways. Each frame
+     leaves a border of the one outside it, and its caption sits on that border. Frames
+     nest in the HTML: the next one goes inside the last. --l and --r are the room left on
+     each side, so the subject of the outer photo stays in view; --focus moves the photo.
+     --edge is the strip above and below. No script. */
+  .doorways {
+    --edge: clamp(46px, 7.2vh, 72px);
+    position: relative;
+    height: min(860px, 100vh);
+    height: min(860px, 100svh);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #111;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .doorways *,
+  .doorways *::before,
+  .doorways *::after {
+    box-sizing: border-box;
+  }
+
+  .doorways__frame {
+    position: absolute;
+    inset: 0;
+  }
+
+  .doorways__frame .doorways__frame {
+    inset: var(--edge) var(--r, 11%) var(--edge) var(--l, 11%);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 0 44px rgba(0, 0, 0, 0.5);
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .doorways__frame > img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* The captions need a calm strip to sit on */
+  .doorways__frame > a {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: var(--edge);
+    padding: 0 20px;
+    font-size: 17px;
+    line-height: 1.2;
+    color: inherit;
+    text-decoration: none;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .doorways__frame > a:hover span:first-child {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .doorways__frame > a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .doorways__title {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    height: var(--edge);
+    margin: 0;
+    font-size: clamp(22px, 2.6vw, 36px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  @media (hover: hover) {
+    .doorways:hover .doorways__frame .doorways__frame {
+      transform: scale(1.035);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .doorways {
+      --edge: 52px;
+      height: min(720px, 100svh);
+    }
+
+    .doorways__frame .doorways__frame {
+      inset: var(--edge) 6.5%;
+    }
+
+    .doorways__frame > a {
+      padding: 0 12px;
+      font-size: 15px;
+    }
+
+    .doorways__title {
+      left: 12px;
+      right: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .doorways .doorways__frame {
+      transition: none;
+      transform: none !important;
+    }
+  }
+</style>
+
+<section class="doorways">
+  <h2 class="doorways__title">Keep going in</h2>
+  <div class="doorways__frame" style="--focus: 50% 60%">
+    <img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water">
+    <a href="#"><span>Swim shirt</span><span>$79</span></a>
+    <div class="doorways__frame" style="--focus: 50% 30%; --l: 38%; --r: 4%">
+      <img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom">
+      <a href="#"><span>Handwoven scarf</span><span>$59</span></a>
+      <div class="doorways__frame" style="--focus: 50% 14%; --l: 5%; --r: 12%">
+        <img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps">
+        <a href="#"><span>Navy blazer</span><span>$189</span></a>
+        <div class="doorways__frame" style="--focus: 50% 30%; --l: 64%; --r: 3%">
+          <img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress holding a black bag">
+          <a href="#"><span>The long knit</span><span>$159</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

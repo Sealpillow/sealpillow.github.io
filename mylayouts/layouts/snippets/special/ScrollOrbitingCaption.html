@@ -3,7 +3,7 @@
 <style>
   /* Two rings of text around a round picture. The picture stays pinned while the page
      scrolls past, and the rings turn with it: the outer one forwards, the inner one
-     backwards.
+     backwards. The picture zooms out on the way.
        --distance  height of the section, so how long it stays pinned
        data-turn   how many degrees a ring turns on the way
      The text is stretched to close the circle, so any wording of about the same length
@@ -60,9 +60,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 12%;
-    transform: scale(1.35);
-    transform-origin: 50% 20%;
+    object-position: 50% 0;
+    transform: scale(calc(2.3 - var(--at, 0.6) * 1.1));
+    transform-origin: 50% 9%;
   }
 
   .orbit-cap__ring {
@@ -139,8 +139,8 @@
     <div class="orbit-cap__pic"><img src="../../media/portrait-2.jpg" alt="Woman with curly hair in a long grey dress and blue collar"></div>
     <!-- textLength is the length of the circle (2 x 3.14 x radius) less one word space, so the ends do not touch.
          Give the two path ids new names if the snippet is used twice on a page. -->
-    <svg class="orbit-cap__ring orbit-cap__ring--outer" viewBox="-500 -500 1000 1000" data-turn="220" role="img" aria-label="She walked around the block twice and came back in a different coat"><path id="orbit-cap-outer" d="M0-405a405 405 0 1 1-.01 0" fill="none"/><text aria-hidden="true"><textPath href="#orbit-cap-outer" textLength="2520" lengthAdjust="spacing">She walked around the block twice and came back in a different coat.</textPath></text></svg>
-    <svg class="orbit-cap__ring orbit-cap__ring--inner" viewBox="-500 -500 1000 1000" data-turn="-150" role="img" aria-label="The long knit in grey melange, sizes 34 to 44"><path id="orbit-cap-inner" d="M0-296a296 296 0 1 1-.01 0" fill="none"/><text aria-hidden="true"><textPath href="#orbit-cap-inner" textLength="1836" lengthAdjust="spacing">The long knit in grey melange, sizes 34 to 44 &#160; The long knit in grey melange, sizes 34 to 44 &#160;</textPath></text></svg>
+    <svg class="orbit-cap__ring orbit-cap__ring--outer" viewBox="-500 -500 1000 1000" data-turn="360" role="img" aria-label="She walked around the block twice and came back in a different coat"><path id="orbit-cap-outer" d="M0-405a405 405 0 1 1-.01 0" fill="none"/><text aria-hidden="true"><textPath href="#orbit-cap-outer" textLength="2520" lengthAdjust="spacing">She walked around the block twice and came back in a different coat.</textPath></text></svg >
+    <svg class="orbit-cap__ring orbit-cap__ring--inner" viewBox="-500 -500 1000 1000" data-turn="-300" role="img" aria-label="The long knit in grey melange, sizes 34 to 44"><path id="orbit-cap-inner" d="M0-296a296 296 0 1 1-.01 0" fill="none"/><text aria-hidden="true"><textPath href="#orbit-cap-inner" textLength="1836" lengthAdjust="spacing">The long knit in grey melange, sizes 34 to 44 &#160; The long knit in grey melange, sizes 34 to 44 &#160;</textPath></text></svg >
   </figure>
   <p class="orbit-cap__note">One knit, one block, two laps. Shot on a windy Tuesday in March.</p>
   <a class="orbit-cap__link" href="#">Shop the long knit</a>
@@ -168,6 +168,7 @@
       const turn = () => {
         const to = goal();
         now = now === null ? to : now + (to - now) * 0.12;
+        root.style.setProperty('--at', Math.max(0, Math.min(1, now)));
         rings.forEach((ring) => { ring.style.transform = `rotate(${now * Number(ring.dataset.turn)}deg)`; });
         raf = Math.abs(to - now) > 0.0004 ? requestAnimationFrame(turn) : 0;
       };

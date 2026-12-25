@@ -1,0 +1,301 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A transit map in which every line is a collection and every station a look.
+     The content is one list per line. The script draws the map from it:
+       data-path   the line, on a 1000 x 560 map, with 45 degree bends
+       data-at     a station's place on that map, "x y"
+       data-label  where its name goes: top, bottom, left or right
+     Choosing a station sends the train there. Without the script the lists are shown. */
+  .metro-map {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 32px 48px;
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #15181c;
+    background: #fbfbf8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .metro-map *,
+  .metro-map *::before,
+  .metro-map *::after {
+    box-sizing: border-box;
+  }
+
+  .metro-map__title {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: clamp(30px, 3.8vw, 54px);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .metro-map__map {
+    position: relative;
+    align-self: center;
+    aspect-ratio: 1000 / 560;
+  }
+
+  .metro-map__map svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-width: 11;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .metro-map__train {
+    fill: #15181c;
+    stroke: #fbfbf8;
+    stroke-width: 4;
+  }
+
+  .metro-map__stop {
+    position: absolute;
+    left: calc(var(--x) / 10 * 1%);
+    top: calc(var(--y) / 5.6 * 1%);
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    padding: 0;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.15;
+    color: inherit;
+    background: radial-gradient(circle, #fff 7px, #15181c 7.5px 10px, transparent 10.5px);
+    border: 0;
+    cursor: pointer;
+  }
+
+  .metro-map__stop span {
+    position: absolute;
+    width: max-content;
+    max-width: 120px;
+  }
+
+  .metro-map__stop[data-label="top"] span { bottom: 36px; left: 50%; transform: translateX(-50%); }
+  .metro-map__stop[data-label="bottom"] span { top: 36px; left: 50%; transform: translateX(-50%); }
+  .metro-map__stop[data-label="left"] span { right: 38px; top: 50%; transform: translateY(-50%); text-align: right; }
+  .metro-map__stop[data-label="right"] span { left: 38px; top: 50%; transform: translateY(-50%); text-align: left; }
+
+  .metro-map__stop:hover span {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .metro-map__stop[aria-pressed="true"] span {
+    font-weight: 700;
+  }
+
+  .metro-map :is(a, button):focus-visible {
+    outline: 2px solid #15181c;
+    outline-offset: 2px;
+  }
+
+  .metro-map__line h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 14px;
+    font-size: 16px;
+  }
+
+  .metro-map__line h3::before {
+    content: "";
+    width: 30px;
+    height: 11px;
+    background: var(--line);
+    border-radius: 6px;
+  }
+
+  .metro-map__line ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .metro-map__look img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .metro-map__look h4 {
+    margin: 14px 0 4px;
+    font-size: 24px;
+    line-height: 1.15;
+  }
+
+  .metro-map__look p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .metro-map__look a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .metro-map.is-live :is(.metro-map__line, .metro-map__look):not(.is-on) {
+    display: none;
+  }
+
+  /* Without the script: the three lines side by side */
+  .metro-map:not(.is-live) .metro-map__lines {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 32px;
+  }
+
+  @media (max-width: 767px) {
+    .metro-map {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 28px 16px 36px;
+    }
+
+    /* The map keeps a readable size and scrolls sideways */
+    .metro-map__scroll {
+      margin: 0 -16px;
+      padding: 30px 24px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .metro-map__map {
+      width: 720px;
+    }
+
+    .metro-map__look img {
+      aspect-ratio: 1;
+    }
+  }
+</style>
+
+<section class="metro-map">
+  <h2 class="metro-map__title">Change here for autumn</h2>
+  <div class="metro-map__lines">
+    <div class="metro-map__line" style="--line: #d8322a" data-path="M60 120H330L470 260H700L820 380H950">
+      <h3>City line</h3>
+      <ol>
+        <li class="metro-map__look" data-at="60 120" data-label="top"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps"><h4>Old Town</h4><p>Navy blazer, wide denim, loafers that know cobbles.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="330 120" data-label="top" style="--focus: 50% 100%"><img src="../../media/g_keycapsule_pm_productimage_4.webp" alt="Black patent lace-up shoe"><h4>Courthouse</h4><p>Patent lace-ups for days with a verdict.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="585 260" data-label="top"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress with a black bag"><h4>Concrete Hall</h4><p>One long knit, one good bag, nothing else to decide.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="950 380" data-label="top" style="--focus: 50% 100%"><img src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag"><h4>Airport</h4><p>The small duffle. One night, no wheels.</p><a href="#">Shop this stop</a></li>
+      </ol>
+    </div>
+    <div class="metro-map__line" style="--line: #1c5fc4" data-path="M60 460H260L460 260V90H760">
+      <h3>River line</h3>
+      <ol>
+        <li class="metro-map__look" data-at="60 460" data-label="bottom" style="--focus: 40% 50%"><img src="../../media/landscape-1.jpg" alt="Man floating in dark blue water"><h4>Swimming Steps</h4><p>A linen shirt that dries in an hour.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="260 460" data-label="bottom" style="--focus: 50% 100%"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal"><h4>Ferry Pier</h4><p>Red sandals, steady on a moving deck.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="760 90" data-label="top" style="--focus: 50% 100%"><img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow"><h4>Boathouse</h4><p>The bow bag, tied like a mooring line.</p><a href="#">Shop this stop</a></li>
+      </ol>
+    </div>
+    <div class="metro-map__line" style="--line: #17885a" data-path="M300 510H560L700 370V260L850 110">
+      <h3>Garden line</h3>
+      <ol>
+        <li class="metro-map__look" data-at="430 510" data-label="bottom"><img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom"><h4>Weavers Yard</h4><p>Where the cloth for the coats is made.</p><a href="#">Visit the mill</a></li>
+        <li class="metro-map__look" data-at="700 370" data-label="left" style="--focus: 50% 100%"><img src="../../media/g_keycapsule_pw_productimage_3.webp" alt="Black studded flat shoe"><h4>Glasshouse</h4><p>Studded flats for gravel paths.</p><a href="#">Shop this stop</a></li>
+        <li class="metro-map__look" data-at="850 110" data-label="right"><img src="../../media/portrait-4.jpg" alt="Grey and white cat"><h4>Last Bench</h4><p>Nothing to buy. Sit with the cat.</p><a href="#">Read the story</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.metro-map').forEach((root) => {
+      const lines = [...root.querySelectorAll('.metro-map__line')];
+      const scroll = document.createElement('div');
+      const map = document.createElement('div');
+      const svg = document.createElementNS(NS, 'svg');
+      scroll.className = 'metro-map__scroll';
+      map.className = 'metro-map__map';
+      svg.setAttribute('viewBox', '0 0 1000 560');
+      svg.setAttribute('aria-hidden', 'true');
+      map.append(svg);
+      scroll.append(map);
+
+      const stops = [];
+      lines.forEach((line) => {
+        const path = document.createElementNS(NS, 'path');
+        path.setAttribute('d', line.dataset.path);
+        path.style.stroke = line.style.getPropertyValue('--line');
+        svg.append(path);
+        line.querySelectorAll('.metro-map__look').forEach((look) => {
+          const [x, y] = look.dataset.at.split(' ').map(Number);
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'metro-map__stop';
+          button.dataset.label = look.dataset.label;
+          button.style.setProperty('--x', x);
+          button.style.setProperty('--y', y);
+          button.append(Object.assign(document.createElement('span'), { textContent: look.querySelector('h4').textContent }));
+          map.append(button);
+          stops.push({ line, path, look, button, x, y, at: 0 });
+        });
+      });
+      const train = document.createElementNS(NS, 'circle');
+      train.setAttribute('class', 'metro-map__train');
+      train.setAttribute('r', 11);
+      svg.append(train);
+      root.querySelector('.metro-map__lines').before(scroll);
+      root.classList.add('is-live');
+
+      // How far along its line each station lies
+      stops.forEach((s) => {
+        const total = s.path.getTotalLength();
+        let best = Infinity;
+        for (let l = 0; l <= total; l += 4) {
+          const p = s.path.getPointAtLength(l);
+          const d = Math.hypot(p.x - s.x, p.y - s.y);
+          if (d < best) { best = d; s.at = l; }
+        }
+      });
+
+      let now = null;
+      let raf = 0;
+      const place = (path, l) => {
+        const p = path.getPointAtLength(l);
+        train.setAttribute('cx', p.x);
+        train.setAttribute('cy', p.y);
+      };
+      const go = (to) => {
+        const from = now && now.path === to.path ? now.at : 0;     // a change of line starts at its terminus
+        const start = performance.now();
+        const time = 300 + Math.abs(to.at - from) * 1.3;
+        now = to;
+        lines.forEach((l) => l.classList.toggle('is-on', l === to.line));
+        stops.forEach((s) => { s.look.classList.toggle('is-on', s === to); s.button.setAttribute('aria-pressed', s === to); });
+        cancelAnimationFrame(raf);
+        if (calm.matches) { place(to.path, to.at); return; }
+        const step = (t) => {
+          const k = Math.min(1, Math.max(0, (t - start) / time));
+          const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+          place(to.path, from + (to.at - from) * e);
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+      stops.forEach((s) => s.button.addEventListener('click', () => go(s)));
+      go(stops[2]);
+      scroll.scrollLeft = stops[2].button.offsetLeft - scroll.clientWidth / 2;
+    });
+  })();
+</script>

@@ -1,0 +1,238 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pictures and flat colour in a grid of heavy black lines, and the lines can be moved:
+     drag one, or focus it and use the arrow keys. The four numbers are the shares of the
+     first two columns and first two rows, in percent; the third takes the rest.
+     Without the script it is the same grid, standing still. */
+  .blocks {
+    --c1: 34;
+    --c2: 30;
+    --r1: 34;
+    --r2: 36;
+    --line: 12px;
+    display: grid;
+    grid-template-columns: calc(var(--c1) * 1%) calc(var(--c2) * 1%) minmax(0, 1fr);
+    grid-template-rows: calc(var(--r1) * 1%) calc(var(--r2) * 1%) minmax(0, 1fr);
+    height: min(800px, 100vh);
+    height: min(800px, 100svh);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    background: #111;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .blocks *,
+  .blocks *::before,
+  .blocks *::after {
+    box-sizing: border-box;
+  }
+
+  .blocks__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+    min-height: 0;
+    padding: 18px;
+    color: inherit;
+    text-decoration: none;
+    background: var(--fill, #f5f2ea);
+    border: calc(var(--line) / 2) solid #111;
+    overflow: hidden;
+  }
+
+  .blocks__tile img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* Product photos have a lot of air above, so they are shown whole and enlarged */
+  .blocks__tile.is-product img {
+    object-fit: contain;
+    object-position: 50% 100%;
+    filter: brightness(var(--lift, 1));
+    transform: scale(1.6);
+    transform-origin: 50% 98%;
+    mix-blend-mode: multiply;
+  }
+
+  .blocks__tile h2 {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 54px);
+    font-weight: 800;
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+  }
+
+  .blocks__tile p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .blocks a.blocks__tile:not(:has(img)) {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .blocks a.blocks__tile:hover {
+    filter: brightness(1.08);
+  }
+
+  .blocks a:focus-visible {
+    outline: 4px solid #fff;
+    outline-offset: -10px;
+  }
+
+  .blocks__bar {
+    position: relative;
+    z-index: 1;
+    width: 32px;
+    margin-left: -16px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .blocks__bar.is-row {
+    width: auto;
+    height: 32px;
+    margin: -16px 0 0;
+    cursor: row-resize;
+  }
+
+  /* The grip, so it is clear the lines move */
+  .blocks__bar::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 40px;
+    background: #fff;
+    border-radius: 2px;
+    transform: translate(-50%, -50%);
+  }
+
+  .blocks__bar.is-row::after {
+    width: 40px;
+    height: 4px;
+  }
+
+  .blocks__bar:focus-visible {
+    outline: none;
+  }
+
+  .blocks__bar:is(:hover, :focus-visible, .is-held)::after {
+    background: #ffd400;
+    box-shadow: 0 0 0 3px #ffd400;
+  }
+
+  @media (max-width: 767px) {
+    .blocks {
+      --c1: 46;
+      --c2: 27;
+      --r1: 30;
+      --r2: 40;
+      --line: 8px;
+      height: min(640px, 100svh);
+    }
+
+    .blocks__tile {
+      padding: 10px;
+    }
+
+    .blocks__tile p,
+    .blocks a.blocks__tile:not(:has(img)) {
+      font-size: 15px;
+    }
+  }
+</style>
+
+<section class="blocks">
+  <a class="blocks__tile" href="#" style="grid-area: 1 / 1 / 3 / 2; --focus: 50% 22%"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps"></a>
+  <div class="blocks__tile" style="grid-area: 1 / 2 / 2 / 3; --fill: #ffd400"><h2>Hold the line</h2></div>
+  <a class="blocks__tile is-product" href="#" style="grid-area: 1 / 3 / 2 / 4; --lift: 1.06"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag"></a>
+  <a class="blocks__tile" href="#" style="grid-area: 2 / 2 / 3 / 4; --focus: 40% 50%"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"></a>
+  <a class="blocks__tile" href="#" style="grid-area: 3 / 1 / 4 / 2; --fill: #e0301e">See the whole collection</a>
+  <a class="blocks__tile is-product" href="#" style="grid-area: 3 / 2 / 4 / 3"><img src="../../media/product-portrait-1.jpg" alt="Black penny loafer"></a>
+  <div class="blocks__tile" style="grid-area: 3 / 3 / 4 / 4; --fill: #2f62e8; color: #fff"><p>Drawn with a ruler in 1961, cut in leather this autumn.</p></div>
+</section>
+
+<script>
+  (() => {
+    const LEAST = 14;      // no column or row gets narrower than this, in percent
+    const BARS = [
+      ['--c1', '1 / 2 / 4 / 3', 'Move the first column line'],
+      ['--c2', '1 / 3 / 2 / 4', 'Move the second column line'],
+      ['--r1', '2 / 2 / 3 / 4', 'Move the first row line'],
+      ['--r2', '3 / 1 / 4 / 4', 'Move the second row line'],
+    ];
+
+    document.querySelectorAll('.blocks').forEach((root) => {
+      const read = (name) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+
+      BARS.forEach(([name, area, label]) => {
+        const row = name[2] === 'r';
+        const one = row ? '--r1' : '--c1';
+        const two = row ? '--r2' : '--c2';
+        const bar = document.createElement('div');
+        bar.className = `blocks__bar${row ? ' is-row' : ''}`;
+        bar.style.gridArea = area;
+        bar.style.alignSelf = row ? 'start' : 'stretch';
+        bar.tabIndex = 0;
+        bar.setAttribute('role', 'separator');
+        bar.setAttribute('aria-orientation', row ? 'horizontal' : 'vertical');
+        bar.setAttribute('aria-label', label);
+
+        // Where the line is, in percent from the left or top
+        const where = () => read(one) + (name === two ? read(two) : 0);
+        const move = (to) => {
+          const a = read(one);
+          const b = read(two);
+          if (name === one) {
+            const at = Math.max(LEAST, Math.min(a + b - LEAST, to));
+            root.style.setProperty(one, at);
+            root.style.setProperty(two, a + b - at);        // the other line stays put
+          } else {
+            root.style.setProperty(two, Math.max(LEAST, Math.min(100 - a - LEAST, to - a)));
+          }
+          bar.setAttribute('aria-valuenow', Math.round(where()));
+        };
+
+        let grip = null;
+        const at = (e) => {
+          const r = root.getBoundingClientRect();
+          return row ? ((e.clientY - r.top) / r.height) * 100 : ((e.clientX - r.left) / r.width) * 100;
+        };
+        bar.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          grip = at(e) - where();
+          bar.setPointerCapture(e.pointerId);
+          bar.classList.add('is-held');
+        });
+        bar.addEventListener('pointermove', (e) => { if (grip !== null) move(at(e) - grip); });
+        const drop = () => { grip = null; bar.classList.remove('is-held'); };
+        bar.addEventListener('pointerup', drop);
+        bar.addEventListener('pointercancel', drop);
+        bar.addEventListener('keydown', (e) => {
+          const by = (row ? { ArrowUp: -2, ArrowDown: 2 } : { ArrowLeft: -2, ArrowRight: 2 })[e.key];
+          if (!by) return;
+          e.preventDefault();
+          move(where() + by);
+        });
+        bar.setAttribute('aria-valuenow', Math.round(where()));
+        root.append(bar);
+      });
+    });
+  })();
+</script>

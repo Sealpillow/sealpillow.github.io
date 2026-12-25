@@ -1,0 +1,238 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Mounted slides on a light table, looked at through a loupe. The loupe follows the
+     pointer (drag it on touch, arrow keys on a keyboard) and shows the slides --zoom
+     times larger. One figure per slide: --tilt turns it a little.
+     Without the script the slides and captions are still there. */
+  .loupe {
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f3f3ef;
+    background: #26282b;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .loupe *,
+  .loupe *::before,
+  .loupe *::after {
+    box-sizing: border-box;
+  }
+
+  .loupe__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 40px;
+    max-width: 1240px;
+    margin: 0 auto 24px;
+  }
+
+  .loupe__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(30px, 3.6vw, 50px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .loupe__head a {
+    padding: 10px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .loupe__table {
+    --zoom: 2.4;
+    --glass: 250px;
+    position: relative;
+    max-width: 1240px;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 14px solid #15171a;
+    border-radius: 10px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .loupe__slides {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 34px 38px;
+    padding: 42px 46px;
+    background:
+      radial-gradient(ellipse at 50% 45%, #fff 0, #fdfbf2 55%, #e6e6dc 100%);
+  }
+
+  .loupe__slide {
+    margin: 0;
+    padding: 9% 9% 5%;
+    color: #26282b;
+    background: #fbfbf9;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12), 0 4px 7px rgba(0, 0, 0, 0.22);
+    transform: rotate(var(--tilt, 0deg));
+  }
+
+  .loupe__slide img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    border-radius: 3px;
+    pointer-events: none;
+  }
+
+  .loupe__slide figcaption {
+    margin-top: 5%;
+    font-size: clamp(11px, 1.02vw, 14px);
+    line-height: 1.3;
+  }
+
+  /* The glass holds a second, enlarged copy of the table */
+  .loupe__glass {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--glass);
+    height: var(--glass);
+    margin: calc(var(--glass) / -2) 0 0 calc(var(--glass) / -2);
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow: 0 0 0 11px #17181a, 0 0 0 13px #55595f, 0 22px 30px 8px rgba(0, 0, 0, 0.45);
+    cursor: grab;
+    touch-action: none;
+    transform: translate(var(--x), var(--y));
+  }
+
+  .loupe__glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 26px 4px rgba(0, 0, 0, 0.35);
+    background: radial-gradient(ellipse at 30% 16%, rgba(255, 255, 255, 0.35), transparent 38%);
+  }
+
+  .loupe__glass:focus-visible {
+    outline: 3px solid #f3f3ef;
+    outline-offset: 15px;
+  }
+
+  .loupe__copy {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .loupe {
+      padding: 28px 12px 32px;
+    }
+
+    .loupe__table {
+      --glass: 170px;
+      border-width: 8px;
+    }
+
+    .loupe__slides {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      padding: 22px 18px;
+    }
+  }
+</style>
+
+<section class="loupe">
+  <div class="loupe__head">
+    <h2 class="loupe__title">Look closer at the first edit</h2>
+    <a href="#">See the final pictures</a>
+  </div>
+  <div class="loupe__table">
+    <div class="loupe__slides">
+      <figure class="loupe__slide" style="--tilt: -1.5deg"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"><figcaption>Swim shirt, roll 2</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: 1deg; --focus: 50% 14%"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps"><figcaption>Blazer, roll 5</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: 0.4deg"><img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom"><figcaption>The mill, roll 1</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: -1deg; --focus: 50% 7%"><img src="../../media/portrait-2.jpg" alt="Woman with curly hair in a grey dress"><figcaption>Long knit, roll 7</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: 1.4deg; --focus: 50% 56%"><img src="../../media/portrait-2.jpg" alt="Hands holding a black leather bag"><figcaption>Tie-side bag, roll 7</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: -0.6deg"><img src="../../media/product-landscape-3.jpg" alt="Navy and white sneaker"><figcaption>Sneaker, studio</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: 1.8deg; --focus: 50% 10%"><img src="../../media/portrait-4.jpg" alt="Grey and white cat"><figcaption>Unplanned, roll 7</figcaption></figure>
+      <figure class="loupe__slide" style="--tilt: -1.2deg; --focus: 50% 78%"><img src="../../media/portrait-1.jpg" alt="Wide jeans and suede loafers on stone steps"><figcaption>Loafers, roll 5</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.loupe__table').forEach((table) => {
+      const slides = table.querySelector('.loupe__slides');
+      const glass = document.createElement('div');
+      const copy = slides.cloneNode(true);
+      const zoom = parseFloat(getComputedStyle(table).getPropertyValue('--zoom'));
+      let spot = [0.38, 0.32];        // where the loupe is, as a share of the table
+
+      copy.classList.add('loupe__copy');
+      copy.setAttribute('aria-hidden', 'true');
+      glass.className = 'loupe__glass';
+      glass.tabIndex = 0;
+      glass.setAttribute('role', 'img');
+      glass.setAttribute('aria-label', 'Loupe. Move it with the arrow keys.');
+      glass.append(copy);
+      table.append(glass);
+
+      const place = () => {
+        const w = slides.offsetWidth;
+        const h = slides.offsetHeight;
+        const x = spot[0] * w;
+        const y = spot[1] * h;
+        const r = glass.offsetWidth / 2;
+        copy.style.width = `${w}px`;
+        copy.style.transform = `translate(${r - x * zoom}px, ${r - y * zoom}px) scale(${zoom})`;
+        glass.style.setProperty('--x', `${x}px`);
+        glass.style.setProperty('--y', `${y}px`);
+      };
+      const to = (x, y) => {
+        spot = [x, y].map((n) => Math.max(0.02, Math.min(0.98, n)));
+        place();
+      };
+      const share = (e) => {
+        const r = slides.getBoundingClientRect();
+        return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+      };
+
+      // A mouse just moves it. A finger has to take hold of it, so the page still scrolls.
+      let grip = null;
+      table.addEventListener('pointermove', (e) => {
+        const [x, y] = share(e);
+        if (e.pointerType === 'mouse') to(x, y);
+        else if (grip) to(x - grip[0], y - grip[1]);
+      });
+      glass.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse') return;
+        const [x, y] = share(e);
+        grip = [x - spot[0], y - spot[1]];
+        glass.setPointerCapture(e.pointerId);
+      });
+      const drop = () => { grip = null; };
+      glass.addEventListener('pointerup', drop);
+      glass.addEventListener('pointercancel', drop);
+      table.addEventListener('click', (e) => to(...share(e)));
+      glass.addEventListener('keydown', (e) => {
+        const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!move) return;
+        e.preventDefault();
+        to(spot[0] + move[0] * 0.03, spot[1] + move[1] * 0.05);
+      });
+      new ResizeObserver(place).observe(slides);
+      place();
+    });
+  })();
+</script>

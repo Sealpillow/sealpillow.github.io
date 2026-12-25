@@ -1,0 +1,260 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One slider for the budget. Moving it up adds products to the look, moving it down
+     takes them away, and what is left over is shown.
+     Write the products in the order they should be added; data-price is a whole number.
+     The slider runs from 0 to the price of everything. Without the script all products
+     are shown with prices. */
+  .budget {
+    display: grid;
+    align-content: space-between;
+    gap: 28px;
+    min-height: min(680px, 100vh);
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #201a2b;
+    background: #d9cdf0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .budget *,
+  .budget *::before,
+  .budget *::after {
+    box-sizing: border-box;
+  }
+
+  .budget__title {
+    margin: 0;
+    font-size: clamp(34px, 5vw, 76px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .budget__title output {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .budget__items {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: end;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .budget__items a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .budget__pic {
+    display: block;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 14px;
+  }
+
+  .budget__pic img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 0.76;
+    object-fit: cover;
+    object-position: 50% 100%;
+    filter: brightness(var(--lift, 1));
+    mix-blend-mode: multiply;
+  }
+
+  .budget__items b,
+  .budget__items span {
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .budget__items b {
+    display: block;
+    margin-top: 10px;
+  }
+
+  .budget__items a:hover b {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Not affordable yet: an empty place with the price still showing */
+  .budget__pic img,
+  .budget__pic {
+    transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), background-color 0.3s, opacity 0.25s;
+  }
+
+  .budget__items li:not(.is-in) .budget__pic {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .budget__items li:not(.is-in) img {
+    opacity: 0;
+    transform: translateY(45%) scale(0.7);
+  }
+
+  .budget__control {
+    display: grid;
+    gap: 10px;
+  }
+
+  .budget__control p {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 24px;
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.4;
+  }
+
+  .budget__control input {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    background: none;
+    cursor: grab;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .budget__control input::-webkit-slider-runnable-track {
+    height: 14px;
+    background: linear-gradient(90deg, #201a2b var(--fill), rgba(32, 26, 43, 0.2) 0);
+    border-radius: 7px;
+  }
+
+  .budget__control input::-moz-range-track {
+    height: 14px;
+    background: linear-gradient(90deg, #201a2b var(--fill), rgba(32, 26, 43, 0.2) 0);
+    border-radius: 7px;
+  }
+
+  .budget__control input::-webkit-slider-thumb {
+    width: 48px;
+    height: 48px;
+    margin-top: -17px;
+    background: #ff6a3d;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(32, 26, 43, 0.35);
+    -webkit-appearance: none;
+  }
+
+  .budget__control input::-moz-range-thumb {
+    width: 48px;
+    height: 48px;
+    background: #ff6a3d;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 4px 10px rgba(32, 26, 43, 0.35);
+  }
+
+  .budget :is(a, input):focus-visible {
+    outline: 3px solid #201a2b;
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 767px) {
+    .budget {
+      min-height: 0;
+      padding: 28px 16px 32px;
+    }
+
+    .budget__items {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: 16px 10px;
+    }
+
+    .budget__pic img {
+      aspect-ratio: 0.9;
+    }
+
+    .budget__items b,
+    .budget__items span {
+      font-size: 15px;
+    }
+
+    /* Keeps the slider under the thumb while the look fills up */
+    .budget__control {
+      position: sticky;
+      bottom: 0;
+      margin: 0 -16px -32px;
+      padding: 14px 16px 20px;
+      background: #d9cdf0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .budget__pic,
+    .budget__pic img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="budget">
+  <h2 class="budget__title">The whole wardrobe</h2>
+  <ul class="budget__items">
+    <li class="is-in" data-price="79"><a href="#"><span class="budget__pic"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal" style="--lift: 1.06"></span><b>Red sandal</b><span>$79</span></a></li>
+    <li class="is-in" data-price="129"><a href="#"><span class="budget__pic"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag" style="--lift: 1.06"></span><b>Top-handle bag</b><span>$129</span></a></li>
+    <li class="is-in" data-price="69"><a href="#"><span class="budget__pic"><img src="../../media/g_keycapsule_pw_productimage_3.webp" alt="Black studded flat"></span><b>Studded flat</b><span>$69</span></a></li>
+    <li class="is-in" data-price="119"><a href="#"><span class="budget__pic"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag"></span><b>Studded bucket</b><span>$119</span></a></li>
+    <li class="is-in" data-price="89"><a href="#"><span class="budget__pic"><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt="Black studded slingback"></span><b>Slingback</b><span>$89</span></a></li>
+    <li class="is-in" data-price="109"><a href="#"><span class="budget__pic"><img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow"></span><b>Bow bag</b><span>$109</span></a></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.budget').forEach((root) => {
+      const title = root.querySelector('.budget__title');
+      const items = [...root.querySelectorAll('.budget__items li')];
+      const prices = items.map((item) => Number(item.dataset.price));
+      const total = prices.reduce((a, b) => a + b, 0);
+      const top = Math.ceil(total / 10) * 10;
+      const amount = document.createElement('output');
+      const control = document.createElement('div');
+      const line = document.createElement('p');
+      const count = document.createElement('span');
+      const rest = document.createElement('span');
+      const input = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: top, step: 5, value: 280 });
+
+      const show = () => {
+        const have = Number(input.value);
+        let spent = 0;
+        let n = 0;
+        items.forEach((item, i) => {
+          const fits = n === i && spent + prices[i] <= have;     // stops at the first one that does not fit
+          item.classList.toggle('is-in', fits);
+          if (fits) { spent += prices[i]; n += 1; }
+        });
+        amount.textContent = `$${have}`;
+        input.style.setProperty('--fill', `${(have / top) * 100}%`);
+        input.setAttribute('aria-valuetext', `$${have}, ${n} of ${items.length} pieces`);
+        count.textContent = n ? `${n} ${n === 1 ? 'piece' : 'pieces'} for $${spent}` : 'Nothing yet';
+        rest.textContent = n === items.length
+          ? 'That is everything'
+          : `$${spent + prices[n] - have} more adds the ${items[n].querySelector('b').textContent.toLowerCase()}`;
+      };
+
+      title.replaceChildren('What ', amount, ' looks like');
+      control.className = 'budget__control';
+      input.setAttribute('aria-label', 'Budget');
+      input.addEventListener('input', show);
+      line.append(count, rest);
+      control.append(line, input);
+      root.append(control);
+      show();
+    });
+  })();
+</script>

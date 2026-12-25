@@ -1,0 +1,312 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Collections as records. Choosing a sleeve swaps the large one; the record slides out
+     and turns, and its tracks are the pieces in the collection. Each album is one
+     article; the small sleeves are built from their covers. Turning stops when the
+     section is out of view or Pause is pressed. Without the script all albums are listed. */
+  .vinyl {
+    padding: 48px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f5e9d6;
+    background: #b04a1f;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .vinyl *,
+  .vinyl *::before,
+  .vinyl *::after {
+    box-sizing: border-box;
+  }
+
+  .vinyl__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .vinyl__stack {
+    display: grid;
+  }
+
+  .vinyl__album {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 56px;
+  }
+
+  .vinyl.is-live .vinyl__album {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .vinyl.is-live .vinyl__album.is-on {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .vinyl__set {
+    position: relative;
+    aspect-ratio: 1.52;
+  }
+
+  .vinyl__cover {
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 0;
+    height: 100%;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--sleeve);
+    box-shadow: 0 18px 40px -14px rgba(40, 10, 0, 0.6);
+  }
+
+  .vinyl__cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .vinyl__disc {
+    position: absolute;
+    top: 3%;
+    left: 34%;
+    height: 94%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      conic-gradient(from 20deg, transparent 0 8%, rgba(255, 255, 255, 0.13) 12%, transparent 17% 50%, transparent 58%, rgba(255, 255, 255, 0.13) 62%, transparent 67%),
+      repeating-radial-gradient(circle, #141211 0 3px, #211e1c 3px 4px);
+    box-shadow: 0 12px 30px -10px rgba(40, 10, 0, 0.7);
+  }
+
+  .vinyl.is-live .vinyl__disc {
+    transform: translateX(-34%);
+    transition: transform 0.9s 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .vinyl.is-live .vinyl__album.is-on .vinyl__disc {
+    transform: none;
+  }
+
+  .vinyl__label {
+    position: absolute;
+    inset: 33%;
+    display: grid;
+    place-content: center;
+    padding: 8%;
+    font-size: clamp(11px, 1.1vw, 15px);
+    line-height: 1.25;
+    text-align: center;
+    color: #1c1613;
+    background: radial-gradient(circle, #141211 4%, var(--sleeve) 4.6%);
+    border-radius: 50%;
+    animation: vinyl-turn 5.5s linear infinite paused;
+  }
+
+  .vinyl__label span {
+    transform: translateY(-130%);
+  }
+
+  .vinyl.is-playing .vinyl__album.is-on .vinyl__label {
+    animation-play-state: running;
+  }
+
+  @keyframes vinyl-turn {
+    to { transform: rotate(1turn); }
+  }
+
+  .vinyl__name {
+    margin: 0 0 6px;
+    font-size: clamp(34px, 4.2vw, 62px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .vinyl__by {
+    margin: 0 0 22px;
+    font-size: 17px;
+  }
+
+  .vinyl__tracks {
+    margin: 0;
+    padding: 0;
+    font-size: 18px;
+    list-style: none;
+    counter-reset: track;
+  }
+
+  .vinyl__tracks a {
+    display: grid;
+    grid-template-columns: 28px 1fr auto;
+    padding: 11px 0;
+    color: inherit;
+    text-decoration: none;
+    border-top: 1px solid rgba(245, 233, 214, 0.45);
+    counter-increment: track;
+  }
+
+  .vinyl__tracks a::before {
+    content: counter(track);
+  }
+
+  .vinyl__tracks a:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .vinyl__bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+  }
+
+  .vinyl__pick {
+    width: 84px;
+    height: 84px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: transform 0.25s;
+  }
+
+  .vinyl__pick img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .vinyl__pick:hover,
+  .vinyl__pick[aria-pressed="true"] {
+    transform: translateY(-8px);
+  }
+
+  .vinyl__pick[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px #b04a1f, 0 0 0 5px #f5e9d6;
+  }
+
+  .vinyl__play {
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .vinyl :is(a, button):focus-visible {
+    outline: 2px solid #f5e9d6;
+    outline-offset: 5px;
+  }
+
+  @media (max-width: 767px) {
+    .vinyl {
+      padding: 28px 20px 36px;
+    }
+
+    .vinyl__album {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+      gap: 24px;
+    }
+
+    .vinyl__pick {
+      width: 60px;
+      height: 60px;
+    }
+
+    .vinyl__bar {
+      gap: 12px;
+      margin-top: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl .vinyl__label {
+      animation: none;
+    }
+
+    .vinyl.is-live :is(.vinyl__disc, .vinyl__album),
+    .vinyl__pick {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="vinyl">
+  <div class="vinyl__inner">
+    <div class="vinyl__stack">
+      <article class="vinyl__album" style="--sleeve: #e9b949">
+        <div class="vinyl__set"><div class="vinyl__cover"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water" style="--focus: 36% 50%"></div><div class="vinyl__disc" aria-hidden="true"><div class="vinyl__label"><span>Side A</span></div></div></div>
+        <div><h2 class="vinyl__name">Slow Water</h2><p class="vinyl__by">Summer, four pieces</p><ol class="vinyl__tracks"><li><a href="#"><span>Linen shirt</span>$79</a></li><li><a href="#"><span>Drawstring trousers</span>$89</a></li><li><a href="#"><span>Red sandal</span>$79</a></li><li><a href="#"><span>Rope tote</span>$65</a></li></ol></div>
+      </article>
+      <article class="vinyl__album" style="--sleeve: #8fb3a4">
+        <div class="vinyl__set"><div class="vinyl__cover"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps" style="--focus: 50% 14%"></div><div class="vinyl__disc" aria-hidden="true"><div class="vinyl__label"><span>Side A</span></div></div></div>
+        <div><h2 class="vinyl__name">Stone Steps</h2><p class="vinyl__by">Autumn, four pieces</p><ol class="vinyl__tracks"><li><a href="#"><span>Navy blazer</span>$189</a></li><li><a href="#"><span>Roll-neck knit</span>$79</a></li><li><a href="#"><span>Wide-leg jeans</span>$99</a></li><li><a href="#"><span>Suede loafers</span>$129</a></li></ol></div>
+      </article>
+      <article class="vinyl__album" style="--sleeve: #d6d0c4">
+        <div class="vinyl__set"><div class="vinyl__cover"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress" style="--focus: 50% 4%"></div><div class="vinyl__disc" aria-hidden="true"><div class="vinyl__label"><span>Side A</span></div></div></div>
+        <div><h2 class="vinyl__name">Grey Matter</h2><p class="vinyl__by">Winter, four pieces</p><ol class="vinyl__tracks"><li><a href="#"><span>The long knit</span>$159</a></li><li><a href="#"><span>Blue collar</span>$39</a></li><li><a href="#"><span>Tie-side bag</span>$139</a></li><li><a href="#"><span>Pale lace-ups</span>$119</a></li></ol></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.vinyl').forEach((root) => {
+      const albums = [...root.querySelectorAll('.vinyl__album')];
+      const bar = document.createElement('div');
+      const play = document.createElement('button');
+      let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let seen = false;
+
+      const spin = () => {
+        root.classList.toggle('is-playing', wanted && seen);
+        play.textContent = wanted ? 'Pause' : 'Play';
+      };
+      const choose = (n) => albums.forEach((album, i) => {
+        album.classList.toggle('is-on', i === n);
+        bar.children[i].setAttribute('aria-pressed', i === n);
+      });
+
+      bar.className = 'vinyl__bar';
+      albums.forEach((album, i) => {
+        const button = document.createElement('button');
+        const img = album.querySelector('.vinyl__cover img').cloneNode();
+        button.type = 'button';
+        button.className = 'vinyl__pick';
+        button.setAttribute('aria-label', album.querySelector('.vinyl__name').textContent);
+        img.alt = '';
+        button.append(img);
+        button.addEventListener('click', () => choose(i));
+        bar.append(button);
+      });
+      play.type = 'button';
+      play.className = 'vinyl__play';
+      play.addEventListener('click', () => { wanted = !wanted; spin(); });
+      bar.append(play);
+      root.querySelector('.vinyl__stack').after(bar);
+      root.classList.add('is-live');
+      choose(0);
+      spin();
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; spin(); }).observe(root);
+    });
+  })();
+</script>

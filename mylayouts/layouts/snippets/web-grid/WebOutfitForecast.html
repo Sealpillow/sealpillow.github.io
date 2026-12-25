@@ -1,0 +1,184 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* The week's weather, and what to put on for it. Each day is a column; --t places its
+     product higher or lower with the temperature (0 coldest, 1 warmest), so the week
+     draws its own curve. --sky is the colour of the day. No script. */
+  .forecast {
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #12222e;
+    background: #dfe9ee;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .forecast *,
+  .forecast *::before,
+  .forecast *::after {
+    box-sizing: border-box;
+  }
+
+  .forecast__title {
+    margin: 0;
+    padding: 36px 40px 24px;
+    font-size: clamp(32px, 4.4vw, 64px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .forecast__week {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .forecast__day {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 560px;
+    padding: 18px 16px 20px;
+    color: inherit;
+    text-decoration: none;
+    background: var(--sky);
+  }
+
+  .forecast__day h3 {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+
+  .forecast__day h3 + p {
+    margin: 0;
+  }
+
+  .forecast__day p {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .forecast__air {
+    position: relative;
+    margin: 12px 0;
+  }
+
+  .forecast__wear {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--t) * (100% - 172px));
+    transition: transform 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  .forecast__wear b {
+    display: block;
+    font-size: clamp(32px, 3.5vw, 48px);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .forecast__wear img {
+    display: block;
+    width: 100%;
+    height: 124px;
+    object-fit: cover;
+    object-position: var(--focus, 50% 100%);
+    filter: brightness(var(--lift, 1));
+    mix-blend-mode: multiply;
+  }
+
+  .forecast__day:hover .forecast__wear {
+    transform: translateY(-8px);
+  }
+
+  .forecast__day:hover .forecast__name {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .forecast__day:focus-visible {
+    outline: 3px solid #12222e;
+    outline-offset: -6px;
+  }
+
+  .forecast__day .forecast__name {
+    font-weight: 700;
+  }
+
+  @media (max-width: 899px) {
+    .forecast__title {
+      padding: 26px 18px 18px;
+    }
+
+    /* The week turns on its side: a row a day, warmer days start further right */
+    .forecast__week {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .forecast__day {
+      grid-template-columns: 104px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 2px 12px;
+      height: auto;
+      min-height: 124px;
+      padding: 14px 18px;
+    }
+
+    .forecast__air {
+      grid-area: 1 / 2 / 3 / 3;
+      min-height: 96px;
+      margin: 0;
+    }
+
+    .forecast__wear {
+      left: calc(var(--t) * (100% - 190px));
+      right: auto;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 190px;
+    }
+
+    .forecast__wear b {
+      width: 66px;
+      font-size: 32px;
+    }
+
+    .forecast__wear img {
+      width: 118px;
+      height: 96px;
+    }
+
+    .forecast__day > div:last-child {
+      grid-area: 2 / 1;
+    }
+
+    .forecast__day p {
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .forecast__wear {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="forecast">
+  <h2 class="forecast__title">What to wear this week</h2>
+  <ul class="forecast__week">
+    <li><a class="forecast__day" href="#" style="--sky: #f8d98b; --t: 0.72"><h3>Monday</h3><div class="forecast__air"><div class="forecast__wear"><b>24°</b><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt="Black studded slingback"></div></div><div><p class="forecast__name">Slingbacks</p><p>Sun, on your way in</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #f6b46f; --t: 0.94"><h3>Tuesday</h3><div class="forecast__air"><div class="forecast__wear" style="--lift: 1.06"><b>28°</b><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal"></div></div><div><p class="forecast__name">Red sandals</p><p>Hot, eat outside</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #c9d6dc; --t: 0.55"><h3>Wednesday</h3><div class="forecast__air"><div class="forecast__wear"><b>21°</b><img src="../../media/product-portrait-1.jpg" alt="Black penny loafer"></div></div><div><p class="forecast__name">Penny loafers</p><p>Cloud, long meetings</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #94b1c4; --t: 0.24"><h3>Thursday</h3><div class="forecast__air"><div class="forecast__wear"><b>16°</b><img src="../../media/g_keycapsule_pm_productimage_4.webp" alt="Black patent lace-up"></div></div><div><p class="forecast__name">Patent lace-ups</p><p>Rain, puddles win</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #a9bfd9; --t: 0.02"><h3>Friday</h3><div class="forecast__air"><div class="forecast__wear"><b>13°</b><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag"></div></div><div><p class="forecast__name">Studded bucket</p><p>Wind, close the drawstring</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #dcd3e8; --t: 0.4"><h3>Saturday</h3><div class="forecast__air"><div class="forecast__wear" style="--lift: 1.06"><b>19°</b><img src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag"></div></div><div><p class="forecast__name">Small duffle</p><p>Fair, leave town</p></div></a></li>
+    <li><a class="forecast__day" href="#" style="--sky: #f3e3b3; --t: 0.63"><h3>Sunday</h3><div class="forecast__air"><div class="forecast__wear"><b>22°</b><img src="../../media/product-portrait-2.jpg" alt="Tan bow bag"></div></div><div><p class="forecast__name">Bow bag</p><p>Sun, the slow market</p></div></a></li>
+  </ul>
+</section>

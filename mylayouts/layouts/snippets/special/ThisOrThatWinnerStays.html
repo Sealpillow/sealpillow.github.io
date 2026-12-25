@@ -1,0 +1,305 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Two pictures, one question. The one you choose stays and meets the next; after the
+     last round it takes the whole screen. Write one a per choice: the first two start.
+     Without the script they are a grid of links. */
+  .versus {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 4px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #111;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .versus *,
+  .versus *::before,
+  .versus *::after {
+    box-sizing: border-box;
+  }
+
+  .versus.is-live {
+    display: block;
+    height: min(780px, 100vh);
+    height: min(780px, 100svh);
+  }
+
+  .versus__card {
+    position: relative;
+    display: block;
+    min-height: 420px;
+    color: inherit;
+    text-align: left;
+    text-decoration: none;
+    overflow: hidden;
+  }
+
+  .versus__card img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .versus__card:hover img {
+    transform: scale(1.04);
+  }
+
+  .versus__card span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 90px 32px 28px;
+    font-size: clamp(28px, 3.8vw, 58px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+  }
+
+  /* left, right or gone: the whole choreography is these positions */
+  .versus.is-live .versus__card {
+    position: absolute;
+    top: 0;
+    width: calc(50% - 2px);
+    height: 100%;
+    min-height: 0;
+    visibility: hidden;
+    transition: left 0.65s cubic-bezier(0.7, 0, 0.2, 1), top 0.65s cubic-bezier(0.7, 0, 0.2, 1), width 0.65s cubic-bezier(0.7, 0, 0.2, 1), height 0.65s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.65s;
+  }
+
+  .versus.is-live .versus__card[data-side="left"] { left: 0; }
+  .versus.is-live .versus__card[data-side="right"] { left: calc(50% + 2px); }
+
+  .versus.is-live .versus__card.is-in {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  .versus.is-live .versus__card.is-wait { top: -104%; transition: none; }
+  .versus.is-live .versus__card.is-lost { top: 104%; }
+  .versus.is-live .versus__card.is-winner { left: 0; width: 100%; }
+
+  .versus__or {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 50%;
+    display: grid;
+    place-items: center;
+    width: 104px;
+    height: 104px;
+    margin: -52px 0 0 -52px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    color: #111;
+    background: #e5ff4a;
+    border-radius: 50%;
+    pointer-events: none;
+    transition: transform 0.4s;
+  }
+
+  .versus__or small {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
+  .versus__end {
+    position: absolute;
+    z-index: 2;
+    right: 32px;
+    bottom: 32px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .versus__end[hidden] {
+    display: none;
+  }
+
+  .versus__end :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 24px;
+    font: inherit;
+    font-size: 18px;
+    color: #111;
+    text-decoration: none;
+    background: #e5ff4a;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .versus__end button {
+    background: #fff;
+  }
+
+  .versus.is-over .versus__or {
+    transform: scale(0);
+  }
+
+  .versus :is(a, button):focus-visible {
+    outline: 4px solid #e5ff4a;
+    outline-offset: -8px;
+  }
+
+  .versus__end :is(a, button):focus-visible {
+    outline-color: #111;
+  }
+
+  @media (max-width: 767px) {
+    .versus.is-live .versus__card {
+      width: 100%;
+      height: calc(50% - 2px);
+    }
+
+    /* Stacked: the two places are top and bottom, and cards come and go sideways */
+    .versus.is-live .versus__card[data-side="left"] { left: 0; top: 0; }
+    .versus.is-live .versus__card[data-side="right"] { left: 0; top: calc(50% + 2px); }
+    .versus.is-live .versus__card.is-wait { left: 104%; }
+    .versus.is-live .versus__card.is-lost { left: -104%; }
+    .versus.is-live .versus__card.is-winner { top: 0; height: 100%; }
+
+    .versus__card span {
+      padding: 60px 18px 18px;
+    }
+
+    .versus__or {
+      left: auto;
+      right: 18px;
+      width: 80px;
+      height: 80px;
+      margin: -40px 0 0;
+      font-size: 21px;
+    }
+
+    .versus.is-over .versus__card.is-winner span {
+      padding-bottom: 96px;
+    }
+
+    .versus__end {
+      left: 18px;
+      right: 18px;
+      bottom: 26px;
+    }
+
+    .versus__end :is(a, button) {
+      flex: 1;
+      justify-content: center;
+      padding: 0 10px;
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .versus.is-live .versus__card,
+    .versus__card img,
+    .versus__or {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="versus" aria-label="This or that">
+  <a class="versus__card" href="#"><img src="../../media/landscape-1.jpg" alt="Man floating in dark blue water" style="--focus: 34% 50%"><span>A day at sea</span></a>
+  <a class="versus__card" href="#"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps" style="--focus: 50% 20%"><span>A day in town</span></a>
+  <a class="versus__card" href="#"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress with a black bag" style="--focus: 50% 20%"><span>A night at the concert hall</span></a>
+  <a class="versus__card" href="#"><img src="../../media/portrait-4.jpg" alt="Grey and white cat" style="--focus: 50% 30%"><span>A night in with the cat</span></a>
+  <a class="versus__card" href="#"><img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom"><span>Making something slowly</span></a>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.versus').forEach((root) => {
+      const rounds = root.querySelectorAll('.versus__card').length - 1;
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const badge = document.createElement('p');
+      const count = document.createElement('small');
+      const end = document.createElement('div');
+      const link = document.createElement('a');
+      const again = document.createElement('button');
+      let round = 1;
+      let busy = false;
+
+      // While choosing, each card is a button; the link waits for the winner
+      const cards = [...root.querySelectorAll('a.versus__card')].map((a) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'versus__card';
+        button.style.border = 0;
+        button.style.padding = 0;
+        button.style.font = 'inherit';
+        button.dataset.href = a.getAttribute('href');
+        button.append(...a.childNodes);
+        a.replaceWith(button);
+        return button;
+      });
+
+      const start = () => {
+        round = 1;
+        busy = false;
+        root.classList.remove('is-over');
+        end.hidden = true;
+        cards.forEach((card, i) => {
+          card.className = `versus__card ${i < 2 ? 'is-in' : 'is-wait'}`;
+          card.dataset.side = i % 2 ? 'right' : 'left';
+          card.disabled = i > 1;
+        });
+        count.textContent = `1 of ${rounds}`;
+      };
+
+      const choose = (card) => {
+        if (busy) return;
+        busy = true;
+        const lost = cards.find((c) => c.classList.contains('is-in') && c !== card);
+        const next = cards.find((c) => c.classList.contains('is-wait'));
+        lost.classList.remove('is-in');
+        lost.classList.add('is-lost');
+        lost.disabled = true;
+        if (next) {
+          next.dataset.side = lost.dataset.side;
+          void next.offsetWidth;                     // take its place above before moving in
+          next.classList.remove('is-wait');
+          next.classList.add('is-in');
+          next.disabled = false;
+          round += 1;
+          count.textContent = `${round} of ${rounds}`;
+          setTimeout(() => { busy = false; }, calm ? 0 : 650);
+        } else {
+          card.classList.add('is-winner');
+          card.disabled = true;
+          link.href = card.dataset.href;
+          root.classList.add('is-over');
+          setTimeout(() => { end.hidden = false; link.focus({ preventScroll: true }); }, calm ? 0 : 650);
+        }
+      };
+
+      cards.forEach((card) => card.addEventListener('click', () => choose(card)));
+      badge.className = 'versus__or';
+      badge.style.marginBottom = 0;
+      badge.append('or', count);
+      end.className = 'versus__end';
+      link.textContent = 'Shop your winner';
+      again.type = 'button';
+      again.textContent = 'Play again';
+      again.addEventListener('click', () => { start(); cards[0].focus({ preventScroll: true }); });
+      end.append(link, again);
+      root.append(badge, end);
+      root.classList.add('is-live');
+      start();
+    });
+  })();
+</script>

@@ -1,0 +1,221 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A headline fills the screen. A picture grows out of its middle and pushes the
+     letters aside, until they lie scattered around the edge like a frame.
+       --distance       scrolling while pinned
+       --edge-x --edge-y   room left around the picture at the end, where the letters land
+     Works with one to about twenty letters. Without the script, or with reduced motion,
+     the headline stands above the picture. */
+  .scatter {
+    --distance: 260vh;
+    --edge-x: 13vw;
+    --edge-y: 15vh;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f7e04b;
+    background: #243bd1;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .scatter *,
+  .scatter *::before,
+  .scatter *::after {
+    box-sizing: border-box;
+  }
+
+  .scatter__stage {
+    padding: 40px;
+  }
+
+  .scatter__title {
+    margin: 0 0 24px;
+    font-size: clamp(64px, 17vw, 300px);
+    font-weight: 800;
+    line-height: 0.84;
+    letter-spacing: -0.06em;
+    text-align: center;
+  }
+
+  .scatter__photo {
+    position: relative;
+    margin: 0;
+    color: #fff;
+  }
+
+  .scatter__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 45% 50%;
+  }
+
+  .scatter__photo figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 70px 28px 20px;
+    font-size: 19px;
+    line-height: 1.45;
+    background: linear-gradient(transparent, rgba(5, 10, 40, 0.6));
+  }
+
+  .scatter__photo a {
+    display: inline-block;
+    padding: 8px 0;
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .scatter__photo a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .scatter.is-live {
+    height: calc(100vh + var(--distance));
+  }
+
+  .scatter.is-live .scatter__stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .scatter.is-live .scatter__title {
+    z-index: 1;
+    grid-area: 1 / 1;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  .scatter__letter {
+    display: inline-block;
+    will-change: transform;
+  }
+
+  .scatter.is-live .scatter__photo {
+    grid-area: 1 / 1;
+    width: calc(100vw - var(--edge-x) * 2);
+    height: calc(100vh - var(--edge-y) * 2);
+    height: calc(100svh - var(--edge-y) * 2);
+    clip-path: inset(calc((1 - var(--grow, 0)) * 50%));
+  }
+
+  .scatter.is-live .scatter__photo img {
+    transform: scale(calc(1.35 - var(--grow, 0) * 0.35));
+  }
+
+  @media (max-width: 767px) {
+    .scatter {
+      --edge-x: 15vw;
+      --edge-y: 13vh;
+    }
+
+    .scatter__stage {
+      padding: 28px 16px;
+    }
+
+    .scatter__title {
+      font-size: 27vw;
+    }
+
+    .scatter__photo figcaption {
+      padding: 60px 16px 12px;
+      font-size: 17px;
+    }
+  }
+</style>
+
+<section class="scatter">
+  <div class="scatter__stage">
+    <h2 class="scatter__title">Make<br>some<br>room</h2>
+    <figure class="scatter__photo">
+      <img src="../../media/landscape-1.jpg" alt="Man in a white shirt floating on his back in dark blue water">
+      <figcaption>For doing nothing, slowly, in good linen.<br><a href="#">Shop the swim shirt</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.querySelectorAll('.scatter').forEach((root) => {
+      const stage = root.querySelector('.scatter__stage');
+      const title = root.querySelector('.scatter__title');
+      const photo = root.querySelector('.scatter__photo');
+      const letters = [];
+
+      title.setAttribute('aria-label', title.innerText.replace(/\s+/g, ' '));
+      [...title.childNodes].forEach((node) => {
+        if (node.nodeType !== 3) return;
+        node.replaceWith(...[...node.textContent].map((c) => {
+          if (!c.trim()) return c;
+          const span = document.createElement('span');
+          span.className = 'scatter__letter';
+          span.setAttribute('aria-hidden', 'true');
+          span.textContent = c;
+          letters.push({ el: span });
+          return span;
+        }));
+      });
+      root.classList.add('is-live');
+
+      // Every letter gets a place on a loop around the picture, near where it started
+      const measure = () => {
+        letters.forEach(({ el }) => { el.style.transform = ''; });
+        const box = stage.getBoundingClientRect();
+        const pic = photo.getBoundingClientRect();
+        const mx = (pic.left - box.left) / 2;
+        const my = (pic.top - box.top) / 2;
+        const w = box.width - mx * 2;
+        const h = box.height - my * 2;
+        const cx = box.width / 2;
+        const cy = box.height / 2;
+        letters.forEach((l) => {
+          const r = l.el.getBoundingClientRect();
+          l.x = r.left - box.left + r.width / 2;
+          l.y = r.top - box.top + r.height / 2;
+          l.size = r.height;
+          l.angle = Math.atan2((l.y - cy) / h, (l.x - cx) / w);
+        });
+        [...letters].sort((a, b) => a.angle - b.angle).forEach((l, i) => {
+          let d = (((i + 0.5) / letters.length) * 2 * (w + h) + h / 2) % (2 * (w + h));   // starts at the left, middle
+          let tx;
+          let ty;
+          if (d < h) { tx = 0; ty = h - d; }
+          else if ((d -= h) < w) { tx = d; ty = 0; }
+          else if ((d -= w) < h) { tx = w; ty = d; }
+          else { tx = w - (d - h); ty = h; }
+          l.dx = mx + tx - l.x;
+          l.dy = my + ty - l.y;
+          l.spin = ((i * 97) % 140) - 70;
+          l.scale = Math.min(1, (Math.min(mx, my) * 1.9) / l.size);
+        });
+      };
+      const draw = () => {
+        const r = root.getBoundingClientRect();
+        const at = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+        const k = Math.max(0, Math.min(1, (at - 0.06) / 0.76));
+        const grow = k * k * (3 - 2 * k);
+        root.style.setProperty('--grow', grow);
+        photo.inert = grow < 0.9;
+        letters.forEach((l) => {
+          l.el.style.transform = `translate(${l.dx * grow}px, ${l.dy * grow}px) rotate(${l.spin * grow}deg) scale(${1 + (l.scale - 1) * grow})`;
+        });
+      };
+      const again = () => { measure(); draw(); };
+      addEventListener('scroll', draw, { passive: true });
+      addEventListener('resize', again);
+      document.fonts?.ready.then(again);
+      again();
+    });
+  })();
+</script>

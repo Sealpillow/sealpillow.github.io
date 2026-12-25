@@ -1,0 +1,354 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A photo cut into jigsaw pieces. Drag a piece near its place and it clicks in; the
+     finished picture opens the caption and link.
+       data-cols, data-rows   how many pieces
+     With the keyboard, focus a piece and move it with the arrow keys, or press Enter to
+     put it in place. Without the script the whole picture is shown. */
+  .jigsaw {
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #12241f;
+    background: #9cc9b4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .jigsaw *,
+  .jigsaw *::before,
+  .jigsaw *::after {
+    box-sizing: border-box;
+  }
+
+  .jigsaw__head,
+  .jigsaw__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .jigsaw__title {
+    margin: 0;
+    font-size: clamp(30px, 3.8vw, 54px);
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .jigsaw__board {
+    position: relative;
+    max-width: 1200px;
+    margin: 24px auto;
+  }
+
+  .jigsaw__board img {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+    margin: 0 auto;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .jigsaw__board svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .jigsaw__tray {
+    fill: rgba(255, 255, 255, 0.35);
+  }
+
+  .jigsaw__piece {
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+    filter: drop-shadow(0 3px 3px rgba(10, 40, 30, 0.4));
+  }
+
+  .jigsaw__piece path {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.55);
+    stroke-width: 1.2;
+  }
+
+  .jigsaw__piece.is-held {
+    cursor: grabbing;
+    filter: drop-shadow(0 12px 10px rgba(10, 40, 30, 0.4));
+  }
+
+  .jigsaw__piece:focus-visible path {
+    stroke: #12241f;
+    stroke-width: 4;
+  }
+
+  .jigsaw__piece.is-home {
+    cursor: default;
+    filter: none;
+    touch-action: auto;
+  }
+
+  .jigsaw.is-done .jigsaw__piece path {
+    stroke: rgba(255, 255, 255, 0.25);
+  }
+
+  .jigsaw__foot p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .jigsaw__foot a {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 18px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .jigsaw__foot button {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .jigsaw.is-live:not(.is-done) .jigsaw__foot a {
+    display: none;
+  }
+
+  .jigsaw :is(a, button):focus-visible {
+    outline: 2px solid #12241f;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    .jigsaw {
+      padding: 28px 16px 32px;
+    }
+
+    .jigsaw__board {
+      margin: 18px auto;
+    }
+  }
+</style>
+
+<section class="jigsaw" data-cols="4" data-rows="3">
+  <div class="jigsaw__head">
+    <h2 class="jigsaw__title">Put the summer back together</h2>
+  </div>
+  <div class="jigsaw__board">
+    <img src="../../media/landscape-1.jpg" alt="Man in a white shirt floating on his back in dark blue water">
+  </div>
+  <div class="jigsaw__foot">
+    <p data-status>The swim shirt, photographed off Pulau Ubin in July.</p>
+    <a href="#">Shop the swim shirt</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attrs) => {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+      return el;
+    };
+    let uid = 0;
+
+    document.querySelectorAll('.jigsaw').forEach((root) => {
+      const cols = Number(root.dataset.cols);
+      const rows = Number(root.dataset.rows);
+      const board = root.querySelector('.jigsaw__board');
+      const photo = board.querySelector('img');
+      const status = root.querySelector('[data-status]');
+      const story = status.textContent;
+      const narrow = matchMedia('(max-width: 767px)').matches;
+      const id = `jigsaw-${uid++}`;
+
+      // The picture is 720 x 540. The loose pieces lie either side of it, or below on phones.
+      const W = 720;
+      const H = 540;
+      const w = W / cols;
+      const h = H / rows;
+      const view = narrow ? [760, 1130] : [1400, 620];
+      const ox = (view[0] - W) / 2;
+      const oy = narrow ? 20 : 40;
+      const svg = make('svg', { viewBox: `0 0 ${view[0]} ${view[1]}`, role: 'group', 'aria-label': `Jigsaw: ${photo.alt}` });
+      const defs = make('defs', {});
+      svg.append(defs, make('rect', { class: 'jigsaw__tray', x: ox, y: oy, width: W, height: H }));
+
+      // One edge from (0,0) to (len,0) with a knob; side is 1, -1 or 0 for a straight edge
+      const edge = (len, side) => {
+        if (!side) return [[len, 0]];
+        const k = Math.min(w, h) * 0.22 * side;
+        const m = len / 2;
+        const a = Math.abs(k);
+        return [
+          [m - a * 0.2, 0, m - a * 0.35, k * 0.15, m - a * 0.42, k * 0.35],
+          [m - a * 0.75, k * 0.85, m - a * 0.4, k * 1.25, m, k * 1.25],
+          [m + a * 0.4, k * 1.25, m + a * 0.75, k * 0.85, m + a * 0.42, k * 0.35],
+          [m + a * 0.35, k * 0.15, m + a * 0.2, 0, len, 0],
+        ];
+      };
+      const across = (r, c) => (r === 0 || r === rows ? 0 : (r + c) % 2 ? 1 : -1);   // horizontal cuts
+      const down = (r, c) => (c === 0 || c === cols ? 0 : (r * 2 + c) % 3 ? 1 : -1);  // vertical cuts
+
+      const outline = (r, c) => {
+        const x = c * w;
+        const y = r * h;
+        let d = `M${x} ${y}`;
+        const add = (points, map) => points.forEach((p) => {
+          const out = [];
+          for (let i = 0; i < p.length; i += 2) out.push(map(p[i], p[i + 1]).map((n) => n.toFixed(1)).join(' '));
+          d += (p.length > 2 ? 'C' : 'L') + out.join(' ');
+        });
+        const back = (points, len) => {              // the same cut, walked the other way
+          if (points.length === 1) return [[0, 0]];
+          const all = [[0, 0]];
+          points.forEach((p) => { for (let i = 0; i < 6; i += 2) all.push([p[i], p[i + 1]]); });
+          all.reverse();
+          const out = [];
+          for (let i = 1; i < all.length; i += 3) out.push([...all[i], ...all[i + 1], ...all[i + 2]]);
+          return out;
+        };
+        add(edge(w, across(r, c)), (a, b) => [x + a, y + b]);
+        add(edge(h, down(r, c + 1)), (a, b) => [x + w - b, y + a]);
+        add(back(edge(w, across(r + 1, c)), w), (a, b) => [x + a, y + h + b]);
+        add(back(edge(h, down(r, c)), h), (a, b) => [x - b, y + a]);
+        return `${d}Z`;
+      };
+
+      const pieces = [];
+      for (let r = 0; r < rows; r += 1) {
+        for (let c = 0; c < cols; c += 1) {
+          const d = outline(r, c);
+          const clip = make('clipPath', { id: `${id}-${r}-${c}` });
+          clip.append(make('path', { d }));
+          defs.append(clip);
+          const el = make('g', { class: 'jigsaw__piece', tabindex: 0, role: 'button', 'aria-label': `Piece ${pieces.length + 1}` });
+          const img = make('image', { href: photo.getAttribute('src'), width: W, height: H, preserveAspectRatio: 'xMidYMid slice', 'clip-path': `url(#${id}-${r}-${c})` });
+          el.append(img, make('path', { d }));
+          pieces.push({ el, r, c, x: 0, y: 0, home: false });
+        }
+      }
+
+      const put = (p) => p.el.setAttribute('transform', `translate(${p.x} ${p.y})`);
+      const say = () => {
+        const left = pieces.filter((p) => !p.home).length;
+        root.classList.toggle('is-done', !left);
+        status.textContent = left ? `${left} ${left === 1 ? 'piece' : 'pieces'} to go` : story;
+        solve.textContent = left ? 'Solve it for me' : 'Break it up again';
+      };
+      const settle = (p, reach) => {
+        if (p.home || Math.hypot(p.x - ox, p.y - oy) > reach) return;
+        p.x = ox;
+        p.y = oy;
+        p.home = true;
+        p.el.classList.add('is-home');
+        p.el.removeAttribute('tabindex');
+        svg.insertBefore(p.el, svg.querySelector('.jigsaw__piece'));   // under the loose ones
+        put(p);
+        say();
+      };
+      const scatter = () => {
+        // A fixed shuffle, so the start always looks tidy enough
+        const order = pieces.map((p, i) => [p, (i * 7 + 3) % pieces.length]).sort((a, b) => a[1] - b[1]).map(([p]) => p);
+        order.forEach((p, i) => {
+          let cx;
+          let cy;
+          if (narrow) {
+            cx = 100 + (i % 4) * 186;
+            cy = 665 + Math.floor(i / 4) * 185;
+          } else {
+            const left = i % 2 === 0;
+            const n = Math.floor(i / 2);
+            const lines = Math.max(2, Math.ceil(pieces.length / 4));
+            cx = 92 + (n % 2) * 152;
+            if (!left) cx = view[0] - cx;
+            cy = 118 + Math.floor(n / 2) * ((view[1] - 226) / (lines - 1)) + (n % 2) * 16;
+          }
+          p.x = cx - (p.c + 0.5) * w;
+          p.y = cy - (p.r + 0.5) * h;
+          p.home = false;
+          p.el.classList.remove('is-home');
+          p.el.setAttribute('tabindex', 0);
+          svg.append(p.el);
+          put(p);
+        });
+      };
+
+      pieces.forEach((p) => {
+        let grip = null;
+        const at = (e) => {
+          const k = view[0] / svg.getBoundingClientRect().width;
+          return [e.clientX * k, e.clientY * k];
+        };
+        p.el.addEventListener('pointerdown', (e) => {
+          if (p.home || e.button) return;
+          const [x, y] = at(e);
+          grip = [x - p.x, y - p.y];
+          svg.append(p.el);
+          p.el.setPointerCapture(e.pointerId);
+          p.el.classList.add('is-held');
+        });
+        p.el.addEventListener('pointermove', (e) => {
+          if (!grip) return;
+          const [x, y] = at(e);
+          p.x = x - grip[0];
+          p.y = y - grip[1];
+          put(p);
+        });
+        const drop = () => {
+          if (!grip) return;
+          grip = null;
+          p.el.classList.remove('is-held');
+          settle(p, 34);
+        };
+        p.el.addEventListener('pointerup', drop);
+        p.el.addEventListener('pointercancel', drop);
+        p.el.addEventListener('keydown', (e) => {
+          const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+          if (move) {
+            e.preventDefault();
+            p.x += move[0] * 20;
+            p.y += move[1] * 20;
+            put(p);
+            settle(p, 16);
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            settle(p, Infinity);
+          } else return;
+          if (p.home) (svg.querySelector('.jigsaw__piece[tabindex]') || solve).focus();
+        });
+      });
+
+      const solve = document.createElement('button');
+      solve.type = 'button';
+      solve.addEventListener('click', () => {
+        if (pieces.every((p) => p.home)) scatter();
+        else pieces.forEach((p) => settle(p, Infinity));
+        say();
+      });
+      root.querySelector('.jigsaw__foot').append(solve);
+      status.setAttribute('aria-live', 'polite');
+      photo.replaceWith(svg);
+      root.classList.add('is-live');
+      scatter();
+      say();
+    });
+  })();
+</script>

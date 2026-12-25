@@ -1,0 +1,192 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Product copy with the editor's pen still on it. del and ins carry the changes, so
+     the text reads correctly without styling too; .is-ring circles a word and aside
+     holds a note in the margin beside its paragraph.
+     "Clean copy" hides the edits and leaves the finished text: a checkbox and CSS, no
+     script. */
+  .proof {
+    --pen: #d0201f;
+    padding: 48px 40px;
+    font-family: "Courier Prime", "Courier New", Courier, monospace;
+    color: #22242a;
+    background: #cbd3d9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .proof *,
+  .proof *::before,
+  .proof *::after {
+    box-sizing: border-box;
+  }
+
+  .proof__sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 250px;
+    gap: 0 40px;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 48px 48px 72px;
+    background: #fffefa;
+    box-shadow: 0 2px 4px rgba(20, 30, 40, 0.2), 9px 9px 0 -2px #f3f1ea, 10px 10px 4px -2px rgba(20, 30, 40, 0.25);
+  }
+
+  .proof__sheet > :not(aside) {
+    grid-column: 1;
+  }
+
+  .proof__title {
+    margin: 0 0 30px;
+    font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1.25;
+  }
+
+  .proof__sheet p {
+    margin: 0 0 26px;
+    font-size: 19px;
+    line-height: 2.1;
+  }
+
+  .proof del {
+    text-decoration: line-through;
+    text-decoration-color: var(--pen);
+    text-decoration-thickness: 2.5px;
+  }
+
+  .proof ins {
+    position: relative;
+    padding: 0 0.15em;
+    font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+    font-size: 0.95em;
+    line-height: 1;
+    color: var(--pen);
+    text-decoration: none;
+  }
+
+  /* The caret under an insertion */
+  .proof ins::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    bottom: -0.42em;
+    width: 9px;
+    height: 9px;
+    border: solid var(--pen);
+    border-width: 2px 0 0 2px;
+    transform: rotate(45deg);
+  }
+
+  .proof .is-ring {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .proof .is-ring::after {
+    content: "";
+    position: absolute;
+    inset: -0.3em -0.5em -0.35em;
+    border: 2.5px solid var(--pen);
+    border-radius: 52% 48% 55% 45% / 60% 50% 50% 40%;
+    transform: rotate(-2deg);
+    pointer-events: none;
+  }
+
+  .proof aside {
+    grid-column: 2;
+    align-self: center;
+    margin-bottom: 26px;
+    font-family: "Segoe Print", "Bradley Hand", "Marker Felt", "Comic Sans MS", cursive;
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--pen);
+    transform: rotate(var(--lean, -2deg));
+  }
+
+  .proof__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 32px;
+    grid-column: 1 / -1 !important;
+    font-size: 18px;
+  }
+
+  .proof__foot a {
+    padding: 10px 0;
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .proof__foot label {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  .proof__foot input {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #22242a;
+  }
+
+  .proof :is(a, input):focus-visible {
+    outline: 2px solid #22242a;
+    outline-offset: 3px;
+  }
+
+  /* Clean copy */
+  .proof:has(input:checked) del,
+  .proof:has(input:checked) .is-ring::after,
+  .proof:has(input:checked) ins::before { display: none; }
+  .proof:has(input:checked) aside { visibility: hidden; }
+  .proof:has(input:checked) ins { padding: 0; font: inherit; color: inherit; }
+
+  @media (max-width: 767px) {
+    .proof {
+      padding: 16px 12px 24px;
+    }
+
+    .proof__sheet {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 30px 20px 24px;
+    }
+
+    .proof__sheet p {
+      margin-bottom: 12px;
+      font-size: 17px;
+      line-height: 2;
+    }
+
+    .proof aside {
+      grid-column: 1;
+      margin: 0 0 24px 40px;
+      font-size: 17px;
+    }
+
+    .proof:has(input:checked) aside {
+      display: none;
+    }
+  }
+</style>
+
+<section class="proof">
+  <div class="proof__sheet">
+    <h2 class="proof__title">The <del>Iconic</del> bucket bag</h2>
+    <aside style="--lean: 1deg">It has been out for a week.</aside>
+    <p>Meet <del>your new obsession</del> <ins>a bag</ins> with a drawstring top and <span class="is-ring">four pockets</span>. It holds a <del>curated selection of essentials</del> <ins>wallet, book and umbrella</ins>.</p>
+    <aside style="--lean: -3deg">Lead with the pockets! People love pockets.</aside>
+    <p>The studs are set by hand, <del>which elevates the silhouette</del> <ins>all 214 of them</ins>. They are zinc, so they <del>will never</del> <ins>won't</ins> rust.</p>
+    <aside style="--lean: 2deg">Checked with Mei in the workshop. 214.</aside>
+    <p>Wear it <del>from day to night</del> <ins>until it falls apart</ins>, then <span class="is-ring">send it back</span> and we will mend it<ins>, free, for five years</ins>.</p>
+    <aside style="--lean: -1deg">This is the actual headline.</aside>
+    <div class="proof__foot">
+      <a href="#">Shop the bucket bag, $119</a>
+      <label><input type="checkbox">Clean copy, please</label>
+    </div>
+  </div>
+</section>

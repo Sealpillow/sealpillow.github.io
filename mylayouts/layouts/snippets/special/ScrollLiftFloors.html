@@ -1,0 +1,301 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A ride in a lift. The section stays pinned while the doors close on one floor and
+     open on the next; the number over the door and the buttons follow. One article per
+     floor, top of the list first. --stay is how much scrolling a floor gets. The
+     buttons jump straight to a floor. Without the script, or with reduced motion, the
+     floors are simply stacked. */
+  .lift {
+    --stay: 110vh;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #3b2f2a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lift *,
+  .lift *::before,
+  .lift *::after {
+    box-sizing: border-box;
+  }
+
+  .lift__floor {
+    position: relative;
+    height: 80vh;
+    overflow: hidden;
+  }
+
+  .lift__floor img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .lift__floor div {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 110px 36px 30px;
+    background: linear-gradient(transparent, rgba(15, 10, 8, 0.72));
+  }
+
+  .lift__floor h2 {
+    margin: 0 0 6px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 4.4vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+  }
+
+  .lift__floor p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .lift__floor a {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .lift.is-live {
+    height: calc(var(--stay) * var(--floors));
+  }
+
+  .lift.is-live .lift__cab {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px;
+    grid-template-rows: 78px minmax(0, 1fr);
+    height: 100vh;
+    height: 100svh;
+    padding: 0 0 28px 28px;
+    background: linear-gradient(90deg, #4a3a33, #3b2f2a 12% 88%, #2e2420);
+  }
+
+  .lift.is-live .lift__shaft {
+    position: relative;
+    grid-area: 2 / 1;
+    overflow: hidden;
+    box-shadow: 0 0 0 10px #c49a5a, 0 0 0 12px #7f5f30;
+  }
+
+  .lift.is-live .lift__floor {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    visibility: hidden;
+  }
+
+  .lift.is-live .lift__floor.is-on {
+    visibility: visible;
+  }
+
+  /* --shut: 0 the doors are open, 1 they meet */
+  .lift__door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 50.05%;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.25), transparent 6% 94%, rgba(0, 0, 0, 0.35)),
+      repeating-linear-gradient(90deg, #d2ab69 0 58px, #b98d4a 58px 60px, #dcb878 60px 62px);
+    transform: translateX(calc((1 - var(--shut, 0)) * -101%));
+  }
+
+  .lift__door + .lift__door {
+    left: auto;
+    right: 0;
+    transform: translateX(calc((1 - var(--shut, 0)) * 101%));
+  }
+
+  .lift__sign {
+    grid-area: 1 / 1;
+    place-self: center;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: 50px;
+    margin: 0;
+    padding: 0 20px;
+    font-size: 30px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    color: #ffb84d;
+    background: #17110e;
+    border-radius: 6px;
+  }
+
+  .lift__sign svg {
+    width: 18px;
+    fill: currentColor;
+    opacity: 0.25;
+  }
+
+  .lift__sign.is-moving svg {
+    opacity: 1;
+  }
+
+  .lift__sign.is-up svg {
+    transform: rotate(180deg);
+  }
+
+  .lift__panel {
+    grid-area: 2 / 2;
+    place-self: center;
+    display: grid;
+    gap: 14px;
+    padding: 18px 14px;
+    background: #c49a5a;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 1px #7f5f30;
+  }
+
+  .lift__panel button {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    font: inherit;
+    font-size: 21px;
+    font-weight: 700;
+    color: #3b2f2a;
+    background: #f4ead6;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #7f5f30;
+    cursor: pointer;
+  }
+
+  .lift__panel button[aria-current="true"] {
+    background: #ffb84d;
+    box-shadow: 0 0 0 3px #7f5f30, 0 0 18px 4px #ffcf80;
+  }
+
+  .lift :is(a, button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 5px;
+  }
+
+  @media (max-width: 767px) {
+    .lift.is-live .lift__cab {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 66px minmax(0, 1fr) 82px;
+      padding: 0 18px;
+    }
+
+    .lift__floor div {
+      padding: 90px 20px 18px;
+    }
+
+    .lift__sign {
+      height: 42px;
+      font-size: 24px;
+    }
+
+    .lift__panel {
+      grid-area: 3 / 1;
+      grid-auto-flow: column;
+      gap: 14px;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    /* Lowest floor on the left when the buttons lie in a row */
+    .lift__panel button {
+      width: 46px;
+      height: 46px;
+      font-size: 18px;
+      order: var(--low);
+    }
+  }
+</style>
+
+<section class="lift">
+  <div class="lift__cab">
+    <div class="lift__shaft">
+      <article class="lift__floor" data-floor="4" style="--focus: 50% 30%"><img src="../../media/portrait-4.jpg" alt="Grey and white cat looking to the side"><div><h2>The roof, and its cat</h2><p>Start at the top. There is nothing to buy up here.</p></div></article>
+      <article class="lift__floor" data-floor="3" style="--focus: 50% 18%"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress with a black bag"><div><h2>Knitwear and quiet</h2><p>Long dresses, soft collars, mirrors that tell the truth.</p><a href="#">Shop the third floor</a></div></article>
+      <article class="lift__floor" data-floor="2" style="--focus: 50% 22%"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps"><div><h2>Tailoring</h2><p>Blazers, denim and a chair for whoever came along.</p><a href="#">Shop the second floor</a></div></article>
+      <article class="lift__floor" data-floor="1"><img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom"><div><h2>The weaving room</h2><p>Mind the loom. It has been running since eight.</p><a href="#">See it made</a></div></article>
+      <article class="lift__floor" data-floor="G"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"><div><h2>Street level, and the sea</h2><p>Doors open to the left. Swimwear is straight ahead.</p><a href="#">Shop swim</a></div></article>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ease = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+
+    document.querySelectorAll('.lift').forEach((root) => {
+      const cab = root.querySelector('.lift__cab');
+      const shaft = root.querySelector('.lift__shaft');
+      const floors = [...root.querySelectorAll('.lift__floor')];
+      const last = floors.length - 1;
+      const sign = document.createElement('p');
+      const number = document.createElement('span');
+      const panel = document.createElement('div');
+      let shown = -1;
+      let before = scrollY;
+
+      root.style.setProperty('--floors', floors.length);
+      shaft.insertAdjacentHTML('beforeend', '<div class="lift__door"></div><div class="lift__door"></div>');
+      sign.className = 'lift__sign';
+      sign.setAttribute('aria-hidden', 'true');
+      sign.innerHTML = '<svg viewBox="0 0 20 18"><path d="M10 18L0 0h20z"/></svg >';
+      sign.append(number);
+      panel.className = 'lift__panel';
+      floors.forEach((floor, i) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = floor.dataset.floor;
+        button.style.setProperty('--low', last - i);
+        button.setAttribute('aria-label', `Floor ${floor.dataset.floor}: ${floor.querySelector('h2').textContent}`);
+        button.addEventListener('click', () => {
+          const room = root.offsetHeight - innerHeight;
+          scrollTo({ top: scrollY + root.getBoundingClientRect().top + (room * i) / last, behavior: 'smooth' });
+        });
+        panel.append(button);
+      });
+      cab.append(sign, panel);
+      root.classList.add('is-live');
+
+      const draw = () => {
+        const r = root.getBoundingClientRect();
+        const at = Math.max(0, Math.min(1, -r.top / (r.height - innerHeight))) * last;
+        const from = Math.min(last - 1, Math.floor(at));
+        const t = at - from;
+        // Open near a floor, shut for the ride between two
+        const shut = t < 0.5 ? ease(0.2, 0.42, t) : 1 - ease(0.58, 0.8, t);
+        const now = t < 0.5 ? from : from + 1;
+        shaft.style.setProperty('--shut', shut);
+        sign.classList.toggle('is-moving', shut > 0.02);
+        if (scrollY !== before) sign.classList.toggle('is-up', scrollY < before);
+        before = scrollY;
+        if (now !== shown) {
+          shown = now;
+          number.textContent = floors[now].dataset.floor;
+          floors.forEach((floor, i) => floor.classList.toggle('is-on', i === now));
+          [...panel.children].forEach((button, i) => button.setAttribute('aria-current', i === now));
+        }
+      };
+      addEventListener('scroll', draw, { passive: true });
+      addEventListener('resize', draw);
+      draw();
+    });
+  })();
+</script>

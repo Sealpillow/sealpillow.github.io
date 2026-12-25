@@ -1,0 +1,186 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Materials as a periodic table. Each element has a number, a symbol, a name and a
+     figure (its weight per square metre); colour shows the family. --col and --row place
+     it, so the table keeps its broken outline. The open space at the top holds the title
+     and the key. On phones it becomes a simple grid of four. No script. */
+  .elements {
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #141414;
+    background: #efeee9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .elements *,
+  .elements *::before,
+  .elements *::after {
+    box-sizing: border-box;
+  }
+
+  .elements__table {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 6px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .elements__head {
+    grid-area: 1 / 3 / 3 / 8;
+    padding: 0 22px;
+  }
+
+  .elements__head h2 {
+    margin: 0 0 18px;
+    font-size: clamp(30px, 4vw, 58px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .elements__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+    list-style: none;
+  }
+
+  .elements__key li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .elements__key li::before {
+    content: "";
+    width: 18px;
+    height: 18px;
+    background: var(--family);
+  }
+
+  .elements__cell {
+    grid-column: var(--col);
+    grid-row: var(--row);
+  }
+
+  .elements .is-wool { --family: #f2b632; }
+  .elements .is-plant { --family: #7fb98b; }
+  .elements .is-hide { --family: #d9866b; }
+  .elements .is-metal { --family: #9fb4c7; }
+
+  .elements__cell a {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
+    aspect-ratio: 0.88;
+    padding: 9px 10px;
+    font-size: clamp(12px, 1.12vw, 15px);
+    line-height: 1.25;
+    color: inherit;
+    text-decoration: none;
+    background: var(--family);
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .elements__cell a > span:first-child {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .elements__cell abbr {
+    align-self: center;
+    font-size: clamp(34px, 4.6vw, 64px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-decoration: none;
+  }
+
+  .elements__cell a:hover {
+    color: var(--family);
+    background: #141414;
+  }
+
+  .elements__cell a:focus-visible {
+    outline: 3px solid #141414;
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767px) {
+    .elements {
+      padding: 26px 14px 32px;
+    }
+
+    .elements__table {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .elements__head {
+      grid-area: auto / 1 / auto / -1;
+      padding: 0 0 14px;
+    }
+
+    .elements__cell {
+      grid-area: auto;
+    }
+
+    .elements__cell a {
+      aspect-ratio: 0.8;
+      padding: 7px;
+      font-size: 12px;
+    }
+
+    .elements__cell abbr {
+      font-size: 34px;
+    }
+
+    /* Room is short: the weight goes, the name stays */
+    .elements__cell a > span:first-child span:last-child {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .elements__cell a {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="elements">
+  <ul class="elements__table">
+    <li class="elements__head">
+      <h2>Everything we make is made of these</h2>
+      <ul class="elements__key"><li class="is-wool">Animal fibre</li><li class="is-plant">Plant fibre</li><li class="is-hide">Leather</li><li class="is-metal">Metal</li></ul>
+    </li>
+    <li class="elements__cell is-wool" style="--col: 1; --row: 1"><a href="#"><span><span>1</span><span>280 g</span></span><abbr title="Wool">Wo</abbr><span>Wool</span></a></li>
+    <li class="elements__cell is-wool" style="--col: 1; --row: 2"><a href="#"><span><span>2</span><span>190 g</span></span><abbr title="Merino">Me</abbr><span>Merino</span></a></li>
+    <li class="elements__cell is-wool" style="--col: 2; --row: 2"><a href="#"><span><span>3</span><span>210 g</span></span><abbr title="Cashmere">Ca</abbr><span>Cashmere</span></a></li>
+    <li class="elements__cell is-metal" style="--col: 9; --row: 1"><a href="#"><span><span>4</span><span>8.5 g</span></span><abbr title="Brass">Br</abbr><span>Brass</span></a></li>
+    <li class="elements__cell is-metal" style="--col: 8; --row: 2"><a href="#"><span><span>5</span><span>7.1 g</span></span><abbr title="Zinc">Zn</abbr><span>Zinc studs</span></a></li>
+    <li class="elements__cell is-metal" style="--col: 9; --row: 2"><a href="#"><span><span>6</span><span>7.8 g</span></span><abbr title="Steel">St</abbr><span>Steel shank</span></a></li>
+    <li class="elements__cell is-wool" style="--col: 1; --row: 3"><a href="#"><span><span>7</span><span>120 g</span></span><abbr title="Silk">Si</abbr><span>Silk</span></a></li>
+    <li class="elements__cell is-wool" style="--col: 2; --row: 3"><a href="#"><span><span>8</span><span>340 g</span></span><abbr title="Mohair">Mo</abbr><span>Mohair</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 3; --row: 3"><a href="#"><span><span>9</span><span>160 g</span></span><abbr title="Cotton">Co</abbr><span>Cotton</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 4; --row: 3"><a href="#"><span><span>10</span><span>170 g</span></span><abbr title="Linen">Li</abbr><span>Linen</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 5; --row: 3"><a href="#"><span><span>11</span><span>410 g</span></span><abbr title="Denim">De</abbr><span>Denim</span></a></li>
+    <li class="elements__cell is-hide" style="--col: 6; --row: 3"><a href="#"><span><span>12</span><span>900 g</span></span><abbr title="Calf leather">Cf</abbr><span>Calf</span></a></li>
+    <li class="elements__cell is-hide" style="--col: 7; --row: 3"><a href="#"><span><span>13</span><span>640 g</span></span><abbr title="Suede">Su</abbr><span>Suede</span></a></li>
+    <li class="elements__cell is-hide" style="--col: 8; --row: 3"><a href="#"><span><span>14</span><span>980 g</span></span><abbr title="Patent leather">Pa</abbr><span>Patent</span></a></li>
+    <li class="elements__cell is-metal" style="--col: 9; --row: 3"><a href="#"><span><span>15</span><span>8.9 g</span></span><abbr title="Nickel-free plate">Ni</abbr><span>Nickel-free</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 3; --row: 4"><a href="#"><span><span>16</span><span>520 g</span></span><abbr title="Canvas">Cv</abbr><span>Canvas</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 4; --row: 4"><a href="#"><span><span>17</span><span>240 g</span></span><abbr title="Cork">Ck</abbr><span>Cork</span></a></li>
+    <li class="elements__cell is-plant" style="--col: 5; --row: 4"><a href="#"><span><span>18</span><span>1.1 kg</span></span><abbr title="Natural rubber">Ru</abbr><span>Rubber</span></a></li>
+    <li class="elements__cell is-hide" style="--col: 6; --row: 4"><a href="#"><span><span>19</span><span>750 g</span></span><abbr title="Nubuck">Nu</abbr><span>Nubuck</span></a></li>
+    <li class="elements__cell is-hide" style="--col: 7; --row: 4"><a href="#"><span><span>20</span><span>820 g</span></span><abbr title="Grain leather">Gr</abbr><span>Grain</span></a></li>
+  </ul>
+</section>

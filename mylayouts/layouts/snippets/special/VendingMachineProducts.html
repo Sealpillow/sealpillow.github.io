@@ -1,0 +1,378 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A vending machine of products. Choose one by touching it or keying in its code: it
+     drops, and the tray opens with its name, price and link.
+     One li per slot; data-code is the label under it. Any number of slots works, in rows
+     of three. Without the script it is a plain product grid with links. */
+  .vend {
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1b1b1b;
+    background: #ffd43a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .vend *,
+  .vend *::before,
+  .vend *::after {
+    box-sizing: border-box;
+  }
+
+  .vend__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 40px 64px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .vend__title {
+    margin: 0 0 16px;
+    font-size: clamp(38px, 5.4vw, 82px);
+    font-weight: 800;
+    line-height: 0.94;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .vend__intro {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.45;
+  }
+
+  .vend__machine {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 168px;
+    gap: 18px;
+    padding: 20px;
+    background: #1f5fd0;
+    border-radius: 18px;
+    box-shadow: 0 10px 0 #163f8d, 0 34px 40px -16px rgba(80, 50, 0, 0.55);
+  }
+
+  .vend__slots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    padding: 0 10px;
+    list-style: none;
+    background: #fbfaf6;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  /* The shelf is the line under each product */
+  .vend__slot {
+    position: relative;
+    padding: 0 0 36px;
+    text-align: center;
+    box-shadow: inset 0 -30px 0 #dfe4ea, inset 0 -33px 0 #a9b3bf;
+  }
+
+  .vend__slot img {
+    display: block;
+    width: 82%;
+    margin: 0 auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 100%;
+    filter: brightness(var(--lift, 1));
+    mix-blend-mode: multiply;
+  }
+
+  .vend__slot.is-out img {
+    animation: vend-drop 0.75s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+  }
+
+  @keyframes vend-drop {
+    0% { transform: none; }
+    30% { transform: translateY(6%) scale(1.12); opacity: 1; }
+    100% { transform: translateY(420%) scale(1.12) rotate(16deg); opacity: 0; }
+  }
+
+  .vend__pick,
+  .vend__info {
+    font-size: 16px;
+  }
+
+  .vend__pick {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 0 5px;
+    font: inherit;
+    font-weight: 700;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .vend__pick:hover {
+    background: rgba(31, 95, 208, 0.08);
+  }
+
+  .vend.is-live .vend__info {
+    display: none;
+  }
+
+  .vend__info a {
+    color: inherit;
+  }
+
+  .vend__panel {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    color: #fff;
+  }
+
+  .vend__screen {
+    display: grid;
+    place-items: center;
+    min-height: 64px;
+    margin: 0;
+    padding: 6px 8px;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-size: 18px;
+    line-height: 1.2;
+    text-align: center;
+    color: #9dffb0;
+    background: #10231a;
+    border-radius: 6px;
+  }
+
+  .vend__keys {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .vend__keys button {
+    min-height: 48px;
+    font: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1b1b1b;
+    background: #fbfaf6;
+    border: 0;
+    border-radius: 6px;
+    box-shadow: 0 3px 0 #b9c2d0;
+    cursor: pointer;
+  }
+
+  .vend__keys button:active {
+    transform: translateY(3px);
+    box-shadow: none;
+  }
+
+  .vend__tray {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: 112px minmax(0, 1fr);
+    align-items: center;
+    gap: 20px;
+    min-height: 136px;
+    padding: 12px 20px;
+    color: #fff;
+    background: #0d1f3f;
+    border-radius: 8px;
+    box-shadow: inset 0 12px 16px -6px #000;
+  }
+
+  .vend__tray img {
+    display: block;
+    width: 112px;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 100%;
+    background: #fff;
+    border-radius: 6px;
+    animation: vend-land 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+  }
+
+  @keyframes vend-land {
+    from { transform: translateY(-60px); opacity: 0; }
+  }
+
+  .vend__tray p {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .vend__tray p:only-child {
+    grid-column: 1 / -1;
+    text-align: center;
+  }
+
+  .vend__tray strong {
+    display: block;
+    font-size: 22px;
+  }
+
+  .vend__tray a {
+    display: inline-block;
+    padding: 8px 0;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .vend :is(a, button):focus-visible {
+    outline: 3px solid #1b1b1b;
+    outline-offset: 2px;
+  }
+
+  .vend__pick:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .vend__tray a:focus-visible {
+    outline-color: #fff;
+  }
+
+  .vend:not(.is-live) .vend__machine {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .vend:not(.is-live) .vend__slot {
+    padding-bottom: 14px;
+    box-shadow: none;
+  }
+
+  .vend:not(.is-live) .vend__info {
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  @media (max-width: 767px) {
+    .vend {
+      padding: 32px 16px 40px;
+    }
+
+    .vend__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 26px;
+    }
+
+    .vend__machine {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+    }
+
+    .vend__panel {
+      grid-template-columns: 1fr;
+    }
+
+    .vend__screen {
+      min-height: 48px;
+    }
+
+    .vend__keys {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vend .vend__slot.is-out img,
+    .vend__tray img {
+      animation-duration: 0.01s;
+    }
+  }
+</style>
+
+<section class="vend">
+  <div class="vend__inner">
+    <div>
+      <h2 class="vend__title">Open all night</h2>
+      <p class="vend__intro">Nine small things, always in stock. Touch one, or key in its code.</p>
+    </div>
+    <div class="vend__machine">
+      <ul class="vend__slots">
+        <li class="vend__slot" data-code="A1"><img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow"><p class="vend__info"><b>Bow bag</b><br><span>$109</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="A2"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag" style="--lift: 1.06"><p class="vend__info"><b>Red top-handle</b><br><span>$129</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="A3"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag"><p class="vend__info"><b>Studded bucket</b><br><span>$119</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="B1"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal" style="--lift: 1.06"><p class="vend__info"><b>Red sandal</b><br><span>$79</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="B2"><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt="Black studded slingback"><p class="vend__info"><b>Studded slingback</b><br><span>$89</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="B3"><img src="../../media/product-portrait-1.jpg" alt="Black leather loafer"><p class="vend__info"><b>Penny loafer</b><br><span>$129</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="C1"><img src="../../media/g_keycapsule_pm_productimage_1.webp" alt="Black belt bag"><p class="vend__info"><b>Belt bag</b><br><span>$69</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="C2"><img src="../../media/g_keycapsule_pm_productimage_2.webp" alt="Black leather pouch"><p class="vend__info"><b>Leather pouch</b><br><span>$59</span><br><a href="#">View</a></p></li>
+        <li class="vend__slot" data-code="C3"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt="Black quilted chain bag"><p class="vend__info"><b>Quilted chain bag</b><br><span>$99</span><br><a href="#">View</a></p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.vend').forEach((root) => {
+      const machine = root.querySelector('.vend__machine');
+      const slots = [...root.querySelectorAll('.vend__slot')];
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const make = (tag, cls, text = '') => Object.assign(document.createElement(tag), { className: cls, textContent: text });
+      const panel = make('div', 'vend__panel');
+      const screen = make('p', 'vend__screen', 'Pick a code');
+      const keys = make('div', 'vend__keys');
+      const tray = make('div', 'vend__tray');
+      let typed = '';
+      let timer = 0;
+
+      const vend = (slot) => {
+        clearTimeout(timer);
+        slots.forEach((s) => s.classList.remove('is-out'));
+        void slot.offsetWidth;                       // so the same slot can drop twice
+        slot.classList.add('is-out');
+        typed = '';
+        screen.textContent = `${slot.dataset.code} ${slot.querySelector('.vend__info span').textContent}`;
+        timer = setTimeout(() => {
+          const img = slot.querySelector('img').cloneNode();
+          const info = make('p', '');
+          const link = slot.querySelector('.vend__info a').cloneNode(true);
+          const name = slot.querySelector('.vend__info b').textContent;
+          link.textContent = `View the ${name.toLowerCase()}`;
+          info.append(make('strong', '', name), `${slot.querySelector('.vend__info span').textContent} `, document.createElement('br'), link);
+          tray.replaceChildren(img, info);
+          slot.classList.remove('is-out');           // the next one slides forward
+        }, calm ? 0 : 760);
+      };
+
+      slots.forEach((slot) => {
+        const button = make('button', 'vend__pick', slot.dataset.code);
+        button.type = 'button';
+        button.setAttribute('aria-label', `${slot.dataset.code}, ${slot.querySelector('b').textContent}`);
+        button.addEventListener('click', () => vend(slot));
+        slot.append(button);
+      });
+
+      const letters = [...new Set(slots.map((s) => s.dataset.code[0]))];
+      const digits = [...new Set(slots.map((s) => s.dataset.code.slice(1)))];
+      [...letters, ...digits].forEach((k) => {
+        const button = make('button', '', k);
+        button.type = 'button';
+        button.addEventListener('click', () => {
+          clearTimeout(timer);
+          typed = letters.includes(k) ? k : typed + k;
+          const slot = slots.find((s) => s.dataset.code === typed);
+          if (slot) vend(slot);
+          else if (letters.includes(k)) screen.textContent = `${k}_`;
+          else { typed = ''; screen.textContent = 'Letter first'; }
+        });
+        keys.append(button);
+      });
+
+      screen.setAttribute('aria-live', 'polite');
+      tray.setAttribute('aria-live', 'polite');
+      tray.append(make('p', '', 'Your pick lands here'));
+      panel.append(screen, keys);
+      machine.append(panel, tray);
+      root.classList.add('is-live');
+    });
+  })();
+</script>

@@ -198,6 +198,13 @@ Use **PascalCase**. Pattern: `[Prefix][LayoutType][ContentDescription][MobileBeh
 
 ---
 
+## Closing SVG tags: write `</svg >`
+
+In snippets without a `<body>`, close every SVG with `</svg >` (one space before the `>`), also inside JavaScript strings.
+VS Code Live Server inserts its reload code before each plain `</svg>`. That cuts off the end of the page, so the script is lost and the effect does not run. The space is valid HTML and changes nothing else.
+
+---
+
 ## What I need from you
 
 I will paste the HTML snippet code. Read it and generate **two outputs**:

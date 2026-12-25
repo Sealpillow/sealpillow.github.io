@@ -1,0 +1,234 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* An open passport: photo page on the left, visa stamps on the right. Each stamp is a
+     link to a store or story. Stamps are placed with --x --y (percent of the page) and
+     --tilt. Ink colours come from --ink. No script. */
+  .pass-spread {
+    padding: 56px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #2b2a33;
+    background: #6d1f2c;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pass-spread *,
+  .pass-spread *::before,
+  .pass-spread *::after {
+    box-sizing: border-box;
+  }
+
+  .pass-spread__book {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 1180px;
+    margin: 0 auto;
+    box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Fine wavy security print */
+  .pass-spread__page {
+    position: relative;
+    min-height: 640px;
+    padding: 36px;
+    background:
+      repeating-radial-gradient(circle at 20% 120%, transparent 0 9px, rgba(110, 140, 170, 0.2) 9px 10px),
+      repeating-radial-gradient(circle at 90% -20%, transparent 0 11px, rgba(190, 120, 120, 0.18) 11px 12px),
+      #f4efe2;
+  }
+
+  .pass-spread__page:first-child {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px 0 0 14px;
+    box-shadow: inset -26px 0 30px -22px rgba(40, 20, 10, 0.4);
+  }
+
+  .pass-spread__page:last-child {
+    border-radius: 0 14px 14px 0;
+    box-shadow: inset 26px 0 30px -22px rgba(40, 20, 10, 0.4);
+  }
+
+  .pass-spread__title {
+    margin: 0 0 24px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(30px, 3.2vw, 46px);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .pass-spread__id {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 26px;
+  }
+
+  .pass-spread__id img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 35 / 45;
+    object-fit: cover;
+    object-position: 56% 14%;
+  }
+
+  .pass-spread__data {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+
+  .pass-spread__data dt {
+    font-size: 13px;
+    color: #5c5966;
+  }
+
+  .pass-spread__data dd {
+    margin: 0 0 12px;
+  }
+
+  .pass-spread__data a {
+    display: inline-block;
+    padding: 8px 0;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .pass-spread__mrz {
+    margin: auto 0 0;
+    padding-top: 24px;
+    font-family: ui-monospace, Consolas, "Courier New", monospace;
+    font-size: clamp(10px, 1.18vw, 15px);
+    line-height: 1.7;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .pass-spread__stamps {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pass-spread__stamp {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    width: calc(var(--w) * 1%);
+    display: block;
+    color: var(--ink);
+    text-decoration: none;
+    mix-blend-mode: multiply;
+    opacity: 0.8;
+    transform: rotate(var(--tilt));
+    transition: opacity 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .pass-spread__stamp:hover {
+    opacity: 1;
+    transform: rotate(var(--tilt)) scale(1.05);
+  }
+
+  .pass-spread__stamp:focus-visible {
+    outline: 2px solid #2b2a33;
+    outline-offset: 3px;
+  }
+
+  .pass-spread__stamp svg {
+    display: block;
+    width: 100%;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    overflow: visible;
+  }
+
+  .pass-spread__stamp text {
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    fill: currentColor;
+    stroke: none;
+    text-anchor: middle;
+  }
+
+  .pass-spread__stamp .is-city {
+    font-size: 27px;
+    font-weight: 700;
+  }
+
+  @media (max-width: 767px) {
+    .pass-spread {
+      padding: 24px 12px;
+    }
+
+    .pass-spread__book {
+      grid-template-columns: 1fr;
+    }
+
+    .pass-spread__page {
+      min-height: 0;
+      padding: 22px 18px;
+    }
+
+    .pass-spread__page:first-child {
+      border-radius: 12px 12px 0 0;
+      box-shadow: inset 0 -26px 30px -22px rgba(40, 20, 10, 0.4);
+    }
+
+    .pass-spread__page:last-child {
+      aspect-ratio: 9 / 10;
+      border-radius: 0 0 12px 12px;
+      box-shadow: inset 0 26px 30px -22px rgba(40, 20, 10, 0.4);
+    }
+
+    .pass-spread__id {
+      gap: 16px;
+    }
+
+    .pass-spread__data {
+      font-size: 15px;
+    }
+
+    .pass-spread__mrz {
+      font-size: 2.55vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pass-spread__stamp {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="pass-spread">
+  <div class="pass-spread__book">
+    <div class="pass-spread__page">
+      <h2 class="pass-spread__title">Six cities, one jacket</h2>
+      <div class="pass-spread__id">
+        <img src="../../media/portrait-1.jpg" alt="Man with dark hair in a navy jacket">
+        <dl class="pass-spread__data">
+          <dt>Type</dt><dd>Navy blazer, wool blend</dd>
+          <dt>Place of issue</dt><dd>Singapore</dd>
+          <dt>Sizes</dt><dd>S to XXL</dd>
+          <dt>Valid</dt><dd>Every season</dd>
+          <dd><a href="#">Shop the blazer</a></dd>
+        </dl>
+      </div>
+      <p class="pass-spread__mrz" aria-hidden="true">P&lt;SGPNAVY&lt;&lt;BLAZER&lt;WOOL&lt;BLEND&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>AW26018900SGP2609017M3208316&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;06</p>
+    </div>
+    <div class="pass-spread__page">
+      <ul class="pass-spread__stamps" aria-label="Stores">
+        <li><a class="pass-spread__stamp" href="#" style="--x: 7; --y: 6; --w: 38; --tilt: -9deg; --ink: #1f3f8f"><svg viewBox="0 0 200 130"><rect x="4" y="4" width="192" height="122" rx="12"/><rect x="12" y="12" width="176" height="106" rx="7" stroke-width="1.5"/><text x="100" y="38">Arrived</text><text class="is-city" x="100" y="74">Seoul</text><text x="100" y="102">14 Sep, Seongsu</text></svg ></a></li>
+        <li><a class="pass-spread__stamp" href="#" style="--x: 53; --y: 4; --w: 38; --tilt: 8deg; --ink: #a32634"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94"/><circle cx="100" cy="100" r="84" stroke-width="1.5"/><path d="M24 76h152M24 122h152" stroke-width="1.5"/><text x="100" y="58">Welcome</text><text class="is-city" x="100" y="108">Zurich</text><text x="100" y="146">6 Sep</text></svg ></a></li>
+        <li><a class="pass-spread__stamp" href="#" style="--x: 10; --y: 34; --w: 36; --tilt: 5deg; --ink: #1c6b4a"><svg viewBox="0 0 200 180"><path d="M100 6l94 166H6z" stroke-linejoin="round"/><path d="M100 28l75 133H25z" stroke-width="1.5" stroke-linejoin="round"/><text x="100" y="92">27 Sep</text><text class="is-city" x="100" y="124">Taipei</text><text x="100" y="148">Xinyi</text></svg ></a></li>
+        <li><a class="pass-spread__stamp" href="#" style="--x: 49; --y: 40; --w: 44; --tilt: -5deg; --ink: #5a3482"><svg viewBox="0 0 220 120"><path d="M26 4h168l22 56-22 56H26L4 60z" stroke-linejoin="round"/><path d="M33 14h154l18 46-18 46H33L15 60z" stroke-width="1.5" stroke-linejoin="round"/><text x="110" y="38">Admitted</text><text class="is-city" x="110" y="70">Bangkok</text><text x="110" y="95">11 Oct, Siam</text></svg ></a></li>
+        <li><a class="pass-spread__stamp" href="#" style="--x: 8; --y: 68; --w: 40; --tilt: -3deg; --ink: #a85a12"><svg viewBox="0 0 220 130"><ellipse cx="110" cy="65" rx="105" ry="60"/><ellipse cx="110" cy="65" rx="95" ry="51" stroke-width="1.5"/><text x="110" y="42">Passed</text><text class="is-city" x="110" y="74">Manila</text><text x="110" y="98">25 Oct, Makati</text></svg ></a></li>
+        <li><a class="pass-spread__stamp" href="#" style="--x: 55; --y: 66; --w: 36; --tilt: 11deg; --ink: #1f3f8f"><svg viewBox="0 0 200 170"><path d="M4 40h192v90H4z"/><path d="M20 40V14h160v26M20 130v26h160v-26" stroke-width="1.5"/><text x="100" y="33">Home</text><text class="is-city" x="100" y="94">Singapore</text><text x="100" y="150">1 Nov</text></svg ></a></li>
+      </ul>
+    </div>
+  </div>
+</section>

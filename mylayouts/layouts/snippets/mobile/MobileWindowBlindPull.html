@@ -1,0 +1,229 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A window with the blind down. Pull the cord and the slats tilt, then gather at the
+     top and show the picture. It stays where it is let go; a tap on the cord runs it all
+     the way up or down. --up goes from 0 (down) to 1 (up).
+     The cord is a slider for the keyboard. Without the script the blind is up. */
+  .blind {
+    --up: 1;
+    --sill: 118px;
+    position: relative;
+    max-width: 520px;
+    height: min(780px, 100vh);
+    height: min(780px, 100svh);
+    margin: 0 auto;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #2a241c;
+    background: #efe3cd;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .blind *,
+  .blind *::before,
+  .blind *::after {
+    box-sizing: border-box;
+  }
+
+  .blind__window {
+    position: absolute;
+    inset: 20px 20px var(--sill);
+    border: 12px solid #fffaf0;
+    box-shadow: 0 0 0 1px rgba(80, 60, 30, 0.25), 0 10px 20px -8px rgba(80, 60, 30, 0.5);
+    overflow: hidden;
+  }
+
+  .blind__window > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .blind__slats {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .blind__slat {
+    position: absolute;
+    left: -2px;
+    right: -2px;
+    height: var(--deep);
+    background: linear-gradient(#fdf6e6, #e7d6b4 72%, #c9b48b);
+    box-shadow: 0 1px 2px rgba(60, 40, 10, 0.4);
+  }
+
+  .blind__slat:last-child {
+    background: linear-gradient(#d9bf8b, #a98a52);
+  }
+
+  .blind__copy {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: calc(var(--sill) - 10px);
+  }
+
+  .blind__copy h2 {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  .blind__copy a {
+    flex: none;
+    padding: 12px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .blind__cord {
+    position: absolute;
+    z-index: 1;
+    top: 32px;
+    right: 44px;
+    width: 56px;
+    height: calc(190px + var(--up) * 240px);
+    background: linear-gradient(#8a6f42, #8a6f42) 50% 0 / 2.5px calc(100% - 40px) no-repeat;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .blind__cord::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 26px;
+    height: 46px;
+    margin-left: -13px;
+    background: #b5402b;
+    border-radius: 10px 10px 13px 13px / 18px 18px 13px 13px;
+    box-shadow: 0 4px 7px rgba(40, 20, 0, 0.45);
+  }
+
+  .blind__cord:active {
+    cursor: grabbing;
+  }
+
+  .blind :is(a, .blind__cord):focus-visible {
+    outline: 3px solid #b5402b;
+    outline-offset: 2px;
+  }
+</style>
+
+<section class="blind">
+  <div class="blind__window">
+    <img src="../../media/portrait-1.jpg" alt="Man in a navy jacket and wide jeans sitting on stone steps in the morning">
+  </div>
+  <div class="blind__copy">
+    <h2>He has been out there since seven</h2>
+    <a href="#">Shop his jacket</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const SLATS = 17;
+
+    document.querySelectorAll('.blind').forEach((root) => {
+      const pane = root.querySelector('.blind__window');
+      const box = document.createElement('div');
+      const cord = document.createElement('div');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let up = 0;
+      let raf = 0;
+
+      box.className = 'blind__slats';
+      box.style.setProperty('--deep', `${100 / SLATS + 0.6}%`);
+      const slats = Array.from({ length: SLATS }, () => {
+        const slat = document.createElement('div');
+        slat.className = 'blind__slat';
+        box.append(slat);
+        return slat;
+      });
+
+      const set = (n) => {
+        up = Math.max(0, Math.min(1, n));
+        const tilt = Math.min(1, up / 0.22);                    // first the slats open
+        const lift = Math.max(0, (up - 0.22) / 0.78);           // then the blind goes up
+        const low = 100 - lift * 90;                            // where the lowest slat hangs, in percent
+        slats.forEach((slat, i) => {
+          const hang = (i / SLATS) * 100;
+          const most = low - (SLATS - i) * (100 / SLATS) * (1 - lift * 0.9);
+          slat.style.top = `${Math.min(hang, Math.max(i * 0.55, most))}%`;
+          slat.style.transform = `scaleY(${1 - tilt * 0.8})`;
+        });
+        root.style.setProperty('--up', up);
+        cord.setAttribute('aria-valuenow', Math.round(up * 100));
+        cord.setAttribute('aria-valuetext', up < 0.03 ? 'Down' : up > 0.97 ? 'Up' : `${Math.round(up * 100)} percent up`);
+      };
+      const run = (to, time = 700) => {
+        cancelAnimationFrame(raf);
+        if (calm) { set(to); return; }
+        const from = up;
+        const start = performance.now();
+        const step = (t) => {
+          const k = Math.max(0, Math.min(1, (t - start) / time));
+          set(from + (to - from) * (1 - (1 - k) ** 3));
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+
+      cord.className = 'blind__cord';
+      cord.tabIndex = 0;
+      cord.setAttribute('role', 'slider');
+      cord.setAttribute('aria-label', 'Blind');
+      cord.setAttribute('aria-orientation', 'vertical');
+      cord.setAttribute('aria-valuemin', 0);
+      cord.setAttribute('aria-valuemax', 100);
+
+      let grip = null;
+      let moved = false;
+      cord.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        cancelAnimationFrame(raf);
+        grip = { y: e.clientY, up };
+        moved = false;
+        cord.setPointerCapture(e.pointerId);
+      });
+      cord.addEventListener('pointermove', (e) => {
+        if (!grip) return;
+        const by = e.clientY - grip.y;
+        if (Math.abs(by) > 5) moved = true;
+        if (moved) set(grip.up + by / 240);                     // the cord travels 240px
+      });
+      cord.addEventListener('pointerup', () => {
+        if (!grip) return;
+        grip = null;
+        if (!moved) run(up < 0.5 ? 1 : 0);
+      });
+      cord.addEventListener('pointercancel', () => { grip = null; });
+      cord.addEventListener('keydown', (e) => {
+        const to = { ArrowDown: up + 0.1, ArrowRight: up + 0.1, ArrowUp: up - 0.1, ArrowLeft: up - 0.1, Home: 0, End: 1, Enter: up < 0.5 ? 1 : 0, ' ': up < 0.5 ? 1 : 0 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        run(Math.max(0, Math.min(1, to)), 200);
+      });
+
+      pane.append(box);
+      root.append(cord);
+      set(0.06);
+    });
+  })();
+</script>

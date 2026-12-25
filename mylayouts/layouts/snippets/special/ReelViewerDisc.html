@@ -1,0 +1,289 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A stereo-viewer reel. The frames sit around a cardboard disc; pulling the lever (or
+     choosing a frame) turns the disc until that frame is on top, and it fills the
+     viewer. Write one figure per frame: the disc is built from them. Any number from 5
+     to 10 works. Without the script the frames are a simple grid. */
+  .reel {
+    padding: 48px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff8ea;
+    background: #a3201f;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .reel *,
+  .reel *::before,
+  .reel *::after {
+    box-sizing: border-box;
+  }
+
+  .reel__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px 56px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .reel__frames {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    grid-column: 1 / -1;
+    gap: 24px;
+  }
+
+  .reel__frame {
+    margin: 0;
+  }
+
+  .reel__frame img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.12;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    border-radius: 26px;
+  }
+
+  .reel__frame figcaption {
+    margin-top: 14px;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  .reel__frame b {
+    display: block;
+    margin-bottom: 2px;
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.15;
+  }
+
+  .reel.is-live .reel__frames {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-column: auto;
+  }
+
+  .reel.is-live .reel__frame {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .reel.is-live .reel__frame.is-on {
+    visibility: visible;
+  }
+
+  /* The dark rim of the eyepiece */
+  .reel.is-live .reel__frame img {
+    border-radius: 64px;
+    box-shadow: 0 0 0 14px #2a0706;
+  }
+
+  .reel.is-live .reel__frame figcaption {
+    margin-top: 32px;
+  }
+
+  .reel.is-live .reel__frame.is-on img {
+    animation: reel-click 0.34s both;
+  }
+
+  @keyframes reel-click {
+    from { opacity: 0; transform: translateY(-22px); }
+  }
+
+  .reel__side {
+    display: grid;
+    justify-items: center;
+    gap: 26px;
+  }
+
+  .reel__disc {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    aspect-ratio: 1;
+    color: #3a2a1b;
+    background: radial-gradient(circle, #a3201f 0 5%, #d8c8a4 5.3% 6%, #f1e4c6 6.3%);
+    border-radius: 50%;
+    box-shadow: 0 18px 36px -12px rgba(30, 0, 0, 0.6);
+    transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+
+  .reel__window {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 21%;
+    aspect-ratio: 1.12;
+    padding: 0;
+    background: #2a0706;
+    border: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transform: translate(-50%, -50%) rotate(var(--turn)) translateY(-172%);
+  }
+
+  .reel__window img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    opacity: 0.8;
+  }
+
+  .reel__window:hover img,
+  .reel__window[aria-pressed="true"] img {
+    opacity: 1;
+  }
+
+  .reel__window[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px #f1e4c6, 0 0 0 6px #a3201f;
+  }
+
+  .reel__name {
+    position: absolute;
+    inset: 33% 30%;
+    display: grid;
+    align-content: space-between;
+    margin: 0;
+    font-size: clamp(13px, 1.25vw, 17px);
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  .reel__lever {
+    min-height: 52px;
+    padding: 0 30px;
+    font: inherit;
+    font-size: 18px;
+    color: #2a0706;
+    background: #f1e4c6;
+    border: 0;
+    border-radius: 0 0 26px 26px;
+    box-shadow: 0 6px 0 #c9b88f;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+
+  .reel__lever:active {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 #c9b88f;
+  }
+
+  .reel button:focus-visible {
+    outline: 3px solid #fff8ea;
+    outline-offset: 5px;
+  }
+
+  @media (max-width: 767px) {
+    .reel {
+      padding: 32px 26px 40px;
+    }
+
+    .reel__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    .reel.is-live .reel__frame img {
+      border-radius: 40px;
+      box-shadow: 0 0 0 10px #2a0706;
+    }
+
+    .reel.is-live .reel__frame figcaption {
+      margin-top: 24px;
+    }
+
+    .reel__disc {
+      max-width: 300px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reel__disc,
+    .reel__lever {
+      transition: none;
+    }
+
+    .reel.is-live .reel__frame.is-on img {
+      animation: none;
+    }
+  }
+</style>
+
+<section class="reel" data-name="Reel 26" data-note="Seven views of autumn">
+  <div class="reel__inner">
+    <div class="reel__frames">
+      <figure class="reel__frame"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"><figcaption><b>The last swim</b>Linen shirt, still on. The water was 19 degrees.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps" style="--focus: 50% 16%"><figcaption><b>Waiting for noon</b>Navy blazer on the warm side of the steps.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/landscape-2.jpg" alt="Threads on a wooden loom"><figcaption><b>The old loom</b>Four metres of cloth on a good day.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress with a black bag" style="--focus: 50% 8%"><figcaption><b>Outside the concert hall</b>The long knit, ten minutes before doors.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/product-landscape-1.jpg" alt="Black tote bag"><figcaption><b>What came along</b>One tote. It held everything, including the coat.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/portrait-4.jpg" alt="Grey and white cat" style="--focus: 50% 10%"><figcaption><b>The neighbour</b>Sat in every picture until we gave in.</figcaption></figure>
+      <figure class="reel__frame"><img src="../../media/product-landscape-3.jpg" alt="Navy sneaker"><figcaption><b>The way home</b>Navy sneakers and the slow bus.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.reel').forEach((root) => {
+      const frames = [...root.querySelectorAll('.reel__frame')];
+      const step = 360 / frames.length;
+      const side = document.createElement('div');
+      const disc = document.createElement('div');
+      const name = document.createElement('p');
+      const lever = document.createElement('button');
+      let now = 0;
+      let turned = 0;
+
+      const show = (n) => {
+        // Turn the shorter way round
+        let by = n - now;
+        if (by > frames.length / 2) by -= frames.length;
+        if (by < -frames.length / 2) by += frames.length;
+        turned -= by * step;
+        now = n;
+        disc.style.transform = `rotate(${turned}deg)`;
+        frames.forEach((frame, i) => frame.classList.toggle('is-on', i === n));
+        windows.forEach((w, i) => w.setAttribute('aria-pressed', i === n));
+      };
+
+      side.className = 'reel__side';
+      disc.className = 'reel__disc';
+      const windows = frames.map((frame, i) => {
+        const button = document.createElement('button');
+        const img = frame.querySelector('img').cloneNode();
+        button.type = 'button';
+        button.className = 'reel__window';
+        button.style.setProperty('--turn', `${i * step}deg`);
+        button.setAttribute('aria-label', frame.querySelector('b').textContent);
+        img.alt = '';
+        button.append(img);
+        button.addEventListener('click', () => show(i));
+        disc.append(button);
+        return button;
+      });
+      name.className = 'reel__name';
+      name.append(
+        Object.assign(document.createElement('strong'), { textContent: root.dataset.name }),
+        Object.assign(document.createElement('span'), { textContent: root.dataset.note })
+      );
+      disc.append(name);
+      lever.type = 'button';
+      lever.className = 'reel__lever';
+      lever.textContent = 'Next picture';
+      lever.addEventListener('click', () => show((now + 1) % frames.length));
+      side.append(disc, lever);
+      root.querySelector('.reel__frames').after(side);
+      root.classList.add('is-live');
+      show(0);
+    });
+  })();
+</script>

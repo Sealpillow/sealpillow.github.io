@@ -1,0 +1,246 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A shoe taken apart. The photo is the upper; below it every layer of the sole lies
+     flat, one li each. The slider sets --open from 0 to 1, which pulls the layers apart
+     and brings in their names. A layer is one outline (the #sole symbol) with its own
+     --fill and --thick, so adding one is adding a li.
+     Without the script the shoe is shown fully apart. */
+  .layers {
+    --open: 1;
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+    gap: 24px 48px;
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #10233d;
+    background: #b9d7ea;
+    isolation: isolate;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layers *,
+  .layers *::before,
+  .layers *::after {
+    box-sizing: border-box;
+  }
+
+  .layers__side {
+    align-self: center;
+  }
+
+  .layers__title {
+    margin: 0 0 16px;
+    font-size: clamp(34px, 4.2vw, 62px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .layers__side p {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .layers__side a {
+    display: inline-block;
+    padding: 12px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .layers__control {
+    display: block;
+    max-width: 320px;
+    margin-top: 18px;
+    font-size: 17px;
+  }
+
+  .layers__control input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 4px 0 0;
+    accent-color: #10233d;
+    cursor: pointer;
+  }
+
+  /* Height is fixed, so the page does not jump while the slider moves */
+  .layers__stack {
+    --row: 72px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 760px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .layers__stack li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    height: calc(var(--thick) * 1px + var(--open) * var(--row));
+  }
+
+  .layers__stack li:first-child {
+    height: auto;
+    margin-bottom: calc(-86px + var(--open) * 74px);
+  }
+
+  .layers__stack img {
+    position: relative;
+    z-index: 9;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1.75;
+    object-fit: cover;
+    object-position: 50% 96%;
+    mix-blend-mode: multiply;
+  }
+
+  .layers__sole {
+    display: block;
+    width: 74%;
+    margin: 0 auto;
+    aspect-ratio: 460 / 120;
+    overflow: visible;
+  }
+
+  .layers__sole .is-edge {
+    fill: color-mix(in srgb, var(--fill), #000 28%);
+  }
+
+  .layers__sole .is-top {
+    fill: var(--fill);
+  }
+
+  .layers__name {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 17px;
+    line-height: 1.35;
+    opacity: calc((var(--open) - 0.7) * 3.4);
+  }
+
+  .layers__name b {
+    display: block;
+    font-size: 20px;
+  }
+
+  /* The line from layer to name */
+  .layers__name::before {
+    content: "";
+    position: absolute;
+    left: 53%;
+    right: 44%;
+    top: 50%;
+    border-top: 1.5px solid currentColor;
+  }
+
+  .layers :is(a, input):focus-visible {
+    outline: 2px solid #10233d;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    .layers {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 28px 16px 32px;
+    }
+
+    .layers__stack {
+      --row: 66px;
+      min-height: 540px;
+    }
+
+    .layers__stack li:first-child {
+      margin-bottom: calc(-46px + var(--open) * 40px);
+    }
+
+    .layers__sole {
+      width: 80%;
+    }
+
+    .layers__name {
+      padding-left: 12px;
+      font-size: 14px;
+    }
+
+    .layers__name b {
+      font-size: 16px;
+    }
+
+    .layers__name::before {
+      left: 54%;
+      right: 44%;
+    }
+
+    .layers__control {
+      max-width: none;
+    }
+  }
+</style>
+
+<section class="layers">
+  <svg width="0" height="0" style="position: absolute" aria-hidden="true"><symbol id="sole" overflow="visible"><path d="M18 62C16 38 44 24 92 24c60 0 92 16 150 10C300 26 340 6 388 12c44 6 62 28 56 52-8 34-58 48-116 44-58-4-96-20-146-18-34 2-52 10-88 10C44 100 20 88 18 62z"/></symbol></svg >
+  <div class="layers__side">
+    <h2 class="layers__title">What is under your foot</h2>
+    <p>Seven parts, all of them replaceable. That is why the loafer can go back to the workshop for five years.</p>
+    <a href="#">Shop the penny loafer</a>
+  </div>
+  <ol class="layers__stack">
+    <li><img src="../../media/product-portrait-1.jpg" alt="Black leather penny loafer, seen from the side"><p class="layers__name"><b>Upper</b>One piece of calf leather</p></li>
+    <li style="--fill: #d9a066; --thick: 6"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Sock</b>Vegetable-tanned lining</p></li>
+    <li style="--fill: #f1e3b5; --thick: 12"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Foam</b>6 mm, slow to flatten</p></li>
+    <li style="--fill: #a9713f; --thick: 14"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Cork</b>Takes the shape of your foot</p></li>
+    <li style="--fill: #8a8f98; --thick: 5"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Shank board</b>Holds up the arch</p></li>
+    <li style="--fill: #6b3f26; --thick: 12"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Leather midsole</b>Stitched, not glued</p></li>
+    <li style="--fill: #2b2b2e; --thick: 18"><svg class="layers__sole" viewBox="0 0 460 120" aria-hidden="true"><use class="is-top" href="#sole"/></svg ><p class="layers__name"><b>Rubber outsole</b>Grips when it rains</p></li>
+  </ol>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.layers').forEach((root) => {
+      root.querySelectorAll('.layers__sole').forEach((svg) => {
+        const thick = Number(getComputedStyle(svg).getPropertyValue('--thick'));
+        // Stacked copies of the outline give the layer its edge
+        svg.innerHTML = Array.from({ length: Math.ceil(thick / 3) + 1 }, (_, i) => `<use class="is-edge" href="#sole" y="${Math.max(0, thick - i * 3)}"/>`).join('') + '<use class="is-top" href="#sole"/>';
+      });
+
+      const label = document.createElement('label');
+      const input = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 0 });
+      const set = (n) => root.style.setProperty('--open', n / 100);
+      let raf = 0;
+      label.className = 'layers__control';
+      label.append('Pull it apart', input);
+      root.querySelector('.layers__side').append(label);
+      input.addEventListener('input', () => { cancelAnimationFrame(raf); set(input.value); });
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { input.value = 100; return; }
+
+      // Comes apart by itself the first time it is seen
+      set(0);
+      const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        seen.disconnect();
+        const start = performance.now() + 500;
+        const step = (t) => {
+          const k = Math.min(1, Math.max(0, (t - start) / 1500));
+          input.value = 100 * (1 - (1 - k) ** 3);
+          set(input.value);
+          if (k < 1) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      }, { threshold: 0.3 });
+      seen.observe(root.querySelector('.layers__stack'));
+    });
+  })();
+</script>

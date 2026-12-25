@@ -1,0 +1,332 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A pop-up book. The page lies back in 3D and three paper layers stand up from it.
+     Each scene is an article: a heading, a line of copy, a link and its layers.
+       --d   how far up the page a layer is hinged (percent)
+       --x   its left edge, --w its width (percent of the page)
+       --h   its height, as a share of its width
+     The section stays pinned while scrolling raises a scene, folds it flat, turns the page
+     and raises the next one. --each is the scrolling one scene gets. The button scrolls to
+     the next scene. With reduced motion nothing is pinned and the button simply changes
+     the scene. Without the script the first scene stands open and the rest is text. */
+  .popbook {
+    --each: 120vh;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #17323a;
+    background: #f3b7a4;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .popbook *,
+  .popbook *::before,
+  .popbook *::after {
+    box-sizing: border-box;
+  }
+
+  .popbook__pin {
+    padding: 48px 40px;
+    overflow: hidden;
+  }
+
+  /* 0.35 of a scene is left at the end for the last one to stand */
+  .popbook.is-scroll {
+    height: calc(100vh + var(--each) * (var(--scenes) - 0.65));
+  }
+
+  .popbook.is-scroll .popbook__pin {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding-block: 20px;
+  }
+
+  .popbook__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(260px, 1fr);
+    align-items: center;
+    gap: 32px 56px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .popbook__stage {
+    width: 100%;
+    max-width: calc((100svh - 40px) * 1.35);
+    margin: 0 auto;
+    aspect-ratio: 1.35;
+    perspective: 1500px;
+    perspective-origin: 50% 20%;
+  }
+
+  .popbook__page {
+    position: relative;
+    width: 84%;
+    height: 78%;
+    top: 22%;
+    margin: 0 auto;
+    transform: rotateX(58deg);
+    transform-style: preserve-3d;
+    background:
+      linear-gradient(90deg, transparent 46%, rgba(60, 40, 20, 0.22) 50%, transparent 54%),
+      linear-gradient(90deg, var(--left, #fdf6e6) 50%, var(--right, #fdf6e6) 50%);
+    border-radius: 6px;
+    box-shadow: 0 10px 0 #d9cdb3, 0 40px 50px -10px rgba(110, 40, 20, 0.45);
+  }
+
+  /* The sheet that turns over between two scenes: --flip from 0 (right) to 1 (left) */
+  .popbook__leaf {
+    position: absolute;
+    inset: 0 0 0 50%;
+    background: linear-gradient(90deg, rgba(60, 40, 20, 0.22), transparent 10%), var(--sheet, #fdf6e6);
+    border-radius: 0 6px 6px 0;
+    transform-origin: 0 50%;
+    transform: rotateY(calc(var(--flip, 0) * -180deg));
+    visibility: hidden;
+  }
+
+  .popbook__layer {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    bottom: calc(var(--d) * 1%);
+    width: calc(var(--w) * 1%);
+    aspect-ratio: 1 / var(--h);
+    transform-origin: 50% 100%;
+    transform: rotateX(calc(var(--up, 0) * -72deg));
+    visibility: hidden;
+    filter: drop-shadow(0 3px 5px rgba(60, 30, 10, 0.35));
+  }
+
+  .popbook__layer.is-up {
+    --up: 1;
+    visibility: visible;
+  }
+
+  .popbook__layer img,
+  .popbook__layer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* Paper shapes for the photos */
+  .popbook__layer.is-arch img { clip-path: ellipse(50% 100% at 50% 100%); }
+  .popbook__layer.is-house img { clip-path: polygon(0 26%, 50% 0, 100% 26%, 100% 100%, 0 100%); }
+
+  .popbook__layer.is-card {
+    background: #fff;
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+  }
+
+  .popbook__layer.is-card img {
+    padding: 14% 8% 0;
+    object-fit: cover;
+    object-position: 50% 100%;
+    mix-blend-mode: multiply;
+  }
+
+  .popbook__scenes {
+    display: grid;
+  }
+
+  .popbook.is-live .popbook__scene {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.35s, visibility 0.35s;
+  }
+
+  .popbook.is-live .popbook__scene.is-on {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .popbook__scene h2 {
+    margin: 0 0 12px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 54px);
+    font-weight: 400;
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .popbook:not(.is-live) .popbook__scenes {
+    gap: 24px;
+  }
+
+  .popbook__scene p {
+    margin: 0 0 10px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .popbook__scene a {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .popbook__turn {
+    min-height: 48px;
+    margin-top: 18px;
+    padding: 0 24px;
+    font: inherit;
+    font-size: 17px;
+    color: #fff;
+    background: #17323a;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .popbook__turn:hover {
+    background: #28505c;
+  }
+
+  .popbook :is(a, button):focus-visible {
+    outline: 2px solid #17323a;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    .popbook__pin {
+      padding: 20px 20px 36px;
+    }
+
+    .popbook__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .popbook__stage {
+      aspect-ratio: 1.15;
+      perspective: 700px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popbook.is-live .popbook__scene {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="popbook">
+  <div class="popbook__pin">
+  <div class="popbook__inner">
+    <div class="popbook__stage" aria-hidden="true">
+      <div class="popbook__page">
+        <div class="popbook__layer is-arch is-up" data-scene="0" style="--d: 62; --x: 8; --w: 84; --h: 0.5; --i: 0; --focus: 50% 50%"><img src="../../media/landscape-1.jpg" alt=""></div>
+        <div class="popbook__layer is-up" data-scene="0" style="--d: 38; --x: 2; --w: 96; --h: 0.17; --i: 1"><svg viewBox="0 0 600 102" preserveAspectRatio="none"><path fill="#1d6a7d" d="M0 102V40q37-34 75 0t75 0 75 0 75 0 75 0 75 0 75 0 75 0v62z"/></svg ></div>
+        <div class="popbook__layer is-card is-up" data-scene="0" style="--d: 14; --x: 32; --w: 36; --h: 0.9; --i: 2"><img src="../../media/product-portrait-2.jpg" alt=""></div>
+
+        <div class="popbook__layer is-house" data-scene="1" style="--d: 60; --x: 27; --w: 46; --h: 1; --i: 0; --focus: 50% 10%"><img src="../../media/portrait-1.jpg" alt=""></div>
+        <div class="popbook__layer" data-scene="1" style="--d: 36; --x: 4; --w: 92; --h: 0.24; --i: 1"><svg viewBox="0 0 600 144" preserveAspectRatio="none"><path fill="#6f7d4b" d="M0 144V60l60-44 60 44v30h70V70h40v20h140V70h40v20h70V60l60-44 60 44v84z"/></svg ></div>
+        <div class="popbook__layer is-card" data-scene="1" style="--d: 12; --x: 12; --w: 34; --h: 0.72; --i: 2"><img src="../../media/product-portrait-1.jpg" alt=""></div>
+
+        <div class="popbook__layer is-arch" data-scene="2" style="--d: 62; --x: 12; --w: 76; --h: 0.62; --i: 0; --focus: 50% 8%"><img src="../../media/portrait-4.jpg" alt=""></div>
+        <div class="popbook__layer" data-scene="2" style="--d: 38; --x: 4; --w: 92; --h: 0.2; --i: 1"><svg viewBox="0 0 600 120" preserveAspectRatio="none"><path fill="#5b4a86" d="M0 120V70Q80 0 170 58T330 50t140 6 130-26v90z"/></svg ></div>
+        <div class="popbook__layer is-card" data-scene="2" style="--d: 12; --x: 54; --w: 34; --h: 0.8; --i: 2"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt=""></div>
+      </div>
+    </div>
+    <div>
+      <div class="popbook__scenes">
+        <article class="popbook__scene is-on" data-paper="#fdf6e6"><h2>The bag that went to sea</h2><p>It left with a towel and a peach. It came back with sand in every seam.</p><a href="#">Shop the bow bag</a></article>
+        <article class="popbook__scene" data-paper="#eef1dc"><h2>The loafer and the long stairs</h2><p>Two hundred and twelve steps up to the old gate, and no blisters to report.</p><a href="#">Shop the loafer</a></article>
+        <article class="popbook__scene" data-paper="#efe9f7"><h2>The cat who guarded the bucket</h2><p>Nobody has opened the studded bucket since Tuesday. Nobody has dared.</p><a href="#">Shop the bucket bag</a></article>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const part = (a, b, x) => Math.max(0, Math.min(1, (x - a) / (b - a)));
+    const soft = (k) => k * k * (3 - 2 * k);
+    const spring = (k) => 1 + 2.4 * (k - 1) ** 3 + 1.4 * (k - 1) ** 2;      // goes a little too far, then back
+
+    document.querySelectorAll('.popbook').forEach((root) => {
+      const page = root.querySelector('.popbook__page');
+      const layers = [...root.querySelectorAll('.popbook__layer')];
+      const scenes = [...root.querySelectorAll('.popbook__scene')];
+      const leaf = document.createElement('div');
+      const turn = document.createElement('button');
+      const last = scenes.length - 1;
+      const pinned = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = 0;
+      let now = null;
+      let raf = 0;
+
+      // at: 0.3 the first scene stands, 1.3 the second, and so on. In between:
+      // .45 to .65 it folds, .6 to .9 the sheet turns, from .92 the next one rises.
+      const draw = (at) => {
+        const i = Math.min(last, Math.floor(at));
+        const t = at - i;
+        const flip = i < last ? soft(part(0.6, 0.9, t)) : 0;
+        layers.forEach((layer) => {
+          const scene = Number(layer.dataset.scene);
+          const late = Number(getComputedStyle(layer).getPropertyValue('--i')) * 0.05;     // back layer first
+          const rise = spring(soft(part(scene - 0.08 + late, scene + 0.2 + late, at)));
+          const fold = scene < last ? 1 - soft(part(scene + 0.45, scene + 0.6 + late / 2, at)) : 1;
+          const up = rise * fold;
+          layer.style.setProperty('--up', up);
+          layer.style.visibility = up > 0.001 ? 'visible' : 'hidden';
+        });
+        const paper = scenes[i].dataset.paper;
+        const next = scenes[Math.min(last, i + 1)].dataset.paper;
+        page.style.setProperty('--left', flip > 0.99 ? next : paper);
+        page.style.setProperty('--right', flip > 0 ? next : paper);
+        leaf.style.setProperty('--flip', flip);
+        leaf.style.setProperty('--sheet', flip < 0.5 ? paper : next);
+        leaf.style.visibility = flip > 0 && flip < 1 ? 'visible' : 'hidden';
+        const text = flip > 0.5 ? i + 1 : i;
+        shown = text;
+        scenes.forEach((scene, n) => scene.classList.toggle('is-on', n === text));
+        turn.textContent = text < last ? 'Turn the page' : 'Back to the start';
+      };
+
+      const room = () => root.offsetHeight - innerHeight;
+      const goal = () => part(0, 1, -root.getBoundingClientRect().top / Math.max(1, room())) * (last + 0.35);
+      // Follows the scroll with a little weight, so a mouse wheel does not jerk it
+      const follow = () => {
+        const to = goal();
+        now = now === null ? to : now + (to - now) * 0.16;
+        if (Math.abs(to - now) < 0.0005) now = to;
+        draw(now);
+        raf = now === to ? 0 : requestAnimationFrame(follow);
+      };
+      const wake = () => { if (!raf) raf = requestAnimationFrame(follow); };
+
+      leaf.className = 'popbook__leaf';
+      page.append(leaf);
+      turn.type = 'button';
+      turn.className = 'popbook__turn';
+      turn.addEventListener('click', () => {
+        const to = shown < last ? shown + 1 : 0;
+        if (!pinned) { draw(to + 0.35); return; }
+        scrollTo({ top: scrollY + root.getBoundingClientRect().top + (room() * (to + 0.33)) / (last + 0.35), behavior: 'smooth' });
+      });
+      root.querySelector('.popbook__scenes').after(turn);
+      root.querySelector('.popbook__scenes').setAttribute('aria-live', 'polite');
+      layers.forEach((layer) => layer.classList.remove('is-up'));
+      root.classList.add('is-live');
+
+      if (!pinned) { draw(0.35); return; }
+      root.style.setProperty('--scenes', scenes.length);
+      root.classList.add('is-scroll');
+      addEventListener('scroll', wake, { passive: true });
+      addEventListener('resize', wake);
+      follow();
+    });
+  })();
+</script>

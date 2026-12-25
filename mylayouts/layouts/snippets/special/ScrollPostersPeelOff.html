@@ -1,0 +1,232 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Posters pasted over each other on a wall. While the section is pinned, scrolling
+     peels the top one off from its lower corner and the next is underneath. One a per
+     poster, top one first. --each is the scrolling a poster gets.
+     The peel is worked out in the script as two clip shapes: what is still on the wall,
+     and the folded back of what has come loose. Without the script, or with reduced
+     motion, the posters hang side by side. */
+  .posters {
+    --each: 90vh;
+    --high: min(80vh, 118vw);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #b9b2a3 repeating-linear-gradient(0deg, transparent 0 58px, rgba(70, 60, 45, 0.28) 58px 61px);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .posters *,
+  .posters *::before,
+  .posters *::after {
+    box-sizing: border-box;
+  }
+
+  .posters__wall {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 24px;
+    padding: 40px 20px;
+  }
+
+  .posters__one {
+    position: relative;
+    display: block;
+    height: var(--high);
+    aspect-ratio: 3 / 4;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .posters__face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 5%;
+    background: var(--ink);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .posters__face img {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* A darker foot under the small print on photos */
+  .posters__face:not(.is-product)::before {
+    content: "";
+    position: absolute;
+    z-index: 0;
+    inset: 70% 0 0;
+    background: linear-gradient(transparent, rgba(10, 12, 15, 0.7));
+  }
+
+  .posters__face.is-product img {
+    top: auto;
+    height: 76%;
+    object-position: 50% 100%;
+    filter: brightness(var(--lift, 1));
+    mix-blend-mode: multiply;
+  }
+
+  .posters__face b {
+    position: relative;
+    font-size: calc(var(--high) * 0.125);
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+  }
+
+  .posters__face span {
+    position: relative;
+    font-size: clamp(16px, calc(var(--high) * 0.027), 22px);
+    line-height: 1.3;
+  }
+
+  .posters__one:focus-visible {
+    outline: 4px solid #14120f;
+    outline-offset: 5px;
+  }
+
+  .posters.is-live {
+    height: calc(100vh + var(--each) * (var(--count) - 1));
+  }
+
+  .posters.is-live .posters__wall {
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .posters.is-live .posters__one {
+    grid-area: 1 / 1;
+    transform-origin: 20% 0;
+  }
+
+  .posters.is-live .posters__face {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+  }
+
+  /* The back of the paper reaches well beyond the poster itself */
+  .posters__flap {
+    position: absolute;
+    inset: -100%;
+    filter: drop-shadow(-5px -3px 9px rgba(20, 15, 5, 0.5));
+    pointer-events: none;
+  }
+
+  .posters__flap i {
+    position: absolute;
+    inset: 0;
+  }
+
+  @media (max-width: 767px) {
+    .posters:not(.is-live) .posters__one {
+      width: 100%;
+      height: auto;
+    }
+  }
+</style>
+
+<section class="posters">
+  <div class="posters__wall">
+    <a class="posters__one" href="#"><span class="posters__face" style="--ink: #1d3f52"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water" style="--focus: 30% 50%"><b>Gone<br>swim&shy;ming</b><span>Back on the first of September. The linen shirt came too.</span></span></a>
+    <a class="posters__one" href="#"><span class="posters__face is-product" style="--ink: #ffce2e; color: #2a1400"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag" style="--lift: 1.06"><b>Red<br>again</b><span>The top-handle bag, $129</span></span></a>
+    <a class="posters__one" href="#"><span class="posters__face" style="--ink: #3c4a2a"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket on stone steps" style="--focus: 50% 40%"><b style="color: #16233a">Sit<br>down</b><span>Blazers for people who take the stairs slowly.</span></span></a>
+    <a class="posters__one" href="#"><span class="posters__face is-product" style="--ink: #f2a3c0; color: #2b0a1a"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag"><b>214<br>studs</b><span>All by hand. The bucket bag, $119</span></span></a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const LEAN = 0.92;       // direction of the peel, in radians from horizontal
+    const DX = -Math.cos(LEAN);
+    const DY = -Math.sin(LEAN);
+
+    document.querySelectorAll('.posters').forEach((root) => {
+      const posters = [...root.querySelectorAll('.posters__one')].map((el, i, all) => {
+        const flap = document.createElement('span');
+        const back = document.createElement('i');
+        flap.className = 'posters__flap';
+        flap.append(back);
+        el.append(flap);
+        el.style.zIndex = all.length - i;
+        return { el, face: el.querySelector('.posters__face'), flap, back };
+      });
+      const count = posters.length;
+      root.style.setProperty('--count', count);
+      root.classList.add('is-live');
+
+      const peel = ({ el, face, flap, back }, q) => {
+        const on = q > 0 && q < 1;
+        el.style.visibility = q >= 1 ? 'hidden' : '';
+        flap.style.display = on ? '' : 'none';
+        if (!on) { face.style.clipPath = ''; el.style.transform = ''; return; }
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        // How far the fold has come from the lower right corner
+        const s = Math.min(1, q / 0.75) ** 1.3 * 0.66 * (w * -DX + h * -DY);
+        const side = (x, y) => (x - w) * DX + (y - h) * DY - s;      // below 0: come loose
+        const box = [[0, 0], [w, 0], [w, h], [0, h]];
+        const kept = [];
+        const loose = [];
+        box.forEach((a, i) => {
+          const b = box[(i + 1) % 4];
+          const da = side(...a);
+          const db = side(...b);
+          (da >= 0 ? kept : loose).push(a);
+          if (da * db < 0) {
+            const k = da / (da - db);
+            const cut = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+            kept.push(cut);
+            loose.push(cut);
+          }
+        });
+        const css = (points, ox, oy) => `polygon(${points.map(([x, y]) => `${(x + ox).toFixed(1)}px ${(y + oy).toFixed(1)}px`).join(',')})`;
+        face.style.clipPath = css(kept, 0, 0);
+        // The loose part, mirrored in the fold
+        back.style.clipPath = css(loose.map(([x, y]) => { const d = side(x, y); return [x - 2 * d * DX, y - 2 * d * DY]; }), w, h);
+        // Shading that starts at the fold: a bright roll, then plain paper
+        const angle = Math.atan2(DX, -DY);
+        const long = Math.abs(3 * w * Math.sin(angle)) + Math.abs(3 * h * Math.cos(angle));
+        const fold = long / 2 + (w / 2) * DX + (h / 2) * DY + s;
+        const roll = Math.min(90, s * 0.5);
+        back.style.background = `linear-gradient(${angle}rad, #8d877b ${fold}px, #fffdf6 ${fold + roll * 0.35}px, #cfc8b9 ${fold + roll}px, #e6e0d2 ${fold + roll * 2.4}px)`;
+        // Past three quarters it lets go of the wall
+        const fall = Math.max(0, (q - 0.72) / 0.28) ** 2;
+        el.style.transform = fall ? `translateY(${fall * innerHeight * 1.25}px) rotate(${fall * 16}deg)` : '';
+      };
+
+      const draw = () => {
+        const r = root.getBoundingClientRect();
+        const at = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight))) * (count - 1);
+        posters.forEach((poster, i) => {
+          // A short rest before each poster goes; the last one stays
+          peel(poster, i === count - 1 ? 0 : Math.max(0, Math.min(1, (at - i - 0.12) / 0.88)));
+        });
+        const top = Math.min(count - 1, Math.round(at));
+        posters.forEach(({ el }, i) => { el.tabIndex = i === top ? 0 : -1; });
+      };
+      addEventListener('scroll', draw, { passive: true });
+      addEventListener('resize', draw);
+      draw();
+    });
+  })();
+</script>

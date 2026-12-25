@@ -1,0 +1,303 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A tied box. Pull the end of the ribbon and the bow comes undone, the lid flies off
+     and the product rises out with its name and link. The ribbon can also be clicked or
+     opened with the keyboard. Colours: --box, --lid and --ribbon.
+     Without the script the box stands open. */
+  .gift {
+    --box: #1d4a3a;
+    --lid: #245b48;
+    --ribbon: #f0a5b8;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 40px;
+    min-height: min(740px, 100vh);
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #c8402f;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gift *,
+  .gift *::before,
+  .gift *::after {
+    box-sizing: border-box;
+  }
+
+  .gift__copy {
+    display: grid;
+  }
+
+  .gift__copy > div {
+    grid-area: 1 / 1;
+    align-self: center;
+    transition: opacity 0.4s, visibility 0.4s;
+  }
+
+  .gift__copy h2 {
+    margin: 0 0 14px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(36px, 5vw, 74px);
+    font-weight: 400;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .gift__copy p {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .gift__copy a {
+    display: inline-block;
+    padding: 12px 0;
+    font-size: 18px;
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .gift__stage {
+    position: relative;
+    justify-self: center;
+    width: min(100%, 520px);
+    aspect-ratio: 520 / 620;
+  }
+
+  .gift__product {
+    position: absolute;
+    left: 14%;
+    bottom: 40%;
+    width: 72%;
+    aspect-ratio: 1;
+    background: #fff;
+    border-radius: 50% 50% 8px 8px;
+    overflow: hidden;
+    transition: transform 0.9s 0.35s cubic-bezier(0.25, 1.35, 0.5, 1);
+  }
+
+  .gift__product img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+    transform: scale(1.2);
+    transform-origin: 50% 96%;
+    filter: brightness(var(--lift, 1));
+  }
+
+  .gift__box {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    bottom: 0;
+    height: 44%;
+    background: linear-gradient(90deg, transparent 44%, var(--ribbon) 44% 56%, transparent 56%), linear-gradient(rgba(0, 0, 0, 0.28), transparent 16%), var(--box);
+    border-radius: 0 0 6px 6px;
+  }
+
+  .gift__lid {
+    position: absolute;
+    left: 2.5%;
+    right: 2.5%;
+    bottom: 42%;
+    height: 11%;
+    background: linear-gradient(90deg, transparent 44.2%, var(--ribbon) 44.2% 55.8%, transparent 55.8%), var(--lid);
+    border-radius: 5px;
+    box-shadow: 0 5px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .gift__bow {
+    position: absolute;
+    left: 10%;
+    bottom: 51%;
+    width: 80%;
+    overflow: visible;
+    fill: var(--ribbon);
+    stroke: rgba(130, 30, 60, 0.35);
+    stroke-width: 2;
+    pointer-events: none;
+  }
+
+  /* --pull runs from 0 to 1 as the ribbon is drawn out */
+  .gift__loop {
+    transform-origin: 208px 118px;
+    transform: scale(calc(1 - var(--pull, 0) * 0.75)) rotate(calc(var(--pull, 0) * var(--sag, 0deg)));
+  }
+
+  .gift__end {
+    position: absolute;
+    left: 74%;
+    bottom: 26%;
+    width: 12.3%;
+    height: 29%;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: grab;
+    touch-action: none;
+    transform: translate(calc(var(--pull, 0) * 46px), calc(var(--pull, 0) * 120px));
+  }
+
+  .gift__end svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: var(--ribbon);
+    stroke: rgba(130, 30, 60, 0.35);
+    stroke-width: 2;
+  }
+
+  .gift__end:hover svg {
+    animation: gift-tug 0.7s ease-in-out infinite alternate;
+  }
+
+  @keyframes gift-tug {
+    to { transform: translateY(8px); }
+  }
+
+  .gift__end:active {
+    cursor: grabbing;
+  }
+
+  .gift :is(a, button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 5px;
+  }
+
+  .gift__again {
+    display: block;
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  /* Closed */
+  .gift.is-tied .gift__product { transform: translateY(74%) scale(0.86); visibility: hidden; transition: none; }
+  .gift.is-tied .gift__inside { visibility: hidden; opacity: 0; }
+
+  /* Open */
+  .gift:not(.is-tied) :is(.gift__before, .gift__bow, .gift__end) { visibility: hidden; opacity: 0; }
+  .gift__bow, .gift__end { transition: opacity 0.35s, visibility 0.35s; }
+  /* What appears is there at once, so it can take the focus */
+  .gift.is-tied :is(.gift__before, .gift__bow, .gift__end),
+  .gift:not(.is-tied) .gift__inside { transition-property: opacity; }
+  .gift__lid { transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.3s 0.55s; }
+  .gift:not(.is-tied) .gift__lid { transform: translate(62%, -210%) rotate(48deg); opacity: 0; }
+
+  @media (max-width: 767px) {
+    .gift {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      min-height: 0;
+      padding: 32px 20px 36px;
+    }
+
+    .gift__copy > div {
+      align-self: start;
+    }
+
+    .gift__stage {
+      width: min(88%, 340px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gift *,
+    .gift .gift__end:hover svg {
+      transition: none !important;
+      animation: none;
+    }
+  }
+</style>
+
+<section class="gift">
+  <div class="gift__copy">
+    <div class="gift__before"><h2>Go on, pull it</h2><p>The ribbon is only tied once.</p></div>
+    <div class="gift__inside"><h2>The bow bag, in tan</h2><p>Soft grain leather, tied at the front the same way the box was.</p><a href="#">Shop the bow bag, $109</a></div>
+  </div>
+  <div class="gift__stage">
+    <div class="gift__product"><img src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a bow"></div>
+    <div class="gift__box"></div>
+    <div class="gift__lid"></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.gift').forEach((root) => {
+      const stage = root.querySelector('.gift__stage');
+      const inside = root.querySelector('.gift__inside');
+
+      stage.insertAdjacentHTML('beforeend', `
+        <svg class="gift__bow" viewBox="0 0 416 150" aria-hidden="true">
+          <g class="gift__loop" style="--sag: -30deg"><path d="M206 118C120 150 6 138 10 74S110 4 206 118z"/><path d="M206 118C140 104 60 112 58 84s74-30 148 34z" fill="rgba(130,30,60,.28)" stroke="none"/></g>
+          <g class="gift__loop" style="--sag: 30deg"><path d="M210 118C296 150 410 138 406 74S306 4 210 118z"/><path d="M210 118C276 104 356 112 358 84s-74-30-148 34z" fill="rgba(130,30,60,.28)" stroke="none"/></g>
+          <rect x="180" y="92" width="56" height="50" rx="14"/>
+        </svg >
+        <button class="gift__end" type="button" aria-label="Pull the ribbon to open the box">
+          <svg viewBox="0 0 64 180" preserveAspectRatio="none" aria-hidden="true"><path d="M-104-24C-40-34 8-20 14 40S4 120 12 176l22-20 24 14C48 110 62 80 54 30S-20-74-104-50z"/></svg >
+        </button>`);
+      const end = stage.querySelector('.gift__end');
+      const again = Object.assign(document.createElement('button'), { type: 'button', className: 'gift__again', textContent: 'Tie it again' });
+      inside.append(again);
+
+      const pull = (n) => stage.style.setProperty('--pull', n);
+      const open = () => {
+        root.classList.remove('is-tied');
+        inside.querySelector('a').focus({ preventScroll: true });
+      };
+      const tie = () => { pull(0); root.classList.add('is-tied'); };
+
+      let grip = null;
+      let far = 0;
+      const back = () => {                              // let go too early: it slips back
+        const from = far;
+        const start = performance.now();
+        const step = (t) => {
+          if (grip) return;
+          const k = Math.min(1, Math.max(0, (t - start) / 260));
+          pull(from * (1 - k));
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      end.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        grip = [e.clientX, e.clientY];
+        far = 0;
+        end.setPointerCapture(e.pointerId);
+      });
+      end.addEventListener('pointermove', (e) => {
+        if (!grip) return;
+        far = Math.max(0, Math.min(1, Math.hypot(e.clientX - grip[0], Math.max(0, e.clientY - grip[1])) / 130));
+        pull(far);
+        if (far === 1) { grip = null; open(); }
+      });
+      const drop = () => { if (grip) { grip = null; back(); } };
+      end.addEventListener('pointerup', drop);
+      end.addEventListener('pointercancel', drop);
+      end.addEventListener('click', (e) => {
+        if (e.detail && far > 0.06) return;             // that was a half-hearted pull, not a click
+        pull(1);
+        open();
+      });
+      again.addEventListener('click', () => { tie(); end.focus({ preventScroll: true }); });
+      tie();
+    });
+  })();
+</script>
