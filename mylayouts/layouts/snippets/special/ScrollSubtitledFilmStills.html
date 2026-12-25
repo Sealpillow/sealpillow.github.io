@@ -1,0 +1,382 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* An article told as film subtitles. The stage stays pinned while each scroll
+     step brings the next line; a new scene fades in with its first line.
+     Write it as scenes: a picture followed by its lines. Add --sound to a line
+     for a sound note, which is set in brackets and italics.
+     Without the script, or with reduced motion, it reads as an ordinary article.
+     Set --sf-top to the height of a fixed header, if the page has one.
+     Pinning uses position: sticky, so no parent may have overflow: hidden, auto
+     or scroll. Use overflow: clip on that parent instead. */
+  .sub-film {
+    --sf-top: 0px;
+    --sf-vh: 1vh;
+    --sf-step: 42; /* scroll distance per line, in % of the screen height */
+    --bar: 9%;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .sub-film {
+      --sf-vh: 1svh;
+    }
+  }
+
+  .sub-film,
+  .sub-film *,
+  .sub-film *::before,
+  .sub-film *::after {
+    box-sizing: border-box;
+  }
+
+  .sub-film__scene {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px 56px;
+  }
+
+  .sub-film__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 24px;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .sub-film__line {
+    margin: 0 0 14px;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .sub-film__line--sound {
+    font-style: italic;
+  }
+
+  .sub-film__line a {
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .sub-film__line a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .sub-film__meta,
+  .sub-film__track {
+    display: none;
+  }
+
+  /* With the script */
+  .sub-film.is-ready {
+    height: calc(var(--sf-vh) * (100 + var(--lines) * var(--sf-step)));
+  }
+
+  .is-ready .sub-film__stage {
+    position: sticky;
+    top: var(--sf-top);
+    height: calc(var(--sf-vh) * 100 - var(--sf-top));
+    overflow: hidden;
+  }
+
+  .is-ready .sub-film__scene {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    padding: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.7s, visibility 0s 0.7s;
+  }
+
+  /* Scenes up to the current one stay underneath, so a change never dips to black */
+  .is-ready .sub-film__scene.is-past {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .is-ready .sub-film__scene.is-on {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.7s, visibility 0s;
+  }
+
+  .is-ready .sub-film__img {
+    height: 100%;
+    margin: 0;
+    aspect-ratio: auto;
+    transform: scale(calc(1.02 + var(--push, 0) * 0.1));
+    transform-origin: var(--focus, 50% 50%);
+  }
+
+  /* Shade behind the subtitles, so they read on any picture */
+  .is-ready .sub-film__scene::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 55%;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 18%, rgba(0, 0, 0, 0.5) 50%, transparent);
+    pointer-events: none;
+  }
+
+  .is-ready .sub-film__line {
+    position: absolute;
+    bottom: calc(var(--bar) + 36px);
+    left: 50%;
+    z-index: 2;
+    width: min(760px, 100% - 48px);
+    margin: 0;
+    font-size: clamp(20px, 2.1vw, 30px);
+    line-height: 1.4;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: 0 0 10px rgba(0, 0, 0, 0.7), 0 1px 2px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-50%);
+    transition: opacity 0.12s, visibility 0s 0.12s;
+  }
+
+  .is-ready .sub-film__line.is-on {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.12s, visibility 0s;
+  }
+
+  /* Letterbox bars, with the film's title and clock in the upper one */
+  .is-ready .sub-film__stage::before,
+  .is-ready .sub-film__stage::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    z-index: 3;
+    width: 100%;
+    height: var(--bar);
+    background: #000;
+    pointer-events: none;
+  }
+
+  .is-ready .sub-film__stage::before {
+    top: 0;
+  }
+
+  .is-ready .sub-film__stage::after {
+    bottom: 0;
+  }
+
+  .is-ready .sub-film__meta {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    height: var(--bar);
+    padding: 0 40px;
+    font-size: 15px;
+    pointer-events: none;
+  }
+
+  .sub-film__meta p {
+    margin: 0;
+  }
+
+  .sub-film__time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* One bar per scene in the lower letterbox, filled as its lines pass */
+  .is-ready .sub-film__track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 4;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: var(--bar);
+    padding: 0 40px;
+  }
+
+  .sub-film__jump {
+    position: relative;
+    flex: 1 1 0;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sub-film__jump::before,
+  .sub-film__jump::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    margin-top: -1px;
+    background: #5a5a5a;
+  }
+
+  .sub-film__jump::after {
+    background: #fff;
+    transform: scaleX(var(--done, 0));
+    transform-origin: left;
+  }
+
+  .sub-film__jump:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -8px;
+  }
+
+  @media (max-width: 767px) {
+    .sub-film {
+      --sf-step: 36;
+      --bar: 8%;
+    }
+
+    .is-ready .sub-film__img {
+      object-position: var(--focus-m, var(--focus, 50% 50%));
+    }
+
+    .is-ready .sub-film__line {
+      bottom: calc(var(--bar) + 28px);
+    }
+
+    .is-ready .sub-film__meta,
+    .is-ready .sub-film__track {
+      padding: 0 20px;
+    }
+
+    .is-ready .sub-film__meta {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<section class="sub-film" aria-label="The Weaver and the Sea, a story in subtitles">
+  <div class="sub-film__stage">
+    <div class="sub-film__meta" aria-hidden="true">
+      <p>The Weaver and the Sea</p>
+      <p class="sub-film__time">00:00</p>
+    </div>
+
+    <div class="sub-film__scene" data-name="The sea">
+      <img class="sub-film__img" style="--focus: 48% 45%; --focus-m: 40% 50%" src="../../media/landscape-1.jpg" alt="Man in a white shirt floating on his back in dark blue water">
+      <p class="sub-film__line sub-film__line--sound">[Water, close to the ear]</p>
+      <p class="sub-film__line">He told us he does his best thinking out here.</p>
+      <p class="sub-film__line">Twenty minutes on his back, every morning before the workshop opens.</p>
+      <p class="sub-film__line">“You stop holding yourself up,” he says. “Then you notice what carries you.”</p>
+    </div>
+
+    <div class="sub-film__scene" data-name="The loom">
+      <img class="sub-film__img" style="--focus: 50% 40%" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over an old wooden loom">
+      <p class="sub-film__line sub-film__line--sound">[Wood knocking, slow and even]</p>
+      <p class="sub-film__line">The loom is older than anyone who works on it.</p>
+      <p class="sub-film__line">Red, white, white, red. He counts under his breath.</p>
+      <p class="sub-film__line">A good day gives him two metres of cloth. A bad day gives him one, and a story.</p>
+    </div>
+
+    <div class="sub-film__scene" data-name="The city">
+      <img class="sub-film__img" style="--focus: 50% 14%; --focus-m: 60% 20%" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps">
+      <p class="sub-film__line sub-film__line--sound">[Church bells, traffic]</p>
+      <p class="sub-film__line">Three months later, the cloth has shoulders and a collar.</p>
+      <p class="sub-film__line">Nobody on these steps knows about the sea. It shows anyway.</p>
+      <p class="sub-film__line"><a href="#">See the jacket</a></p>
+    </div>
+
+    <div class="sub-film__track"></div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.querySelectorAll('.sub-film').forEach(function (film) {
+      var stage = film.querySelector('.sub-film__stage');
+      var track = film.querySelector('.sub-film__track');
+      var time = film.querySelector('.sub-film__time');
+      var lines = Array.from(film.querySelectorAll('.sub-film__line'));
+      var queued = false;
+      var first = 0;
+
+      var scenes = Array.from(film.querySelectorAll('.sub-film__scene')).map(function (el) {
+        var scene = { el: el, first: first, count: el.querySelectorAll('.sub-film__line').length };
+        first += scene.count;
+        scene.jump = document.createElement('button');
+        scene.jump.type = 'button';
+        scene.jump.className = 'sub-film__jump';
+        scene.jump.setAttribute('aria-label', 'Go to scene: ' + el.dataset.name);
+        scene.jump.addEventListener('click', function () { goTo(scene.first); });
+        track.appendChild(scene.jump);
+        return scene;
+      });
+
+      // Scroll distance over which the lines play
+      function travel() { return film.offsetHeight - stage.offsetHeight; }
+      function start() {
+        return film.getBoundingClientRect().top + window.scrollY - parseFloat(getComputedStyle(stage).top);
+      }
+
+      function goTo(line) {
+        window.scrollTo({ top: start() + travel() * (line + 0.4) / lines.length, behavior: 'smooth' });
+      }
+
+      function draw() {
+        queued = false;
+        var at = Math.min(0.9999, Math.max(0, (window.scrollY - start()) / travel())) * lines.length;
+        var now = Math.floor(at);
+        var gap = at - now;
+
+        lines.forEach(function (line, i) {
+          // A short breath between two lines, as in a film. The very last line stays.
+          line.classList.toggle('is-on', i === now && (gap < 0.9 || i === lines.length - 1));
+        });
+        scenes.forEach(function (scene) {
+          var done = Math.min(1, Math.max(0, (at - scene.first) / scene.count));
+          scene.el.classList.toggle('is-on', now >= scene.first && now < scene.first + scene.count);
+          scene.el.classList.toggle('is-past', now >= scene.first + scene.count);
+          scene.el.style.setProperty('--push', done.toFixed(4));
+          scene.jump.style.setProperty('--done', done.toFixed(4));
+        });
+
+        var seconds = Math.round(at * 6);
+        time.textContent = String(Math.floor(seconds / 60)).padStart(2, '0') + ':' + String(seconds % 60).padStart(2, '0');
+      }
+
+      function queue() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(draw);
+      }
+
+      film.style.setProperty('--lines', lines.length);
+      film.classList.add('is-ready');
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', queue);
+      // Tabbing to a link inside a line brings that line up
+      lines.forEach(function (line, i) {
+        line.addEventListener('focusin', function () { if (!line.classList.contains('is-on')) goTo(i); });
+      });
+      draw();
+    });
+  })();
+</script>

@@ -1,0 +1,474 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pictures set along the rim of a very large wheel whose centre is below the screen.
+     Scrolling turns the wheel: each picture swings up, stands upright at the top with
+     its caption, then swings away.
+     Add, remove or reorder the <li> items (about 4 to 15). Change --arc-card for the picture
+     width, --arc-radius for a flatter or rounder arc, and --arc-step for the spacing.
+     If you lower the radius, raise the step so that neighbours do not touch.
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .arc-wheel {
+    --arc-vh: 1vh;
+    --arc-card: clamp(240px, 27vw, calc(var(--arc-vh) * 46));
+    --arc-radius: calc(var(--arc-card) * 3.9);
+    --arc-step: 19deg;
+    --arc-line: 46%; /* height on the screen of the top picture's middle */
+    --arc-gutter: clamp(20px, 3.8vw, 64px);
+
+    /* Set by the script: number of pictures, and which one is at the top (2.5 = between two) */
+    --arc-count: 7;
+    --arc-turn: 0;
+
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .arc-wheel {
+      --arc-vh: 1svh;
+    }
+  }
+
+  .arc-wheel,
+  .arc-wheel *,
+  .arc-wheel *::before,
+  .arc-wheel *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, on short screens and with reduced motion this is a swipeable row */
+  .arc-wheel__scene {
+    position: relative;
+    padding: clamp(48px, 7vw, 104px) 0;
+  }
+
+  .arc-wheel__intro,
+  .arc-wheel__outro {
+    max-width: 480px;
+    padding: 0 var(--arc-gutter);
+  }
+
+  .arc-wheel__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.6vw, 60px);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .arc-wheel__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .arc-wheel__title + .arc-wheel__text {
+    margin-top: 16px;
+  }
+
+  .arc-wheel__more {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .arc-wheel__more:hover {
+    text-decoration: none;
+  }
+
+  .arc-wheel__more:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .arc-wheel__list {
+    display: flex;
+    gap: clamp(16px, 2.4vw, 40px);
+    margin: 40px 0;
+    padding: 4px var(--arc-gutter);
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x proximity;
+    scroll-padding: 0 var(--arc-gutter);
+  }
+
+  .arc-wheel__item {
+    flex: none;
+    width: var(--arc-card);
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  .arc-wheel__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .arc-wheel__link:focus-visible {
+    outline: none;
+  }
+
+  .arc-wheel__link:focus-visible .arc-wheel__img {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .arc-wheel__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .arc-wheel__caption {
+    display: block;
+    padding-top: 16px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .arc-wheel__name {
+    display: block;
+    margin-bottom: 4px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 22px;
+    line-height: 1.2;
+    text-underline-offset: 4px;
+  }
+
+  .arc-wheel__link:hover .arc-wheel__name {
+    text-decoration: underline;
+  }
+
+  /* Pinned wheel, switched on by the script. Each picture gets 45% of a screen of
+     scrolling, plus a 20% hold at both ends. */
+  .arc-wheel.is-pinned {
+    height: calc(var(--arc-vh) * (100 + (var(--arc-count) - 1) * 45 + 40));
+  }
+
+  .arc-wheel.is-pinned .arc-wheel__scene {
+    position: sticky;
+    top: 0;
+    height: calc(var(--arc-vh) * 100);
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The rim: a thin circle through the middle of the pictures */
+  .arc-wheel.is-pinned .arc-wheel__scene::before {
+    content: "";
+    position: absolute;
+    top: var(--arc-line);
+    left: 50%;
+    width: calc(var(--arc-radius) * 2);
+    height: calc(var(--arc-radius) * 2);
+    margin-left: calc(var(--arc-radius) * -1);
+    border: 1px solid #d4d4d4;
+    border-radius: 50%;
+  }
+
+  /* The list becomes a single point: the centre of the wheel */
+  .arc-wheel.is-pinned .arc-wheel__list {
+    position: absolute;
+    top: calc(var(--arc-line) + var(--arc-radius));
+    left: 50%;
+    z-index: 1;
+    display: block;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  /* --arc-i is the item's place in the list (set by the script). Every picture starts at
+     the centre, turns to its own angle and is pushed out to the rim. */
+  .arc-wheel.is-pinned .arc-wheel__item {
+    position: absolute;
+    top: calc(var(--arc-card) * -0.625); /* half the height of a 4:5 picture */
+    left: calc(var(--arc-card) * -0.5);
+    transform: rotate(calc((var(--arc-i) - var(--arc-turn)) * var(--arc-step))) translateY(calc(var(--arc-radius) * -1));
+    will-change: transform;
+  }
+
+  /* Out of the flow, so the item is exactly the size of its picture and turns on its middle.
+     max() of a number and its opposite gives the distance from the top: 0 at the top itself. */
+  .arc-wheel.is-pinned .arc-wheel__caption {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    padding-top: 22px;
+    text-align: center;
+    opacity: calc(1.15 - 2.6 * max(var(--arc-i) - var(--arc-turn), var(--arc-turn) - var(--arc-i)));
+  }
+
+  /* At the start the left side of the wheel is empty, and at the end the right side is.
+     The introduction and the closing link stand in those spaces, just above the rim. */
+  .arc-wheel.is-pinned .arc-wheel__intro,
+  .arc-wheel.is-pinned .arc-wheel__outro {
+    position: absolute;
+    top: var(--arc-line);
+    width: calc(50% - var(--arc-card) * 0.5 - var(--arc-gutter) * 1.6);
+    max-width: 380px;
+    padding: 0;
+    transform: translateY(calc(-100% - 8px));
+  }
+
+  .arc-wheel.is-pinned .arc-wheel__intro {
+    left: var(--arc-gutter);
+    opacity: calc(1.1 - 4 * var(--arc-turn));
+  }
+
+  .arc-wheel.is-pinned .arc-wheel__outro {
+    right: var(--arc-gutter);
+    opacity: calc(1.1 - 4 * (var(--arc-count) - 1 - var(--arc-turn)));
+  }
+
+  /* The link is invisible until the end here, so it must not catch clicks */
+  @media (min-width: 768px) {
+    .arc-wheel.is-pinned:not(.is-end) .arc-wheel__outro {
+      pointer-events: none;
+    }
+  }
+
+  /* Mobile: a smaller wheel. The introduction stays above it and the link below. */
+  @media (max-width: 767px) {
+    .arc-wheel {
+      --arc-card: min(64vw, calc(var(--arc-vh) * 40));
+      --arc-radius: calc(var(--arc-card) * 3);
+      --arc-step: 24deg;
+      --arc-line: 51%;
+    }
+
+    .arc-wheel__title {
+      font-size: 30px;
+    }
+
+    .arc-wheel__text {
+      font-size: 15px;
+    }
+
+    .arc-wheel__title + .arc-wheel__text {
+      margin-top: 8px;
+    }
+
+    .arc-wheel__name {
+      font-size: 20px;
+    }
+
+    .arc-wheel.is-pinned .arc-wheel__caption {
+      padding-top: 16px;
+    }
+
+    .arc-wheel.is-pinned .arc-wheel__intro,
+    .arc-wheel.is-pinned .arc-wheel__outro {
+      right: var(--arc-gutter);
+      left: var(--arc-gutter);
+      width: auto;
+      max-width: none;
+      text-align: center;
+      opacity: 1;
+      transform: none;
+    }
+
+    .arc-wheel.is-pinned .arc-wheel__intro {
+      top: 24px;
+    }
+
+    .arc-wheel.is-pinned .arc-wheel__outro {
+      top: auto;
+      bottom: 12px;
+      z-index: 2;
+    }
+
+    /* The link is enough here; its line of text only shows in the row version */
+    .arc-wheel.is-pinned .arc-wheel__outro .arc-wheel__text {
+      display: none;
+    }
+  }
+</style>
+
+<section class="arc-wheel">
+  <div class="arc-wheel__scene">
+    <header class="arc-wheel__intro">
+      <h2 class="arc-wheel__title">One slow turn</h2>
+      <p class="arc-wheel__text">Scroll to turn the wheel. Each picture has its moment at the top.</p>
+    </header>
+
+    <!-- Pictures are not lazy-loaded, so none pops in while it swings up -->
+    <ul class="arc-wheel__list">
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">The long dress</span>
+            Soft wool with a high blue collar
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">Suede loafers</span>
+            A pale sole and a small metal trim
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" style="object-position: 8% 50%" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">White cotton</span>
+            A plain shirt, taken out to sea
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">Blazer and denim</span>
+            Navy on top, washed blue below
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" style="object-position: 40% 50%" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">On the loom</span>
+            Striped threads, tied by hand
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer seen from the side" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">Court trainer</span>
+            Navy suede with a white stripe
+          </span>
+        </a>
+      </li>
+      <li class="arc-wheel__item">
+        <a class="arc-wheel__link" href="#">
+          <img class="arc-wheel__img" src="../../media/portrait-4.jpg" alt="Long-haired grey and white cat sitting" decoding="async">
+          <span class="arc-wheel__caption">
+            <span class="arc-wheel__name">The studio cat</span>
+            Present at every fitting
+          </span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="arc-wheel__outro">
+      <p class="arc-wheel__text">That is the full turn. The rest of the story continues on its own page.</p>
+      <a class="arc-wheel__more" href="#">See every look</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Short screens, such as a phone on its side, keep the swipeable row
+    const canPin = window.matchMedia('(min-height: 520px) and (prefers-reduced-motion: no-preference)');
+    const HOLD = 0.2; // part of a screen that the wheel rests at each end (matches the 40 in the CSS)
+    const DWELL = 0.6; // 0 turns evenly; closer to 1, each picture rests longer at the top
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.arc-wheel').forEach((root) => {
+      const scene = root.querySelector('.arc-wheel__scene');
+      const list = root.querySelector('.arc-wheel__list');
+      const outro = root.querySelector('.arc-wheel__outro');
+      const items = [...root.querySelectorAll('.arc-wheel__item')];
+      const last = items.length - 1;
+      let pinned = false;
+      let near = false;
+      let queued = false;
+      let hold = 0; // px
+      let turnLength = 1; // px of scroll from the first picture to the last
+
+      const update = () => {
+        queued = false;
+        if (!pinned) return;
+        const raw = clamp((-root.getBoundingClientRect().top - hold) / turnLength, 0, 1) * last;
+        // Slows down near whole numbers, where a picture stands upright
+        const turn = raw - (Math.sin(raw * Math.PI * 2) / (Math.PI * 2)) * DWELL;
+        root.style.setProperty('--arc-turn', turn.toFixed(4));
+        root.classList.toggle('is-end', turn > last - 0.25);
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        if (!pinned) return;
+        const height = scene.offsetHeight;
+        hold = height * HOLD;
+        turnLength = Math.max(root.offsetHeight - height - hold * 2, 1);
+        requestUpdate();
+      };
+
+      const setMode = () => {
+        pinned = canPin.matches;
+        list.scrollLeft = 0;
+        root.classList.toggle('is-pinned', pinned);
+        measure();
+        update();
+      };
+
+      // Scrolls the page to the point where a given picture is at the top
+      const showItem = (index) => {
+        const start = root.getBoundingClientRect().top + window.scrollY;
+        const share = last ? index / last : 0;
+        window.scrollTo({
+          left: window.scrollX,
+          top: start + hold + turnLength * share,
+          behavior: 'instant'
+        });
+        update(); // turn the wheel now, before the browser looks for the focused link
+      };
+
+      // Tabbing to a picture brings it to the top; tabbing to the closing link shows the end
+      root.addEventListener('focusin', (event) => {
+        if (!pinned || !event.target.matches(':focus-visible')) return;
+        const index = items.findIndex((item) => item.contains(event.target));
+        if (index > -1) showItem(index);
+        else if (outro.contains(event.target)) showItem(last);
+      });
+
+      root.style.setProperty('--arc-count', items.length);
+      items.forEach((item, i) => item.style.setProperty('--arc-i', i));
+      setMode();
+      canPin.addEventListener('change', setMode);
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      new ResizeObserver(measure).observe(scene);
+
+      // Only follow the scroll while the scene is near the screen
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

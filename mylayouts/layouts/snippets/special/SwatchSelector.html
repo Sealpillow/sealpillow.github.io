@@ -29,18 +29,18 @@
 
 /* Swatch Name */
 .swatch-name {
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 14px;
   font-weight: 500;
-  margin-bottom: 2px;
+  margin: 0 0 2px;
 }
 
 /* Swatch Color Name */
 .swatch-color-name {
   color: #666;
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 12px;
-  margin-bottom: 14px;
+  margin: 0 0 14px;
 }
 
 /* Swatch Options */
@@ -51,11 +51,14 @@
 
 /* Swatch Dot */
 .swatch-dot {
+  border: 0;
   border-radius: 50%;
+  box-sizing: border-box;
   cursor: pointer;
   height: 22px;
   outline: 2px solid transparent;
   outline-offset: 3px;
+  padding: 0;
   transition: outline-color 0.2s ease;
   width: 22px;
 }
@@ -63,6 +66,11 @@
 /* Swatch Dot — Active */
 .swatch-dot.active {
   outline-color: #000;
+}
+
+/* Swatch Dot — Keyboard Focus */
+.swatch-dot:focus-visible {
+  box-shadow: 0 0 0 2px #0a66c2;
 }
 </style>
 
@@ -74,21 +82,42 @@
     <p class="swatch-name">Product Name</p>
     <p class="swatch-color-name" id="swatchColorName">Black</p>
     <div class="swatch-options">
-      <div class="swatch-dot active" style="background:#1a1a1a;" data-color="Black"    data-img="../../media/product-portrait-2.jpg"></div>
-      <div class="swatch-dot"        style="background:#c8b49a;" data-color="Camel"    data-img="../../media/product-landscape-1.jpg"></div>
-      <div class="swatch-dot"        style="background:#8b6b5a;" data-color="Tan"      data-img="../../media/product-portrait-1.jpg"></div>
-      <div class="swatch-dot"        style="background:#e8e0d8; border: 1px solid #ccc;" data-color="Cream" data-img="../../media/product-landscape-2.jpg"></div>
+      <button type="button" class="swatch-dot active" style="background:#1a1a1a;" data-color="Black"    data-img="../../media/product-portrait-1.jpg" aria-label="Black" aria-pressed="true"></button>
+      <button type="button" class="swatch-dot"        style="background:#c8b49a;" data-color="Camel"    data-img="../../media/product-landscape-1.jpg" aria-label="Camel" aria-pressed="false"></button>
+      <button type="button" class="swatch-dot"        style="background:#8b6b5a;" data-color="Tan"      data-img="../../media/product-portrait-2.jpg" aria-label="Tan" aria-pressed="false"></button>
+      <button type="button" class="swatch-dot"        style="background:#e8e0d8; border: 1px solid #ccc;" data-color="Cream" data-img="../../media/product-landscape-2.jpg" aria-label="Cream" aria-pressed="false"></button>
     </div>
   </div>
 </div>
 
 <script>
-document.querySelectorAll('.swatch-dot').forEach(function(dot) {
-  dot.addEventListener('click', function() {
-    document.querySelectorAll('.swatch-dot').forEach(function(d) { d.classList.remove('active'); });
-    dot.classList.add('active');
-    document.getElementById('swatchImg').src = dot.dataset.img;
-    document.getElementById('swatchColorName').textContent = dot.dataset.color;
+(function() {
+  var dots = document.querySelectorAll('.swatch-dot');
+  var img = document.getElementById('swatchImg');
+  var fadeTimer = 0;
+
+  // fade back in once the new image is there
+  function show() { if (!fadeTimer) img.style.opacity = ''; }
+  img.addEventListener('load', show);
+  img.addEventListener('error', show);
+
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      if (dot.classList.contains('active')) return;
+      dots.forEach(function(d) {
+        d.classList.toggle('active', d === dot);
+        d.setAttribute('aria-pressed', d === dot);
+      });
+      document.getElementById('swatchColorName').textContent = dot.dataset.color;
+
+      // fade out (0.3s, same as the CSS transition), then change the image
+      img.style.opacity = '0';
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(function() {
+        fadeTimer = 0;
+        img.src = dot.dataset.img;
+      }, 300);
+    });
   });
-});
+})();
 </script>

@@ -10,6 +10,7 @@
     display: flex;
     text-align: center;
     color: #fff;
+    background: white;
   }
 
   .stack__section--1 { z-index: 1; }
@@ -44,7 +45,7 @@
     height: 100vh;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .video-wrapper video {
       height: 90vh;
     }
@@ -67,7 +68,11 @@
     border: 0;
     cursor: pointer;
     padding: 0;
-    outline: none;
+  }
+
+  .controls button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
   }
 
   .controls button img {
@@ -192,7 +197,7 @@
     width: 100%;
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .img-wrap img {
       height: 90vh;
     }
@@ -293,11 +298,15 @@
     transition: transform 0.3s ease;
   }
 
+  .img-wrap .caption .caption-action {
+    margin: 16px 0 0;
+  }
+
   .img-wrap .caption .caption-cta:hover::after {
     transform: scaleX(1);
   }
 
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .img-wrap .caption {
       top: 47%;
       left: 6%;
@@ -305,9 +314,13 @@
     .img-wrap .caption .caption-label {
       font-size: 12px;
     }
-    .img-wrap .caption .caption-title {
+    .stack__section--3 .img-wrap .caption .caption-title,
+    .stack__section--4 .img-wrap .caption .caption-title {
       font-size: 24px;
       margin-bottom: 18px;
+    }
+    .img-wrap .caption .caption-action {
+      margin-top: 0;
     }
   }
 
@@ -340,18 +353,13 @@
   <div class="stack__content">
     <div class="video-wrapper">
       <div class="video-media-container">
-        <!-- Desktop -->
-        <video class="d-md-block d-none" playsinline autoplay muted loop preload="none">
+        <video playsinline autoplay muted loop preload="none">
+          <source src="../../media/portrait_video-1.mp4" type="video/mp4" media="(max-width: 767px)">
           <source src="../../media/landscape_video-1.mp4" type="video/mp4">
         </video>
 
-        <!-- Mobile -->
-        <video class="d-block d-md-none" playsinline autoplay muted loop preload="none">
-          <source src="../../media/portrait_video-1.mp4" type="video/mp4">
-        </video>
-
         <div class="controls">
-          <button class="mute">
+          <button type="button" class="mute" aria-label="Unmute">
             <img class="icon-mute" src="../../media/mute.png" alt="">
             <img class="icon-unmute" src="../../media/unmute.png" alt="" style="display:none;">
           </button>
@@ -417,14 +425,11 @@
 <section class="stack__section stack__section--3 js-vertical-slider">
   <div class="stack__content">
     <div class="img-wrap">
-      <picture>
-        <img class="d-md-block d-none" src="../../media/portrait-1.jpg" loading="lazy" alt="">
-        <img class="d-block d-md-none" src="../../media/portrait-1.jpg" loading="lazy" alt="">
-      </picture>
+      <img src="../../media/portrait-1.jpg" loading="lazy" alt="">
       <div class="caption">
         <p class="caption-label">Chapter I</p>
-        <p class="mb-0 caption-title">Title One</p>
-        <p class="mb-0">
+        <p class="caption-title">Title One</p>
+        <p class="caption-action">
           <a class="caption-cta" href="$url('Page-Show', 'cid','PAGE_ID_1')$">Discover the collection</a>
         </p>
       </div>
@@ -436,14 +441,11 @@
 <section class="stack__section stack__section--4 js-vertical-slider">
   <div class="stack__content">
     <div class="img-wrap">
-      <picture>
-        <img class="d-md-block d-none" src="../../media/landscape-2.jpg" loading="lazy" alt="">
-        <img class="d-block d-md-none" src="../../media/landscape-2.jpg" loading="lazy" alt="">
-      </picture>
+      <img src="../../media/landscape-2.jpg" loading="lazy" alt="">
       <div class="caption">
         <p class="caption-label">Chapter II</p>
-        <p class="mb-0 caption-title">Title Two</p>
-        <p class="mb-0">
+        <p class="caption-title">Title Two</p>
+        <p class="caption-action">
           <a class="caption-cta" href="$url('Page-Show', 'cid','PAGE_ID_2')$">Discover the story</a>
         </p>
       </div>
@@ -458,35 +460,15 @@
 <div class="cursor-follower"></div>
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 function initVideoControls(scope = document) {
   scope.querySelectorAll('.video-media-container').forEach(container => {
-    const videos = container.querySelectorAll('video');
-    const video = Array.from(videos).find(v => v.offsetParent !== null) || videos[0];
+    const video = container.querySelector('video');
     if (!video) return;
 
     video.volume = 0.2;
 
-    const playBtn = container.querySelector('.play');
     const muteBtn = container.querySelector('.mute');
-    const seek = container.querySelector('.seek');
-    const progressFill = container.querySelector('.progressFill');
-
-    if (playBtn) {
-      const freshPlayBtn = playBtn.cloneNode(true);
-      playBtn.parentNode.replaceChild(freshPlayBtn, playBtn);
-
-      freshPlayBtn.addEventListener('click', () => {
-        if (video.paused) {
-          video.play();
-          freshPlayBtn.classList.add('is-playing');
-          freshPlayBtn.classList.remove('is-paused');
-        } else {
-          video.pause();
-          freshPlayBtn.classList.add('is-paused');
-          freshPlayBtn.classList.remove('is-playing');
-        }
-      });
-    }
 
     if (muteBtn) {
       const freshMuteBtn = muteBtn.cloneNode(true);
@@ -497,24 +479,9 @@ function initVideoControls(scope = document) {
 
       freshMuteBtn.addEventListener('click', () => {
         video.muted = !video.muted;
+        freshMuteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
         if (freshIconMute) freshIconMute.style.display = video.muted ? 'block' : 'none';
         if (freshIconUnmute) freshIconUnmute.style.display = video.muted ? 'none' : 'block';
-      });
-    }
-
-    if (seek && progressFill) {
-      video.addEventListener('timeupdate', () => {
-        if (!video.duration) return;
-        const percent = video.currentTime / video.duration;
-        progressFill.style.transform = `scaleX(${percent})`;
-        seek.value = percent * 100;
-      });
-
-      seek.addEventListener('input', () => {
-        const percent = seek.value / 100;
-        if (video.duration) {
-          video.currentTime = percent * video.duration;
-        }
       });
     }
   });
@@ -523,6 +490,16 @@ function initVideoControls(scope = document) {
 document.addEventListener('DOMContentLoaded', function () {
   initVideoControls();
 });
+
+// The browser picks the file from the <source media> list once per load,
+// so load again when the window crosses the breakpoint
+window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+  document.querySelectorAll('.video-media-container video').forEach(video => {
+    video.load();
+    video.play().catch(() => {});
+  });
+});
+})();
 </script>
 
 <!-- DEMO ONLY / DUPLICATE — this whole script duplicates
@@ -553,7 +530,7 @@ document.addEventListener('DOMContentLoaded', function () {
      directly instead of copying it from here. -->
 <script>
 (function () {
-  if (!window.matchMedia('(min-width: 1023px) and (pointer: fine)').matches) {
+  if (!window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches) {
     return;
   }
 
@@ -561,8 +538,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (!follower) return;
 
   document.addEventListener('mousemove', (e) => {
-    follower.style.left = `${e.clientX - 16}px`;
-    follower.style.top = `${e.clientY - 16}px`;
+    follower.style.left = `${e.clientX - 19}px`;
+    follower.style.top = `${e.clientY - 19}px`;
   });
 })();
 </script>

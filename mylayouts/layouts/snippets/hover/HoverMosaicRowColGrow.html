@@ -1,0 +1,297 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 3x3 picture mosaic in a frame of fixed proportions. The active tile's row and
+     column grow and the others narrow, so the frame itself never changes size.
+     Change --rcm-grow (how large the active row and column get next to the others),
+     --rcm-ratio (shape of the frame) and --rcm-gap. It needs exactly nine tiles.
+     Use --focus on a picture to choose the part that stays in view when it narrows. */
+  .rc-mosaic {
+    --rcm-grow: 2.4fr;
+    --rcm-ratio: 16 / 9;
+    --rcm-gap: 8px;
+    --rcm-cols: 1fr 1fr 1fr;
+    --rcm-rows: 1fr 1fr 1fr;
+    display: grid;
+    grid-template-columns: var(--rcm-cols);
+    grid-template-rows: var(--rcm-rows);
+    gap: var(--rcm-gap);
+    width: 100%;
+    max-width: 1600px;
+    aspect-ratio: var(--rcm-ratio);
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    transition: grid-template-columns 0.6s cubic-bezier(0.3, 0, 0.1, 1),
+      grid-template-rows 0.6s cubic-bezier(0.3, 0, 0.1, 1);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rc-mosaic,
+  .rc-mosaic *,
+  .rc-mosaic *::before,
+  .rc-mosaic *::after {
+    box-sizing: border-box;
+  }
+
+  /* The script marks one tile .is-grown. Until it runs, plain hover and focus do the job. */
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(3n + 1).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(3n + 1):is(:hover, :focus-within)) {
+    --rcm-cols: var(--rcm-grow) 1fr 1fr;
+  }
+
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(3n + 2).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(3n + 2):is(:hover, :focus-within)) {
+    --rcm-cols: 1fr var(--rcm-grow) 1fr;
+  }
+
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(3n).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(3n):is(:hover, :focus-within)) {
+    --rcm-cols: 1fr 1fr var(--rcm-grow);
+  }
+
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(-n + 3).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(-n + 3):is(:hover, :focus-within)) {
+    --rcm-rows: var(--rcm-grow) 1fr 1fr;
+  }
+
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(n + 4):nth-child(-n + 6).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(n + 4):nth-child(-n + 6):is(:hover, :focus-within)) {
+    --rcm-rows: 1fr var(--rcm-grow) 1fr;
+  }
+
+  .rc-mosaic:has(.rc-mosaic__tile:nth-child(n + 7).is-grown),
+  .rc-mosaic:not(.is-ready):has(.rc-mosaic__tile:nth-child(n + 7):is(:hover, :focus-within)) {
+    --rcm-rows: 1fr 1fr var(--rcm-grow);
+  }
+
+  /* Everything inside is out of flow, so the content never pushes a track wider */
+  .rc-mosaic__tile {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  .rc-mosaic__link {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Drawn over the picture, dark and light, so focus shows on any of them */
+  .rc-mosaic__link:focus-visible::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    border: 3px solid #000;
+    box-shadow: inset 0 0 0 2px #fff;
+  }
+
+  .rc-mosaic__img {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* One line each and never wrapping, so the words hold still while the tile grows */
+  .rc-mosaic__caption {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.35;
+    white-space: nowrap;
+    background: #fff;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+  }
+
+  .rc-mosaic__name {
+    display: block;
+    font-size: 16px;
+  }
+
+  .rc-mosaic__tile.is-grown .rc-mosaic__caption,
+  .rc-mosaic:not(.is-ready) .rc-mosaic__tile:is(:hover, :focus-within) .rc-mosaic__caption {
+    opacity: 1;
+    transition: opacity 0.3s ease 0.3s;
+  }
+
+  @media (max-width: 767px) {
+    .rc-mosaic {
+      --rcm-ratio: 3 / 4;
+      --rcm-gap: 6px;
+    }
+
+    .rc-mosaic__caption {
+      bottom: 8px;
+      left: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .rc-mosaic__name {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rc-mosaic,
+    .rc-mosaic__caption,
+    .rc-mosaic__tile.is-grown .rc-mosaic__caption {
+      transition: none;
+    }
+  }
+</style>
+
+<ul class="rc-mosaic" aria-label="Season in nine pictures">
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" style="--focus: 40% 45%" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Open water</span> White cotton shirt</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Slip on</span> Suede loafers</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" style="--focus: 50% 0%" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">City walk</span> Long knit dress</span>
+    </a>
+  </li>
+
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" src="../../media/product-landscape-1.jpg" alt="Brown leather tote with rounded handles">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Carry all</span> Soft leather tote</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" style="--focus: 60% 22%" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">On the steps</span> Blazer and denim</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">At the loom</span> How it is woven</span>
+    </a>
+  </li>
+
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" style="--focus: 55% 24%" src="../../media/portrait-4.jpg" alt="Grey and white cat sitting upright">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Good company</span> Studio visitor</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" style="--focus: 55% 88%" src="../../media/portrait-3.jpg" alt="Grey and white cat eating from a dish">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Slow morning</span> Behind the shoot</span>
+    </a>
+  </li>
+  <li class="rc-mosaic__tile">
+    <a class="rc-mosaic__link" href="#">
+      <img class="rc-mosaic__img" src="../../media/product-landscape-3.jpg" alt="Navy and white low-top trainer">
+      <span class="rc-mosaic__caption"><span class="rc-mosaic__name">Off duty</span> Court trainer</span>
+    </a>
+  </li>
+</ul>
+
+<script>
+  (() => {
+    const hasSupport = window.CSS && CSS.supports('selector(:has(*))');
+
+    document.querySelectorAll('.rc-mosaic').forEach((root) => {
+      const tiles = [...root.querySelectorAll('.rc-mosaic__tile')];
+      let grown = null;
+      let tap = null; // the touch in progress, and whether its tile was open beforehand
+
+      const tileOf = (node) => (node instanceof Element ? node.closest('.rc-mosaic__tile') : null);
+
+      // Hover, focus and tap all end up here, so the latest one wins
+      const grow = (tile) => {
+        if (tile === grown) return;
+        grown = tile;
+        tiles.forEach((item) => item.classList.toggle('is-grown', item === tile));
+        if (hasSupport) return;
+
+        // Browsers without :has() get the track sizes from here
+        const index = tiles.indexOf(tile);
+        const tracks = (active) => [0, 1, 2].map((n) => (n === active ? 'var(--rcm-grow)' : '1fr')).join(' ');
+        root.style.setProperty('--rcm-cols', tracks(index < 0 ? -1 : index % 3));
+        root.style.setProperty('--rcm-rows', tracks(index < 0 ? -1 : Math.floor(index / 3)));
+      };
+
+      root.addEventListener('pointerover', (event) => {
+        const tile = tileOf(event.target);
+        if (event.pointerType !== 'touch' && tile) grow(tile); // crossing a gap keeps the last tile open
+      });
+
+      root.addEventListener('pointerleave', (event) => {
+        if (event.pointerType !== 'touch') grow(tileOf(root.querySelector(':focus-visible')));
+      });
+
+      root.addEventListener('focusin', (event) => {
+        // A touch gives focus as well, but may still turn into a scroll; its click decides
+        if (!tap) grow(tileOf(event.target));
+      });
+
+      root.addEventListener('focusout', (event) => {
+        if (!root.contains(event.relatedTarget) && !root.matches(':hover')) grow(null);
+      });
+
+      // Touch: the first tap grows a tile, the second follows its link
+      root.addEventListener('pointerdown', (event) => {
+        const tile = tileOf(event.target);
+        tap = event.pointerType === 'touch' ? { tile, wasGrown: tile === grown } : null;
+      });
+
+      root.addEventListener('pointercancel', () => {
+        tap = null;
+      });
+
+      root.addEventListener('click', (event) => {
+        const tile = tileOf(event.target);
+        if (tap && tile && tile === tap.tile && !tap.wasGrown) {
+          event.preventDefault();
+          grow(tile);
+        }
+        tap = null;
+      });
+
+      document.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'touch' && !root.contains(event.target)) grow(null);
+      });
+
+      root.classList.add('is-ready');
+    });
+  })();
+</script>

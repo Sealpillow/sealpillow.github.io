@@ -20,14 +20,20 @@
   width: 100%;
 }
 
-/* Video > Controls > Button */
-video:focus, 
-.controls button:focus {
+/* Video */
+.video-wrapper video:focus {
   outline: none;
 }
 
+/* Controls > Keyboard Focus */
+.controls button:focus-visible,
+.timeline:has(.seek:focus-visible) {
+  outline: 1px solid #fff;
+  outline-offset: 4px;
+}
+
 /* Video > Image */
-video, image {
+.video-wrapper video, .video-wrapper image {
   clip-path: fill-box;
 }
 
@@ -129,9 +135,12 @@ video, image {
 /* Seek */
 .seek {
   cursor: pointer;
+  height: 16px;
   inset: 0;
+  margin: auto 0;
   opacity: 0;
   position: absolute;
+  width: 100%;
 }
 </style>
 
@@ -140,39 +149,35 @@ video, image {
 <div class="video-wrapper">
   <div class="video-media-container">
 
-    <!-- Desktop -->
-    <video class="video d-md-block d-none" playsinline autoplay muted loop>
+    <!-- One video: mobile file first, desktop file second -->
+    <video class="video" playsinline autoplay muted loop>
+      <source media="(max-width: 767px)" src="../../media/portrait_video-2.mp4" type="video/mp4">
       <source src="../../media/landscape_video-1.mp4" type="video/mp4">
     </video>
 
-    <!-- Mobile -->
-    <video class="video d-block d-md-none" playsinline autoplay muted loop>
-      <source src="../../media/portrait_video-2.mp4" type="video/mp4">
-    </video>
-
     <div class="controls">
-      <button class="play">
-        <img class="icon-play" src="../../media/play-white.svg" >
-        <img class="icon-pause" src="../../media/pause-white.svg" >
+      <button type="button" class="play is-playing" aria-label="Pause">
+        <img class="icon-play" src="../../media/play-white.svg" alt="">
+        <img class="icon-pause" src="../../media/pause-white.svg" alt="">
       </button>
 
       <div class="timeline">
         <div class="progressBar">
           <div class="progressFill"></div>
         </div>
-        <input class="seek" type="range" min="0" value="0" step="0.01">
+        <input class="seek" type="range" aria-label="Seek" min="0" value="0" step="1">
       </div>
 
-      <button class="mute">
-        <img class="icon-mute" src="../../media/mute.png" >
-        <img class="icon-unmute" src="../../media/unmute.png" >
+      <button type="button" class="mute" aria-label="Unmute">
+        <img class="icon-mute" src="../../media/mute.png" alt="">
+        <img class="icon-unmute" src="../../media/unmute.png" alt="" style="display:none;">
       </button>
 
-      <button class="forward" aria-label="Forward 10s">
+      <button type="button" class="forward" aria-label="Forward 10s">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
       </button>
 
-      <button class="fullscreen" aria-label="Fullscreen">
+      <button type="button" class="fullscreen" aria-label="Fullscreen">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
       </button>
 
@@ -184,39 +189,35 @@ video, image {
 <div class="video-wrapper">
   <div class="video-media-container">
 
-    <!-- Desktop -->
-    <video class="video d-md-block d-none" playsinline autoplay muted loop>
+    <!-- One video: mobile file first, desktop file second -->
+    <video class="video" playsinline autoplay muted loop>
+      <source media="(max-width: 767px)" src="../../media/portrait_video-2.mp4" type="video/mp4">
       <source src="../../media/landscape_video-1.mp4" type="video/mp4">
     </video>
 
-    <!-- Mobile -->
-    <video class="video d-block d-md-none" playsinline autoplay muted loop>
-      <source src="../../media/portrait_video-2.mp4" type="video/mp4">
-    </video>
-
     <div class="controls">
-      <button class="play">
-        <img class="icon-play" src="../../media/play-black.svg" >
-        <img class="icon-pause" src="../../media/pause-black.svg" >
+      <button type="button" class="play is-playing" aria-label="Pause">
+        <img class="icon-play" src="../../media/play-black.svg" alt="">
+        <img class="icon-pause" src="../../media/pause-black.svg" alt="">
       </button>
 
       <div class="timeline">
         <div class="progressBar">
           <div class="progressFill" style="background-color: black;"></div>
         </div>
-        <input class="seek" type="range" min="0" value="0" step="0.01">
+        <input class="seek" type="range" aria-label="Seek" min="0" value="0" step="1">
       </div>
 
-      <button class="mute">
-        <img class="icon-mute" src="../../media/mute.png" >
-        <img class="icon-unmute" src="../../media/unmute.png" >
+      <button type="button" class="mute" aria-label="Unmute">
+        <img class="icon-mute" src="../../media/mute.png" alt="">
+        <img class="icon-unmute" src="../../media/unmute.png" alt="" style="display:none;">
       </button>
 
-      <button class="forward" aria-label="Forward 10s">
+      <button type="button" class="forward" aria-label="Forward 10s">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
       </button>
 
-      <button class="fullscreen" aria-label="Fullscreen">
+      <button type="button" class="fullscreen" aria-label="Fullscreen">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:#fff"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
       </button>
 
@@ -228,15 +229,14 @@ video, image {
 
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 function initVideoControls(scope = document) {
 
   scope.querySelectorAll('.video-media-container').forEach(container => {
 
-    const videos = container.querySelectorAll('.video');
-    if (!videos.length) return;
+    const video = container.querySelector('.video');
+    if (!video) return;
 
-    // Use the visible video (desktop/mobile)
-    const video = Array.from(videos).find(v => v.offsetParent !== null) || videos[0];
     // Set default volume
     video.volume = 0.2;
 
@@ -249,42 +249,45 @@ function initVideoControls(scope = document) {
     const forwardBtn = container.querySelector('.forward');
     const fullscreenBtn = container.querySelector('.fullscreen');
 
-    if (!video || !playBtn || !muteBtn || !seek || !progressFill) return;
+    if (!playBtn || !muteBtn || !seek || !progressFill) return;
 
-    // Remove any existing event listeners by cloning the buttons
-    const newPlayBtn = playBtn.cloneNode(true);
-    const newMuteBtn = muteBtn.cloneNode(true);
-    playBtn.parentNode.replaceChild(newPlayBtn, playBtn);
-    muteBtn.parentNode.replaceChild(newMuteBtn, muteBtn);
+    // Set up each player once, also when this function runs again
+    if (container.dataset.ready) return;
+    container.dataset.ready = 'true';
 
-    // Update references to the new buttons
-    const freshPlayBtn = container.querySelector('.play');
-    const freshMuteBtn = container.querySelector('.mute');
-    const freshIconMute = container.querySelector('.icon-mute');
-    const freshIconUnmute = container.querySelector('.icon-unmute');
+    // PLAY / PAUSE — the icon follows the video itself, so it is also right
+    // when the browser blocks autoplay
+    function showPlaying() {
+      playBtn.classList.toggle('is-playing', !video.paused);
+      playBtn.classList.toggle('is-paused', video.paused);
+      playBtn.setAttribute('aria-label', video.paused ? 'Play' : 'Pause');
+    }
 
-    // PLAY / PAUSE
-    freshPlayBtn.addEventListener('click', () => {
+    video.addEventListener('play', showPlaying);
+    video.addEventListener('pause', showPlaying);
+    video.play().catch(showPlaying);
+
+    playBtn.addEventListener('click', () => {
       if (video.paused) {
-        video.play();
-        freshPlayBtn.classList.add('is-playing');
-        freshPlayBtn.classList.remove('is-paused');
+        video.play().catch(showPlaying);
       } else {
         video.pause();
-        freshPlayBtn.classList.add('is-paused');
-        freshPlayBtn.classList.remove('is-playing');
       }
     });
 
     // MUTE
-    freshMuteBtn.addEventListener('click', () => {
+    muteBtn.addEventListener('click', () => {
       video.muted = !video.muted;
-      freshIconMute.style.display = video.muted ? 'block' : 'none';
-      freshIconUnmute.style.display = video.muted ? 'none' : 'block';
+    });
+    video.addEventListener('volumechange', () => {
+      iconMute.style.display = video.muted ? 'block' : 'none';
+      iconUnmute.style.display = video.muted ? 'none' : 'block';
+      muteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
     });
 
     // PROGRESS UPDATE
     video.addEventListener('timeupdate', () => {
+      if (!video.duration) return;
       const progress = video.currentTime / video.duration;
       progressFill.style.transform = `scaleX(${progress})`;
       seek.value = progress * 100;
@@ -296,15 +299,24 @@ function initVideoControls(scope = document) {
       video.currentTime = percent * video.duration;
     });
 
+    // Load the other file when the width crosses 768px; a paused video stays paused
+    window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+      const wasPaused = video.paused;
+      video.load();
+      if (wasPaused) video.pause();
+    });
+
     // Forward 10s
     forwardBtn.addEventListener('click', () => {
-      video.currentTime = Math.min(video.currentTime + 10, video.duration);
+      if (video.duration) video.currentTime = Math.min(video.currentTime + 10, video.duration);
     });
 
     // Fullscreen
     fullscreenBtn.addEventListener('click', () => {
       if (video.requestFullscreen) {
         video.requestFullscreen();
+      } else if (video.webkitEnterFullscreen) {
+        video.webkitEnterFullscreen(); // iPhone
       }
     });
 
@@ -315,4 +327,5 @@ function initVideoControls(scope = document) {
 document.addEventListener('DOMContentLoaded', function () {
   initVideoControls();
 });
+})();
 </script>

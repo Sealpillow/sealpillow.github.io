@@ -1,0 +1,243 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One picture with a round lens that shows a second picture through it.
+     Both images need the same ratio; set it in --lr-ratio. --lr-x and --lr-y are
+     where the lens starts, so place it over something worth finding. --lr-radius
+     is its size, set again for tablet and mobile. A mouse moves the lens, touch drags it (or taps to place it),
+     and the arrow keys move it when it has focus. */
+  .lens-reveal {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(48%, 620px) minmax(0, 1fr);
+    grid-template-areas: ". stage caption";
+    align-items: end;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 80px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lens-reveal *,
+  .lens-reveal *::before,
+  .lens-reveal *::after {
+    box-sizing: border-box;
+  }
+
+  .lens-reveal__stage {
+    --lr-ratio: 1366 / 1672;
+    --lr-x: 33%;
+    --lr-y: 81%;
+    --lr-radius: clamp(90px, 9.5vw, 124px);
+    grid-area: stage;
+    position: relative;
+    aspect-ratio: var(--lr-ratio);
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  .lens-reveal__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* The second image sits on top, cut down to the lens */
+  .lens-reveal__img--second {
+    clip-path: circle(var(--lr-radius) at var(--lr-x) var(--lr-y));
+  }
+
+  /* The visible edge of the lens, and the part that is dragged and focused.
+     touch-action is off here only, so the page still scrolls from the picture. */
+  .lens-reveal__lens {
+    position: absolute;
+    top: var(--lr-y);
+    left: var(--lr-x);
+    width: calc(var(--lr-radius) * 2);
+    height: calc(var(--lr-radius) * 2);
+    border: 1px solid #fff;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .lens-reveal__lens:active {
+    cursor: grabbing;
+  }
+
+  .lens-reveal__lens:focus {
+    outline: none;
+  }
+
+  /* Drawn inward: the stage would clip an outer ring at the picture's edge */
+  .lens-reveal__lens:focus-visible {
+    border: 3px solid #fff;
+    box-shadow: inset 0 0 0 2px #000;
+  }
+
+  .lens-reveal__caption {
+    grid-area: caption;
+    max-width: 340px;
+    padding-left: 40px;
+  }
+
+  .lens-reveal__title {
+    margin: 0 0 12px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .lens-reveal__text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Tablet: picture on the left, caption in a narrow column beside it */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .lens-reveal {
+      grid-template-columns: minmax(0, 1fr) 232px;
+      grid-template-areas: "stage caption";
+      padding: 64px 32px;
+    }
+
+    .lens-reveal__stage {
+      --lr-radius: 13vw;
+    }
+
+    .lens-reveal__caption {
+      padding-left: 32px;
+    }
+  }
+
+  /* Mobile: full-width picture, caption below */
+  @media (max-width: 767px) {
+    .lens-reveal {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "stage"
+        "caption";
+      padding: 0 0 56px;
+    }
+
+    .lens-reveal__stage {
+      --lr-radius: 20vw;
+    }
+
+    .lens-reveal__caption {
+      max-width: 480px;
+      padding: 24px 20px 0;
+    }
+  }
+</style>
+
+<figure class="lens-reveal">
+  <div class="lens-reveal__stage">
+    <img class="lens-reveal__img" src="../../media/portrait-2.jpg"
+      alt="A woman in a long brown dress holding a black leather bag between concrete columns" draggable="false">
+    <img class="lens-reveal__img lens-reveal__img--second" src="../../media/portrait-1.jpg"
+      alt="Seen through the lens: a man in a navy blazer, wide jeans and leather shoes, seated on stone steps" draggable="false">
+    <div class="lens-reveal__lens" role="slider" tabindex="0" aria-label="Lens position"
+      aria-valuemin="0" aria-valuemax="100" aria-valuenow="33" aria-valuetext="33% across, 81% down"></div>
+  </div>
+
+  <figcaption class="lens-reveal__caption">
+    <h3 class="lens-reveal__title">Another look, just behind</h3>
+    <p class="lens-reveal__text">
+      Move the lens over the picture to find the second one. It works well for a day and an evening look, or for an
+      outfit and the lining inside it.
+    </p>
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    const EASE = 0.2;      // share of the remaining distance covered each frame
+    const STEP = 4;        // arrow key step, in % of the picture
+    const BIG_STEP = 12;   // the same with Shift held
+
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (value) => Math.max(0, Math.min(100, value));
+
+    document.querySelectorAll('.lens-reveal__stage').forEach((stage) => {
+      const lens = stage.querySelector('.lens-reveal__lens');
+      const css = getComputedStyle(stage);
+      const start = {
+        x: parseFloat(css.getPropertyValue('--lr-x')),
+        y: parseFloat(css.getPropertyValue('--lr-y'))
+      };
+      const pos = { ...start };
+      const target = { ...start };
+      let frame = 0;
+      let dragging = false;
+
+      const step = () => {
+        const dx = target.x - pos.x;
+        const dy = target.y - pos.y;
+        const done = calm.matches || (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05);
+        pos.x = done ? target.x : pos.x + dx * EASE;
+        pos.y = done ? target.y : pos.y + dy * EASE;
+        stage.style.setProperty('--lr-x', `${pos.x.toFixed(2)}%`);
+        stage.style.setProperty('--lr-y', `${pos.y.toFixed(2)}%`);
+        frame = done ? 0 : requestAnimationFrame(step);
+      };
+
+      const moveTo = (x, y) => {
+        target.x = clamp(x);
+        target.y = clamp(y);
+        lens.setAttribute('aria-valuenow', String(Math.round(target.x)));
+        lens.setAttribute('aria-valuetext', `${Math.round(target.x)}% across, ${Math.round(target.y)}% down`);
+        if (!frame) frame = requestAnimationFrame(step);
+      };
+
+      const moveToPointer = (event) => {
+        const box = stage.getBoundingClientRect();
+        moveTo(((event.clientX - box.left) / box.width) * 100, ((event.clientY - box.top) / box.height) * 100);
+      };
+
+      // Mouse and pen lead the lens anywhere on the picture; touch must drag it
+      stage.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'touch' || dragging) moveToPointer(event);
+      }, { passive: true });
+
+      lens.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch') return;
+        dragging = true;
+        lens.setPointerCapture(event.pointerId);
+      });
+
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => {
+        lens.addEventListener(type, () => { dragging = false; });
+      });
+
+      // A tap on the picture brings the lens there
+      stage.addEventListener('click', moveToPointer);
+
+      lens.addEventListener('keydown', (event) => {
+        const size = event.shiftKey ? BIG_STEP : STEP;
+        const moves = {
+          ArrowLeft: [target.x - size, target.y],
+          ArrowRight: [target.x + size, target.y],
+          ArrowUp: [target.x, target.y - size],
+          ArrowDown: [target.x, target.y + size],
+          Home: [start.x, start.y]
+        };
+        if (!moves[event.key]) return;
+        event.preventDefault();
+        moveTo(...moves[event.key]);
+      });
+    });
+  })();
+</script>

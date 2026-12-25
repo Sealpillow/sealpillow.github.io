@@ -1,0 +1,195 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Three images step down from top left to bottom right, each one starting
+     half an image lower than the last. The captions fill the space the steps
+     leave. Add .stair-step--climb to the section to climb instead.
+     --ratio is the image height divided by its width. Sizes use cqi (1% of the
+     section's own width), so the steps stay even in any slot. */
+  .stair-step {
+    --ratio: 1.25;
+    --gap: 24px;
+    box-sizing: border-box;
+    container-type: inline-size;
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: 64px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stair-step *,
+  .stair-step *::before,
+  .stair-step *::after {
+    box-sizing: border-box;
+  }
+
+  /* Four rows, each half an image tall. A row grows if its caption is long. */
+  .stair-step__grid {
+    --img-w: calc((100cqi - 2 * var(--gap)) / 3);
+    --half: calc((var(--img-w) * var(--ratio) - var(--gap)) / 2);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(var(--half), auto));
+    gap: var(--gap);
+  }
+
+  /* Image and caption are placed on the shared grid, not inside the figure */
+  .stair-step__item {
+    display: contents;
+  }
+
+  .stair-step__media {
+    position: relative;
+    background: #efefef;
+  }
+
+  .stair-step__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .stair-step__caption {
+    max-width: 34ch;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .stair-step__title {
+    margin: 0 0 8px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .stair-step__text {
+    margin: 0;
+  }
+
+  /* Desktop and tablet. Captions 1 and 2 sit to the right of their image, above
+     the next step; caption 3 sits to the left of its image, below step 2. */
+  @media (min-width: 768px) {
+    .stair-step__item--1 .stair-step__media { grid-area: 1 / 1 / 3 / 2; }
+    .stair-step__item--2 .stair-step__media { grid-area: 2 / 2 / 4 / 3; }
+    .stair-step__item--3 .stair-step__media { grid-area: 3 / 3 / 5 / 4; }
+
+    .stair-step__item--1 .stair-step__caption { grid-area: 1 / 2; }
+    .stair-step__item--2 .stair-step__caption { grid-area: 2 / 3; }
+    .stair-step__item--3 .stair-step__caption { grid-area: 4 / 2; align-self: end; }
+
+    /* Climb: the same plan turned upside down */
+    .stair-step--climb .stair-step__item--1 .stair-step__media { grid-area: 3 / 1 / 5 / 2; }
+    .stair-step--climb .stair-step__item--3 .stair-step__media { grid-area: 1 / 3 / 3 / 4; }
+
+    .stair-step--climb .stair-step__item--1 .stair-step__caption { grid-area: 4 / 2; align-self: end; }
+    .stair-step--climb .stair-step__item--2 .stair-step__caption { grid-area: 3 / 3; align-self: end; }
+    .stair-step--climb .stair-step__item--3 .stair-step__caption { grid-area: 1 / 2; align-self: start; }
+  }
+
+  /* Tablet: the same steps, with taller images to make room for the text */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .stair-step {
+      --ratio: 1.45;
+      --gap: 16px;
+      padding: 48px 32px;
+    }
+
+    .stair-step__title {
+      margin-bottom: 6px;
+      font-size: 20px;
+    }
+  }
+
+  /* Mobile: five columns. Each image is three columns wide and moves one column
+     over, so the stair survives one image at a time. Caption 1 sits beside its
+     image; captions 2 and 3 share the space to the left of image 3. */
+  @media (max-width: 767px) {
+    .stair-step {
+      --ratio: 1.35;
+      --gap: 12px;
+      padding: 32px 20px;
+    }
+
+    .stair-step__grid {
+      --img-w: calc((100cqi - 4 * var(--gap)) * 0.6 + 2 * var(--gap));
+      --full: calc(var(--img-w) * var(--ratio));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows:
+        minmax(var(--full), auto)
+        minmax(var(--full), auto)
+        minmax(var(--half), auto)
+        minmax(var(--half), auto);
+    }
+
+    .stair-step__item--1 .stair-step__media { grid-area: 1 / 1 / 2 / 4; }
+    .stair-step__item--2 .stair-step__media { grid-area: 2 / 2 / 3 / 5; }
+    .stair-step__item--3 .stair-step__media { grid-area: 3 / 3 / 5 / 6; }
+
+    .stair-step__item--1 .stair-step__caption { grid-area: 1 / 4 / 2 / 6; }
+    .stair-step__item--2 .stair-step__caption { grid-area: 3 / 1 / 4 / 3; }
+    .stair-step__item--3 .stair-step__caption { grid-area: 4 / 1 / 5 / 3; align-self: end; }
+
+    /* Climb: mirrored left to right, so the images still read 1, 2, 3 downwards */
+    .stair-step--climb .stair-step__item--1 .stair-step__media { grid-area: 1 / 3 / 2 / 6; }
+    .stair-step--climb .stair-step__item--3 .stair-step__media { grid-area: 3 / 1 / 5 / 4; }
+
+    .stair-step--climb .stair-step__item--1 .stair-step__caption { grid-area: 1 / 1 / 2 / 3; }
+    .stair-step--climb .stair-step__item--2 .stair-step__caption { grid-area: 3 / 4 / 4 / 6; }
+    .stair-step--climb .stair-step__item--3 .stair-step__caption { grid-area: 4 / 4 / 5 / 6; }
+
+    .stair-step__caption {
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .stair-step__title {
+      margin-bottom: 4px;
+      font-size: 18px;
+    }
+  }
+</style>
+
+<section class="stair-step" aria-label="Three images in steps">
+  <div class="stair-step__grid">
+    <figure class="stair-step__item stair-step__item--1">
+      <div class="stair-step__media">
+        <img class="stair-step__img" src="../../media/portrait-1.jpg"
+          alt="Man in a navy blazer and jeans seated on stone steps" loading="lazy">
+      </div>
+      <figcaption class="stair-step__caption">
+        <h3 class="stair-step__title">First step</h3>
+        <p class="stair-step__text">A caption fills the space the step leaves open, level with the edge of its own image.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="stair-step__item stair-step__item--2">
+      <div class="stair-step__media">
+        <img class="stair-step__img" src="../../media/portrait-2.jpg"
+          alt="Woman in a long brown dress holding a black bag" loading="lazy">
+      </div>
+      <figcaption class="stair-step__caption">
+        <h3 class="stair-step__title">Second step</h3>
+        <p class="stair-step__text">Two or three short lines are enough. The images set the height of every step.</p>
+      </figcaption>
+    </figure>
+
+    <figure class="stair-step__item stair-step__item--3">
+      <div class="stair-step__media">
+        <img class="stair-step__img" src="../../media/portrait-4.jpg"
+          alt="Grey and white cat sitting with its head tilted" loading="lazy">
+      </div>
+      <figcaption class="stair-step__caption">
+        <h3 class="stair-step__title">Last step</h3>
+        <p class="stair-step__text">The final caption changes side and lines up with the end of the stair.</p>
+      </figcaption>
+    </figure>
+  </div>
+</section>

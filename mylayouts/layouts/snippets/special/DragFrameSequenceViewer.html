@@ -1,0 +1,273 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Drag sideways to run through a series of photos: a product turning on a table, or
+     something opening, as here. Files are numbered from 01.
+       data-src    path with {n} in place of the number
+       data-count  number of frames
+       data-loop   add it for a full turn, so the last frame leads back to the first
+     Frames load when the section comes near. Without the script the last frame stands. */
+  .frame-drag {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 760px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #23221c;
+    background: #cbc9bb;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame-drag *,
+  .frame-drag *::before,
+  .frame-drag *::after {
+    box-sizing: border-box;
+  }
+
+  .frame-drag__copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 40px;
+  }
+
+  .frame-drag__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5vw, 78px);
+    font-weight: 400;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .frame-drag__text p {
+    margin: 0 0 12px;
+    max-width: 38ch;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  .frame-drag__text a {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 17px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .frame-drag__view {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .frame-drag__view:active {
+    cursor: grabbing;
+  }
+
+  .frame-drag :is(a, .frame-drag__view):focus-visible {
+    outline: 3px solid #23221c;
+    outline-offset: -3px;
+  }
+
+  .frame-drag__view img,
+  .frame-drag__view canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* One tick per frame; the ticks passed so far are dark */
+  .frame-drag__ticks {
+    position: absolute;
+    inset: auto 24px 24px;
+    display: none;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 22px;
+    pointer-events: none;
+  }
+
+  .frame-drag.is-live .frame-drag__ticks {
+    display: flex;
+  }
+
+  .frame-drag__ticks i {
+    width: 2px;
+    height: 9px;
+    background: rgba(35, 34, 28, 0.4);
+    transition: height 0.2s;
+  }
+
+  .frame-drag__ticks i.is-past {
+    background: #23221c;
+  }
+
+  .frame-drag__ticks i.is-now {
+    height: 22px;
+    background: #23221c;
+  }
+
+  .frame-drag__hint {
+    position: absolute;
+    bottom: 60px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    font-size: 16px;
+    text-align: center;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .frame-drag__view.is-used .frame-drag__hint,
+  .frame-drag:not(.is-live) .frame-drag__hint {
+    opacity: 0;
+  }
+
+  @media (max-width: 767px) {
+    .frame-drag {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .frame-drag__view {
+      order: -1;
+    }
+
+    .frame-drag__copy {
+      gap: 20px;
+      padding: 28px 20px 40px;
+    }
+  }
+</style>
+
+<section class="frame-drag">
+  <div class="frame-drag__copy">
+    <h2 class="frame-drag__title">Open it yourself</h2>
+    <div class="frame-drag__text">
+      <p>The orchid clasp starts as a sealed bud and opens petal by petal. Drag across the picture to go as slowly as you like.</p>
+      <a href="#">Shop the orchid clasp</a>
+    </div>
+  </div>
+  <div class="frame-drag__view" data-src="../../media/frames-{n}.webp" data-count="24">
+    <img src="../../media/frames-24.webp" alt="Gold orchid, fully open, in front of a white petal">
+    <p class="frame-drag__hint">Drag to open</p>
+    <div class="frame-drag__ticks" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.frame-drag').forEach((root) => {
+      const view = root.querySelector('.frame-drag__view');
+      const still = view.querySelector('img');
+      const ticks = view.querySelector('.frame-drag__ticks');
+      const count = Number(view.dataset.count);
+      const loop = 'loop' in view.dataset;
+      const canvas = document.createElement('canvas');
+      const pen = canvas.getContext('2d');
+      const frames = [];
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let at = 0;                                      // position in frames, with decimals
+      let drag = null;
+      let speed = 0;
+      let raf = 0;
+
+      const index = () => {
+        const n = Math.round(at);
+        return loop ? ((n % count) + count) % count : n;
+      };
+
+      const draw = () => {
+        const n = index();
+        // Until a frame has loaded, show the nearest earlier one
+        let i = n;
+        while (i >= 0 && !(frames[i] && frames[i].complete && frames[i].naturalWidth)) i--;
+        if (i >= 0) {
+          const img = frames[i];
+          if (canvas.width !== img.naturalWidth) { canvas.width = img.naturalWidth; canvas.height = img.naturalHeight; }
+          pen.drawImage(img, 0, 0);
+        }
+        [...ticks.children].forEach((t, k) => {
+          t.classList.toggle('is-past', !loop && k < n);
+          t.classList.toggle('is-now', k === n);
+        });
+        view.setAttribute('aria-valuenow', n + 1);
+        view.setAttribute('aria-valuetext', `Picture ${n + 1} of ${count}`);
+      };
+
+      const move = (to) => {
+        at = loop ? to : Math.max(0, Math.min(count - 1, to));
+        draw();
+      };
+
+      const coast = () => {
+        speed *= 0.93;
+        move(at + speed);
+        raf = Math.abs(speed) > 0.02 ? requestAnimationFrame(coast) : 0;
+      };
+
+      const load = () => {
+        for (let i = 0; i < count; i++) {
+          const img = new Image();
+          img.onload = () => { if (i <= index()) draw(); };
+          img.src = view.dataset.src.replace('{n}', String(i + 1).padStart(2, '0'));
+          frames.push(img);
+        }
+      };
+
+      for (let i = 0; i < count; i++) ticks.append(document.createElement('i'));
+      still.after(canvas);
+      canvas.setAttribute('aria-hidden', 'true');
+      Object.entries({ role: 'slider', tabindex: 0, 'aria-label': 'Drag through the pictures', 'aria-valuemin': 1, 'aria-valuemax': count })
+        .forEach(([k, v]) => view.setAttribute(k, v));
+      root.classList.add('is-live');
+      still.hidden = true;
+      still.style.display = 'none';
+      draw();
+
+      const near = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        load();
+      }, { rootMargin: '600px' });
+      near.observe(view);
+
+      view.addEventListener('dragstart', (e) => e.preventDefault());
+      view.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        cancelAnimationFrame(raf);
+        speed = 0;
+        drag = { x: e.clientX, at };
+        view.setPointerCapture(e.pointerId);
+      });
+      view.addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        view.classList.add('is-used');
+        const before = at;
+        // Three quarters of the width runs through every frame
+        move(drag.at + (e.clientX - drag.x) / (view.clientWidth * 0.75) * count);
+        speed = speed * 0.6 + (at - before) * 0.4;
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => view.addEventListener(t, () => {
+        if (!drag) return;
+        drag = null;
+        if (!calm.matches && Math.abs(speed) > 0.05) coast();
+      }));
+      view.addEventListener('keydown', (e) => {
+        const to = { ArrowRight: at + 1, ArrowUp: at + 1, ArrowLeft: at - 1, ArrowDown: at - 1, Home: 0, End: count - 1 }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        view.classList.add('is-used');
+        move(Math.round(to));
+      });
+    });
+  })();
+</script>

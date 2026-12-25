@@ -2,6 +2,7 @@
 <style>
 /* Caption Text */
 .caption-text {
+  box-sizing: border-box;
   padding: 100px 3%;
   width: 100%;
 }
@@ -14,23 +15,22 @@
 
 /* Caption Text2 > Div */
 .caption-text2 div {
+  box-sizing: border-box;
   padding-right: 20px;
   text-align: left;
   width: 50%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Caption Text */
   .caption-text {
     padding: 100px 40px;
-    width: 100%;
   }
 
   /* Caption Text2 */
   .caption-text2 {
     display: block;
-    text-align: center;
   }
 
   /* Caption Text2 > Div */
@@ -39,17 +39,42 @@
     width: 100%;
   }
 }
+
+/* Modifier: title on the right, text on the left */
+.title-text--reverse .caption-text h1 {
+  text-align: right !important;
+}
+
+/* Modifier > Caption Text2 */
+.title-text--reverse .caption-text2 {
+  justify-content: flex-start;
+}
+
+/* Modifier > Caption Text2 > Div */
+.title-text--reverse .caption-text2 div {
+  padding-left: 20px;
+  padding-right: 0;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Modifier > Caption Text2 > Div */
+  .title-text--reverse .caption-text2 div {
+    padding-left: 0;
+  }
+}
 </style>
-<div style="width: 100%; padding: 100px 40px;">
+<!-- Add title-text--reverse to put the title on the right and the text on the left -->
+<div class="title-text" style="box-sizing: border-box; width: 100%; padding: 100px 40px;">
     <div class="caption-text">
-        <h1 style="font-family: aktiv-grotesk-extended; font-size: 35px; font-weight: 400; line-height: 1.2; text-align: left; color: #000;">
+        <h1 style="margin: 0; font-family: aktiv-grotesk-extended, sans-serif; font-size: 35px; font-weight: 400; line-height: 1.2; text-align: left; color: #000;">
             A New<br>Cult Classic
         </h1>
     </div>
     
     <div class="caption-text2">
         <div>
-            <p style="font-family: aktiv-grotesk-extended; font-size: 20px; line-height: 1.6; margin: 0 0 40px 0; color: #000;">
+            <p style="font-family: aktiv-grotesk-extended, sans-serif; font-size: 20px; line-height: 1.6; margin: 0 0 40px 0; color: #000;">
                 Spring arrives as a distinct signal, a clear departure from the quietude of months past. Energy turns outward and reflection gives way to action, setting in motion a new vocabulary of form and feeling.
             </p>
             <p style="font-size: 14px; margin: 0; color: #000;">

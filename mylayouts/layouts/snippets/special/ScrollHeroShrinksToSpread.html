@@ -1,0 +1,348 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Full-screen picture that pulls in from its edges until it is one half of a
+     50/50 spread. The title never moves: it is white while the picture is behind it
+     and turns black as the picture's edge passes. The copy slides in under it.
+     Change: the picture, its focal point (--hero-focus), the title and the copy,
+     and --hero-travel (scroll length of the scene, in % of the screen height).
+     Keep the title and copy short enough to fit in half a mobile screen.
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .hero-spread {
+    --hero-vh: 1vh;
+    --hero-travel: 180;
+    --hero-focus: 55% 0%; /* the part of the picture that must stay in view */
+    --hero-margin: clamp(16px, 3.4vw, 56px);
+
+    /* Space left on the right of and below the picture once it has shrunk */
+    --hero-right: 50%;
+    --hero-bottom: var(--hero-margin);
+
+    /* Set by the script: progress from 0 to 1, then the picture's starting size and place */
+    --hero-p: 0;
+    --hero-scale: 1;
+    --hero-x: 0px;
+    --hero-y: 0px;
+
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .hero-spread {
+      --hero-vh: 1svh;
+    }
+  }
+
+  .hero-spread,
+  .hero-spread *,
+  .hero-spread *::before,
+  .hero-spread *::after {
+    box-sizing: border-box;
+  }
+
+  /* The finished spread. This is all there is without the script or with reduced motion. */
+  .hero-spread__scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: calc(var(--hero-vh) * 100);
+  }
+
+  .hero-spread__picture {
+    position: relative;
+    margin: var(--hero-margin) 0 var(--hero-margin) var(--hero-margin);
+    background: #6f6a60; /* close to the picture, so its edges never show a light line */
+  }
+
+  .hero-spread__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--hero-focus);
+  }
+
+  .hero-spread__column {
+    grid-column: 2;
+    align-self: end;
+    padding: var(--hero-margin);
+  }
+
+  .hero-spread__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(44px, min(8vw, calc(var(--hero-vh) * 17)), 150px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-spread__copy {
+    max-width: 420px;
+    margin-top: clamp(20px, 2.4vw, 36px);
+  }
+
+  .hero-spread__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hero-spread__link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hero-spread__link:hover {
+    text-decoration: none;
+  }
+
+  .hero-spread__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Scroll-driven state, switched on by the script */
+  .hero-spread.is-active {
+    height: calc(var(--hero-vh) * (100 + var(--hero-travel)));
+  }
+
+  .hero-spread.is-active .hero-spread__scene {
+    position: sticky;
+    top: 0;
+    height: calc(var(--hero-vh) * 100);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* The picture layer fills the scene and is clipped down to the finished half */
+  .hero-spread.is-active .hero-spread__picture {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    margin: 0;
+    clip-path: inset(
+      calc(var(--hero-margin) * var(--hero-p))
+      calc(var(--hero-right) * var(--hero-p))
+      calc(var(--hero-bottom) * var(--hero-p))
+      calc(var(--hero-margin) * var(--hero-p))
+    );
+  }
+
+  /* The picture is laid out at its finished size and enlarged evenly to fill the
+     screen at the start, so it is never stretched. */
+  .hero-spread.is-active .hero-spread__img {
+    top: var(--hero-margin);
+    left: var(--hero-margin);
+    width: calc(100% - var(--hero-margin) - var(--hero-right));
+    height: calc(100% - var(--hero-margin) - var(--hero-bottom));
+    transform:
+      translate(calc(var(--hero-x) * (1 - var(--hero-p))), calc(var(--hero-y) * (1 - var(--hero-p))))
+      scale(calc(var(--hero-scale) + (1 - var(--hero-scale)) * var(--hero-p)));
+    transform-origin: 0 0;
+  }
+
+  /* Flat shade for the white title, gone by the time the spread is finished */
+  .hero-spread.is-active .hero-spread__picture::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.32);
+    opacity: calc(1 - var(--hero-p));
+  }
+
+  /* White copy of the title, made by the script and clipped along with the picture */
+  .hero-spread__title--on-picture {
+    position: absolute;
+    z-index: 1;
+    display: none;
+    color: #fff;
+  }
+
+  .hero-spread.is-active .hero-spread__title--on-picture {
+    display: block;
+  }
+
+  .hero-spread.is-active .hero-spread__copy {
+    opacity: calc((var(--hero-p) - 0.6) * 2.5);
+    transform: translateX(calc((1 - var(--hero-p)) * 50vw)); /* keeps pace with the picture's edge, so it is never covered */
+  }
+
+  /* Mobile: the picture ends up as the top half, with the copy beneath */
+  @media (max-width: 767px) {
+    .hero-spread {
+      --hero-travel: 140;
+      --hero-right: var(--hero-margin);
+      --hero-bottom: 54%; /* a little over half, so the copy fits on small phones */
+    }
+
+    .hero-spread__scene {
+      display: block;
+      min-height: 0;
+    }
+
+    .hero-spread__picture {
+      margin: var(--hero-margin) var(--hero-margin) 0;
+      aspect-ratio: 4 / 5;
+    }
+
+    .hero-spread__column {
+      padding: 20px var(--hero-margin) 40px;
+    }
+
+    .hero-spread__title {
+      font-size: clamp(42px, 13vw, 72px);
+    }
+
+    .hero-spread__copy {
+      margin-top: 16px;
+    }
+
+    .hero-spread.is-active .hero-spread__picture {
+      aspect-ratio: auto;
+    }
+
+    .hero-spread.is-active .hero-spread__column {
+      position: absolute;
+      top: calc(100% - var(--hero-bottom));
+      right: 0;
+      left: 0;
+      padding-bottom: 0;
+    }
+
+    .hero-spread.is-active .hero-spread__copy {
+      transform: translateY(calc((1 - var(--hero-p)) * 80px));
+    }
+  }
+</style>
+
+<section class="hero-spread">
+  <div class="hero-spread__scene">
+    <div class="hero-spread__picture">
+      <img class="hero-spread__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+    </div>
+
+    <div class="hero-spread__column">
+      <h2 class="hero-spread__title">The long<br>way home</h2>
+      <div class="hero-spread__copy">
+        <p class="hero-spread__text">
+          The opening picture makes room for the words. Two or three lines are enough to set the scene before the reader
+          moves on.
+        </p>
+        <a class="hero-spread__link" href="#">Read the story</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Short screens, such as a phone on its side, get the finished spread instead
+    const canPin = window.matchMedia('(min-height: 520px) and (prefers-reduced-motion: no-preference)');
+    const DONE_BY = 0.75; // the spread is complete at 75% of the travel, then holds for reading
+
+    document.querySelectorAll('.hero-spread').forEach((root) => {
+      const scene = root.querySelector('.hero-spread__scene');
+      const picture = root.querySelector('.hero-spread__picture');
+      const img = root.querySelector('.hero-spread__img');
+      const title = root.querySelector('.hero-spread__title');
+      const copy = root.querySelector('.hero-spread__copy');
+      let whiteTitle = null;
+      let distance = 1; // px of scroll from full screen to finished spread
+      let active = false;
+      let near = false;
+      let queued = false;
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const x = Math.min(Math.max(-root.getBoundingClientRect().top / distance, 0), 1);
+        root.style.setProperty('--hero-p', (x * x * (3 - 2 * x)).toFixed(4)); // eases in and out
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // Works out how large the picture has to be, and where it sits, to fill the screen
+      const measure = () => {
+        if (!active) return;
+        const width = scene.clientWidth;
+        const height = scene.clientHeight;
+        const [focusX, focusY] = getComputedStyle(img).objectPosition.split(' ').map((n) => parseFloat(n) / 100);
+        const scale = Math.max(width / img.offsetWidth, height / img.offsetHeight) * 1.004;
+        const x = (width - img.offsetWidth * scale) * focusX - img.offsetLeft;
+        const y = (height - img.offsetHeight * scale) * focusY - img.offsetTop;
+        const sceneBox = scene.getBoundingClientRect();
+        const titleBox = title.getBoundingClientRect();
+        distance = Math.max((root.offsetHeight - height) * DONE_BY, 1);
+
+        root.style.setProperty('--hero-scale', scale.toFixed(4));
+        root.style.setProperty('--hero-x', `${x.toFixed(2)}px`);
+        root.style.setProperty('--hero-y', `${y.toFixed(2)}px`);
+        whiteTitle.style.top = `${titleBox.top - sceneBox.top}px`;
+        whiteTitle.style.left = `${titleBox.left - sceneBox.left}px`;
+        whiteTitle.style.width = `${titleBox.width}px`;
+        requestUpdate();
+      };
+
+      const setMode = () => {
+        active = canPin.matches;
+        if (active && !whiteTitle) {
+          whiteTitle = title.cloneNode(true);
+          whiteTitle.removeAttribute('id');
+          whiteTitle.setAttribute('aria-hidden', 'true');
+          whiteTitle.classList.add('hero-spread__title--on-picture');
+          picture.append(whiteTitle);
+        }
+        root.classList.toggle('is-active', active);
+        measure();
+        update();
+      };
+
+      // Tabbing to the link while the picture still covers it scrolls to the finished spread
+      copy.addEventListener('focusin', (event) => {
+        if (!active || !event.target.matches(':focus-visible')) return;
+        const top = root.getBoundingClientRect().top;
+        if (-top < distance) window.scrollTo(window.scrollX, window.scrollY + top + distance + 1);
+      });
+
+      setMode();
+      canPin.addEventListener('change', setMode);
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+
+      // Only follow the scroll while the scene is near the screen
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      // Screen size changes, and the title growing when a web font arrives
+      const observer = new ResizeObserver(measure);
+      observer.observe(scene);
+      observer.observe(title);
+    });
+  })();
+</script>

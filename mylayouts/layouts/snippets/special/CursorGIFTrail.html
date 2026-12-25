@@ -16,8 +16,13 @@
   }
 </style>
 
+<!-- The script adds the trail here. Keep it above the script. -->
+<div class="cursor-trail-layer" aria-hidden="true"></div>
+
 <script>
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   const TRAIL_COUNT = 8;
+  const layer = document.querySelector('.cursor-trail-layer');
   const trails = [];
 
   for (let i = 0; i < TRAIL_COUNT; i++) {
@@ -25,7 +30,7 @@
     el.className = 'cursor-trail';
     el.style.opacity = (1 - i / TRAIL_COUNT).toFixed(2);
     el.style.transform = `scale(${(1 - i / (TRAIL_COUNT * 1.5)).toFixed(2)})`;
-    document.body.appendChild(el);
+    layer.appendChild(el);
     trails.push({ el, x: 0, y: 0 });
   }
 
@@ -54,4 +59,5 @@
   }
 
   animate();
+  })();
 </script>

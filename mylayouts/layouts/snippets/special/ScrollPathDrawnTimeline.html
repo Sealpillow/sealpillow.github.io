@@ -1,0 +1,559 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Timeline on a winding line: a thin curve draws itself down the page as you
+     scroll, passing between each picture and its caption, with a small dot in the lead.
+     Add, remove or reorder the <li> milestones freely. The script reads where every
+     milestone sits and draws the curve through them, at any width.
+     Alternate --flip so the line swings from side to side, and use --wide or --small
+     on some milestones to vary how far it swings. */
+  .drawn-route {
+    --route-line: #000;
+    --route-lane: 10%; /* space the line has between picture and caption */
+    padding: clamp(56px, 8vw, 120px) clamp(20px, 5vw, 80px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .drawn-route,
+  .drawn-route *,
+  .drawn-route *::before,
+  .drawn-route *::after {
+    box-sizing: border-box;
+  }
+
+  .drawn-route__head {
+    max-width: 720px;
+    margin: 0 auto 32px;
+    text-align: center;
+  }
+
+  .drawn-route__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5.4vw, 80px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .drawn-route__intro {
+    max-width: 440px;
+    margin: 20px auto 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  /* The line starts at the top centre of this box and ends at its bottom centre */
+  .drawn-route__track {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 120px 0;
+  }
+
+  .drawn-route__svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .drawn-route__line {
+    fill: none;
+    stroke: var(--route-line);
+    stroke-width: 1.25;
+  }
+
+  .drawn-route__dot {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    z-index: 2;
+    display: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--route-line);
+    pointer-events: none;
+  }
+
+  .drawn-route__list {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    row-gap: clamp(130px, 13vw, 200px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* One milestone: picture, lane for the line, caption */
+  .drawn-route__item {
+    --route-pic: 34%;
+    display: grid;
+    grid-template-columns: var(--route-pic) var(--route-lane) minmax(0, 340px);
+    align-items: center;
+    margin: 0;
+  }
+
+  .drawn-route__item--wide {
+    --route-pic: 44%;
+  }
+
+  .drawn-route__item--small {
+    --route-pic: 27%;
+  }
+
+  .drawn-route__item--flip {
+    grid-template-columns: minmax(0, 340px) var(--route-lane) var(--route-pic);
+    justify-content: end;
+  }
+
+  .drawn-route__figure {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .drawn-route__lane {
+    grid-area: 1 / 2;
+    position: relative;
+    align-self: stretch;
+  }
+
+  .drawn-route__copy {
+    grid-area: 1 / 3;
+  }
+
+  .drawn-route__item--flip .drawn-route__figure {
+    grid-column: 3;
+  }
+
+  .drawn-route__item--flip .drawn-route__copy {
+    grid-column: 1;
+  }
+
+  .drawn-route__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .drawn-route__item--wide .drawn-route__img {
+    aspect-ratio: 3 / 2;
+  }
+
+  .drawn-route__item--small .drawn-route__img {
+    aspect-ratio: 1;
+  }
+
+  /* Ring where the line meets the milestone, filled once the line has passed */
+  .drawn-route__lane::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border: 1px solid var(--route-line);
+    border-radius: 50%;
+    background: #fff;
+    transition: background-color 0.3s ease;
+  }
+
+  .drawn-route__item.is-passed .drawn-route__lane::before {
+    background: var(--route-line);
+  }
+
+  /* Straight line in each lane until the script has drawn the curve */
+  .drawn-route__lane::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    margin-left: -0.5px;
+    background: #b5b5b5;
+  }
+
+  .drawn-route__date {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #666;
+  }
+
+  .drawn-route__name {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 2.4vw, 34px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .drawn-route__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .drawn-route__end {
+    margin: 24px 0 0;
+    text-align: center;
+  }
+
+  .drawn-route__link {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .drawn-route__link:hover {
+    text-decoration: none;
+  }
+
+  .drawn-route__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Curve in place */
+  .drawn-route.is-ready .drawn-route__svg {
+    display: block;
+  }
+
+  .drawn-route.is-ready .drawn-route__lane::after {
+    display: none;
+  }
+
+  /* Curve follows the scroll. Off with reduced motion, where it is shown complete. */
+  .drawn-route.is-drawing .drawn-route__dot {
+    display: block;
+  }
+
+  .drawn-route.is-drawing .drawn-route__figure,
+  .drawn-route.is-drawing .drawn-route__copy {
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .drawn-route.is-drawing .drawn-route__item:not(.is-reached) .drawn-route__figure,
+  .drawn-route.is-drawing .drawn-route__item:not(.is-reached) .drawn-route__copy {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  /* Mobile: picture and caption stack, and the lane runs down alternate sides of the
+     screen, so the line crosses over between milestones */
+  @media (max-width: 767px) {
+    .drawn-route {
+      --route-lane: 52px;
+    }
+
+    .drawn-route__head {
+      margin-bottom: 16px;
+    }
+
+    .drawn-route__track {
+      padding: 88px 0;
+    }
+
+    .drawn-route__list {
+      row-gap: 104px;
+    }
+
+    /* The negative margin pulls the lane towards the screen edge and gives the picture more room */
+    .drawn-route__item {
+      grid-template-columns: var(--route-lane) minmax(0, 1fr);
+      row-gap: 16px;
+      margin-left: -12px;
+    }
+
+    .drawn-route__item--flip {
+      grid-template-columns: minmax(0, 1fr) var(--route-lane);
+      margin-right: -12px;
+      margin-left: 0;
+    }
+
+    .drawn-route__lane {
+      grid-area: 1 / 1 / 3 / 2;
+    }
+
+    .drawn-route__figure {
+      grid-area: 1 / 2;
+    }
+
+    .drawn-route__copy {
+      grid-area: 2 / 2;
+    }
+
+    .drawn-route__item--flip .drawn-route__lane {
+      grid-column: 2;
+    }
+
+    .drawn-route__item--flip .drawn-route__figure,
+    .drawn-route__item--flip .drawn-route__copy {
+      grid-column: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawn-route__lane::before {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="drawn-route">
+  <header class="drawn-route__head">
+    <h2 class="drawn-route__title">From thread to street</h2>
+    <p class="drawn-route__intro">
+      Follow the line through five stages of one collection. Each stop takes a picture, a date and a short note.
+    </p>
+  </header>
+
+  <div class="drawn-route__track">
+    <svg class="drawn-route__svg" aria-hidden="true" focusable="false"><path class="drawn-route__line" /></svg>
+    <span class="drawn-route__dot" aria-hidden="true"></span>
+
+    <ol class="drawn-route__list">
+      <li class="drawn-route__item">
+        <figure class="drawn-route__figure">
+          <img class="drawn-route__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" decoding="async">
+        </figure>
+        <span class="drawn-route__lane" aria-hidden="true"></span>
+        <div class="drawn-route__copy">
+          <p class="drawn-route__date">January</p>
+          <h3 class="drawn-route__name">Setting the loom</h3>
+          <p class="drawn-route__text">
+            Begin with where things come from. A process picture gives the story its first texture and colour.
+          </p>
+        </div>
+      </li>
+
+      <li class="drawn-route__item drawn-route__item--small drawn-route__item--flip">
+        <figure class="drawn-route__figure">
+          <img class="drawn-route__img" src="../../media/product-portrait-2.jpg" alt="Small tan leather bag with a knotted front" style="object-position: 50% 100%;" decoding="async">
+        </figure>
+        <span class="drawn-route__lane" aria-hidden="true"></span>
+        <div class="drawn-route__copy">
+          <p class="drawn-route__date">March</p>
+          <h3 class="drawn-route__name">The first sample</h3>
+          <p class="drawn-route__text">
+            A smaller picture sends the line further out to the side, so mix sizes to change its rhythm.
+          </p>
+        </div>
+      </li>
+
+      <li class="drawn-route__item drawn-route__item--wide">
+        <figure class="drawn-route__figure">
+          <img class="drawn-route__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" decoding="async">
+        </figure>
+        <span class="drawn-route__lane" aria-hidden="true"></span>
+        <div class="drawn-route__copy">
+          <p class="drawn-route__date">May</p>
+          <h3 class="drawn-route__name">A day on the water</h3>
+          <p class="drawn-route__text">
+            Save the widest picture for the middle, where the line passes close to the centre of the page.
+          </p>
+        </div>
+      </li>
+
+      <li class="drawn-route__item drawn-route__item--flip">
+        <figure class="drawn-route__figure">
+          <img class="drawn-route__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" decoding="async">
+        </figure>
+        <span class="drawn-route__lane" aria-hidden="true"></span>
+        <div class="drawn-route__copy">
+          <p class="drawn-route__date">July</p>
+          <h3 class="drawn-route__name">Trying it on</h3>
+          <p class="drawn-route__text">
+            Show the pieces on a person for the first time and say what changed along the way.
+          </p>
+        </div>
+      </li>
+
+      <li class="drawn-route__item">
+        <figure class="drawn-route__figure">
+          <img class="drawn-route__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" style="object-position: 50% 20%;" decoding="async">
+        </figure>
+        <span class="drawn-route__lane" aria-hidden="true"></span>
+        <div class="drawn-route__copy">
+          <p class="drawn-route__date">September</p>
+          <h3 class="drawn-route__name">Out in the city</h3>
+          <p class="drawn-route__text">
+            Close on the finished look. From here the line runs back to the centre and stops at the next step.
+          </p>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <p class="drawn-route__end"><a class="drawn-route__link" href="#">See the collection</a></p>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const START = 0.7; // the line starts when the track is this far down the screen
+    const END = 0.6; // and its tip settles at about this height
+    const SWAY = 0.2; // how much the line leans inside a lane, as a share of the lane's width
+    const page = document.scrollingElement || document.documentElement;
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    // Tangents that never overshoot (monotone cubic). The line only ever moves down, so x can be
+    // worked out for any height, and the drawn part is simply everything above the tip.
+    const buildSegments = (points) => {
+      const slopes = points.slice(1).map((p, i) => (p.x - points[i].x) / (p.y - points[i].y));
+      const tangents = points.map((_, i) => {
+        const before = slopes[i - 1];
+        const after = slopes[i];
+        if (before === undefined || after === undefined || before * after <= 0) return 0;
+        return (2 * before * after) / (before + after);
+      });
+      return points.slice(1).map((end, i) => {
+        const start = points[i];
+        const third = (end.y - start.y) / 3;
+        return {
+          start,
+          end,
+          c1: start.x + tangents[i] * third,
+          c2: end.x - tangents[i + 1] * third,
+          third,
+        };
+      });
+    };
+
+    const toPath = (segments) => {
+      const f = (n) => n.toFixed(1);
+      const first = segments[0].start;
+      return segments.reduce(
+        (d, { start, end, c1, c2, third }) =>
+          `${d}C${f(c1)} ${f(start.y + third)} ${f(c2)} ${f(end.y - third)} ${f(end.x)} ${f(end.y)}`,
+        `M${f(first.x)} ${f(first.y)}`
+      );
+    };
+
+    const xAt = (segments, y) => {
+      const { start, end, c1, c2 } = segments.find((s) => y <= s.end.y) || segments[segments.length - 1];
+      const t = clamp((y - start.y) / (end.y - start.y), 0, 1);
+      const u = 1 - t;
+      return u * u * u * start.x + 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t * end.x;
+    };
+
+    document.querySelectorAll('.drawn-route').forEach((root) => {
+      const track = root.querySelector('.drawn-route__track');
+      const svg = root.querySelector('.drawn-route__svg');
+      const line = root.querySelector('.drawn-route__line');
+      const dot = root.querySelector('.drawn-route__dot');
+      const items = [...root.querySelectorAll('.drawn-route__item')];
+      const lanes = items.map((item) => item.querySelector('.drawn-route__lane'));
+      let segments = [];
+      let stops = [];
+      let height = 0;
+      let drawing = false;
+      let near = false;
+      let queued = false;
+
+      const update = () => {
+        queued = false;
+        if (!segments.length) return;
+        let tip = height;
+        if (drawing) {
+          const vh = window.innerHeight;
+          const top = track.getBoundingClientRect().top + window.scrollY;
+          const start = top - vh * START;
+          // If the page ends first, the line still finishes at the last scroll position
+          const end = Math.min(top + height - vh * END, page.scrollHeight - vh);
+          tip = height * (end > start ? clamp((window.scrollY - start) / (end - start), 0, 1) : 1);
+        }
+        svg.style.clipPath = drawing ? `inset(0 -10px ${(height - tip).toFixed(1)}px -10px)` : '';
+        dot.style.transform = `translate3d(${xAt(segments, tip).toFixed(1)}px, ${tip.toFixed(1)}px, 0)`;
+        items.forEach((item, i) => {
+          item.classList.toggle('is-passed', tip >= stops[i].middle);
+          // Stays visible afterwards, so nothing disappears while scrolling back up
+          if (tip >= stops[i].reveal) item.classList.add('is-reached');
+        });
+      };
+
+      const requestUpdate = () => {
+        if (queued || !near) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // The curve goes through the top, middle and bottom of every lane, leaning towards
+      // the lane it comes from and the one it goes to
+      const measure = () => {
+        const box = track.getBoundingClientRect();
+        height = box.height;
+        const centre = { x: box.width / 2 };
+        stops = lanes.map((lane) => {
+          const rect = lane.getBoundingClientRect();
+          const top = rect.top - box.top;
+          return {
+            x: rect.left - box.left + rect.width / 2,
+            top,
+            middle: top + rect.height / 2,
+            bottom: top + rect.height,
+            sway: rect.width * SWAY,
+            reveal: top + Math.min(80, rect.height * 0.2),
+          };
+        });
+
+        const points = [{ x: centre.x, y: 0 }];
+        stops.forEach((stop, i) => {
+          const from = stops[i - 1] || centre;
+          const to = stops[i + 1] || centre;
+          points.push(
+            { x: stop.x + Math.sign(from.x - stop.x) * stop.sway, y: stop.top },
+            { x: stop.x, y: stop.middle },
+            { x: stop.x + Math.sign(to.x - stop.x) * stop.sway, y: stop.bottom }
+          );
+        });
+        points.push({ x: centre.x, y: height });
+
+        segments = buildSegments(points);
+        line.setAttribute('d', toPath(segments));
+        update();
+      };
+
+      const setMode = () => {
+        drawing = !reduced.matches;
+        root.classList.toggle('is-drawing', drawing);
+        measure();
+      };
+
+      // Tabbing to a link in a milestone the line has not reached yet shows it
+      items.forEach((item) => item.addEventListener('focusin', () => item.classList.add('is-reached')));
+
+      root.classList.add('is-ready');
+      setMode();
+
+      new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        requestAnimationFrame(update); // also settles the line after a jump past the section
+      }, { rootMargin: '25% 0px' }).observe(track);
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', requestUpdate);
+      new ResizeObserver(measure).observe(track);
+      reduced.addEventListener('change', setMode);
+    });
+  })();
+</script>

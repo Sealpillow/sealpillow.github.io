@@ -1,56 +1,81 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-/* Flexi Col Image — All */
-.flexi-col-image *,
-.flexi-col-image *::before,
-.flexi-col-image *::after {
+/* Large Small Stack — All */
+.large-small-stack *,
+.large-small-stack *::before,
+.large-small-stack *::after {
   box-sizing: border-box;
 }
 
-/* Flexi Col Image */
-.flexi-col-image {
+/* Large Small Stack */
+.large-small-stack {
   display: grid;
   grid-template-columns: 2fr 1fr;
 }
 
-/* Flexi Col Image Right > A > Flexi Col Image Left */
-.flexi-col-image-right a,
-.flexi-col-image-left a {
+/* Large Small Stack Right > A > Large Small Stack Left */
+.large-small-stack-right a,
+.large-small-stack-left a {
   display: block;
   width: 100%;
 }
 
-/* Flexi Col Image Right */
-.flexi-col-image-right {
+/* Large Small Stack > Img */
+.large-small-stack img {
+  display: block;
+}
+
+/* Large Small Stack Right */
+.large-small-stack-right {
   width: 100%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
-  /* Flexi Col Image */
-  .flexi-col-image {
-    display: grid;
+/* Modifier: equal columns, small image pushed to the right edge */
+.large-small-stack--space-between {
+  grid-template-columns: 1fr 1fr;
+  padding-top: 84px;
+}
+
+/* Modifier > Large Small Stack Right */
+.large-small-stack--space-between .large-small-stack-right {
+  margin-left: auto;
+  width: 70%;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Large Small Stack */
+  .large-small-stack {
     grid-template-columns: none;
-    grid-template-rows: 0.5fr 0.5fr;
   }
 
-  /* Flexi Col Image Left */
-  .flexi-col-image-left {
+  /* Large Small Stack Left */
+  .large-small-stack-left {
     order: 1;
   }
 
-  /* Flexi Col Image Right */
-  .flexi-col-image-right {
+  /* Large Small Stack Right */
+  .large-small-stack-right {
     order: 2;
     padding: 10% 10% 0% 10%;
+  }
+
+  /* Modifier: no columns on mobile */
+  .large-small-stack--space-between {
+    grid-template-columns: none;
+  }
+
+  /* Modifier > Large Small Stack Right */
+  .large-small-stack--space-between .large-small-stack-right {
     width: 100%;
   }
 }
 </style>
 
-<div class="flexi-col-image" style="width: 100%;">
+<!-- Add large-small-stack--space-between for equal columns with the small image pushed right -->
+<div class="large-small-stack" style="width: 100%;">
     <!-- Left side: Two smaller images stacked -->
-    <div class="flexi-col-image-left">
+    <div class="large-small-stack-left">
         <a class="js-shop-the-collection" data-pid="PM1-46600218_DK.BRW" href="$url('Product-Show','pid','PM1-46600218_DK.BRW')$">
             <picture>
                 <source srcset="../../media/landscape-1.jpg" media="(min-width: 768px)">
@@ -60,7 +85,7 @@
     </div>
 
     <!-- Right side: One large image -->
-    <div class="flexi-col-image-right" style="display: grid; grid-template-columns: 1fr;">
+    <div class="large-small-stack-right" style="display: grid; grid-template-columns: 1fr;">
         <a class="js-shop-the-collection" data-pid="PM2-26320217-4_DK.TAU" href="$url('Product-Show','pid','PM2-26320217-4_DK.TAU')$">
             <picture>
                 <source srcset="../../media/landscape-2.jpg" media="(min-width: 768px)">

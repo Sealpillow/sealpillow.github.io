@@ -1,0 +1,273 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A board much larger than the screen, to be dragged in any direction, with a small
+     map in the corner. Pictures are placed with --x --y --w in percent of the board and
+     --ar as their proportions. The window is a normal scroll area: fingers move it
+     natively, the script adds dragging with a mouse, arrow keys and the map. */
+  .pan-canvas {
+    --board-w: max(2600px, 190vw);
+    --board-h: calc(var(--board-w) * 0.66);
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    background: #e3ddcf;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pan-canvas *,
+  .pan-canvas *::before,
+  .pan-canvas *::after {
+    box-sizing: border-box;
+  }
+
+  .pan-canvas__window {
+    height: min(88vh, 860px);
+    overflow: auto;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .pan-canvas__window::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pan-canvas__window:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: -3px;
+  }
+
+  /* With a mouse the wheel keeps scrolling the page; dragging moves the board */
+  @media (hover: hover) and (pointer: fine) {
+    .pan-canvas.is-live .pan-canvas__window {
+      overflow: hidden;
+    }
+  }
+
+  .pan-canvas.is-held,
+  .pan-canvas.is-held .pan-canvas__window,
+  .pan-canvas.is-held a {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pan-canvas__board {
+    position: relative;
+    width: var(--board-w);
+    height: var(--board-h);
+  }
+
+  .pan-canvas__item {
+    position: absolute;
+    left: calc(var(--x) * 1%);
+    top: calc(var(--y) * 1%);
+    width: calc(var(--w) * 1%);
+    margin: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pan-canvas__item img {
+    display: block;
+    width: 100%;
+    aspect-ratio: var(--ar);
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .pan-canvas__item span {
+    display: block;
+    padding-top: 10px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  a.pan-canvas__item:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  a.pan-canvas__item:focus-visible {
+    outline: 3px solid #111;
+    outline-offset: 5px;
+  }
+
+  .pan-canvas__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(60px, 7vw, 120px);
+    font-weight: 400;
+    line-height: 0.98;
+  }
+
+  .pan-canvas__note {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .pan-canvas__map {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    width: 196px;
+    aspect-ratio: 1 / 0.66;
+    padding: 0;
+    background: #fff;
+    border: 0;
+    box-shadow: 0 4px 18px rgba(40, 32, 15, 0.22);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  .pan-canvas__map[hidden] {
+    display: none;
+  }
+
+  .pan-canvas__map i {
+    position: absolute;
+    background: #b7ad97;
+  }
+
+  .pan-canvas__map b {
+    position: absolute;
+    border: 2px solid #111;
+  }
+
+  @media (max-width: 767px) {
+    .pan-canvas {
+      --board-w: 1500px;
+      --board-h: 1160px;
+    }
+
+    .pan-canvas__title {
+      font-size: 52px;
+    }
+
+    .pan-canvas__window {
+      height: 78svh;
+    }
+
+    .pan-canvas__map {
+      right: 12px;
+      bottom: 12px;
+      width: 124px;
+      aspect-ratio: 1500 / 1160;
+    }
+  }
+</style>
+
+<section class="pan-canvas">
+  <div class="pan-canvas__window" tabindex="0" role="region" aria-label="Large picture board, use the arrow keys to look around">
+    <div class="pan-canvas__board">
+      <a class="pan-canvas__item" href="#" style="--x: 3; --y: 5; --w: 17; --ar: 4 / 5"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps"><span>The Sunday look</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 23; --y: 4; --w: 11; --ar: 1; --focus: 50% 100%"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt="Black quilted chain bag"><span>Quilted chain bag, $89</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 24; --y: 32; --w: 22; --ar: 3 / 2"><img src="../../media/landscape-2.jpg" alt="White and red threads on a wooden loom"><span>Inside the mill</span></a>
+      <h2 class="pan-canvas__item pan-canvas__title" style="--x: 38; --y: 8; --w: 26">Everything on one wall</h2>
+      <a class="pan-canvas__item" href="#" style="--x: 50; --y: 30; --w: 15; --ar: 4 / 5"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress with a black bag"><span>The long knit</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 68; --y: 5; --w: 28; --ar: 3 / 2"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"><span>Last swim of the year</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 69; --y: 42; --w: 10; --ar: 1; --focus: 50% 100%"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag"><span>Red top-handle, $139</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 83; --y: 46; --w: 13; --ar: 4 / 5"><img src="../../media/portrait-4.jpg" alt="Grey and white cat sitting upright"><span>Studio manager</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 4; --y: 49; --w: 12; --ar: 1; --focus: 50% 100%"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal"><span>Red sandal, $79</span></a>
+      <p class="pan-canvas__item pan-canvas__note" style="--x: 19; --y: 62; --w: 14">We pinned up every picture from the season, then stopped ourselves from tidying it.</p>
+      <a class="pan-canvas__item" href="#" style="--x: 36; --y: 63; --w: 11; --ar: 1; --focus: 50% 100%"><img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow"><span>Tan bow bag, $109</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 51; --y: 68; --w: 15; --ar: 3 / 2"><img src="../../media/product-landscape-3.jpg" alt="Navy and white sneaker"><span>Court sneaker, $95</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 69; --y: 67; --w: 11; --ar: 3 / 4"><img src="../../media/portrait-3.jpg" alt="Grey and white cat eating from a plate"><span>Lunch break</span></a>
+      <a class="pan-canvas__item" href="#" style="--x: 17; --y: 77; --w: 16; --ar: 2 / 1"><img src="../../media/product-landscape-2.jpg" alt="Brown suede loafers from above"><span>Suede loafers, $129</span></a>
+    </div>
+  </div>
+  <div class="pan-canvas__map" aria-hidden="true" hidden></div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.pan-canvas').forEach((root) => {
+      const win = root.querySelector('.pan-canvas__window');
+      const board = root.querySelector('.pan-canvas__board');
+      const map = root.querySelector('.pan-canvas__map');
+      const frame = document.createElement('b');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+      let drag = null;
+      let dragged = false;
+      let vx = 0;
+      let vy = 0;
+      let raf = 0;
+
+      // The map is drawn from the board itself
+      board.querySelectorAll('.pan-canvas__item img').forEach((img) => {
+        const r = img.getBoundingClientRect();
+        const b = board.getBoundingClientRect();
+        const dot = map.appendChild(document.createElement('i'));
+        dot.style.cssText = `left:${(r.left - b.left) / b.width * 100}%;top:${(r.top - b.top) / b.height * 100}%;width:${r.width / b.width * 100}%;height:${r.height / b.height * 100}%`;
+      });
+      map.append(frame);
+      map.hidden = false;
+
+      const show = () => {
+        const { scrollLeft: x, scrollTop: y, clientWidth: w, clientHeight: h } = win;
+        frame.style.cssText = `left:${x / board.offsetWidth * 100}%;top:${y / board.offsetHeight * 100}%;width:${w / board.offsetWidth * 100}%;height:${h / board.offsetHeight * 100}%`;
+      };
+      win.addEventListener('scroll', show, { passive: true });
+      addEventListener('resize', show);
+
+      const coast = () => {
+        vx *= 0.94;
+        vy *= 0.94;
+        win.scrollLeft -= vx;
+        win.scrollTop -= vy;
+        raf = Math.hypot(vx, vy) > 0.6 ? requestAnimationFrame(coast) : 0;
+      };
+
+      win.addEventListener('dragstart', (e) => e.preventDefault());
+      win.addEventListener('pointerdown', (e) => {
+        cancelAnimationFrame(raf);
+        dragged = false;
+        if (e.button || e.pointerType === 'touch') return;
+        drag = { x: e.clientX, y: e.clientY };
+        vx = vy = 0;
+      });
+      addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        if (!dragged && Math.hypot(dx, dy) < 5) return;
+        dragged = true;
+        root.classList.add('is-held');
+        win.scrollLeft -= dx;
+        win.scrollTop -= dy;
+        vx = vx * 0.5 + dx * 0.5;
+        vy = vy * 0.5 + dy * 0.5;
+        drag = { x: e.clientX, y: e.clientY };
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => {
+        if (!drag) return;
+        drag = null;
+        root.classList.remove('is-held');
+        if (dragged && !calm.matches) coast();
+      }));
+      win.addEventListener('click', (e) => { if (dragged) e.preventDefault(); }, true);
+
+      win.addEventListener('keydown', (e) => {
+        const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        win.scrollBy({ left: step[0] * 220, top: step[1] * 180, behavior: calm.matches ? 'auto' : 'smooth' });
+      });
+
+      // Press or drag on the map to go there
+      const travel = (e) => {
+        const r = map.getBoundingClientRect();
+        win.scrollLeft = (e.clientX - r.left) / r.width * board.offsetWidth - win.clientWidth / 2;
+        win.scrollTop = (e.clientY - r.top) / r.height * board.offsetHeight - win.clientHeight / 2;
+      };
+      map.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); map.setPointerCapture(e.pointerId); travel(e); });
+      map.addEventListener('pointermove', (e) => { if (map.hasPointerCapture(e.pointerId)) travel(e); });
+
+      root.classList.add('is-live');
+      win.scrollLeft = board.offsetWidth * 0.5 - win.clientWidth / 2;
+      win.scrollTop = 0;
+      show();
+    });
+  })();
+</script>

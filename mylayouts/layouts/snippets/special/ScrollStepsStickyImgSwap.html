@@ -1,0 +1,288 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Scrolling steps beside a pinned picture that crossfades to match the step
+     being read. Each step holds its own picture and copy in the markup; the
+     script gathers the pictures into the pinned stage, so to add a step just
+     copy an <li>. Add --media-left to put the picture on the left.
+     Set --ss-top to the height of a fixed header, if the page has one.
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .steps-swap {
+    --ss-top: 0px;
+    --ss-vh: 1vh;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .steps-swap {
+      --ss-vh: 1svh;
+    }
+  }
+
+  .steps-swap,
+  .steps-swap *,
+  .steps-swap *::before,
+  .steps-swap *::after {
+    box-sizing: border-box;
+  }
+
+  .steps-swap__stage {
+    display: none;
+  }
+
+  .steps-swap__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Without the script each step simply shows its picture above its copy */
+  .steps-swap__step {
+    margin: 0;
+    padding: 0 24px 64px;
+  }
+
+  .steps-swap__img {
+    display: block;
+    width: 100%;
+    max-width: 560px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    margin: 0 auto 32px;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .steps-swap__copy {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .steps-swap__title {
+    margin: 0 0 16px;
+    font-size: clamp(28px, 2.8vw, 44px);
+    font-weight: 400;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+  }
+
+  .steps-swap__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  /* With the script: pictures stacked in a pinned stage */
+  .steps-swap.is-ready .steps-swap__stage {
+    position: sticky;
+    top: var(--ss-top);
+    z-index: 1;
+    display: block;
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  /* Pictures lie on top of each other in step order. Those up to the current
+     step are opaque, so a change never lets the background show through. */
+  .steps-swap__stage .steps-swap__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .steps-swap__stage .steps-swap__img.is-shown {
+    opacity: 1;
+  }
+
+  .steps-swap__counter {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    background: #fff;
+  }
+
+  .steps-swap.is-ready .steps-swap__copy {
+    color: #707070;
+    transition: color 0.4s ease;
+  }
+
+  .steps-swap.is-ready .is-current .steps-swap__copy {
+    color: #000;
+  }
+
+  @media (min-width: 768px) {
+    .steps-swap.is-ready {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .steps-swap.is-ready .steps-swap__stage {
+      grid-column: 2;
+      grid-row: 1;
+      height: calc(var(--ss-vh) * 100 - var(--ss-top));
+    }
+
+    .steps-swap.is-ready .steps-swap__list {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    .steps-swap--media-left.is-ready .steps-swap__stage {
+      grid-column: 1;
+    }
+
+    .steps-swap--media-left.is-ready .steps-swap__list {
+      grid-column: 2;
+    }
+
+    .steps-swap.is-ready .steps-swap__step {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: calc(var(--ss-vh) * 100 - var(--ss-top));
+      padding: 48px 32px;
+    }
+
+    .steps-swap.is-ready .steps-swap__copy {
+      width: 100%;
+    }
+  }
+
+  /* Mobile: the picture holds the top half and the copy slides up underneath it */
+  @media (max-width: 767px) {
+    .steps-swap.is-ready .steps-swap__stage {
+      height: calc(var(--ss-vh) * 50);
+    }
+
+    .steps-swap.is-ready .steps-swap__step {
+      min-height: calc(var(--ss-vh) * 50);
+      padding: 32px 24px 48px;
+    }
+
+    .steps-swap.is-ready .steps-swap__copy {
+      max-width: 480px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .steps-swap__stage .steps-swap__img,
+    .steps-swap.is-ready .steps-swap__copy {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="steps-swap" aria-label="How it is made, step by step">
+  <!-- Filled by the script -->
+  <div class="steps-swap__stage">
+    <span class="steps-swap__counter" aria-hidden="true"></span>
+  </div>
+
+  <!-- object-position keeps each subject in frame when the picture is cropped -->
+  <ol class="steps-swap__list">
+    <li class="steps-swap__step">
+      <img class="steps-swap__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" loading="lazy" style="object-position: 45% 50%">
+      <div class="steps-swap__copy">
+        <h3 class="steps-swap__title">Start with the thread</h3>
+        <p class="steps-swap__text">
+          The first step sets the scene. Its picture is already in place when the section arrives, and stays put while
+          this copy moves up the page.
+        </p>
+      </div>
+    </li>
+
+    <li class="steps-swap__step">
+      <img class="steps-swap__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" loading="lazy" style="object-position: 50% 0">
+      <div class="steps-swap__copy">
+        <h3 class="steps-swap__title">Shape the silhouette</h3>
+        <p class="steps-swap__text">
+          As each new step reaches the reading line, the picture fades to match it. Write about what is visible, so
+          the two always belong together.
+        </p>
+      </div>
+    </li>
+
+    <li class="steps-swap__step">
+      <img class="steps-swap__img" src="../../media/product-portrait-2.jpg" alt="Small tan leather bag with a tied strap" loading="lazy" style="object-position: 50% 100%">
+      <div class="steps-swap__copy">
+        <h3 class="steps-swap__title">Look at the detail</h3>
+        <p class="steps-swap__text">
+          A change of scale works well here. Move from the full look to a single object, a seam or a clasp.
+        </p>
+      </div>
+    </li>
+
+    <li class="steps-swap__step">
+      <img class="steps-swap__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" loading="lazy" style="object-position: 60% 20%">
+      <div class="steps-swap__copy">
+        <h3 class="steps-swap__title">Wear it your way</h3>
+        <p class="steps-swap__text">
+          End on the finished piece in use. After this step the picture lets go and the page scrolls on as normal.
+        </p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<script>
+  (() => {
+    if (!('IntersectionObserver' in window)) return;
+    const isMobile = window.matchMedia('(max-width: 767px)');
+
+    document.querySelectorAll('.steps-swap').forEach((root) => {
+      const stage = root.querySelector('.steps-swap__stage');
+      const counter = root.querySelector('.steps-swap__counter');
+      const steps = [...root.querySelectorAll('.steps-swap__step')];
+      const images = steps.map((step) => step.querySelector('.steps-swap__img'));
+      const onLine = new Set(); // indexes of the steps touching the reading line
+      let observer;
+
+      const show = (index) => {
+        images.forEach((img, i) => img.classList.toggle('is-shown', i <= index));
+        steps.forEach((step, i) => step.classList.toggle('is-current', i === index));
+        counter.textContent = `${index + 1}/${steps.length}`;
+      };
+
+      // The reading line is mid-screen on desktop. On mobile the picture fills the
+      // top half, so the line sits in the middle of the lower half.
+      const observe = () => {
+        if (observer) observer.disconnect();
+        onLine.clear();
+        observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            const index = steps.indexOf(entry.target);
+            if (entry.isIntersecting) onLine.add(index);
+            else onLine.delete(index);
+          });
+          if (onLine.size) show(Math.max(...onLine));
+        }, {
+          root: document, // measures from this page even when it sits inside an iframe
+          rootMargin: isMobile.matches ? '-74% 0px -25% 0px' : '-50% 0px -49% 0px'
+        });
+        steps.forEach((step) => observer.observe(step));
+      };
+
+      images.forEach((img) => stage.insertBefore(img, counter));
+      root.classList.add('is-ready');
+      show(0);
+      observe();
+      isMobile.addEventListener('change', observe);
+    });
+  })();
+</script>

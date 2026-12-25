@@ -1,0 +1,463 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pack a bag and see what fits. Things stand side by side inside it, so the room is
+     simply the inside width of the bag in centimetres. Everything is sized in --cm,
+     which keeps bags and things true to scale.
+     Per bag: data-room, --w, --h. Per thing: data-name and --w, --h.
+     Click a thing to put it in or take it out, or drag it. */
+  .bag-pack {
+    --cm: clamp(7px, 0.8vw, 11px);
+    --line: #2c2420;
+    padding: 44px 40px 48px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--line);
+    background: #f0d9cf;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bag-pack *,
+  .bag-pack *::before,
+  .bag-pack *::after {
+    box-sizing: border-box;
+  }
+
+  .bag-pack__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 24px 56px;
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .bag-pack__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(34px, 4.4vw, 66px);
+    font-weight: 400;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .bag-pack__sizes {
+    display: flex;
+    justify-content: flex-end;
+    align-items: end;
+    gap: 24px;
+  }
+
+  .bag-pack__size,
+  .bag-pack__empty {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    color: #6b544a;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .bag-pack__size[aria-pressed="true"] {
+    color: var(--line);
+    border-color: var(--line);
+  }
+
+  .bag-pack__stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: calc(var(--cm) * 45);
+  }
+
+  .bag-pack__bag {
+    position: relative;
+    width: calc(var(--cm) * var(--w));
+    height: calc(var(--cm) * var(--h));
+    transition: width 0.4s, height 0.4s;
+  }
+
+  .bag-pack__bag.is-full {
+    animation: bag-pack-shake 0.4s;
+  }
+
+  @keyframes bag-pack-shake {
+    20%, 60% { transform: translateX(-7px); }
+    40%, 80% { transform: translateX(7px); }
+  }
+
+  .bag-pack__handle,
+  .bag-pack__back,
+  .bag-pack__front {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .bag-pack__handle {
+    bottom: 90%;
+    left: 27%;
+    width: 46%;
+    height: calc(var(--cm) * 13);
+    border: calc(var(--cm) * 1.1) solid #7e2f27;
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 90% 90% 0 0;
+  }
+
+  .bag-pack__back {
+    inset: 0;
+    background: #6d2a23;
+    clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
+  }
+
+  /* See-through, so what is inside stays visible */
+  .bag-pack__front {
+    z-index: 2;
+    inset: 9% 0 0;
+    background: rgba(178, 63, 50, 0.66);
+    border-bottom: calc(var(--cm) * 0.6) solid #7e2f27;
+    clip-path: polygon(2.7% 0, 97.3% 0, 100% 100%, 0 100%);
+  }
+
+  .bag-pack__front::after {
+    content: "";
+    position: absolute;
+    inset: 5px 4% auto;
+    border-top: 2px dashed rgba(255, 235, 225, 0.75);
+  }
+
+  .bag-pack__inside {
+    position: absolute;
+    z-index: 1;
+    inset: 0 4% calc(var(--cm) * 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bag-pack__shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    align-items: flex-end;
+    gap: 20px calc(var(--cm) * 2.4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bag-pack__thing {
+    position: relative;
+    display: block;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: grab;
+    touch-action: manipulation;
+  }
+
+  .bag-pack__thing svg {
+    display: block;
+    width: calc(var(--cm) * var(--w));
+    height: calc(var(--cm) * var(--h));
+    margin: 0 auto;
+    overflow: visible;
+    stroke: var(--line);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  .bag-pack__thing svg * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bag-pack__thing span {
+    display: block;
+    min-width: 44px;
+    padding: 7px 0 5px;
+    text-align: center;
+  }
+
+  .bag-pack__inside .bag-pack__thing span {
+    position: absolute;
+    width: 1px;
+    min-width: 0;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bag-pack__thing.is-held {
+    z-index: 5;
+    cursor: grabbing;
+  }
+
+  .bag-pack :is(button, a):focus-visible {
+    outline: 2px solid var(--line);
+    outline-offset: 4px;
+  }
+
+  .bag-pack__foot {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 32px;
+    padding-top: 14px;
+    font-size: 17px;
+    border-top: 1px solid var(--line);
+  }
+
+  .bag-pack__status {
+    flex: 1 1 280px;
+    margin: 0;
+    min-height: 1.4em;
+    line-height: 1.4;
+  }
+
+  .bag-pack__empty {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bag-pack__shop {
+    padding: 10px 0;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .bag-pack:not(.is-live) :is(.bag-pack__sizes, .bag-pack__empty) {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .bag-pack {
+      --cm: 6.6px;
+      padding: 32px 16px;
+    }
+
+    .bag-pack__inner {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .bag-pack__sizes {
+      justify-content: flex-start;
+    }
+
+    .bag-pack__stage {
+      min-height: calc(var(--cm) * 40);
+    }
+
+    .bag-pack__shelf {
+      gap: 12px 16px;
+      min-height: 330px;
+      align-content: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bag-pack__bag {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<section class="bag-pack">
+  <div class="bag-pack__inner">
+    <h2 class="bag-pack__title">What fits inside?</h2>
+    <div class="bag-pack__sizes" role="group" aria-label="Choose a bag size">
+      <button class="bag-pack__size" type="button" data-room="20" style="--w: 22; --h: 16">Small</button>
+      <button class="bag-pack__size" type="button" data-room="32" style="--w: 35; --h: 21">Medium</button>
+      <button class="bag-pack__size" type="button" data-room="45" style="--w: 49; --h: 25">Large</button>
+    </div>
+    <div class="bag-pack__stage">
+      <div class="bag-pack__bag" style="--w: 35; --h: 21">
+        <span class="bag-pack__handle"></span>
+        <span class="bag-pack__back"></span>
+        <ul class="bag-pack__inside" aria-label="In the bag"></ul>
+        <span class="bag-pack__front"></span>
+      </div>
+    </div>
+    <ul class="bag-pack__shelf" aria-label="Things to pack">
+      <li><button class="bag-pack__thing" type="button" data-name="Phone" style="--w: 7; --h: 15"><svg viewBox="0 0 70 150" aria-hidden="true"><rect width="70" height="150" rx="9" fill="#24303f"/><rect x="5" y="5" width="60" height="140" rx="5" fill="#a9c3d6"/></svg><span>Phone</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Keys" style="--w: 4; --h: 8"><svg viewBox="0 0 40 80" aria-hidden="true"><circle cx="20" cy="18" r="16" fill="#d9a441"/><circle cx="20" cy="13" r="5" fill="#f0d9cf"/><path d="M15 33h10v43l-5 4-5-4v-8h4v-6h-4z" fill="#d9a441"/></svg><span>Keys</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Wallet" style="--w: 11; --h: 9"><svg viewBox="0 0 110 90" aria-hidden="true"><rect width="110" height="90" rx="6" fill="#3e5b4a"/><path d="M0 28h110M76 40h34v20H76a10 10 0 0 1 0-20z" fill="#557a64"/></svg><span>Wallet</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Paperback" style="--w: 13; --h: 20"><svg viewBox="0 0 130 200" aria-hidden="true"><path d="M0 0h130v200H0z" fill="#f6e8b8"/><path d="M12 0v200M36 46h70M36 64h48" fill="none"/><circle cx="71" cy="130" r="26" fill="#d9603b"/></svg><span>Paperback</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Water bottle" style="--w: 7; --h: 25"><svg viewBox="0 0 70 250" aria-hidden="true"><path d="M20 32h30v16c0 14 20 16 20 40v150a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V88c0-24 20-26 20-40z" fill="#8fb8b0"/><path d="M17 0h36v32H17z" fill="#24303f"/></svg><span>Water bottle</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Umbrella" style="--w: 5; --h: 27"><svg viewBox="0 0 50 270" aria-hidden="true"><path d="M22 0h6v24h-6zM22 214h6v36c0 26-26 26-26 6" fill="none"/><path d="M25 18L4 60l8 154h26l8-154z" fill="#24303f"/><path d="M25 18v196" fill="none" stroke="#8494a6"/></svg><span>Umbrella</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Sunglasses case" style="--w: 16; --h: 7"><svg viewBox="0 0 160 70" aria-hidden="true"><rect width="160" height="70" rx="30" fill="#c98a5b"/><path d="M2 32h156M74 32h12v10H74z" fill="#f3d9b4"/></svg><span>Sunglasses</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Camera" style="--w: 12; --h: 8"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M34 12l6-12h30l6 12h38a6 6 0 0 1 6 6v56a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6V18a6 6 0 0 1 6-6z" fill="#d8d3cb"/><path d="M0 30h120v32H0z" fill="#2c2420"/><circle cx="60" cy="46" r="25" fill="#51606d"/><circle cx="60" cy="46" r="14" fill="#a9c3d6"/></svg><span>Camera</span></button></li>
+      <li><button class="bag-pack__thing" type="button" data-name="Tablet" style="--w: 18; --h: 25"><svg viewBox="0 0 180 250" aria-hidden="true"><rect width="180" height="250" rx="10" fill="#2c2420"/><rect x="9" y="9" width="162" height="232" rx="3" fill="#dfe7ee"/></svg><span>Tablet</span></button></li>
+    </ul>
+    <div class="bag-pack__foot">
+      <p class="bag-pack__status" role="status">Nine things to choose from, three sizes to put them in.</p>
+      <button class="bag-pack__empty" type="button">Empty the bag</button>
+      <a class="bag-pack__shop" href="#">Shop this size</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.bag-pack').forEach((root) => {
+      const bag = root.querySelector('.bag-pack__bag');
+      const inside = root.querySelector('.bag-pack__inside');
+      const shelf = root.querySelector('.bag-pack__shelf');
+      const status = root.querySelector('.bag-pack__status');
+      const sizes = [...root.querySelectorAll('.bag-pack__size')];
+      const homes = [...shelf.children];                // shelf order, to put things back
+      const width = (li) => Number(li.firstElementChild.style.getPropertyValue('--w'));
+      const name = (li) => li.firstElementChild.dataset.name;
+      let room = 32;
+      let held = null;
+      let moved = false;
+
+      const left = () => room - [...inside.children].reduce((sum, li) => sum + width(li), 0);
+      const report = (first) => {
+        const free = left();
+        const rest = free < 1 ? 'The bag is full.' : `Room left: ${free} cm.`;
+        status.textContent = `${first} ${rest}`.trim();
+      };
+
+      // Change the page, then let everything glide from where it was
+      const glide = (change) => {
+        const before = homes.map((li) => li.getBoundingClientRect());
+        change();
+        if (calm.matches) return;
+        homes.forEach((li, i) => {
+          const now = li.getBoundingClientRect();
+          const dx = before[i].left - now.left;
+          const dy = before[i].bottom - now.bottom;
+          if (!dx && !dy) return;
+          li.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }],
+            { duration: 420, easing: 'cubic-bezier(0.3, 1.2, 0.4, 1)' });
+        });
+      };
+
+      const back = (li) => {
+        const after = homes.slice(homes.indexOf(li) + 1).find((other) => other.parentNode === shelf);
+        shelf.insertBefore(li, after || null);
+        li.firstElementChild.setAttribute('aria-pressed', 'false');
+      };
+
+      const put = (li) => {
+        if (width(li) > left()) {
+          status.textContent = `The ${name(li).toLowerCase()} does not fit: it needs ${width(li)} cm and there are ${left()} cm left.`;
+          bag.classList.remove('is-full');
+          void bag.offsetWidth;
+          bag.classList.add('is-full');
+          glide(() => { li.firstElementChild.style.transform = ''; });
+          return;
+        }
+        glide(() => {
+          li.firstElementChild.style.transform = '';
+          inside.append(li);
+          li.firstElementChild.setAttribute('aria-pressed', 'true');
+        });
+        report(`${name(li)} packed.`);
+      };
+
+      const take = (li) => {
+        glide(() => { li.firstElementChild.style.transform = ''; back(li); });
+        report(`${name(li)} taken out.`);
+      };
+
+      const toggle = (li) => {
+        const focus = document.activeElement === li.firstElementChild;
+        if (li.parentNode === inside) take(li); else put(li);
+        if (focus) li.firstElementChild.focus({ preventScroll: true });
+      };
+
+      homes.forEach((li) => {
+        const thing = li.firstElementChild;
+        thing.setAttribute('aria-pressed', 'false');
+        thing.addEventListener('click', () => { if (!moved) toggle(li); moved = false; });
+        thing.addEventListener('pointerdown', (e) => {
+          moved = false;
+          if (e.button || e.pointerType === 'touch') return;     // on touch a tap does the job and the page can scroll
+          held = { li, thing, x: e.clientX, y: e.clientY };
+        });
+      });
+
+      addEventListener('pointermove', (e) => {
+        if (!held) return;
+        const dx = e.clientX - held.x;
+        const dy = e.clientY - held.y;
+        if (!moved && Math.hypot(dx, dy) < 6) return;
+        moved = true;
+        held.thing.classList.add('is-held');
+        held.thing.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+
+      addEventListener('pointerup', (e) => {
+        if (!held) return;
+        const { li, thing } = held;
+        held = null;
+        thing.classList.remove('is-held');
+        if (!moved) return;
+        const b = bag.getBoundingClientRect();
+        const over = e.clientX > b.left && e.clientX < b.right && e.clientY > b.top - 160 && e.clientY < b.bottom + 20;
+        const isIn = li.parentNode === inside;
+        // Glide from the hand, so read the position before the offset is dropped
+        const from = thing.getBoundingClientRect();
+        thing.style.transform = '';
+        const rest = thing.getBoundingClientRect();
+        li.style.transform = `translate(${from.left - rest.left}px, ${from.top - rest.top}px)`;
+        const settle = () => { li.style.transform = ''; };
+        if (over && !isIn) { glideFrom(li, settle, () => put(li)); }
+        else if (!over && isIn) { glideFrom(li, settle, () => take(li)); }
+        else glide(settle);
+        setTimeout(() => { moved = false; }, 0);
+      });
+
+      // Same move as a click, but starting where the hand let go
+      function glideFrom(li, settle, act) {
+        const start = li.getBoundingClientRect();
+        settle();
+        act();
+        if (calm.matches) return;
+        const end = li.getBoundingClientRect;
+        li.getAnimations().forEach((a) => a.cancel());
+        const now = end.call(li);
+        li.animate([{ transform: `translate(${start.left - now.left}px, ${start.bottom - now.bottom}px)` }, { transform: 'none' }],
+          { duration: 420, easing: 'cubic-bezier(0.3, 1.2, 0.4, 1)' });
+      }
+
+      const resize = (button, quiet) => {
+        room = Number(button.dataset.room);
+        sizes.forEach((b) => b.setAttribute('aria-pressed', b === button));
+        let out = 0;
+        glide(() => {
+          ['--w', '--h'].forEach((v) => bag.style.setProperty(v, button.style.getPropertyValue(v)));
+          while (left() < 0) { back(inside.lastElementChild); out++; }      // last in, first out
+        });
+        if (!quiet) report(out ? `${out === 1 ? 'One thing' : out + ' things'} had to come out.` : `${button.textContent} bag.`);
+      };
+
+      sizes.forEach((b) => b.addEventListener('click', () => resize(b)));
+      root.querySelector('.bag-pack__empty').addEventListener('click', () => {
+        glide(() => [...inside.children].forEach(back));
+        report('Empty again.');
+      });
+
+      root.classList.add('is-live');
+      resize(sizes[1], true);
+      [0, 3].forEach((i) => { inside.append(homes[i]); homes[i].firstElementChild.setAttribute('aria-pressed', 'true'); });
+      report('Phone and paperback packed.');
+    });
+  })();
+</script>

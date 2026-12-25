@@ -1,0 +1,264 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A full look listed as a till receipt. The paper feeds out of the slot one line
+     at a time when it comes into view. Tick or untick a line and the count and total
+     follow. Prices live in data-price (in cents); the currency is set on the section.
+     Without the script the finished receipt is shown. */
+  .till-receipt {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #b9c0ba;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .till-receipt *,
+  .till-receipt *::before,
+  .till-receipt *::after {
+    box-sizing: border-box;
+  }
+
+  .till-receipt__look {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 780px;
+    object-fit: cover;
+  }
+
+  .till-receipt__till {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 64px 24px;
+  }
+
+  .till-receipt__slot {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 440px);
+    height: 16px;
+    background: #23262a;
+    border-radius: 8px;
+  }
+
+  /* Clips the paper at the slot while it feeds */
+  .till-receipt__feed {
+    width: min(100%, 392px);
+    margin-top: -8px;
+    padding: 0 16px 24px;
+    overflow: hidden;
+  }
+
+  .till-receipt__paper {
+    padding: 40px 24px 44px;
+    font-family: ui-monospace, "SF Mono", Consolas, "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.45;
+    background: #fdfdfb;
+    /* Torn edge */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), 97% 100%, 93% calc(100% - 8px), 89% 100%, 85% calc(100% - 8px), 81% 100%, 77% calc(100% - 8px), 73% 100%, 69% calc(100% - 8px), 65% 100%, 61% calc(100% - 8px), 57% 100%, 53% calc(100% - 8px), 49% 100%, 45% calc(100% - 8px), 41% 100%, 37% calc(100% - 8px), 33% 100%, 29% calc(100% - 8px), 25% 100%, 21% calc(100% - 8px), 17% 100%, 13% calc(100% - 8px), 9% 100%, 5% calc(100% - 8px), 2% 100%, 0 calc(100% - 8px));
+  }
+
+  .till-receipt.is-waiting .till-receipt__paper {
+    transform: translateY(-101%);
+  }
+
+  .till-receipt.is-printing .till-receipt__paper {
+    animation: till-receipt-feed 2.6s steps(19, end) both;
+  }
+
+  @keyframes till-receipt-feed {
+    from { transform: translateY(-101%); }
+  }
+
+  .till-receipt__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .till-receipt__meta {
+    margin: 8px 0 20px;
+    text-align: center;
+  }
+
+  .till-receipt__lines {
+    margin: 0;
+    padding: 12px 0;
+    list-style: none;
+    border: dashed #1a1a1a;
+    border-width: 1px 0;
+  }
+
+  .till-receipt__line {
+    display: grid;
+    grid-template-columns: 18px 1fr auto;
+    gap: 0 12px;
+    padding: 9px 0;
+    cursor: pointer;
+  }
+
+  .till-receipt__line input {
+    width: 16px;
+    height: 16px;
+    margin: 2px 0 0;
+    accent-color: #1a1a1a;
+  }
+
+  .till-receipt__line small {
+    grid-column: 2;
+    font-size: 13px;
+    color: #5a5a5a;
+  }
+
+  .till-receipt__line input:not(:checked) ~ * {
+    color: #6d6d6d;
+    text-decoration: line-through;
+  }
+
+  .till-receipt__sums {
+    margin: 12px 0 20px;
+  }
+
+  .till-receipt__sums div {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .till-receipt__sums dd {
+    margin: 0;
+  }
+
+  .till-receipt__sums .till-receipt__total {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .till-receipt__buy {
+    display: block;
+    padding: 14px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    background: #1a1a1a;
+  }
+
+  .till-receipt__code {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin-top: 24px;
+  }
+
+  .till-receipt__again {
+    min-height: 44px;
+    padding: 0 4px;
+    font: inherit;
+    font-size: 15px;
+    color: #1a1a1a;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .till-receipt__again[hidden] {
+    display: none;
+  }
+
+  .till-receipt :is(a, button, input):focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 767px) {
+    .till-receipt {
+      display: block;
+    }
+
+    .till-receipt__look {
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 4 / 5;
+    }
+
+    .till-receipt__till {
+      padding: 40px 12px;
+    }
+  }
+</style>
+
+<section class="till-receipt" data-currency="$">
+  <img class="till-receipt__look" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps">
+  <div class="till-receipt__till">
+    <div class="till-receipt__slot" aria-hidden="true"></div>
+    <div class="till-receipt__feed">
+      <div class="till-receipt__paper">
+        <h2 class="till-receipt__title">The Sunday look</h2>
+        <p class="till-receipt__meta">12 Old Town Steps<br>Sunday, 4:10 pm</p>
+        <ul class="till-receipt__lines">
+          <li><label class="till-receipt__line"><input type="checkbox" checked data-price="18900"><span>Navy blazer</span><span>$189.00</span><small>Wool blend, M</small></label></li>
+          <li><label class="till-receipt__line"><input type="checkbox" checked data-price="7900"><span>Roll-neck knit</span><span>$79.00</span><small>Merino, M</small></label></li>
+          <li><label class="till-receipt__line"><input type="checkbox" checked data-price="9900"><span>Wide-leg jeans</span><span>$99.00</span><small>Washed indigo, 32</small></label></li>
+          <li><label class="till-receipt__line"><input type="checkbox" checked data-price="12900"><span>Suede loafers</span><span>$129.00</span><small>Brown, 42</small></label></li>
+        </ul>
+        <dl class="till-receipt__sums">
+          <div><dt>Items</dt><dd class="till-receipt__count">4</dd></div>
+          <div class="till-receipt__total"><dt>Total</dt><dd class="till-receipt__sum" aria-live="polite">$496.00</dd></div>
+        </dl>
+        <a class="till-receipt__buy" href="#">Shop the look</a>
+        <svg class="till-receipt__code" viewBox="0 0 120 20" preserveAspectRatio="none" aria-hidden="true"><path stroke="#1a1a1a" stroke-width="20" stroke-dasharray="1 2 3 1 1 1 2 3 1 2 1 1 4 1 2 2" d="M0 10h120"/></svg>
+      </div>
+    </div>
+    <button class="till-receipt__again" type="button" hidden>Print again</button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.till-receipt').forEach((root) => {
+      const paper = root.querySelector('.till-receipt__paper');
+      const again = root.querySelector('.till-receipt__again');
+      const boxes = [...root.querySelectorAll('[data-price]')];
+
+      const sum = () => {
+        const on = boxes.filter((b) => b.checked);
+        const cents = on.reduce((n, b) => n + Number(b.dataset.price), 0);
+        root.querySelector('.till-receipt__count').textContent = on.length;
+        root.querySelector('.till-receipt__sum').textContent = root.dataset.currency + (cents / 100).toFixed(2);
+      };
+      boxes.forEach((b) => b.addEventListener('change', sum));
+      sum();
+
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const print = () => {
+        root.classList.remove('is-waiting', 'is-printing');
+        void paper.offsetWidth;
+        root.classList.add('is-printing');
+      };
+      paper.addEventListener('animationend', () => {
+        root.classList.remove('is-printing');
+        again.hidden = false;
+      });
+      again.addEventListener('click', print);
+
+      root.classList.add('is-waiting');
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        print();
+      }, { threshold: 0.3 });
+      seen.observe(root.querySelector('.till-receipt__feed'));
+    });
+  })();
+</script>

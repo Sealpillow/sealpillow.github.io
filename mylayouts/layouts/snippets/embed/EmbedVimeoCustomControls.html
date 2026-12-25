@@ -1,7 +1,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="https://player.vimeo.com/api/player.js"></script>
 <style>
-
 .video-media-container {
     width: 80%;
     margin: 0 auto;
@@ -11,10 +10,23 @@
     filter: grayscale(0);
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* One video at a time: desktop from 768px, mobile below */
+.iframe-wrapper--mobile {
+    display: none;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   .video-media-container {
     width: 100%;
+  }
+
+  .iframe-wrapper--desktop {
+    display: none;
+  }
+
+  .iframe-wrapper--mobile {
+    display: block;
   }
 }
 
@@ -26,6 +38,25 @@
 
 .video-media-container:hover .controls {
   opacity: 1;
+}
+
+/* Controls: visible with keyboard focus */
+.controls:has(:focus-visible) {
+  opacity: 1;
+}
+
+/* Controls: always visible on touch screens, which have no hover */
+@media (hover: none) {
+  .controls {
+    opacity: 1;
+  }
+}
+
+/* Controls: focus outline (the range input itself is invisible) */
+.controls button:focus-visible,
+.timeline:has(.seek:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: 4px;
 }
 
 /* Controls */
@@ -127,14 +158,16 @@
 .seek {
   cursor: pointer;
   inset: 0;
+  margin: 0;
   opacity: 0;
   position: absolute;
+  width: 100%;
 }
 </style>
 
 <div class="video-media-container">
   <!-- Desktop Video -->
-  <div class="iframe-wrapper d-none d-md-block" style="padding:56.2% 0 0 0;position:relative;">
+  <div class="iframe-wrapper iframe-wrapper--desktop" style="padding:56.2% 0 0 0;position:relative;">
     <iframe
       src="https://player.vimeo.com/video/1216359775?h=2c9ec2fc44&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&controls=0&loop=1"
       frameborder="0"
@@ -145,8 +178,8 @@
     </iframe>
   </div>
 
-  <!-- Mobile Video -->
-  <div class="iframe-wrapper d-block d-md-none" style="padding:56% 0 0 0;position:relative;">
+  <!-- Mobile Video: upright, 9:16 -->
+  <div class="iframe-wrapper iframe-wrapper--mobile" style="padding:177.78% 0 0 0;position:relative;">
     <iframe
       src="https://player.vimeo.com/video/1216031514?h=71e9590ebc&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&controls=0"
       frameborder="0"
@@ -157,21 +190,21 @@
     </iframe>
   </div>
   <div class="controls">
-    <button class="play is-playing">
-      <img class="icon-play" src="../../media/play-white.svg">
-      <img class="icon-pause" src="../../media/pause-white.svg">
+    <button type="button" class="play is-playing" aria-label="Pause">
+      <img class="icon-play" src="../../media/play-white.svg" alt="">
+      <img class="icon-pause" src="../../media/pause-white.svg" alt="">
     </button>
 
     <div class="timeline">
       <div class="progressBar">
         <div class="progressFill"></div>
       </div>
-      <input class="seek" type="range" value="0" min="0" step="0.01">
+      <input class="seek" type="range" value="0" min="0" step="1" aria-label="Seek">
     </div>
 
-    <button class="mute">
-      <img class="icon-mute" src="../../media/mute.png">
-      <img class="icon-unmute" src="../../media/unmute.png" style="display:none;">
+    <button type="button" class="mute" aria-label="Unmute">
+      <img class="icon-mute" src="../../media/mute.png" alt="">
+      <img class="icon-unmute" src="../../media/unmute.png" alt="" style="display:none;">
     </button>
   </div>
 
@@ -180,17 +213,10 @@
 
 
 <script>
-
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 function initVideoControls(scope = document) {
   scope.querySelectorAll('.video-media-container').forEach(container => {
-    // Pick whichever iframe is currently visible for this breakpoint
-    const wrappers = container.querySelectorAll('.iframe-wrapper');
-    const activeWrapper = Array.from(wrappers).find(w => w.offsetParent !== null) || wrappers[0];
-    if (!activeWrapper) return;
-
-    const iframe = activeWrapper.querySelector('iframe');
-    if (!iframe) return;
-
+    const wrappers = Array.from(container.querySelectorAll('.iframe-wrapper'));
     const playBtn = container.querySelector('.play');
     const muteBtn = container.querySelector('.mute');
     const seek = container.querySelector('.seek');
@@ -198,51 +224,80 @@ function initVideoControls(scope = document) {
     const iconMute = container.querySelector('.icon-mute');
     const iconUnmute = container.querySelector('.icon-unmute');
 
-    if (!playBtn || !muteBtn || !seek || !progressFill) return;
+    if (!wrappers.length || !playBtn || !muteBtn || !seek || !progressFill) return;
 
-    const player = new Vimeo.Player(iframe);
+    const players = new Map(); // one player per iframe
+    let player = null;         // the player of the iframe that is displayed
     let isMuted = true; // matches muted=1 in the embed URL
     let duration = 0;
 
-    player.setVolume(0.2).catch(() => {});
-    player.getDuration().then(d => { duration = d; }).catch(() => {});
+    function setPlaying(playing) {
+      playBtn.classList.toggle('is-playing', playing);
+      playBtn.classList.toggle('is-paused', !playing);
+      playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+    }
 
-    // Clone buttons to strip any stale listeners on re-init
-    const newPlayBtn = playBtn.cloneNode(true);
-    const newMuteBtn = muteBtn.cloneNode(true);
-    playBtn.parentNode.replaceChild(newPlayBtn, playBtn);
-    muteBtn.parentNode.replaceChild(newMuteBtn, muteBtn);
+    function showProgress(percent) {
+      progressFill.style.transform = `scaleX(${percent})`;
+      seek.value = percent * 100;
+    }
 
-    const freshPlayBtn = container.querySelector('.play');
-    const freshMuteBtn = container.querySelector('.mute');
-    const freshIconMute = container.querySelector('.icon-mute');
-    const freshIconUnmute = container.querySelector('.icon-unmute');
+    // Connect the controls to whichever iframe is visible for this breakpoint
+    function connect() {
+      const activeWrapper = wrappers.find(w => w.offsetParent !== null) || wrappers[0];
+      const iframe = activeWrapper.querySelector('iframe');
+      if (!iframe) return;
 
-    freshPlayBtn.addEventListener('click', () => {
-      player.getPaused().then(paused => {
+      if (!players.has(iframe)) {
+        const newPlayer = new Vimeo.Player(iframe);
+        players.set(iframe, newPlayer);
+        newPlayer.on('timeupdate', data => {
+          if (newPlayer !== player) return; // hidden video
+          showProgress(data.percent);
+          if (data.duration) duration = data.duration;
+        });
+      }
+
+      const previous = player;
+      const current = players.get(iframe);
+      if (current === previous) return;
+      player = current;
+      duration = 0;
+      current.getDuration().then(d => { if (player === current) duration = d; }).catch(() => {});
+
+      // The breakpoint changed: stop the hidden video, carry play and sound over
+      if (previous) {
+        const playing = playBtn.classList.contains('is-playing');
+        previous.pause().catch(() => {});
+        showProgress(0);
+        current.setMuted(isMuted).catch(() => {});
+        if (!isMuted) current.setVolume(0.2).catch(() => {});
+        (playing ? current.play() : current.pause()).catch(() => {});
+      }
+    }
+
+    connect();
+    window.matchMedia('(min-width: 768px)').addEventListener('change', connect);
+
+    playBtn.addEventListener('click', () => {
+      const current = player;
+      current.getPaused().then(paused => {
         if (paused) {
-          player.play();
-          freshPlayBtn.classList.add('is-playing');
-          freshPlayBtn.classList.remove('is-paused');
+          current.play();
         } else {
-          player.pause();
-          freshPlayBtn.classList.add('is-paused');
-          freshPlayBtn.classList.remove('is-playing');
+          current.pause();
         }
+        setPlaying(paused);
       });
     });
 
-    freshMuteBtn.addEventListener('click', () => {
+    muteBtn.addEventListener('click', () => {
       isMuted = !isMuted;
       player.setMuted(isMuted);
-      freshIconMute.style.display = isMuted ? 'block' : 'none';
-      freshIconUnmute.style.display = isMuted ? 'none' : 'block';
-    });
-
-    player.on('timeupdate', data => {
-      progressFill.style.transform = `scaleX(${data.percent})`;
-      seek.value = data.percent * 100;
-      if (data.duration) duration = data.duration;
+      if (!isMuted) player.setVolume(0.2); // not at load: it would turn the sound on
+      iconMute.style.display = isMuted ? 'block' : 'none';
+      iconUnmute.style.display = isMuted ? 'none' : 'block';
+      muteBtn.setAttribute('aria-label', isMuted ? 'Unmute' : 'Mute');
     });
 
     seek.addEventListener('input', () => {
@@ -257,4 +312,5 @@ function initVideoControls(scope = document) {
 document.addEventListener('DOMContentLoaded', function () {
   initVideoControls();
 });
+})();
 </script>

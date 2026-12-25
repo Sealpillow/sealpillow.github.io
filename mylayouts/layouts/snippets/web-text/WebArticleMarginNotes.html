@@ -1,0 +1,328 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Long-read column with numbered notes.
+     1024px and up: each note floats into the right margin, level with its number.
+     Below 1024px: tap a number to open its note under the paragraph.
+     To add a note, copy an anchor span and the note span straight after it, then
+     give the new pair its own number and id. */
+  .margin-notes {
+    --mn-measure: 34em;
+    --mn-note: clamp(220px, 20vw, 280px);
+    --mn-gap: 56px;
+    padding: 80px 40px 100px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .margin-notes,
+  .margin-notes *,
+  .margin-notes *::before,
+  .margin-notes *::after {
+    box-sizing: border-box;
+  }
+
+  .margin-notes__inner {
+    max-width: var(--mn-measure);
+    margin: 0 auto;
+  }
+
+  .margin-notes__title {
+    margin: 0 0 20px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  .margin-notes__standfirst {
+    margin: 0 0 48px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: #555;
+  }
+
+  /* flow-root keeps the last floated note inside the article */
+  .margin-notes__body {
+    display: flow-root;
+  }
+
+  .margin-notes__para {
+    margin: 0 0 24px;
+  }
+
+  .margin-notes__subhead {
+    margin: 44px 0 12px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  /* Keeps the number on the same line as the word before it */
+  .margin-notes__anchor {
+    white-space: nowrap;
+  }
+
+  .margin-notes__ref {
+    position: relative;
+    display: inline-block;
+    margin: 0 0 0 3px;
+    padding: 0 2px;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    vertical-align: 6px;
+    color: inherit;
+    background: none;
+    cursor: default;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .margin-notes__ref:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .margin-notes__note {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #595959;
+  }
+
+  .margin-notes__num {
+    margin-right: 4px;
+    font-weight: 600;
+    color: #000;
+  }
+
+  .margin-notes__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  /* Margin notes. The negative margin is wider than the note, so the float takes
+     no room in the paragraph and always sits level with its number. clear: right
+     pushes a note down when the one above is still running. */
+  @media (min-width: 1024px) {
+    .margin-notes__inner {
+      max-width: calc(var(--mn-measure) + var(--mn-gap) + var(--mn-note));
+      padding-right: calc(var(--mn-gap) + var(--mn-note));
+    }
+
+    .margin-notes__note {
+      float: right;
+      clear: right;
+      display: block;
+      width: var(--mn-note);
+      margin: 5px calc((var(--mn-gap) + var(--mn-note)) * -1) 28px 0;
+      transition: color 0.2s;
+    }
+
+    .margin-notes__img {
+      margin-bottom: 10px;
+    }
+
+    /* Point at a number, or tab to it, to pick out its note */
+    .margin-notes__anchor:hover + .margin-notes__note,
+    .margin-notes__anchor:focus-within + .margin-notes__note {
+      color: #000;
+    }
+  }
+
+  /* Tablet and mobile: notes open under the paragraph */
+  @media (max-width: 1023px) {
+    .margin-notes__ref {
+      min-width: 18px;
+      height: 18px;
+      margin-left: 5px;
+      padding: 0 3px;
+      border: 1px solid #000;
+      border-radius: 9px;
+      font-size: 10px;
+      line-height: 16px;
+      text-align: center;
+      vertical-align: 3px;
+      cursor: pointer;
+    }
+
+    /* Larger touch area than the visible number */
+    .margin-notes__ref::after {
+      content: "";
+      position: absolute;
+      inset: -13px;
+    }
+
+    .margin-notes__ref[aria-expanded="true"] {
+      color: #fff;
+      background: #000;
+    }
+
+    .margin-notes__note {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin: 16px 0 4px;
+      padding: 2px 0 2px 16px;
+      border-left: 1px solid #000;
+      font-size: 14px;
+    }
+
+    .margin-notes__note[hidden] {
+      display: none;
+    }
+
+    .margin-notes__img {
+      flex: 0 0 38%;
+      width: 38%;
+      max-width: 200px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .margin-notes {
+      padding: 56px 20px 72px;
+      font-size: 16px;
+    }
+
+    .margin-notes__title {
+      font-size: 34px;
+    }
+
+    .margin-notes__standfirst {
+      margin-bottom: 36px;
+      font-size: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .margin-notes__note {
+      transition: none;
+    }
+  }
+</style>
+
+<article class="margin-notes">
+  <div class="margin-notes__inner">
+    <h2 class="margin-notes__title">What the loom leaves in the cloth</h2>
+    <p class="margin-notes__standfirst">
+      A long read with its asides in the margin, so the story keeps moving and the detail stays close by.
+    </p>
+
+    <div class="margin-notes__body">
+      <p class="margin-notes__para">
+        A striped cloth is decided long before anyone weaves it. The colours are counted out, wound side by side and
+        tied on in bundles, and only then does the first pass of the shuttle begin. By that point the pattern is
+        already there, held in the <span class="margin-notes__anchor">warp.<button class="margin-notes__ref"
+        type="button" aria-label="Note 1" aria-controls="margin-note-1">1</button></span><span
+        class="margin-notes__note" id="margin-note-1" role="note"><span><span
+        class="margin-notes__num">1</span>The warp is the set of threads stretched along the loom. The weft is the
+        thread carried across them.</span></span>
+        What follows is slower and quieter work: keeping every thread at the same tension, row after row, until the
+        stripes stop being separate lines and become one surface.
+      </p>
+
+      <p class="margin-notes__para">
+        Watch the front of the loom and you can see how much depends on the way it is
+        <span class="margin-notes__anchor">tied.<button class="margin-notes__ref" type="button" aria-label="Note 2"
+        aria-controls="margin-note-2">2</button></span><span class="margin-notes__note" id="margin-note-2"
+        role="note"><img class="margin-notes__img" src="../../media/landscape-2.jpg"
+        alt="Bundles of striped thread knotted to the wooden beam of a loom" loading="lazy"><span><span
+        class="margin-notes__num">2</span>Each bundle is knotted to the beam by hand. A loose knot shows up later as a
+        ripple in the cloth.</span></span>
+        Every bundle has to pull as hard as the one beside it. If one gives, the cloth remembers, and no amount of
+        pressing will take the mark out again. So the tying is checked by hand, one bundle at a time, with a palm laid
+        flat across the threads to feel for the slack ones. It is the least visible part of the work and the part that
+        decides how the rest will go.
+      </p>
+
+      <h3 class="margin-notes__subhead">From cloth to garment</h3>
+
+      <p class="margin-notes__para">
+        A cutter reads the cloth before touching it. The first question is where the stripe should fall: straight down
+        the body, across it, or turned on the <span class="margin-notes__anchor">bias.<button
+        class="margin-notes__ref" type="button" aria-label="Note 3" aria-controls="margin-note-3">3</button></span><span
+        class="margin-notes__note" id="margin-note-3" role="note"><span><span class="margin-notes__num">3</span>Cut at
+        forty-five degrees to the threads, a woven cloth stretches and hangs closer to the body.</span></span>
+        The second is where it should <span class="margin-notes__anchor">meet.<button class="margin-notes__ref"
+        type="button" aria-label="Note 4" aria-controls="margin-note-4">4</button></span><span
+        class="margin-notes__note" id="margin-note-4" role="note"><span><span class="margin-notes__num">4</span>Two
+        notes this close together would collide, so the second one waits until the first has finished.</span></span>
+        A stripe that runs unbroken over a shoulder seam takes more cloth and more patience, and most people will only
+        notice it when it is missing.
+      </p>
+
+      <p class="margin-notes__para">
+        Then there is the wearing. Good cloth softens at the elbow and the knee first, and settles into the way one
+        person sits and walks. The finishing details earn their place in the same way. A handle darkens where it is
+        held, and a clasp picks up small <span class="margin-notes__anchor">scratches.<button
+        class="margin-notes__ref" type="button" aria-label="Note 5" aria-controls="margin-note-5">5</button></span><span
+        class="margin-notes__note" id="margin-note-5" role="note"><img class="margin-notes__img"
+        src="../../media/portrait-2.jpg" alt="Two hands holding the handles of a black leather bag"
+        style="object-position: 50% 78%;" loading="lazy"><span><span class="margin-notes__num">5</span>Leather handles
+        take on a shine from the hand. Many people like the bag better for it.</span></span>
+        None of this is damage. It is the last part of the making, and it is done by the person who owns the piece.
+      </p>
+
+      <p class="margin-notes__para">
+        So the stripe that began as a count of threads ends as something more personal: a line that has moved with
+        somebody for years. The loom leaves its mark in the cloth, and after that the marks are yours.
+      </p>
+    </div>
+  </div>
+</article>
+
+<script>
+  (() => {
+    const inMargin = window.matchMedia('(min-width: 1024px)');
+
+    document.querySelectorAll('.margin-notes').forEach((root) => {
+      const pairs = [...root.querySelectorAll('.margin-notes__anchor')].map((anchor) => ({
+        anchor,
+        ref: anchor.querySelector('.margin-notes__ref'),
+        note: anchor.nextElementSibling,
+      }));
+
+      // There is one copy of each note. It follows its number on desktop, and
+      // moves to the end of the paragraph where it opens on tap.
+      const place = () => {
+        pairs.forEach(({ anchor, ref, note }) => {
+          if (inMargin.matches) {
+            anchor.after(note);
+            note.hidden = false;
+            ref.removeAttribute('aria-expanded');
+            ref.setAttribute('aria-describedby', note.id);
+          } else {
+            anchor.parentElement.append(note);
+            note.hidden = true;
+            ref.setAttribute('aria-expanded', 'false');
+            ref.removeAttribute('aria-describedby');
+          }
+        });
+      };
+
+      pairs.forEach(({ ref, note }) => {
+        ref.addEventListener('click', () => {
+          if (inMargin.matches) return;
+          note.hidden = !note.hidden;
+          ref.setAttribute('aria-expanded', String(!note.hidden));
+        });
+      });
+
+      inMargin.addEventListener('change', place);
+      place();
+    });
+  })();
+</script>

@@ -5,13 +5,12 @@
   ============================================================
   CONFIG: Edit the variables below to control banner behaviour.
  
-  LAYOUT_MODE:
-    "split"    → Two banners displayed side by side (50/50)
-    "carousel" → Single banner that auto-slides through all slides
- 
   SLIDES:
     Add or remove slide objects from the array.
-    Each slide needs:
+    Each slide has a type:
+      "split"  → Two banners side by side (50/50), in a left and a right object
+      "single" → One banner across the full width
+    Each banner needs:
       - href         : Link URL when banner is clicked
       - imgDesktop   : Desktop image path
       - imgMobile    : Mobile image path  (<768px)
@@ -23,9 +22,6 @@
 -->
 <style>
 /* Body */
-body {
-  overflow-x: hidden;
-}
 
 /* Promo Banner */
 .promo-banner * {
@@ -40,35 +36,17 @@ body {
   line-height: 0;
 }
 
+/* Promo Banner > Picture */
+.promo-banner picture {
+  display: block;
+}
+
 /* Promo Banner > Img */
 .promo-banner img {
   display: block;
   height: auto;
   max-width: 100%;
   width: 100%;
-}
-
-/* Promo Banner > Desktop */
-.promo-banner .desktop {
-  display: block;
-}
-
-/* Promo Banner > Mobile */
-.promo-banner .mobile {
-  display: none;
-}
-
-/* Mobile — max-width: 767px */
-@media (max-width: 767px) {
-  /* Promo Banner > Desktop */
-  .promo-banner .desktop {
-    display: none;
-  }
-
-  /* Promo Banner > Mobile */
-  .promo-banner .mobile {
-    display: block;
-  }
 }
 
 /* Promo Banner > Carousel Layout */
@@ -150,28 +128,25 @@ body {
     return img;
   }
 
-  function makeLink(slide, mobile) {
+  function makeLink(slide) {
     var a = document.createElement("a");
     a.href = slide.href;
     a.setAttribute("data-content-analytic", analytics(slide.analyticsId));
-    a.appendChild(makeImg(mobile ? slide.imgMobile : slide.imgDesktop));
+
+    var picture = document.createElement("picture");
+    var source = document.createElement("source");
+    source.media = "(max-width: 767px)";
+    source.srcset = slide.imgMobile;
+    picture.appendChild(source);
+    picture.appendChild(makeImg(slide.imgDesktop));
+
+    a.appendChild(picture);
     return a;
   }
 
   function makeResponsiveImage(item) {
     var wrap = document.createElement("div");
-
-    var desktop = document.createElement("div");
-    desktop.className = "desktop";
-    desktop.appendChild(makeLink(item, false));
-
-    var mobile = document.createElement("div");
-    mobile.className = "mobile";
-    mobile.appendChild(makeLink(item, true));
-
-    wrap.appendChild(desktop);
-    wrap.appendChild(mobile);
-
+    wrap.appendChild(makeLink(item));
     return wrap;
   }
 

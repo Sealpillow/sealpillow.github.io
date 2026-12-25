@@ -55,16 +55,17 @@
 </style>
 
 <!-- VIDEO SCRUBBER -->
-<div class="video-container" id="videoContainer">
+<div class="video-container" id="scrubberContainer">
   <div class="video-scroll-wrapper" id="videoScrollWrapper">
     <!-- No <source> tags — JS sets src based on viewport width -->
-    <video id="scrollVideo" muted playsinline preload="auto"></video>
+    <video id="scrubberVideo" muted playsinline preload="auto"></video>
   </div>
 </div>
 
 <script>
-const video = document.getElementById('scrollVideo');
-const container = document.getElementById('videoContainer');
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
+const video = document.getElementById('scrubberVideo');
+const container = document.getElementById('scrubberContainer');
 const wrapper = document.getElementById('videoScrollWrapper');
 
 let isScrolling = false;
@@ -86,7 +87,8 @@ mq.addEventListener('change', setVideoSource);
 /* Start listening to scroll once metadata is loaded */
 video.addEventListener('loadedmetadata', () => {
   window.addEventListener('scroll', onScroll);
-  onScroll();
+  lastScrollY = window.scrollY;
+  updateVideoProgress();
 });
 
 function onScroll() {
@@ -105,7 +107,7 @@ function onScroll() {
 }
 
 function updateVideoProgress() {
-  const start = container.offsetTop;
+  const start = container.getBoundingClientRect().top + window.scrollY;
   const end = start + container.offsetHeight - window.innerHeight;
   const scrollY = window.scrollY;
 
@@ -126,4 +128,5 @@ function updateVideoProgress() {
     video.currentTime = progress * video.duration;
   }
 }
+})();
 </script>

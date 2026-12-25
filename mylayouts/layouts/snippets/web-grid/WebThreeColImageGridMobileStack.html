@@ -14,69 +14,70 @@
   flex-wrap: wrap;
   gap: 10px;
   justify-content: center;
+  margin: 0;
 }
 
 /* Multigrid > Col Md 4 */
 .multigrid .col-md-4 {
-  width: 33.33%;
-}
-
-/* Desktop — min-width: 768px */
-@media (min-width: 768px) {
-  /* Multigrid > Col Md 4 */
-  .multigrid .col-md-4 {
-    width: 33.33%;
-  }
+  flex: 0 0 calc((100% - 20px) / 3); /* three columns, two 10px gaps */
+  max-width: calc((100% - 20px) / 3);
 }
 
 /* Multigrid */
 .multigrid {
   margin: 100px auto;
+  width: 80%;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Multigrid */
+  .multigrid {
+    width: 100%;
+  }
 }
 </style>
 
 
-<div class="multigrid d-md-block d-none" style="width: 80%;">
-  <div class="row g-2 justify-content-center" id="productsContainerDesktop"></div>
-</div>
-
-<div class="multigrid d-block d-md-none" style="width: 100%;">
-  <div class="row g-2 justify-content-center" id="productsContainerMobile"></div>
+<div class="multigrid">
+  <div class="row justify-content-center" id="threeColProducts"></div>
 </div>
 
 <script>
-
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   const products = [
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg' }
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/portrait-1.jpg', alt: 'Product name' }
 
   ];
 
-function productCardTemplate(product, isMobile) {
-  const imageSrc = isMobile ? product.imageMobile : product.imageDesktop;
+function productCardTemplate(product) {
   return `
     <div class="col-md-4 col-4 px-0">
       <div class="d-flex justify-content-center">
         
         <a href="${product.link}">
-          <img alt="${product.name}" class="w-100 img-fluid" src="${imageSrc}" />
+          <picture>
+            <source media="(min-width: 768px)" srcset="${product.imageDesktop}">
+            <img alt="${product.alt}" class="w-100 img-fluid" src="${product.imageMobile}" />
+          </picture>
         </a>
       </div>
     </div>
   `;
 }
-  function renderProducts(containerId, isMobile = false) {
+  function renderProducts(containerId) {
     const container = document.getElementById(containerId);
-    container.innerHTML = products.map(product => productCardTemplate(product, isMobile)).join('');
+    container.innerHTML = products.map(productCardTemplate).join('');
   }
 
-  renderProducts('productsContainerDesktop', false);
-  renderProducts('productsContainerMobile', true);
+  renderProducts('threeColProducts');
+  })();
 </script>

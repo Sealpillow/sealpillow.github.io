@@ -1,0 +1,457 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A gallery turned with the thumb: the upper rim of a large dial sits at the
+     bottom of the screen, and the number under the pointer sets the picture above.
+     Looks are plain list items. The script lays their numbers around the dial and
+     repeats them until the circle is full, so it can be turned without end.
+     --td-size is the diameter of the dial, --td-show how much of it is visible. */
+  .thumb-dial {
+    --td-size: 560px;
+    --td-show: 172px;
+    --td-vh: 1vh;
+    position: relative;
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .thumb-dial {
+      --td-vh: 1svh;
+    }
+  }
+
+  .thumb-dial,
+  .thumb-dial *,
+  .thumb-dial *::before,
+  .thumb-dial *::after {
+    box-sizing: border-box;
+  }
+
+  .thumb-dial__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thumb-dial__look {
+    margin: 0;
+  }
+
+  .thumb-dial__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thumb-dial__pic {
+    display: block;
+    height: 110vw;
+    max-height: 528px;
+    overflow: hidden;
+    background: #d9d6d1;
+  }
+
+  /* --focus is the part of the photo to keep, --zoom how close to go */
+  .thumb-dial__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    transform: scale(var(--zoom, 1));
+    transform-origin: var(--focus, 50% 50%);
+  }
+
+  .thumb-dial__copy {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 16px 20px 24px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+
+  .thumb-dial__name {
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 26px;
+    line-height: 1.15;
+  }
+
+  .thumb-dial__more {
+    flex: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .thumb-dial__dial {
+    display: none;
+  }
+
+  /* With the script: one screen, looks on top of each other */
+  .thumb-dial.is-ready {
+    height: calc(var(--td-vh) * 100);
+    min-height: 560px;
+    max-height: 900px;
+  }
+
+  .is-ready .thumb-dial__look {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: calc(100% - var(--td-show));
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s, visibility 0s 0.35s;
+  }
+
+  .is-ready .thumb-dial__look.is-on {
+    z-index: 1;
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.35s, visibility 0s;
+  }
+
+  .is-ready .thumb-dial__link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .is-ready .thumb-dial__pic {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .is-ready .thumb-dial__img {
+    translate: calc(var(--turn, 0) * -7%) 0;
+    scale: 1.12;
+  }
+
+  .is-ready .thumb-dial__copy {
+    padding: 14px 20px 20px;
+    background: #fff;
+  }
+
+  .is-ready .thumb-dial__dial {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: var(--td-show);
+    overflow: hidden;
+    background: #fff;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .thumb-dial__dial.is-held {
+    cursor: grabbing;
+  }
+
+  .thumb-dial__dial:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+
+  .thumb-dial__wheel {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: var(--td-size);
+    height: var(--td-size);
+    margin-left: calc(var(--td-size) / -2);
+    background: #161616;
+    border-radius: 50%;
+    will-change: transform;
+  }
+
+  /* Ticks and numbers are spokes: each one reaches from the centre to the rim */
+  .thumb-dial__spoke {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 50%;
+    transform: rotate(var(--deg));
+    transform-origin: 50% 100%;
+  }
+
+  .thumb-dial__spoke::before {
+    content: "";
+    position: absolute;
+    top: 9px;
+    left: -0.5px;
+    width: 1px;
+    height: 9px;
+    background: #8d8d8d;
+  }
+
+  .thumb-dial__spoke--look::before {
+    height: 18px;
+    background: #fff;
+  }
+
+  .thumb-dial__no {
+    position: absolute;
+    top: 38px;
+    left: -40px;
+    width: 80px;
+    font-size: 24px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: center;
+    color: #a6a6a6;
+    transition: color 0.2s;
+  }
+
+  .thumb-dial__spoke.is-on .thumb-dial__no {
+    color: #fff;
+  }
+
+  /* Pointer that the numbers pass under */
+  .thumb-dial__mark {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 0;
+    height: 0;
+    margin-left: -6px;
+    border: solid transparent;
+    border-width: 11px 6px 0;
+    border-top-color: #000;
+  }
+
+  .thumb-dial__hint {
+    position: absolute;
+    bottom: 26px;
+    left: 0;
+    width: 100%;
+    margin: 0;
+    font-size: 15px;
+    text-align: center;
+    color: #fff;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .thumb-dial.is-used .thumb-dial__hint {
+    opacity: 0;
+  }
+
+  .thumb-dial__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .is-ready .thumb-dial__look,
+    .is-ready .thumb-dial__look.is-on,
+    .thumb-dial__no,
+    .thumb-dial__hint {
+      transition: none;
+    }
+
+    .is-ready .thumb-dial__img {
+      translate: none;
+    }
+  }
+</style>
+
+<section class="thumb-dial" aria-label="Looks">
+  <ul class="thumb-dial__list">
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 60% 30%" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and wide jeans sitting on stone steps"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">Denim, sitting down</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 56% 30%" src="../../media/portrait-2.jpg" alt="Woman in a long grey dress holding a black bag"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">The long grey line</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 38% 45%" src="../../media/landscape-1.jpg" alt="Man in a white shirt floating in dark blue water"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">White shirt, deep water</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 50% 66%; --zoom: 2.1" src="../../media/portrait-2.jpg" alt="Close view of a black leather bag held in both hands"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">Both hands full</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 40% 50%" src="../../media/landscape-2.jpg" alt="Red and white threads on a wooden loom"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">Red, white, white, red</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+    <li class="thumb-dial__look">
+      <a class="thumb-dial__link" href="#">
+        <span class="thumb-dial__pic"><img class="thumb-dial__img" style="--focus: 45% 88%; --zoom: 2" src="../../media/portrait-1.jpg" alt="Close view of brown leather boat shoes under wide jeans"></span>
+        <span class="thumb-dial__copy"><span class="thumb-dial__name">Boat shoes on stone</span><span class="thumb-dial__more">View look</span></span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="thumb-dial__dial" role="slider" tabindex="0" aria-label="Choose a look" aria-valuemin="1">
+    <div class="thumb-dial__wheel"></div>
+    <span class="thumb-dial__mark"></span>
+    <p class="thumb-dial__hint" aria-hidden="true">Turn the dial</p>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var STEP = 20;  // degrees between two numbers; 360 / STEP must be a multiple of the looks
+    var TICKS = 4;  // small ticks between two numbers
+
+    document.querySelectorAll('.thumb-dial').forEach(function (root) {
+      var looks = Array.from(root.querySelectorAll('.thumb-dial__look'));
+      var dial = root.querySelector('.thumb-dial__dial');
+      var wheel = root.querySelector('.thumb-dial__wheel');
+      var still = matchMedia('(prefers-reduced-motion: reduce)');
+      var count = looks.length;
+      // As many numbers as fit the circle in whole rounds
+      var places = Math.max(1, Math.round(360 / STEP / count)) * count;
+      var step = 360 / places;
+      var spokes = [];
+      var angle = 0;      // how far the wheel is turned
+      var current = -1;
+      var frame = 0;
+      var goal = 0;       // number the wheel is heading for
+      var hold = null;
+
+      for (var i = 0; i < places; i++) {
+        for (var t = 0; t <= TICKS; t++) {
+          var spoke = document.createElement('span');
+          spoke.className = 'thumb-dial__spoke' + (t ? '' : ' thumb-dial__spoke--look');
+          spoke.style.setProperty('--deg', (i + t / (TICKS + 1)) * step + 'deg');
+          if (!t) {
+            var no = document.createElement('span');
+            no.className = 'thumb-dial__no';
+            no.textContent = i % count + 1;
+            spoke.appendChild(no);
+            spokes.push(spoke);
+          }
+          wheel.appendChild(spoke);
+        }
+      }
+
+      function wrap(n, size) { return ((n % size) + size) % size; }
+
+      function draw() {
+        wheel.style.transform = 'rotate(' + angle + 'deg)';
+        var at = -angle / step;
+        var near = Math.round(at);
+        var index = wrap(near, count);
+        looks[index].style.setProperty('--turn', (at - near).toFixed(3));
+
+        if (index !== current) {
+          if (current >= 0 && hold && navigator.vibrate) navigator.vibrate(4);
+          current = index;
+          looks.forEach(function (look, n) { look.classList.toggle('is-on', n === index); });
+          dial.setAttribute('aria-valuenow', index + 1);
+          dial.setAttribute('aria-valuetext', (index + 1) + ', ' + looks[index].querySelector('.thumb-dial__name').textContent);
+        }
+        spokes.forEach(function (spoke, n) { spoke.classList.toggle('is-on', n === wrap(near, places)); });
+      }
+
+      // Turns to a number with a soft stop
+      function turnTo(place, duration) {
+        cancelAnimationFrame(frame);
+        goal = place;
+        var from = angle;
+        var to = -place * step;
+        var started = performance.now();
+        if (still.matches) duration = 0;
+        frame = requestAnimationFrame(function tick(now) {
+          var p = duration ? Math.min(1, Math.max(0, (now - started) / duration)) : 1;
+          angle = from + (to - from) * (1 - Math.pow(1 - p, 3));
+          draw();
+          if (p < 1) frame = requestAnimationFrame(tick);
+        });
+      }
+
+      // Direction of the pointer seen from the centre of the wheel, in degrees
+      function bearing(e) {
+        var box = dial.getBoundingClientRect();
+        var radius = wheel.offsetHeight / 2;
+        return Math.atan2(e.clientX - box.left - box.width / 2, box.top + wheel.offsetTop + radius - e.clientY) * 180 / Math.PI;
+      }
+
+      dial.addEventListener('pointerdown', function (e) {
+        if (e.button !== 0) return;
+        cancelAnimationFrame(frame);
+        hold = { id: e.pointerId, from: bearing(e), angle: angle, moved: 0, last: angle, time: e.timeStamp, speed: 0 };
+        dial.setPointerCapture(e.pointerId);
+        dial.classList.add('is-held');
+      });
+
+      dial.addEventListener('pointermove', function (e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        angle = hold.angle + bearing(e) - hold.from;
+        hold.moved = Math.max(hold.moved, Math.abs(angle - hold.angle));
+        var dt = e.timeStamp - hold.time;
+        if (dt > 0) hold.speed = hold.speed * 0.5 + (angle - hold.last) / dt * 0.5;
+        hold.last = angle;
+        hold.time = e.timeStamp;
+        root.classList.add('is-used');
+        draw();
+      });
+
+      function letGo(e) {
+        if (!hold || e.pointerId !== hold.id) return;
+        var was = hold;
+        hold = null;
+        dial.classList.remove('is-held');
+        if (was.moved < 1.5) {
+          // A tap brings the number under the finger to the top
+          if (e.type === 'pointerup') turnTo(Math.round((bearing(e) - was.angle) / step), 400);
+          else turnTo(Math.round(-angle / step), 300);
+          return;
+        }
+        var speed = e.timeStamp - was.time < 80 ? Math.max(-0.5, Math.min(0.5, was.speed)) : 0;
+        turnTo(Math.round(-(angle + speed * 130) / step), 350 + Math.abs(speed) * 1100);
+      }
+      dial.addEventListener('pointerup', letGo);
+      dial.addEventListener('pointercancel', letGo);
+
+      dial.addEventListener('keydown', function (e) {
+        var by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (e.key === 'Home') by = -current;
+        if (e.key === 'End') by = count - 1 - current;
+        if (by === undefined) return;
+        e.preventDefault();
+        root.classList.add('is-used');
+        turnTo(goal + by, 350);
+      });
+
+      dial.setAttribute('aria-valuemax', count);
+      root.classList.add('is-ready');
+      draw();
+    });
+  })();
+</script>

@@ -7,7 +7,6 @@
 
 
 <style>
-body { overflow-x: hidden; }
 
 /* Image Text Spread Grid */
 .image-text-spread-grid {
@@ -26,12 +25,12 @@ body { overflow-x: hidden; }
 /* Second Grid */
 .second-grid {
   align-self:start;
-  grid-column: 17 / 27;
-  width: 80%;
+  grid-column: 17 / 25;
+  max-width: 440px;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* First Grid */
   .first-grid {
     grid-column: 1 / 15;
@@ -39,7 +38,6 @@ body { overflow-x: hidden; }
 
   /* Image Text Spread Grid */
   .image-text-spread-grid {
-    display: grid;
     gap:0px;
     grid-template-columns: none;
     padding: 0px;
@@ -57,13 +55,13 @@ body { overflow-x: hidden; }
 
 <div class ="image-text-spread-grid">
     <div class="first-grid">
-        <!-- Desktop version -->
-        <a class="d-md-block d-none js-shop-the-collection" data-pid="PW2-36390021_OLIVE,PW1-46480004_COGNAC" href="$url('Product-Show', 'pid', 'PW2-36390021_OLIVE')$"> 
-            <img src="../../media/landscape-1.jpg" alt="Bag" style="width:100%; display:block;">
-        </a>
-        <!-- Mobile version -->
-        <a class="d-block d-md-none js-shop-the-collection" data-pid="PW1-66050045_CHALK" href="$url('Product-Show', 'pid', 'PW1-66050045_CHALK')$"> 
-            <img src="../../media/landscape-2.jpg" alt="Bag" style="width:100%; display:block;">
+        <a class="d-block js-shop-the-collection" data-pid="PW2-36390021_OLIVE,PW1-46480004_COGNAC" href="$url('Product-Show', 'pid', 'PW2-36390021_OLIVE')$">
+            <picture>
+                <!-- Mobile version -->
+                <source srcset="../../media/landscape-2.jpg" media="(max-width: 767px)">
+                <!-- Desktop version -->
+                <img src="../../media/landscape-1.jpg" alt="Bag" style="width:100%; display:block;">
+            </picture>
         </a>
     </div>
     <div class="second-grid d-md-block d-none">

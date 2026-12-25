@@ -1,0 +1,343 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Rows of huge type with small pictures between the words. The rows slide in
+     opposite directions as the page scrolls, lean slightly with the scroll speed, then
+     stand upright again. Nothing moves unless the page does.
+     Change the words and pictures freely: the script repeats each row until it fills the
+     screen. data-speed on a row is how far it slides per pixel scrolled; a minus sign
+     sends it to the left. --xrow-travel is how long the scene stays pinned.
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .cross-rows {
+    --xrow-travel: 180vh;
+    --xrow-size: clamp(32px, 5.6vw, 112px); /* type size when nothing moves */
+    --xrow-vh: 1vh;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .cross-rows {
+      --xrow-vh: 1svh;
+    }
+  }
+
+  .cross-rows,
+  .cross-rows *,
+  .cross-rows *::before,
+  .cross-rows *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, or with reduced motion: a still poster, each row shown once */
+  .cross-rows__scene {
+    padding: 64px 0 0;
+  }
+
+  .cross-rows__title {
+    display: grid;
+    gap: 0.24em;
+    margin: 0;
+    padding: 0 clamp(20px, 4vw, 64px);
+    font-size: var(--xrow-size);
+    font-weight: 700;
+    line-height: 0.74; /* trims the line box to the capitals */
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+
+  .cross-rows__row {
+    display: flex;
+  }
+
+  .cross-rows__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.24em;
+  }
+
+  .cross-rows__words {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  /* As tall as the capitals; --xrow-ratio sets the width */
+  .cross-rows__pic {
+    --xrow-ratio: 1.4;
+    display: block;
+    flex: none;
+    width: calc(0.72em * var(--xrow-ratio));
+    max-width: none;
+    height: 0.72em;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .cross-rows__pic--wide {
+    --xrow-ratio: 2.1;
+  }
+
+  .cross-rows__pic--tall {
+    --xrow-ratio: 0.85;
+  }
+
+  .cross-rows__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 32px;
+    padding: 40px clamp(20px, 4vw, 64px) 28px;
+  }
+
+  .cross-rows__text {
+    max-width: 440px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .cross-rows__link {
+    flex: none;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cross-rows__link:hover {
+    text-decoration: none;
+  }
+
+  .cross-rows__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Moving state, switched on by the script */
+  .cross-rows.is-active {
+    --xrow-size: min(calc(var(--xrow-vh) * 21), 24vw);
+    height: calc(var(--xrow-vh) * 100 + var(--xrow-travel));
+  }
+
+  .cross-rows.is-active .cross-rows__scene {
+    position: sticky;
+    top: 0;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    height: calc(var(--xrow-vh) * 100);
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .cross-rows.is-active .cross-rows__title {
+    align-content: center;
+    padding: 0;
+  }
+
+  .cross-rows.is-active .cross-rows__row {
+    width: max-content;
+    will-change: transform;
+  }
+
+  /* The space after a group matches the space inside it, so the repeats join up */
+  .cross-rows.is-active .cross-rows__group {
+    flex: none;
+    flex-wrap: nowrap;
+    padding-right: 0.24em;
+  }
+
+  .cross-rows.is-active .cross-rows__foot {
+    padding-top: 12px;
+  }
+
+  @media (max-width: 767px) {
+    .cross-rows {
+      --xrow-travel: 150vh;
+    }
+
+    .cross-rows__scene {
+      padding-top: 48px;
+    }
+
+    .cross-rows__foot {
+      flex-direction: column;
+      padding-bottom: 20px;
+    }
+
+    .cross-rows__text {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<section class="cross-rows">
+  <div class="cross-rows__scene">
+    <h2 class="cross-rows__title">
+      <span class="cross-rows__row" data-speed="-0.6">
+        <span class="cross-rows__group">
+          <span class="cross-rows__words">Long coats</span>
+          <img class="cross-rows__pic cross-rows__pic--tall" src="../../media/portrait-1.jpg" alt="" style="object-position: 60% 30%">
+          <span class="cross-rows__words">Soft wool</span>
+          <img class="cross-rows__pic cross-rows__pic--wide" src="../../media/landscape-2.jpg" alt="">
+        </span>
+      </span>
+
+      <span class="cross-rows__row" data-speed="0.45">
+        <span class="cross-rows__group">
+          <span class="cross-rows__words">Quiet colour</span>
+          <img class="cross-rows__pic" src="../../media/portrait-2.jpg" alt="" style="object-position: 50% 12%">
+          <span class="cross-rows__words">Flat shoes</span>
+          <img class="cross-rows__pic" src="../../media/product-portrait-1.jpg" alt="" style="object-position: 50% 95%">
+        </span>
+      </span>
+
+      <span class="cross-rows__row" data-speed="-0.4">
+        <span class="cross-rows__group">
+          <span class="cross-rows__words">Early light</span>
+          <img class="cross-rows__pic cross-rows__pic--wide" src="../../media/landscape-1.jpg" alt="">
+          <span class="cross-rows__words">Cold water</span>
+          <img class="cross-rows__pic cross-rows__pic--wide" src="../../media/product-landscape-3.jpg" alt="" style="object-position: 50% 53%">
+        </span>
+      </span>
+
+      <span class="cross-rows__row" data-speed="0.6">
+        <span class="cross-rows__group">
+          <span class="cross-rows__words">One good bag</span>
+          <img class="cross-rows__pic" src="../../media/product-portrait-2.jpg" alt="" style="object-position: 50% 95%">
+          <span class="cross-rows__words">Every day</span>
+          <img class="cross-rows__pic cross-rows__pic--tall" src="../../media/product-landscape-2.jpg" alt="">
+        </span>
+      </span>
+    </h2>
+
+    <div class="cross-rows__foot">
+      <p class="cross-rows__text">
+        A short note that stays in place while the rows pass above it.
+      </p>
+      <a class="cross-rows__link" href="#">See the collection</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const MAX_LEAN = 5; // degrees
+    const LEAN = 1.8; // degrees for each pixel scrolled per millisecond
+    const SETTLE = 110; // ms; higher takes longer to stand upright again
+    const STAGGER = 0.23; // each row starts this much of its width further along
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.cross-rows').forEach((root) => {
+      const scene = root.querySelector('.cross-rows__scene');
+      const rows = [...root.querySelectorAll('.cross-rows__row')].map((element, index) => ({
+        element,
+        index,
+        group: element.querySelector('.cross-rows__group'),
+        speed: parseFloat(element.dataset.speed) || 0,
+        width: 0
+      }));
+      let active = false;
+      let near = false;
+      let running = false;
+      let lean = 0;
+      let lastTop = 0;
+      let lastTime = 0;
+
+      // The page position sets the slide directly. Only the lean has a life of its own, so the
+      // loop stops as soon as the page is still and the letters are upright.
+      const frame = (now) => {
+        if (!active) {
+          running = false;
+          return;
+        }
+        const top = root.getBoundingClientRect().top;
+        const elapsed = clamp(now - lastTime, 1, 50);
+        const speed = (lastTop - top) / elapsed;
+        const target = clamp(speed * LEAN, -MAX_LEAN, MAX_LEAN);
+        lean += (target - lean) * (1 - Math.exp(-elapsed / SETTLE));
+        const still = top === lastTop && Math.abs(lean) < 0.02;
+        if (still) lean = 0;
+
+        rows.forEach(({ element, index, speed: rate, width }) => {
+          if (!width) return;
+          // Wrapped to between minus one group and zero, so there is always type on both sides
+          const position = -top * rate - index * STAGGER * width;
+          const x = ((position % width) - width) % width;
+          const angle = lean * Math.sign(rate);
+          element.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0) skewX(${angle.toFixed(3)}deg)`;
+        });
+
+        lastTop = top;
+        lastTime = now;
+        running = near && !still;
+        if (running) requestAnimationFrame(frame);
+      };
+
+      const start = () => {
+        if (running || !active) return;
+        running = true;
+        lastTime = performance.now() - 16;
+        requestAnimationFrame(frame);
+      };
+
+      // Repeats each group until the row is one group longer than the screen
+      const measure = () => {
+        if (!active) return;
+        const room = scene.clientWidth;
+        rows.forEach((row) => {
+          row.width = parseFloat(getComputedStyle(row.group).width) || 0;
+        });
+        rows.forEach(({ element, group, width }) => {
+          if (!width) return;
+          const needed = Math.ceil(room / width) + 1;
+          while (element.children.length > needed) element.lastElementChild.remove();
+          while (element.children.length < needed) {
+            const copy = group.cloneNode(true);
+            copy.setAttribute('aria-hidden', 'true');
+            copy.inert = true;
+            element.append(copy);
+          }
+        });
+        lastTop = root.getBoundingClientRect().top;
+        start();
+      };
+
+      const setMode = () => {
+        active = !reduced.matches;
+        root.classList.toggle('is-active', active);
+        if (!active) {
+          lean = 0;
+          rows.forEach(({ element, group }) => {
+            element.style.transform = '';
+            element.replaceChildren(group);
+          });
+        }
+        measure();
+      };
+
+      setMode();
+      window.addEventListener('scroll', () => near && start(), { passive: true });
+      reduced.addEventListener('change', setMode);
+
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        lastTop = root.getBoundingClientRect().top; // coming back into view is not a burst of speed
+        start();
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      // The rows change width with the window and when a web font arrives
+      const observer = new ResizeObserver(measure);
+      observer.observe(scene);
+      rows.forEach(({ group }) => observer.observe(group));
+    });
+  })();
+</script>

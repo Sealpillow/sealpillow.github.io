@@ -2,16 +2,8 @@
 
 <!-- Stylesheets -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 <link rel="stylesheet" href="https://use.typekit.net/dzf2sjt.css" />
 <link rel="stylesheet" href="https://use.typekit.net/pkr8irj.css" />
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" />
-
-<!-- Scripts -->
-<script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
 
 
 <style>
@@ -20,7 +12,6 @@ html, body {
   color: black;
   height: auto;
   margin: 0;
-  overflow-x: hidden;
   padding: 0;
   text-wrap: pretty;
 }
@@ -53,8 +44,11 @@ html, body {
 /* Nested Dropdown */
 .nested-dropdown {
   align-items: center;
+  background: none;
+  border: 0;
   border-bottom: 1px solid #ddd;
   border-top: 1px solid #ddd;
+  color: inherit;
   cursor: pointer;
   display: flex;
   font-family: proxima-nova;
@@ -63,6 +57,15 @@ html, body {
   gap: 8px;
   justify-content: flex-start;
   padding: 14px;
+  text-align: inherit;
+  width: 100%;
+}
+
+/* Nested Dropdown > Nested Item: keyboard focus */
+.nested-dropdown:focus-visible,
+.nested-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 /* Nested Dropdown Content */
@@ -85,20 +88,33 @@ html, body {
 /* Nested Item */
 .nested-item {
   align-items: flex-start;
+  background: none;
+  border: 0;
   color: #000;
   cursor: pointer;
+  display: block;
   font-family: proxima-nova;
   font-size: 14.2px;
   padding: 14px;
+  text-align: inherit;
+  width: 100%;
+}
+
+/* Below 992px: narrow intro without the line breaks */
+@media (max-width: 991px) {
+  /* Intro Text (360px of text + 15px padding on each side) */
+  .intro-text {
+    max-width: 390px;
+  }
+
+  /* Intro Break */
+  .intro-break {
+    display: none;
+  }
 }
 
 /* Mobile — max-width: 767px */
 @media screen and (max-width: 767px) {
-  /* Section Links */
-  .section-links {
-    justify-content: center;
-  }
-
   /* Nested Dropdown */
   .nested-dropdown {
     justify-content: center;
@@ -117,19 +133,10 @@ html, body {
         Versatility In One
     </p>
     <br>
-    <!-- Desktop Version -->
-    <p class="mb-0 col-md-12 d-none d-lg-block" style="font-family:proxima-nova; font-size:20px; width: 100%; margin: 0 auto; text-align: center; font-weight: 400; line-height:normal;">
-        Proportions, materials, and construction work in balance, blending structure and ease.<br>
-        Crafted to move effortlessly between settings, the composition remains consistent yet ever adaptable.<br>
-        A single design language, translated into many expressions.
-    </p>
-    <!-- Mobile Version -->
-    <p class="mb-0 col-md-12 d-block d-lg-none" style="font-family:proxima-nova; font-size:20px; width: 100%; margin: 0 auto; text-align: center; font-weight: 400; line-height:normal;">
-        Proportions, materials, and construction<br>
-        work in balance, blending structure and<br>
-        ease. Crafted to move effortlessly<br>
-        between settings, the composition<br>
-        remains consistent yet ever adaptable.<br>
+    <!-- Intro: one sentence per line from 992px, narrow column below -->
+    <p class="mb-0 col-md-12 intro-text" style="font-family:proxima-nova; font-size:20px; width: 100%; margin: 0 auto; text-align: center; font-weight: 400; line-height:normal;">
+        Proportions, materials, and construction work in balance, blending structure and ease.<br class="intro-break">
+        Crafted to move effortlessly between settings, the composition remains consistent yet ever adaptable.<br class="intro-break">
         A single design language, translated into many expressions.
     </p>
     
@@ -144,17 +151,17 @@ html, body {
 <div id="sectionmultiwaystyling"  style="display: block;">
   
     <!-- Nested Dropdown -->
-    <div class="nested-dropdown" onclick="toggleNestedDropdown(this)">
+    <button type="button" class="nested-dropdown" aria-expanded="false" onclick="toggleNestedDropdown(this)">
         <span class="nested-title">HORSEBIT SHOULDER BAG - RED</span>
-        <svg class="arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
-    </div>
+    </button>
     <div class="nested-dropdown-content">
 
-        <div class="nested-item active" onclick="selectNested('horsebit-shoulder-bag-red', this)">HORSEBIT SHOULDER BAG - RED</div>
-        <div class="nested-item" onclick="selectNested('horsebit-shoulder-bag-black', this)">HORSEBIT SHOULDER BAG - BLACK</div>
-        <div class="nested-item" onclick="selectNested('slouchy-two-way-carry-backpack', this)">SLOUCHY TWO-WAY CARRY BACKPACK</div>
+        <button type="button" class="nested-item active" aria-pressed="true" onclick="selectNested('horsebit-shoulder-bag-red', this)">HORSEBIT SHOULDER BAG - RED</button>
+        <button type="button" class="nested-item" aria-pressed="false" onclick="selectNested('horsebit-shoulder-bag-black', this)">HORSEBIT SHOULDER BAG - BLACK</button>
+        <button type="button" class="nested-item" aria-pressed="false" onclick="selectNested('slouchy-two-way-carry-backpack', this)">SLOUCHY TWO-WAY CARRY BACKPACK</button>
     </div>
 
     <!-- Horsebit Shoulder Bag Red -->  
@@ -177,7 +184,6 @@ html, body {
 
   </div>
 
-</div>
 
 
 
@@ -198,6 +204,7 @@ html, body {
 
 
 <script>
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   function toggleContent(type, element) {
     
     // Hide both content sections
@@ -205,7 +212,7 @@ html, body {
     document.getElementById('sectionmultiwaystyling').style.display = 'none';
     
     // Remove 'active' class from ALL links in both sections
-    const allLinks = document.querySelectorAll('.section-links .link');
+    const allLinks = element.closest('.section-links').querySelectorAll('.link');
     allLinks.forEach(link => link.classList.remove('active'));
 
     // Show the selected content
@@ -240,6 +247,7 @@ html, body {
     const isOpen = content.style.display === "block";
     content.style.display = isOpen ? "none" : "block";
     arrow.classList.toggle("rotate", !isOpen);
+    el.setAttribute("aria-expanded", String(!isOpen));
     }
 
     /* SELECT DROPDOWN ITEM */
@@ -248,11 +256,9 @@ html, body {
 
       const parentSection = element.closest('[id^="section"]');
 
-      // Hide only nested content inside current section
-      parentSection.querySelectorAll('div[id]').forEach(el => {
-        if (el.id && el.id !== parentSection.id) {
-          el.style.display = 'none';
-        }
+      // Hide only the panels (direct children) of the current section
+      parentSection.querySelectorAll(':scope > div[id]').forEach(el => {
+        el.style.display = 'none';
       });
 
       // Show selected
@@ -262,9 +268,11 @@ html, body {
       // Update active state
       parentSection.querySelectorAll('.nested-item').forEach(item => {
         item.classList.remove('active');
+        item.setAttribute('aria-pressed', 'false');
       });
 
       element.classList.add('active');
+      element.setAttribute('aria-pressed', 'true');
 
       // Update dropdown title
       const title = parentSection.querySelector('.nested-title');
@@ -276,8 +284,10 @@ html, body {
       const currentTab = parentSection.id.replace('section','');
       window.location.hash = `tab=${currentTab}&subtab=${type}`;
     }
-  
 
+  // Used by onclick handlers / other scripts, so keep these on window
+  Object.assign(window, { selectNested, toggleContent, toggleNestedDropdown });
+  })();
 </script>
 <script>
 document.addEventListener('DOMContentLoaded', function () {

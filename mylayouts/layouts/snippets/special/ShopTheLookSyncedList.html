@@ -1,0 +1,454 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One look with numbered points, beside the list of what is worn. A point and
+     its row share a data-look value and light up together from either side.
+     To move a point, change its --x and --y (% of the image). Each thumbnail is
+     a crop of the same photo: --zoom is its scale, --crop-x and --crop-y the
+     part in the middle. Update the total by hand when prices change.
+     On mobile the image sticks to the top, which needs no overflow: hidden on any
+     parent. Raise --ls-top to clear a fixed site header. */
+  .look-sync {
+    --ls-top: 0px;
+    --ls-line: #d6d6d6;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: clamp(32px, 6vw, 88px);
+    box-sizing: border-box;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 64px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .look-sync *,
+  .look-sync *::before,
+  .look-sync *::after {
+    box-sizing: border-box;
+  }
+
+  /* Always the photo's own ratio, so the points never drift */
+  .look-sync__frame {
+    position: relative;
+    aspect-ratio: 1366 / 1672;
+    background: #efefef;
+  }
+
+  .look-sync__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .look-sync__point {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: 28px;
+    height: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    font: inherit;
+    font-size: 13px;
+    line-height: 28px;
+    text-align: center;
+    color: #000;
+    background: #fff;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: color 0.25s ease, background-color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Larger touch area than the visible dot */
+  .look-sync__point::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+  }
+
+  /* Thin ring on the active point */
+  .look-sync__point::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: -7px;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #fff;
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.25s ease, transform 0.35s ease;
+  }
+
+  .look-sync__point.is-active {
+    color: #fff;
+    background: #000;
+  }
+
+  .look-sync__point.is-active::after {
+    opacity: 1;
+    transform: none;
+  }
+
+  .look-sync__point:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px #fff;
+  }
+
+  .look-sync__panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .look-sync__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(30px, 3.4vw, 48px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .look-sync__list {
+    margin: 32px 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ls-line);
+  }
+
+  .look-sync__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 24px 72px minmax(0, 1fr) auto;
+    column-gap: 16px;
+    align-items: center;
+    margin: 0;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--ls-line);
+  }
+
+  /* Black rule drawn along the bottom of the active row */
+  .look-sync__item::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.45s ease;
+  }
+
+  .look-sync__item.is-active::after {
+    transform: none;
+  }
+
+  .look-sync__number {
+    width: 24px;
+    height: 24px;
+    border: 1px solid #000;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .look-sync__item.is-active .look-sync__number {
+    color: #fff;
+    background: #000;
+  }
+
+  .look-sync__thumb {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  .look-sync__crop {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: calc(100% * var(--zoom));
+    max-width: none;
+    height: auto;
+    transform: translate(calc(var(--crop-x) * -1), calc(var(--crop-y) * -1));
+  }
+
+  .look-sync__name {
+    display: inline-block;
+    padding: 4px 0;
+    font-size: 17px;
+    line-height: 1.3;
+    color: #000;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.25s ease;
+  }
+
+  .look-sync__name:hover,
+  .look-sync__item.is-active .look-sync__name {
+    text-decoration-color: currentColor;
+  }
+
+  .look-sync__name:focus-visible,
+  .look-sync__shop:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  .look-sync__detail {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #595959;
+  }
+
+  .look-sync__price {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .look-sync__total {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 20px;
+    font-size: 17px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .look-sync__shop {
+    display: block;
+    padding: 15px 24px;
+    border: 1px solid #000;
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    background: #000;
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .look-sync__shop:hover {
+    color: #000;
+    background: #fff;
+  }
+
+  /* Tablet: tighter rows, price under the name */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .look-sync {
+      padding: 48px 32px;
+    }
+
+    .look-sync__item {
+      grid-template-columns: 24px 56px minmax(0, 1fr);
+      column-gap: 12px;
+      padding: 12px 0;
+    }
+
+    .look-sync__number,
+    .look-sync__thumb {
+      grid-row: span 2;
+    }
+
+    .look-sync__info {
+      align-self: end;
+    }
+
+    .look-sync__price {
+      grid-column: 3;
+      align-self: start;
+    }
+
+    .look-sync__list {
+      margin: 20px 0;
+    }
+  }
+
+  /* Mobile: the whole look sticks to the top at about half the screen height,
+     with every point in view, while the list scrolls under it */
+  @media (max-width: 767px) {
+    .look-sync {
+      --ls-height: min(52vh, 122.4vw);
+      display: block;
+      padding: 0 0 48px;
+    }
+
+    .look-sync__media {
+      position: sticky;
+      top: var(--ls-top);
+      z-index: 1;
+      background: #fff;
+    }
+
+    .look-sync__frame {
+      width: calc(var(--ls-height) * 1366 / 1672);
+      margin: 0 auto;
+    }
+
+    .look-sync__panel {
+      display: block;
+      padding: 28px 20px 0;
+    }
+
+    .look-sync__list {
+      margin: 24px 0;
+    }
+
+    /* Keeps a row clear of the image when a point or the Tab key scrolls to it */
+    .look-sync__item,
+    .look-sync__name,
+    .look-sync__shop {
+      scroll-margin-top: calc(var(--ls-top) + var(--ls-height) + 16px);
+      scroll-margin-bottom: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .look-sync .look-sync__point,
+    .look-sync .look-sync__point::after,
+    .look-sync .look-sync__item::after,
+    .look-sync .look-sync__number,
+    .look-sync .look-sync__name,
+    .look-sync .look-sync__shop {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="look-sync">
+  <div class="look-sync__media">
+    <div class="look-sync__frame">
+      <img class="look-sync__img" src="../../media/portrait-2.jpg"
+        alt="A woman in a long brown dress and beige lace-up shoes, holding a black leather bag">
+      <button class="look-sync__point is-active" type="button" data-look="dress" style="--x: 53%; --y: 30%"
+        aria-label="1, wool midi dress" aria-pressed="true">1</button>
+      <button class="look-sync__point" type="button" data-look="bag" style="--x: 54.5%; --y: 67%"
+        aria-label="2, leather top-handle bag" aria-pressed="false">2</button>
+      <button class="look-sync__point" type="button" data-look="shoes" style="--x: 46.5%; --y: 94.3%"
+        aria-label="3, soft lace-up shoes" aria-pressed="false">3</button>
+    </div>
+  </div>
+
+  <div class="look-sync__panel">
+    <h2 class="look-sync__title">Shop the look</h2>
+
+    <ul class="look-sync__list">
+      <li class="look-sync__item is-active" data-look="dress">
+        <span class="look-sync__number" aria-hidden="true">1</span>
+        <div class="look-sync__thumb">
+          <img class="look-sync__crop" src="../../media/portrait-2.jpg" alt=""
+            style="--zoom: 2; --crop-x: 54%; --crop-y: 34%">
+        </div>
+        <div class="look-sync__info">
+          <a class="look-sync__name" href="#">Wool midi dress</a>
+          <p class="look-sync__detail">Cocoa, long sleeves</p>
+        </div>
+        <p class="look-sync__price">$189</p>
+      </li>
+
+      <li class="look-sync__item" data-look="bag">
+        <span class="look-sync__number" aria-hidden="true">2</span>
+        <div class="look-sync__thumb">
+          <img class="look-sync__crop" src="../../media/portrait-2.jpg" alt=""
+            style="--zoom: 2.4; --crop-x: 53%; --crop-y: 62%">
+        </div>
+        <div class="look-sync__info">
+          <a class="look-sync__name" href="#">Leather top-handle bag</a>
+          <p class="look-sync__detail">Black, silver-tone clasp</p>
+        </div>
+        <p class="look-sync__price">$139</p>
+      </li>
+
+      <li class="look-sync__item" data-look="shoes">
+        <span class="look-sync__number" aria-hidden="true">3</span>
+        <div class="look-sync__thumb">
+          <img class="look-sync__crop" src="../../media/portrait-2.jpg" alt=""
+            style="--zoom: 4; --crop-x: 50%; --crop-y: 87%">
+        </div>
+        <div class="look-sync__info">
+          <a class="look-sync__name" href="#">Soft lace-up shoes</a>
+          <p class="look-sync__detail">Sand, flat sole</p>
+        </div>
+        <p class="look-sync__price">$99</p>
+      </li>
+    </ul>
+
+    <div class="look-sync__footer">
+      <p class="look-sync__total"><span>Total for three pieces</span> <span>$427</span></p>
+      <a class="look-sync__shop" href="#">Shop the full look</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.look-sync').forEach((root) => {
+      const points = [...root.querySelectorAll('.look-sync__point')];
+      const items = [...root.querySelectorAll('.look-sync__item')];
+
+      const select = (key) => {
+        points.forEach((point) => {
+          const on = point.dataset.look === key;
+          point.classList.toggle('is-active', on);
+          point.setAttribute('aria-pressed', String(on));
+        });
+        items.forEach((item) => item.classList.toggle('is-active', item.dataset.look === key));
+      };
+
+      const partOf = (event) => event.target.closest('[data-look]');
+
+      // Points and rows are treated alike, so the link works in both directions
+      root.addEventListener('pointerover', (event) => {
+        const part = partOf(event);
+        if (part && event.pointerType !== 'touch') select(part.dataset.look);
+      });
+
+      root.addEventListener('focusin', (event) => {
+        const part = partOf(event);
+        if (part) select(part.dataset.look);
+      });
+
+      root.addEventListener('click', (event) => {
+        const part = partOf(event);
+        if (!part) return;
+        select(part.dataset.look);
+
+        // A pressed point also brings its row into view if it is off screen
+        if (points.includes(part)) {
+          const row = items.find((item) => item.dataset.look === part.dataset.look);
+          if (row) row.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+        }
+      });
+    });
+  })();
+</script>

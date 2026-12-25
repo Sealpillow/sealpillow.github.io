@@ -18,29 +18,35 @@
 /* Question Text */
 .question-text {
   font-weight: 500;
-  justify-self: end;
-  width: 49%;
+  margin-left: 51%;
+  max-width: 230px;
 }
 
 /* Answer Row */
 .answer-row {
   font-weight: 400;
   margin: 0 auto 50px;
-  width: 33%;
+  max-width: 640px;
+  width: calc((100% - 32px) / 3); /* as wide as the middle column */
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Question Row */
   .question-row {
     grid-template-columns: auto 1fr;
-    margin: 0 auto 50px;
-    width: 90%;
+    margin: 0 5% 50px;
   }
 
   /* Q Label */
   .q-label {
     padding: 0;
+  }
+
+  /* Question Text */
+  .question-text {
+    margin-left: 0;
+    max-width: none;
   }
 
   /* Empty Column */
@@ -50,7 +56,9 @@
 
   /* Answer Row */
   .answer-row {
-    width: 90%;
+    margin: 0 5% 50px;
+    max-width: none;
+    width: auto;
   }
 }
 </style>

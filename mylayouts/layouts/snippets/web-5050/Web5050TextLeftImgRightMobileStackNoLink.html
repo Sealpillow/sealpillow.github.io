@@ -5,6 +5,7 @@
 }
 
 .text-img-split .image-block img {
+  box-sizing: border-box;
   display: block;
   height: auto;
   width: 100%;
@@ -22,9 +23,12 @@
   color: black;
 }
 
+/* Up to 440px wide, centred, never closer than 20px to the edges (no media query needed) */
 .text-img-split .inner-text {
-  padding-left: 20%;
-  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 440px;
+  padding: 0 20px;
 }
 
 /* Mobile — max-width: 767px */
@@ -42,12 +46,6 @@
     order: 2;
   }
 
-  .text-img-split .inner-text {
-    width: 90%;
-    padding: 0;
-    margin: 0 auto;
-  }
-
   .text-img-split .image-block img {
     padding: 30% 30% 20% 30%;
   }
@@ -61,7 +59,7 @@
     <!-- TEXT BLOCK (LEFT) -->
     <div class="text-block">
         <div class="inner-text">
-            <p class="mb-0" style="font-family:proxima-nova; font-size:16px; text-align:left; font-weight:400; line-height:normal;">
+            <p style="font-family:proxima-nova; font-size:16px; text-align:left; font-weight:400; line-height:normal; margin:16px 0;">
               Twenty years of PEDRO is a story of design in evolution.
               From the foundations we first built to the expressions that continue
               to shape us today, each chapter has been defined by a curiosity to

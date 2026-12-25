@@ -1,0 +1,356 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A photographer's contact sheet: strips of six 35mm frames, two of them
+     marked as selects, beside an enlarged print of the circled one.
+     Each frame is a crop of a source image:
+       --at    which part of the image to show (object-position)
+       --zoom  how far to go in (1 = as wide as the frame allows)
+     Give the print the same two values as the circled frame. */
+  .film-sheet {
+    --fs-mark: #d8432f; /* grease pencil */
+    --fs-film: #1f1f1f;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    padding: 48px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .film-sheet *,
+  .film-sheet *::before,
+  .film-sheet *::after {
+    box-sizing: border-box;
+  }
+
+  .film-sheet__strips {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    row-gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: film-frame;
+  }
+
+  /* Each frame carries its own piece of film edge, so a row reads as one strip
+     at any number of columns. The background draws the sprocket holes. */
+  .film-sheet__frame {
+    --fs-holes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='5' viewBox='0 0 12 5' preserveAspectRatio='none'%3E%3Crect x='3' width='6' height='5' rx='1'/%3E%3C/svg%3E");
+    position: relative;
+    padding: 22px 3px;
+    font-size: 10px;
+    line-height: 14px;
+    color: #b8b8b8;
+    background-color: var(--fs-film);
+    background-image: var(--fs-holes), var(--fs-holes);
+    background-repeat: round no-repeat, round no-repeat;
+    background-position: 0 15px, 0 calc(100% - 15px);
+    background-size: 12px 5px;
+    counter-increment: film-frame;
+  }
+
+  /* Edge print: film name on every third frame, numbers under all of them */
+  .film-sheet__frame::before,
+  .film-sheet__frame::after {
+    position: absolute;
+    left: 6px;
+    white-space: nowrap;
+  }
+
+  .film-sheet__frame:nth-child(3n + 1)::before {
+    content: "SAFETY 400";
+    top: 0;
+  }
+
+  .film-sheet__frame::after {
+    content: counter(film-frame) "\2003\25B8\2009" counter(film-frame) "A";
+    bottom: 0;
+  }
+
+  .film-sheet__crop {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #2a2a2a; /* dark, so rounding never shows a light line under a frame */
+  }
+
+  /* Remove the filter for a colour roll */
+  .film-sheet__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--at, 50% 50%);
+    transform: scale(var(--zoom, 1));
+    transform-origin: var(--at, 50% 50%);
+    filter: grayscale(1);
+  }
+
+  /* Pencil marks run over the frame edge, so marked frames sit on top */
+  .film-sheet__frame--marked {
+    z-index: 1;
+  }
+
+  .film-sheet__mark {
+    position: absolute;
+    top: 6px;
+    left: -5px;
+    display: block;
+    width: calc(100% + 10px);
+    height: calc(100% - 12px);
+    overflow: visible;
+    fill: none;
+    stroke: var(--fs-mark);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .film-sheet__mark path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Enlarged print */
+  .film-sheet__print {
+    margin: 0;
+  }
+
+  .film-sheet__paper {
+    padding: 12px;
+    background: #fff;
+  }
+
+  .film-sheet__caption {
+    padding-top: 20px;
+  }
+
+  .film-sheet__title {
+    margin: 0 0 8px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .film-sheet__text {
+    max-width: 46ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #c9c9c9;
+  }
+
+  @media (min-width: 1600px) {
+    .film-sheet {
+      gap: 72px;
+      padding: 72px max(40px, calc((100% - 1640px) / 2));
+    }
+  }
+
+  /* Tablet: full-width strips, then the print with its caption alongside */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .film-sheet {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      padding: 40px 32px;
+    }
+
+    .film-sheet__print {
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 28px;
+      align-items: end;
+    }
+
+    .film-sheet__caption {
+      padding-top: 0;
+    }
+  }
+
+  /* Mobile: each strip is cut into two rows of three */
+  @media (max-width: 767px) {
+    .film-sheet {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+      padding: 24px 16px 32px;
+    }
+
+    .film-sheet__strips {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 8px;
+    }
+
+    .film-sheet__paper {
+      padding: 8px;
+    }
+
+    .film-sheet__title {
+      font-size: 24px;
+    }
+  }
+</style>
+
+<section class="film-sheet" aria-label="Contact sheet">
+  <ol class="film-sheet__strips">
+    <!-- Strip 1 -->
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 0%">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Seated on stone steps, wide view with sky" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 12%">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Seated on stone steps, church behind" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame film-sheet__frame--marked">
+      <div class="film-sheet__crop" style="--at: 60% 12%; --zoom: 1.6">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer looking into the lens, church behind him" loading="lazy">
+      </div>
+      <svg class="film-sheet__mark" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M116 9C74-5 13 8 8 47c-5 38 46 51 86 47 39-4 53-28 48-51C137 16 98 3 55 11" />
+      </svg>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 75% 8%; --zoom: 2">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Closer on the face and collar" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 30% 100%; --zoom: 1.4">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Boat shoes on the lower step" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 55%">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg" alt="Blazer, jeans and hands" loading="lazy">
+      </div>
+    </li>
+
+    <!-- Strip 2 -->
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 0%">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Woman against concrete columns, half length" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 55% 4%; --zoom: 1.7">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Head and shoulders" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 58% 0%; --zoom: 2.6">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Close on the face" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame film-sheet__frame--marked">
+      <div class="film-sheet__crop" style="--at: 55% 50%; --zoom: 1.4">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Both hands on the bag handles" loading="lazy">
+      </div>
+      <svg class="film-sheet__mark" viewBox="0 0 150 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M48 56c8 7 14 16 19 27C77 52 95 27 126 9" />
+      </svg>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 55% 62%; --zoom: 2.2">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Close on the black bag" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 100%; --zoom: 1.5">
+        <img class="film-sheet__img" src="../../media/portrait-2.jpg" alt="Hem and lace-up shoes" loading="lazy">
+      </div>
+    </li>
+
+    <!-- Strip 3 -->
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 50%">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="Figure floating in dark water, wide view" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 30% 50%; --zoom: 1.3">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="Floating figure, arms out" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 15% 45%; --zoom: 2">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="White shirt under the surface" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 12% 42%; --zoom: 3.2">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="Close on the face, eyes closed" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 100% 75%; --zoom: 2">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="Legs below the surface" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 60% 0%; --zoom: 1.6">
+        <img class="film-sheet__img" src="../../media/landscape-1.jpg" alt="Mostly water" loading="lazy">
+      </div>
+    </li>
+
+    <!-- Strip 4 -->
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 50% 50%">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Loom with striped threads, wide view" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 0% 100%; --zoom: 1.6">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Knotted thread ends, left side" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 45% 90%; --zoom: 2.4">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Close on the knots" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 100% 20%; --zoom: 1.7">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Loom frame, right side" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 30% 0%; --zoom: 2">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Threads running off the loom" loading="lazy">
+      </div>
+    </li>
+    <li class="film-sheet__frame">
+      <div class="film-sheet__crop" style="--at: 80% 60%; --zoom: 1.3">
+        <img class="film-sheet__img" src="../../media/landscape-2.jpg" alt="Threads and rollers" loading="lazy">
+      </div>
+    </li>
+  </ol>
+
+  <!-- Same --at and --zoom as the circled frame -->
+  <figure class="film-sheet__print">
+    <div class="film-sheet__paper">
+      <div class="film-sheet__crop" style="--at: 60% 12%; --zoom: 1.6">
+        <img class="film-sheet__img" src="../../media/portrait-1.jpg"
+          alt="Enlarged print of frame 3: man in a navy blazer looking into the lens" loading="lazy">
+      </div>
+    </div>
+    <figcaption class="film-sheet__caption">
+      <h2 class="film-sheet__title">Frame 3, circled</h2>
+      <p class="film-sheet__text">
+        The caption for the chosen picture goes here: why this frame and not the one before it, who is in it, or
+        what they are wearing.
+      </p>
+    </figcaption>
+  </figure>
+</section>

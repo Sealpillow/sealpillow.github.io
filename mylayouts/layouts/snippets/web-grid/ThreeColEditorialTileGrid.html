@@ -27,7 +27,7 @@
   .explore-content-container2{
     padding-bottom: 2rem;
   }
-  @media (max-width: 768px) {
+  @media (max-width: 767px) {
     .custom-col {
       flex: 0 0 95%;
       max-width: 95%;
@@ -41,12 +41,10 @@
     text-decoration: none; /* Removes the default underline */
   }
 
-
   .explore-content-container2 a .curated-bottom-left-discover {
     position: relative;
     display: inline-block; 
   }
-
 
   .explore-content-container2 a .curated-bottom-left-discover::after {
     content: '';
@@ -61,13 +59,14 @@
   .explore-content-container2 a:hover .curated-bottom-left-discover::after {
     width: 100%; /* Expands to full width on hover */
   }
-  .underline-white::after {
-    background-color: white;
-  }
 
-  .underline-black::after {
-    background-color: black;
-  }
+.underline-white::after {
+  background-color: white;
+}
+
+.underline-black::after {
+  background-color: black;
+}
   .explore-content-container2 video {
     width: 100%;
     height: auto;
@@ -93,6 +92,7 @@
 
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 const curatedData = [
   {
     title: "DESIGN PHILOSOPHY",
@@ -175,17 +175,17 @@ curatedData.forEach(item => {
   /* MEDIA */
   if (item.media.type === "video") {
     a.innerHTML += `
-      <video class="d-md-block d-none" playsinline autoplay loop muted>
-        <source src="${item.media.desktop}" type="video/mp4">
-      </video>
-      <video class="d-md-none d-block" playsinline autoplay loop muted>
+      <video playsinline autoplay loop muted>
+        <source media="(min-width: 768px)" src="${item.media.desktop}" type="video/mp4">
         <source src="${item.media.mobile}" type="video/mp4">
       </video>
     `;
   } else {
     a.innerHTML += `
-      <img src="${item.media.desktop}" class="border-0 img-fluid w-100 d-md-block d-none"/>
-      <img src="${item.media.mobile}" class="border-0 img-fluid w-100 d-md-none d-block"/>
+      <picture>
+        <source media="(min-width: 768px)" srcset="${item.media.desktop}">
+        <img src="${item.media.mobile}" alt="" class="border-0 img-fluid w-100 d-block"/>
+      </picture>
     `;
   }
 
@@ -205,6 +205,12 @@ curatedData.forEach(item => {
   container.appendChild(col);
 });
 
+// The browser picks the file from the <source media> list once per load,
+// so load again when the window crosses the breakpoint
+window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+  container.querySelectorAll('video').forEach(video => video.load());
+});
+})();
 </script>
 
 <script>
@@ -218,12 +224,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tab || !page) return;
 
     const pathParts = window.location.pathname.split('/').filter(Boolean);
-    const countryCode = pathParts[0];
+    // First path segment is the country code; at the site root there is none
+    const countryPath = pathParts[0] && !pathParts[0].includes('.') ? `/${pathParts[0]}` : '';
 
     let hash = `#tab=${tab}`;
     if (subtab) hash += `&subtab=${subtab}`;
 
-    link.href = `/${countryCode}/${page}.html${hash}`;
+    link.href = `${countryPath}/${page}.html${hash}`;
   });
 
 });

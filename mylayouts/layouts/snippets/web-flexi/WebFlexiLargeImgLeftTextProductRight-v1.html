@@ -69,8 +69,8 @@
   max-width: 420px;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Flexi Layout */
   .flexi-layout {
     gap: 2.5rem;
@@ -104,8 +104,29 @@
     padding-left: 30%;
   }
 }
+
+/* Modifier: large image on the right, text and product on the left */
+.flexi-layout--reverse {
+  grid-template-areas:
+    "text imageLarge"
+    "product imageLarge"
+    "bottom bottom";
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Modifier: text above the large image */
+  .flexi-layout--reverse {
+    grid-template-areas:
+      "text"
+      "imageLarge"
+      "product"
+      "bottom";
+  }
+}
 </style>
 
+<!-- Add flexi-layout--reverse to put the large image on the right -->
 <div class="flexi-layout">
   <!-- Large image (left) -->
   <div class="flexi-image flexi-image-large">

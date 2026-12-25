@@ -1,0 +1,289 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Postcards: picture in front, a written note with stamp and postmark on the back.
+     Each card is a button that turns over. --tilt sets how it lies on the table.
+     Without the script the note is shown under its picture. */
+  .postcards {
+    padding: 56px 40px 72px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #22201d;
+    background: #c9bfae;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .postcards *,
+  .postcards *::before,
+  .postcards *::after {
+    box-sizing: border-box;
+  }
+
+  .postcards__table {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 32px 0;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .postcards__intro {
+    grid-column: 1 / 6;
+    align-self: center;
+  }
+
+  .postcards__title {
+    margin: 0 0 16px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5vw, 76px);
+    font-weight: 400;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .postcards__intro p {
+    margin: 0;
+    max-width: 38ch;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .postcards__card {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    perspective: 1600px;
+    transform: rotate(var(--tilt, 0deg));
+  }
+
+  .postcards__card:nth-of-type(1) { grid-column: 6 / 13; }
+  .postcards__card:nth-of-type(2) { grid-column: 1 / 7; margin-top: -40px; }
+  .postcards__card:nth-of-type(3) { grid-column: 7 / 13; margin: 12px 0 -12px 24px; }
+
+  .postcards__flip {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    border: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .postcards__flip[aria-pressed="true"] {
+    transform: rotateY(180deg);
+  }
+
+  .postcards__flip:focus-visible {
+    outline: 3px solid #22201d;
+    outline-offset: 5px;
+  }
+
+  .postcards__side {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: #fbf8f0;
+    box-shadow: 0 2px 4px rgba(50, 40, 25, 0.25), 0 16px 32px -14px rgba(50, 40, 25, 0.5);
+    backface-visibility: hidden;
+  }
+
+  .postcards__front {
+    padding: 3%;
+  }
+
+  .postcards__front img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .postcards__back {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 5%;
+    padding: 5%;
+    transform: rotateY(180deg);
+    container-type: inline-size;
+  }
+
+  .postcards__note {
+    font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
+    font-size: clamp(13px, 3.1cqw, 22px);
+    line-height: 1.55;
+    color: #23386b;
+  }
+
+  .postcards__post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-left: 8%;
+    border-left: 1px solid #a79d8a;
+  }
+
+  .postcards__stamp {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 40%;
+    aspect-ratio: 4 / 5;
+    padding: 5px;
+    /* Perforated edge */
+    background: radial-gradient(circle at 50% 50%, transparent 2.4px, #fff 2.8px) -4px -4px / 8px 8px, linear-gradient(#fff, #fff) 50% / calc(100% - 8px) calc(100% - 8px) no-repeat;
+    filter: drop-shadow(0 1px 1px rgba(50, 40, 25, 0.35));
+  }
+
+  .postcards__stamp img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 15%;
+  }
+
+  .postcards__mark {
+    position: absolute;
+    top: 3%;
+    right: 20%;
+    width: 78%;
+    fill: none;
+    stroke: #3a3733;
+    stroke-width: 1.4;
+    opacity: 0.75;
+    transform: rotate(-7deg);
+  }
+
+  .postcards__mark text {
+    font-size: 9px;
+    fill: #3a3733;
+    stroke: none;
+    text-anchor: middle;
+  }
+
+  .postcards__address span {
+    display: block;
+    padding: 6px 0 4px;
+    font-family: "Segoe Script", "Bradley Hand", "Snell Roundhand", cursive;
+    font-size: clamp(12px, 2.7cqw, 18px);
+    line-height: 1.3;
+    color: #23386b;
+    border-bottom: 1px solid #a79d8a;
+  }
+
+  /* Without the script: picture first, note below */
+  .postcards:not(.is-live) .postcards__card {
+    aspect-ratio: auto;
+    transform: none;
+  }
+
+  .postcards:not(.is-live) .postcards__side {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    transform: none;
+  }
+
+  @media (max-width: 767px) {
+    .postcards {
+      padding: 36px 16px 48px;
+    }
+
+    .postcards__table {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .postcards .postcards__card:nth-of-type(n) {
+      width: 100%;
+      margin: 0;
+    }
+
+    .postcards__back {
+      padding: 4%;
+      gap: 4%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .postcards__flip {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="postcards">
+  <div class="postcards__table">
+    <div class="postcards__intro">
+      <h2 class="postcards__title">Wish you were wearing this.</h2>
+      <p>Three cards from the summer shoot. Turn them over to read what we wrote home.</p>
+    </div>
+    <article class="postcards__card" style="--tilt: 1.4deg">
+      <button class="postcards__flip" type="button" aria-pressed="false">
+        <span class="postcards__side postcards__front"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"></span>
+        <span class="postcards__side postcards__back">
+          <span class="postcards__note">Dear all, the water was colder than it looks. He stayed in for eleven takes and asked for a twelfth. The shirt dried in an hour. Back on Friday.</span>
+          <span class="postcards__post">
+            <span class="postcards__stamp"><img src="../../media/portrait-4.jpg" alt=""></span>
+            <svg class="postcards__mark" viewBox="0 0 170 70" aria-hidden="true"><circle cx="35" cy="35" r="30"/><circle cx="35" cy="35" r="19"/><text x="35" y="33">14 AUG</text><text x="35" y="43">9 AM</text><path d="M68 18q12-6 24 0t24 0 24 0 24 0M68 30q12-6 24 0t24 0 24 0 24 0M68 42q12-6 24 0t24 0 24 0 24 0M68 54q12-6 24 0t24 0 24 0 24 0"/></svg>
+            <span class="postcards__address"><span>The studio</span><span>Third floor</span><span>Singapore</span></span>
+          </span>
+        </span>
+      </button>
+    </article>
+    <article class="postcards__card" style="--tilt: -2.2deg; --focus: 50% 32%">
+      <button class="postcards__flip" type="button" aria-pressed="false">
+        <span class="postcards__side postcards__front"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps"></span>
+        <span class="postcards__side postcards__back">
+          <span class="postcards__note">We waited two hours for the sun, then shot this in four minutes. The steps are older than the city. Bring the brown loafers next time!</span>
+          <span class="postcards__post">
+            <span class="postcards__stamp"><img src="../../media/portrait-3.jpg" alt=""></span>
+            <svg class="postcards__mark" viewBox="0 0 170 70" aria-hidden="true"><circle cx="35" cy="35" r="30"/><circle cx="35" cy="35" r="19"/><text x="35" y="33">16 AUG</text><text x="35" y="43">5 PM</text><path d="M68 18q12-6 24 0t24 0 24 0 24 0M68 30q12-6 24 0t24 0 24 0 24 0M68 42q12-6 24 0t24 0 24 0 24 0M68 54q12-6 24 0t24 0 24 0 24 0"/></svg>
+            <span class="postcards__address"><span>Shoe room</span><span>Second floor</span><span>Singapore</span></span>
+          </span>
+        </span>
+      </button>
+    </article>
+    <article class="postcards__card" style="--tilt: 1deg">
+      <button class="postcards__flip" type="button" aria-pressed="false">
+        <span class="postcards__side postcards__front"><img src="../../media/landscape-2.jpg" alt="White and red threads on a wooden loom"></span>
+        <span class="postcards__side postcards__back">
+          <span class="postcards__note">The weaver let us each try one row. Ours is the crooked one. She left it in and said every cloth needs a signature.</span>
+          <span class="postcards__post">
+            <span class="postcards__stamp"><img src="../../media/portrait-2.jpg" alt=""></span>
+            <svg class="postcards__mark" viewBox="0 0 170 70" aria-hidden="true"><circle cx="35" cy="35" r="30"/><circle cx="35" cy="35" r="19"/><text x="35" y="33">19 AUG</text><text x="35" y="43">NOON</text><path d="M68 18q12-6 24 0t24 0 24 0 24 0M68 30q12-6 24 0t24 0 24 0 24 0M68 42q12-6 24 0t24 0 24 0 24 0M68 54q12-6 24 0t24 0 24 0 24 0"/></svg>
+            <span class="postcards__address"><span>Fabric library</span><span>Ground floor</span><span>Singapore</span></span>
+          </span>
+        </span>
+      </button>
+    </article>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.postcards').forEach((root) => {
+      root.classList.add('is-live');
+      root.querySelectorAll('.postcards__flip').forEach((card) => {
+        const back = card.querySelector('.postcards__back');
+        const front = card.querySelector('.postcards__front');
+        const turn = (on) => {
+          card.setAttribute('aria-pressed', on);
+          back.setAttribute('aria-hidden', !on);
+          front.setAttribute('aria-hidden', on);
+        };
+        turn(false);
+        card.addEventListener('click', () => turn(card.getAttribute('aria-pressed') !== 'true'));
+      });
+    });
+  })();
+</script>

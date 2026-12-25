@@ -1,0 +1,221 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* An interview in two columns. The turns are one list in reading order; each one goes
+     to its speaker's side and starts a little before the other has finished (--early).
+     Lines both agree on run across the middle. No script. */
+  .two-voices {
+    --a-bg: #f0e6d2;
+    --a-ink: #2b2013;
+    --b-bg: #22343a;
+    --b-ink: #f1f4f2;
+    --both: #d4492b;
+    --early: -32px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    background: linear-gradient(90deg, var(--a-bg) 50%, var(--b-bg) 50%);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .two-voices *,
+  .two-voices *::before,
+  .two-voices *::after {
+    box-sizing: border-box;
+  }
+
+  .two-voices__people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .two-voices__person {
+    margin: 0;
+  }
+
+  .two-voices__person img {
+    display: block;
+    width: 100%;
+    height: clamp(340px, 38vw, 540px);
+    object-fit: cover;
+    object-position: var(--focus, 50% 14%);
+  }
+
+  .two-voices__person figcaption {
+    padding: 14px 40px 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--a-ink);
+  }
+
+  .two-voices__person figcaption strong {
+    display: block;
+    font-size: 20px;
+  }
+
+  .two-voices__person:last-child figcaption {
+    color: var(--b-ink);
+  }
+
+  .two-voices__title {
+    grid-column: 1 / -1;
+    justify-self: center;
+    position: relative;
+    z-index: 1;
+    margin: 0 20px;
+    padding: 0.35em 0.6em 0.4em;
+    max-width: 18ch;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(34px, 5vw, 76px);
+    font-weight: 400;
+    line-height: 1.02;
+    text-align: center;
+    text-wrap: balance;
+    color: #fff;
+    background: var(--both);
+  }
+
+  .two-voices__talk {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 56px 0 72px;
+    list-style: none;
+  }
+
+  .two-voices__turn {
+    width: 50%;
+    padding: 0 clamp(24px, 5vw, 72px) 0 40px;
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  .two-voices__turn + .two-voices__turn {
+    margin-top: var(--early);
+  }
+
+  .two-voices__turn p {
+    margin: 0;
+    max-width: 44ch;
+  }
+
+  .two-voices__turn--a {
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--a-ink);
+  }
+
+  .two-voices__turn--b {
+    margin-left: 50%;
+    padding: 0 40px 0 clamp(24px, 5vw, 72px);
+    color: var(--b-ink);
+  }
+
+  .two-voices__turn--short p {
+    font-size: clamp(30px, 3.6vw, 52px);
+    line-height: 1.1;
+  }
+
+  /* A short line leaves no room for an early answer */
+  .two-voices__turn--short + .two-voices__turn {
+    margin-top: 6px;
+  }
+
+  .two-voices .two-voices__turn--both {
+    align-self: center;
+    width: auto;
+    margin: 44px 20px;
+    padding: 20px 32px 22px;
+    max-width: 860px;
+    font-size: clamp(24px, 2.9vw, 42px);
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+    color: #fff;
+    background: var(--both);
+  }
+
+  .two-voices .two-voices__turn--both p {
+    max-width: none;
+  }
+
+  .two-voices .two-voices__turn--both + .two-voices__turn {
+    margin-top: 0;
+  }
+
+  .two-voices__who {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 767px) {
+    .two-voices {
+      background: var(--a-bg);
+    }
+
+    .two-voices__person img {
+      height: 58vw;
+    }
+
+    .two-voices__person figcaption {
+      padding: 12px 16px 16px;
+      font-size: 14px;
+    }
+
+    .two-voices__person figcaption strong {
+      font-size: 17px;
+    }
+
+    .two-voices__person:last-child {
+      background: var(--b-bg);
+    }
+
+    /* Each turn becomes a block that leaves room on the other speaker's side */
+    .two-voices__talk {
+      padding: 8px 0 0;
+    }
+
+    .two-voices .two-voices__turn:not(.two-voices__turn--both) {
+      margin: 0;
+      padding: 24px 16px;
+      width: auto;
+    }
+
+    .two-voices .two-voices__turn--a {
+      margin-right: 12vw !important;
+    }
+
+    .two-voices .two-voices__turn--b {
+      margin-left: 12vw !important;
+      background: var(--b-bg);
+    }
+
+    .two-voices .two-voices__turn--both {
+      margin: 0;
+      padding: 28px 20px 30px;
+      width: 100%;
+    }
+  }
+</style>
+
+<section class="two-voices">
+  <div class="two-voices__people">
+    <h2 class="two-voices__title">One cuts it. One wears it out.</h2>
+    <figure class="two-voices__person"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps"><figcaption><strong>Theo</strong>Pattern cutter</figcaption></figure>
+    <figure class="two-voices__person" style="--focus: 50% 0%"><img src="../../media/portrait-2.jpg" alt="Woman with curly hair in a long grey dress"><figcaption><strong>Ines</strong>Fit tester</figcaption></figure>
+  </div>
+  <ol class="two-voices__talk">
+    <li class="two-voices__turn two-voices__turn--a"><span class="two-voices__who">Theo:</span><p>I hand her a sample on Monday and I do not ask. If I ask, she is polite. If I wait, I get the truth, usually by Thursday, usually in the lift.</p></li>
+    <li class="two-voices__turn two-voices__turn--b"><span class="two-voices__who">Ines:</span><p>He says he does not ask. He stands by the coffee machine and looks at my sleeves. I cycle in everything he makes, and I sit on floors. A desk tells you nothing about a dress.</p></li>
+    <li class="two-voices__turn two-voices__turn--a two-voices__turn--short"><span class="two-voices__who">Theo:</span><p>She broke a zip in four days.</p></li>
+    <li class="two-voices__turn two-voices__turn--b two-voices__turn--short"><span class="two-voices__who">Ines:</span><p>It was a bad zip.</p></li>
+    <li class="two-voices__turn two-voices__turn--both"><span class="two-voices__who">Both:</span><p>“If it only looks right standing still, it is not finished.”</p></li>
+    <li class="two-voices__turn two-voices__turn--b"><span class="two-voices__who">Ines:</span><p>The grey one took nine rounds. The shoulder was fine, but I could not reach the top shelf. He moved the sleeve by a centimetre and then I could.</p></li>
+    <li class="two-voices__turn two-voices__turn--a"><span class="two-voices__who">Theo:</span><p>Eight millimetres. It cost us two weeks and nobody will ever see it. My teacher would say that is the job: work until there is nothing left to notice.</p></li>
+    <li class="two-voices__turn two-voices__turn--b"><span class="two-voices__who">Ines:</span><p>I notice. I wore it to my sister's wedding and then to move house.</p></li>
+    <li class="two-voices__turn two-voices__turn--both"><span class="two-voices__who">Both:</span><p>“We kept the ninth.”</p></li>
+  </ol>
+</section>

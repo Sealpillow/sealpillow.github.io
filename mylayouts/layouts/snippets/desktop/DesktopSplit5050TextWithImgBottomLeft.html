@@ -1,6 +1,5 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { overflow-x: hidden; }
 /* Split 50 50 */
 .split-50-50 {
   display: grid;
@@ -10,8 +9,11 @@ body { overflow-x: hidden; }
 
 /* Split Left */
 .split-left {
-  padding: 35px 55px;
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 35px;   /* keeps the image clear of the text on narrow desktops */
+  justify-content: space-between;
+  padding: 35px 55px 0;
 }
 
 /* Split Top Row */
@@ -39,10 +41,7 @@ body { overflow-x: hidden; }
 
 /* Split Bottom Image */
 .split-bottom-image {
-  bottom: 0%;
-  left: 55px;
-  position: absolute;
-  width: 42%;
+  width: calc(42% + 46.2px);   /* 42% of the full column, its 55px side padding included */
 }
 
 /* Split Bottom Image > Img > Split Right */
@@ -52,6 +51,11 @@ body { overflow-x: hidden; }
   height: 100%;
   object-fit: cover;
   width: 100%;
+}
+
+/* Split Bottom Image > Img */
+.split-bottom-image img {
+  height: auto;
 }
 
 /* Split Right > Img */
@@ -84,8 +88,8 @@ body { overflow-x: hidden; }
   padding-left: 10px;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Split 50 50 > Split Number Text Desktop */
   .split-50-50,
   .split-number-text-desktop {

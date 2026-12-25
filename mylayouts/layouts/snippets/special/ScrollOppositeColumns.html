@@ -1,0 +1,332 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Three tall columns of pictures and text tiles. The outer two scroll with the
+     page; the middle one runs the other way. Every column starts flush with the
+     top of the section and ends flush with the bottom.
+     Nothing is pinned: only the middle column is moved, so the scroll feels
+     normal. Add, remove or reorder tiles freely, but keep the columns at least
+     twice as tall as the screen, or the middle one has nowhere to go.
+     Mobile: two columns. The third column's two groups continue the first and
+     second column, so keep about the same amount in each group. */
+  .opp-cols {
+    --opp-gap: 16px;
+    padding: 0 var(--opp-gap);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .opp-cols,
+  .opp-cols *,
+  .opp-cols *::before,
+  .opp-cols *::after {
+    box-sizing: border-box;
+  }
+
+  /* Cuts the middle column off at the top and bottom of the section */
+  .opp-cols__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--opp-gap);
+    max-width: 1600px;
+    margin: 0 auto;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .opp-cols__col,
+  .opp-cols__group {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--opp-gap);
+    min-width: 0;
+  }
+
+  .opp-cols__group {
+    display: contents;
+  }
+
+  .opp-cols__col--down,
+  .opp-cols__group--down {
+    transform: translate3d(0, var(--opp-shift, 0px), 0);
+  }
+
+  .opp-cols.is-active .opp-cols__col--down,
+  .opp-cols.is-active .opp-cols__group--down {
+    will-change: transform;
+  }
+
+  /* Tiles share out any spare height, so all columns end on the same line */
+  .opp-cols__tile {
+    position: relative;
+    flex: 1 0 auto;
+    margin: 0;
+    background: #efefef;
+  }
+
+  .opp-cols__tile--portrait {
+    aspect-ratio: 4 / 5;
+  }
+
+  .opp-cols__tile--tall {
+    aspect-ratio: 3 / 4;
+  }
+
+  .opp-cols__tile--square {
+    aspect-ratio: 1;
+  }
+
+  .opp-cols__tile--landscape {
+    aspect-ratio: 3 / 2;
+  }
+
+  .opp-cols__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* Product shots on white take on the grey of the tile */
+  .opp-cols__img--cutout {
+    mix-blend-mode: multiply;
+  }
+
+  .opp-cols__tile--text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(20px, 2.2vw, 36px);
+  }
+
+  .opp-cols__tile--dark {
+    color: #fff;
+    background: #111;
+  }
+
+  .opp-cols__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(26px, 2.8vw, 46px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .opp-cols__text {
+    max-width: 360px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .opp-cols__link {
+    align-self: flex-start;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .opp-cols__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Mobile: two columns, still opposing */
+  @media (max-width: 767px) {
+    .opp-cols {
+      --opp-gap: 8px;
+    }
+
+    .opp-cols__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .opp-cols__col--split {
+      display: contents;
+    }
+
+    .opp-cols__group {
+      display: flex;
+    }
+
+    .opp-cols__tile--text {
+      gap: 24px;
+      padding: 16px;
+    }
+
+    .opp-cols__title {
+      font-size: 22px;
+    }
+
+    .opp-cols__text {
+      font-size: 14px;
+      line-height: 1.45;
+    }
+  }
+</style>
+
+<section class="opp-cols">
+  <div class="opp-cols__grid">
+    <div class="opp-cols__col">
+      <figure class="opp-cols__tile opp-cols__tile--portrait">
+        <img class="opp-cols__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+      </figure>
+      <div class="opp-cols__tile opp-cols__tile--text">
+        <h2 class="opp-cols__title">Some go up, some come down</h2>
+        <p class="opp-cols__text">Scroll, and the columns pass each other. New pairs meet at every step.</p>
+      </div>
+      <figure class="opp-cols__tile opp-cols__tile--landscape">
+        <img class="opp-cols__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      </figure>
+      <figure class="opp-cols__tile opp-cols__tile--tall">
+        <img class="opp-cols__img opp-cols__img--cutout" src="../../media/product-portrait-1.jpg" alt="Black leather loafer seen from the side">
+      </figure>
+      <figure class="opp-cols__tile opp-cols__tile--portrait">
+        <img class="opp-cols__img" src="../../media/portrait-4.jpg" alt="Long-haired grey and white cat sitting upright">
+      </figure>
+    </div>
+
+    <!-- The column that runs the other way -->
+    <div class="opp-cols__col opp-cols__col--down">
+      <figure class="opp-cols__tile opp-cols__tile--square">
+        <img class="opp-cols__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag">
+      </figure>
+      <figure class="opp-cols__tile opp-cols__tile--portrait">
+        <img class="opp-cols__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps">
+      </figure>
+      <div class="opp-cols__tile opp-cols__tile--text opp-cols__tile--dark">
+        <p class="opp-cols__title">Against the current</p>
+        <p class="opp-cols__text">One dark tile is enough to anchor a wall of pictures.</p>
+      </div>
+      <figure class="opp-cols__tile opp-cols__tile--tall">
+        <img class="opp-cols__img opp-cols__img--cutout" src="../../media/product-portrait-2.jpg" alt="Tan leather handbag with a knotted front">
+      </figure>
+      <figure class="opp-cols__tile opp-cols__tile--landscape">
+        <img class="opp-cols__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water">
+      </figure>
+    </div>
+
+    <!-- One column on desktop. On mobile the first group goes under the first
+         column and the second under the middle one. -->
+    <div class="opp-cols__col opp-cols__col--split">
+      <div class="opp-cols__group">
+        <figure class="opp-cols__tile opp-cols__tile--landscape">
+          <img class="opp-cols__img" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer seen from the side">
+        </figure>
+        <figure class="opp-cols__tile opp-cols__tile--portrait">
+          <img class="opp-cols__img" src="../../media/portrait-3.jpg" alt="Grey and white cat eating from a white bowl">
+        </figure>
+        <figure class="opp-cols__tile opp-cols__tile--square">
+          <img class="opp-cols__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+        </figure>
+      </div>
+      <div class="opp-cols__group opp-cols__group--down">
+        <div class="opp-cols__tile opp-cols__tile--text">
+          <p class="opp-cols__title">Meet in the middle</p>
+          <a class="opp-cols__link" href="#">See every piece</a>
+        </div>
+        <figure class="opp-cols__tile opp-cols__tile--portrait">
+          <img class="opp-cols__img" style="--focus: 18% 50%" src="../../media/landscape-2.jpg" alt="The left side of the loom, threads tied in knots">
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const touch = window.matchMedia('(pointer: coarse)');
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    // On phones the window grows when the address bar hides. The full screen
+    // height does not change, so the column never jumps.
+    const viewHeight = () => (touch.matches ? Math.max(window.innerHeight, screen.height) : window.innerHeight);
+
+    document.querySelectorAll('.opp-cols').forEach((root) => {
+      const grid = root.querySelector('.opp-cols__grid');
+      const candidates = [...root.querySelectorAll('.opp-cols__col--down, .opp-cols__group--down')];
+      let movers = []; // the parts that make up the opposing column at this width
+      let distance = 0; // scroll from section top at screen top to section bottom at screen bottom
+      let from = 0;
+      let to = 0;
+      let near = false;
+      let queued = false;
+
+      const shiftAt = (scrolled) => (
+        distance > 0 ? from + (to - from) * clamp(scrolled / distance, 0, 1) : 0
+      );
+
+      const update = () => {
+        queued = false;
+        root.style.setProperty('--opp-shift', `${shiftAt(-grid.getBoundingClientRect().top).toFixed(1)}px`);
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // The column starts shifted up and ends shifted down. Both ends are rounded to
+      // a tile edge, so a whole tile always sits flush with the section edge.
+      const measure = () => {
+        const height = grid.offsetHeight;
+        const view = viewHeight();
+        distance = reduced.matches ? 0 : height - view;
+        movers = candidates.filter((el) => getComputedStyle(el).display !== 'contents');
+        root.classList.toggle('is-active', distance > 0);
+        if (distance > 0) {
+          const tiles = movers.flatMap((mover) => [...mover.children].map((tile) => {
+            const top = mover.offsetTop + tile.offsetTop;
+            return { top, bottom: top + tile.offsetHeight };
+          }));
+          // Last tile that can open the section and still leave a screenful below it
+          from = -Math.max(0, ...tiles.map((t) => t.top).filter((top) => height - top >= view));
+          // First tile that can close the section with a screenful above it
+          to = height - Math.min(height, ...tiles.map((t) => t.bottom).filter((bottom) => bottom >= view));
+        }
+        requestUpdate();
+      };
+
+      // Tabbing to a link in the moving column scrolls to where it crosses mid-screen
+      grid.addEventListener('focusin', (event) => {
+        const mover = movers.find((el) => el.contains(event.target));
+        if (!mover || distance <= 0 || !event.target.matches(':focus-visible')) return;
+        const box = event.target.getBoundingClientRect();
+        const place = mover.offsetTop + box.top - mover.getBoundingClientRect().top;
+        const gridTop = grid.getBoundingClientRect().top;
+        const now = gridTop + place + shiftAt(-gridTop);
+        if (now >= 0 && now + box.height <= window.innerHeight) return;
+        const speed = (to - from) / distance - 1; // px down the screen per px scrolled
+        if (Math.abs(speed) < 0.05) return;
+        const scrolled = clamp((window.innerHeight / 2 - place - from) / speed, 0, distance);
+        window.scrollTo(window.scrollX, window.scrollY + gridTop + scrolled);
+      });
+
+      measure();
+      update();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      reduced.addEventListener('change', measure);
+
+      new ResizeObserver(measure).observe(grid);
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

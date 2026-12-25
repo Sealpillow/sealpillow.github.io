@@ -1,0 +1,400 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Camera tour: one picture stays pinned while scrolling moves a camera over it,
+     from the whole picture to a few details in turn and back out again.
+     Change the picture, then set each stop in the markup:
+       data-x, data-y  the detail, in % of the picture's width and height
+       data-zoom       how close to go, times the size of the opening view
+       data-side       where the caption goes on wide screens: left or right of the detail
+     Set --tour-bg to the colour at the picture's edge; it fills the space around the
+     picture and sits behind the captions. Use a picture at least 2000px wide.
+     --tour-pace: scrolling per move, in % of the screen height.
+     Pinning uses position: sticky, so no parent may have overflow: hidden, auto or
+     scroll. Use overflow: clip on that parent instead. */
+  .camera-tour {
+    --tour-bg: #f1f1f1;
+    --tour-pace: 36;
+    --tour-units: 0; /* length of the tour, set by the script */
+    --tour-vh: 1vh;
+    --tour-gutter: clamp(24px, 5vw, 96px);
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--tour-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .camera-tour {
+      --tour-vh: 1svh;
+    }
+  }
+
+  .camera-tour,
+  .camera-tour *,
+  .camera-tour *::before,
+  .camera-tour *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, on very short screens and with reduced motion: the whole
+     picture with every caption listed below it */
+  .camera-tour__stage {
+    padding: clamp(48px, 6vw, 96px) var(--tour-gutter);
+  }
+
+  .camera-tour__panel {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px 48px;
+  }
+
+  .camera-tour__title {
+    max-width: 14em;
+    margin: 0;
+    font-size: clamp(32px, 4vw, 60px);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .camera-tour__text {
+    max-width: 380px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .camera-tour__img {
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .camera-tour__stops {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 32px;
+    margin: 0 0 clamp(48px, 6vw, 96px);
+    padding: 0;
+    list-style: none;
+  }
+
+  .camera-tour__stop {
+    margin: 0;
+  }
+
+  .camera-tour__name {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .camera-tour__note {
+    max-width: 420px;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .camera-tour__link {
+    display: inline-block;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .camera-tour__link:hover {
+    text-decoration: none;
+  }
+
+  .camera-tour__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Tour, switched on by the script */
+  .camera-tour.is-touring {
+    height: calc(var(--tour-vh) * (100 + var(--tour-units) * var(--tour-pace)));
+  }
+
+  .camera-tour.is-touring .camera-tour__stage {
+    position: sticky;
+    top: 0;
+    height: calc(var(--tour-vh) * 100);
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  /* Laid out at its largest size and scaled down from there, which keeps close-ups sharp */
+  .camera-tour.is-touring .camera-tour__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    margin: 0;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .camera-tour.is-touring .camera-tour__panel,
+  .camera-tour.is-touring .camera-tour__stop {
+    position: absolute;
+    z-index: 1;
+    opacity: var(--show, 0);
+    transform: translateY(calc((1 - var(--show, 0)) * 16px));
+  }
+
+  .camera-tour.is-touring .camera-tour__panel {
+    right: var(--tour-gutter);
+    bottom: clamp(28px, 6vh, 64px);
+    left: var(--tour-gutter);
+  }
+
+  .camera-tour.is-touring .is-away {
+    pointer-events: none;
+  }
+
+  .camera-tour.is-touring .camera-tour__stops {
+    display: block;
+    margin: 0;
+  }
+
+  /* Narrow and upright screens: captions share one place under the detail */
+  .camera-tour.is-touring .camera-tour__stop {
+    right: var(--tour-gutter);
+    bottom: clamp(28px, 6vh, 64px);
+    left: var(--tour-gutter);
+    max-width: 440px;
+    padding: 12px 0;
+    background: var(--tour-bg);
+  }
+
+  /* Wide screens: captions beside the detail, level with it, or higher or lower where
+     that leaves the detail clear */
+  @media (min-width: 768px) and (min-aspect-ratio: 1/1) {
+    .camera-tour.is-touring .camera-tour__stop {
+      top: 50%;
+      right: auto;
+      bottom: auto;
+      width: 280px;
+      margin-top: -80px;
+      padding: 12px 16px;
+    }
+
+    .camera-tour.is-touring .camera-tour__stop[data-side="right"] {
+      right: var(--tour-gutter);
+      left: auto;
+    }
+
+    .camera-tour.is-touring .camera-tour__stop--high {
+      top: 12%;
+      margin-top: 0;
+    }
+
+    .camera-tour.is-touring .camera-tour__stop--low {
+      top: auto;
+      bottom: clamp(28px, 6vh, 64px);
+      margin-top: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .camera-tour__text {
+      font-size: 15px;
+    }
+
+    .camera-tour__panel {
+      display: block;
+    }
+
+    .camera-tour__title {
+      margin-bottom: 12px;
+    }
+  }
+</style>
+
+<section class="camera-tour">
+  <div class="camera-tour__stage">
+    <div class="camera-tour__panel camera-tour__panel--open">
+      <h2 class="camera-tour__title">The court trainer, up close</h2>
+      <p class="camera-tour__text">Scroll to move in on the details, one at a time, then step back to see the whole.</p>
+    </div>
+
+    <!-- width and height are the picture's real pixel size -->
+    <img class="camera-tour__img" src="../../media/product-landscape-3.jpg" width="2000" height="1363" alt="Navy and white low-top trainer seen from the side">
+
+    <ol class="camera-tour__stops">
+      <li class="camera-tour__stop" data-x="17" data-y="40" data-zoom="2.3" data-side="left">
+        <h3 class="camera-tour__name">Heel</h3>
+        <p class="camera-tour__note">White leather at the back, with a padded collar that folds over the edge.</p>
+      </li>
+      <li class="camera-tour__stop" data-x="52" data-y="36" data-zoom="2.3" data-side="right">
+        <h3 class="camera-tour__name">Laces</h3>
+        <p class="camera-tour__note">Flat cotton laces run through a navy suede panel, stitched close to the edge.</p>
+      </li>
+      <li class="camera-tour__stop camera-tour__stop--high" data-x="84" data-y="52" data-zoom="2.3" data-side="right">
+        <h3 class="camera-tour__name">Toe</h3>
+        <p class="camera-tour__note">Suede wraps the toe where wear shows first, over a smoother upper.</p>
+      </li>
+      <li class="camera-tour__stop camera-tour__stop--low" data-x="62" data-y="68" data-zoom="2.3" data-side="right">
+        <h3 class="camera-tour__name">Sole</h3>
+        <p class="camera-tour__note">An off-white sole with a rough grain and a ribbed section under the arch.</p>
+      </li>
+    </ol>
+
+    <div class="camera-tour__panel camera-tour__panel--close">
+      <p class="camera-tour__title">And the whole of it</p>
+      <a class="camera-tour__link" href="#">See the trainer</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const canTour = window.matchMedia('(min-height: 440px) and (prefers-reduced-motion: no-preference)');
+    const sideBySide = window.matchMedia('(min-width: 768px) and (min-aspect-ratio: 1/1)');
+
+    // Timeline, in moves (1 = one camera move)
+    const OPEN_HOLD = 0.3;
+    const STOP_HOLD = 0.9;
+    const CLOSE_HOLD = 0.6;
+    const LEG = 1 + STOP_HOLD;
+
+    const CROP = 1.22; // the opening view may lose this much of the picture's edges to fill the screen
+    const MAX_ENLARGE = 1.75; // never draw the picture at more than this times its real size
+
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+    const ease = (t) => t * t * t * (t * (6 * t - 15) + 10); // slow start and stop
+
+    document.querySelectorAll('.camera-tour').forEach((root) => {
+      const stage = root.querySelector('.camera-tour__stage');
+      const img = root.querySelector('.camera-tour__img');
+      const open = root.querySelector('.camera-tour__panel--open');
+      const close = root.querySelector('.camera-tour__panel--close');
+      const stops = [...root.querySelectorAll('.camera-tour__stop')];
+      const arrival = (i) => OPEN_HOLD + i * LEG + 1; // when the camera reaches stop i
+      const units = arrival(stops.length) + CLOSE_HOLD;
+      let views = []; // left, top and width of the picture at each stage of the tour
+      let fullWidth = 0;
+      let touring = false;
+      let near = false;
+      let queued = false;
+
+      const show = (el, amount) => {
+        el.style.setProperty('--show', amount.toFixed(3));
+        el.classList.toggle('is-away', amount < 0.5);
+      };
+
+      const update = () => {
+        queued = false;
+        if (!touring || !views.length) return;
+        const travel = root.offsetHeight - stage.offsetHeight;
+        const time = clamp(-root.getBoundingClientRect().top / travel, 0, 1) * units;
+
+        const leg = clamp(Math.floor((time - OPEN_HOLD) / LEG), 0, stops.length);
+        const t = ease(clamp(time - OPEN_HOLD - leg * LEG, 0, 1));
+        const from = views[leg];
+        const to = views[leg + 1];
+        // Every view covers the screen, so a straight mix of two of them does as well
+        const [x, y, width] = from.map((n, i) => n + (to[i] - n) * t);
+        img.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${width / fullWidth})`;
+
+        show(open, 1 - clamp((time - OPEN_HOLD * 0.5) / 0.35, 0, 1));
+        stops.forEach((stop, i) => {
+          const since = time - arrival(i);
+          show(stop, Math.min(clamp((since + 0.3) / 0.3, 0, 1), 1 - clamp((since - STOP_HOLD) / 0.25, 0, 1)));
+        });
+        show(close, clamp((time - arrival(stops.length) + 0.3) / 0.3, 0, 1));
+      };
+
+      const requestUpdate = () => {
+        if (queued || !near) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        if (!touring) return;
+        const w = stage.clientWidth;
+        const h = stage.clientHeight;
+        const natural = img.naturalWidth || Number(img.getAttribute('width'));
+        const ratio = natural / (img.naturalHeight || Number(img.getAttribute('height')));
+        if (!w || !h || !(ratio > 0)) return;
+
+        const contain = Math.min(w, h * ratio);
+        const cover = Math.max(w, h * ratio);
+        const whole = Math.min(cover, contain * CROP);
+        const overview = [(w - whole) / 2, (h - whole / ratio) / 2, whole];
+
+        const details = stops.map((stop) => {
+          const { x, y, zoom, side } = stop.dataset;
+          // Up close the picture always covers the screen; 2px spare hides rounding
+          const width = Math.max(Math.min(whole * zoom, natural * MAX_ENLARGE), cover + 2);
+          const height = width / ratio;
+          // Where on the screen the detail should land, leaving room for its caption
+          const aimX = sideBySide.matches ? (side === 'left' ? 0.64 : 0.36) : 0.5;
+          const aimY = sideBySide.matches ? 0.5 : 0.4;
+          return [
+            clamp(w * aimX - (width * x) / 100, w - width, 0),
+            clamp(h * aimY - (height * y) / 100, h - height, 0),
+            width,
+          ];
+        });
+
+        views = [overview, ...details, overview];
+        fullWidth = Math.max(...views.map((view) => view[2]));
+        img.style.width = `${fullWidth}px`;
+        img.style.height = `${fullWidth / ratio}px`;
+        update();
+      };
+
+      const setMode = () => {
+        touring = canTour.matches;
+        root.classList.toggle('is-touring', touring);
+        root.style.setProperty('--tour-units', units.toFixed(2));
+        if (!touring) {
+          img.style.width = '';
+          img.style.height = '';
+          img.style.transform = '';
+        }
+        measure();
+      };
+
+      // Tabbing to a link that is not showing yet scrolls to the moment when it is
+      stage.addEventListener('focusin', (event) => {
+        if (!touring || !event.target.matches(':focus-visible') || !event.target.closest('.is-away')) return;
+        const index = stops.findIndex((stop) => stop.contains(event.target));
+        let time = 0;
+        if (close.contains(event.target)) time = units - CLOSE_HOLD / 2;
+        else if (index >= 0) time = arrival(index) + STOP_HOLD / 2;
+        const travel = root.offsetHeight - stage.offsetHeight;
+        const top = root.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo(window.scrollX, top + (time / units) * travel);
+      });
+
+      setMode();
+      if (!img.complete) img.addEventListener('load', measure);
+
+      new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        requestAnimationFrame(update); // also settles the camera after a jump past the section
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      new ResizeObserver(measure).observe(stage);
+      canTour.addEventListener('change', setMode);
+      sideBySide.addEventListener('change', measure);
+    });
+  })();
+</script>

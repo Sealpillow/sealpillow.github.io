@@ -13,32 +13,16 @@
 
 <!-- ================= STYLES ================= -->
 <style>
-
-  /* Bottom left text */
-  .btm-carousel-text {
-    position: absolute;
-    bottom: 12px;
-    left: 16px;
-    font-weight: 600;
-    font-size: 12px;
-    color: white;
-    text-transform: uppercase;
-  }
-#desktopBestsellerGrid video,
-#desktopBestsellerGrid img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-video {
+:where(.slider-container) video {
     clip-path: fill-box;
 }
+#bottomCarouselExploreSlider2 .splide__list {
+  height: auto;
+}
   /* Ensure Splide wrapper doesn't overflow */
-  .splide {
+  #bottomCarouselExploreSlider2 {
     overflow-x: hidden;
   }
-
 
  /* ================= SLIDER ================= */
 .slider-container {
@@ -62,47 +46,69 @@ video {
   display: block;
 }
 
-
 /* Text Overlay - Bottom Left */
 .slide-text {
   position: absolute;
   bottom: 0px;
   left: 20px;
   color: white;
+  text-transform: uppercase;
   z-index: 10;
 }
 
 /* Hide arrows & pagination */
-.splide__arrows,
-.splide__pagination {
+#bottomCarouselExploreSlider2 .splide__arrows,
+#bottomCarouselExploreSlider2 .splide__pagination {
   display: none;
 }
 
 /* Drag cursor */
-.splide__track {
+#bottomCarouselExploreSlider2 .splide__track {
   cursor: grab;
 }
-.splide__track:active {
+#bottomCarouselExploreSlider2 .splide__track:active {
   cursor: grabbing;
 }
 
-.btm-carousel video {
-  width: 100%;
-  height: auto;
-  display: block;
-  object-fit: cover;
+/* Desktop: Splide is not running, the same slides form a static row */
+@media (min-width: 768px) {
+  #bottomCarouselExploreSlider2 {
+    visibility: visible;
+  }
+  #bottomCarouselExploreSlider2 .splide__track,
+  #bottomCarouselExploreSlider2 .splide__track:active {
+    cursor: auto;
+  }
+  #bottomCarouselExploreSlider2 .splide__slide {
+    display: flex;
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+  .slide-content,
+  .slide-content a {
+    aspect-ratio: auto;
+    display: flex;
+    width: 100%;
+  }
+  .slide-content img,
+  .slide-content video {
+    height: auto; /* stretched to the tallest tile */
+  }
+  .slide-text {
+    bottom: 12px;
+    left: 16px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .slide-text p {
+    margin: 0;
+  }
 }
 
 </style>
 
-<!-- Image Containers -->
-<!-- DESKTOP GRID -->
-<div class="container-fluid d-none d-md-block">
-  <div class="row" id="desktopBestsellerGrid"></div>
-</div>
-
-<!-- MOBILE SLIDER -->
-<div class="slider-container d-md-none d-block">
+<!-- One set of tiles: a row of four on desktop, a slider below 768px -->
+<div class="slider-container">
   <div class="splide" id="bottomCarouselExploreSlider2">
     <div class="splide__track">
       <ul class="splide__list"></ul>
@@ -112,6 +118,7 @@ video {
 
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 const productsData = [
   {
     title: "TALIA CAGED SANDALS",
@@ -167,38 +174,9 @@ const productsData = [
   },
 ];
 
-const desktopGrid = document.getElementById('desktopBestsellerGrid');
-
-productsData.forEach(item => {
-  const col = document.createElement('div');
-  col.className = 'col-3 p-0';
-
-  if (item.media.type === 'image') {
-    col.innerHTML = `
-      <a href="${item.url}"
-         data-content-analytic='{"contentId":"${item.analytics.contentId}","contentType":"${item.analytics.contentType}"}'>
-        <img src="${item.media.src}" class="card-img-top border-0 img-fluid">
-        <div style="position:relative;text-align:center">
-          <div class="btm-carousel-text" style="color:${item.textColor}">${item.title}</div>
-        </div>
-      </a>
-    `;
-  } else if (item.media.type === 'video') {
-    col.innerHTML = `
-      <a href="${item.url}"
-         data-content-analytic='{"contentId":"${item.analytics.contentId}","contentType":"${item.analytics.contentType}"}'>
-        <video playsinline autoplay loop muted class="card-img-top border-0 img-fluid">
-          <source src="${item.media.src}" type="video/mp4">
-        </video>
-        <div style="position:relative;text-align:center">
-          <div class="btm-carousel-text" style="color:${item.textColor}">${item.title}</div>
-        </div>
-      </a>
-    `;
-  }
-
-  desktopGrid.appendChild(col);
-});
+// Used by onclick handlers / other scripts, so keep these on window
+Object.assign(window, { productsData });
+})();
 </script>
 
 
@@ -256,12 +234,15 @@ document.addEventListener('DOMContentLoaded', function () {
       list.appendChild(li);
     });
 
-    // Initialize Splide
-    const splide = new Splide(`#${sliderId}`, {
+    // Splide runs below 768px only
+    const mobile = window.matchMedia('(max-width: 767px)');
+    let splide = null;
+
+    const splideOptions = {
       type: 'loop',
       drag: 'free',
       focus: 'center',
-      perPage: 3,
+      perPage: 2,
 
       autoScroll: {
         speed: 1,
@@ -270,14 +251,24 @@ document.addEventListener('DOMContentLoaded', function () {
       },
       arrows: false,
       pagination: false,
-      breakpoints: {
-        1024: { perPage: 2 },
-        640: { perPage: 2 },
-      },
       ...options,
-    });
+    };
 
-    splide.mount(window.splide.Extensions);
+    function update() {
+      if (mobile.matches && !splide) {
+        splide = new Splide(slider, splideOptions);
+        splide.mount(window.splide.Extensions);
+      } else if (!mobile.matches && splide) {
+        splide.destroy(true);
+        splide = null;
+        // Undo what Splide leaves behind: its state class, and tabindex="-1" on links of slides that were out of view
+        slider.classList.remove('is-initialized');
+        slider.querySelectorAll('a[tabindex]').forEach(a => a.removeAttribute('tabindex'));
+      }
+    }
+
+    update();
+    mobile.addEventListener('change', update);
   }
 
   /* ================= SLIDER DATA ================= */
@@ -291,10 +282,7 @@ document.addEventListener('DOMContentLoaded', function () {
       description: item.title,
       analytics: item.analytics,
       textColor: item.textColor
-    })),
-    options: {
-      perPage: 4,
-    }
+    }))
   });
 
 });

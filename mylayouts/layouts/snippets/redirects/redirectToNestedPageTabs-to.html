@@ -24,8 +24,11 @@
 /* Nested Dropdown */
 .nested-dropdown {
   align-items: center;
+  background: none;
+  border: 0;
   border-bottom: 1px solid #ddd;
   border-top: 1px solid #ddd;
+  color: inherit;
   cursor: pointer;
   display: flex;
   font-family: proxima-nova;
@@ -34,6 +37,15 @@
   gap: 8px;
   justify-content: flex-start;
   padding: 14px;
+  text-align: inherit;
+  width: 100%;
+}
+
+/* Nested Dropdown > Nested Item: keyboard focus */
+.nested-dropdown:focus-visible,
+.nested-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
 }
 
 /* Nested Dropdown Content */
@@ -46,11 +58,16 @@
 /* Nested Item */
 .nested-item {
   align-items: flex-start;
+  background: none;
+  border: 0;
   color: #000;
   cursor: pointer;
+  display: block;
   font-family: proxima-nova;
   font-size: 14px;
   padding: 14px;
+  text-align: inherit;
+  width: 100%;
 }
 
 /* Nested Item */
@@ -62,11 +79,6 @@
 
 /* Mobile — max-width: 767px */
 @media screen and (max-width: 767px) {
-  /* Section Links */
-  .section-links {
-    justify-content: center;
-  }
-
   /* Nested Dropdown */
   .nested-dropdown {
     justify-content: center;
@@ -103,15 +115,15 @@
 <div id="sectionmultiwaystyling"  style="display: block;">
   
   <!-- Nested Dropdown -->
-  <div class="nested-dropdown" onclick="toggleNestedDropdown(this)">
+  <button type="button" class="nested-dropdown" aria-expanded="false" onclick="toggleNestedDropdown(this)">
     <span class="nested-title">HORSEBIT SHOULDER BAG - RED</span>
-    <svg class="arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <svg class="arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
     </svg>
-  </div>
+  </button>
   <div class="nested-dropdown-content">
-    <div class="nested-item active" onclick="selectNested('horsebit-shoulder-bag-red', this)">HORSEBIT SHOULDER BAG - RED</div>
-    <div class="nested-item" onclick="selectNested('horsebit-shoulder-bag-black', this)">HORSEBIT SHOULDER BAG - BLACK</div>
+    <button type="button" class="nested-item active" onclick="selectNested('horsebit-shoulder-bag-red', this)">HORSEBIT SHOULDER BAG - RED</button>
+    <button type="button" class="nested-item" onclick="selectNested('horsebit-shoulder-bag-black', this)">HORSEBIT SHOULDER BAG - BLACK</button>
   </div>
 
   <!-- Nested Content -->
@@ -126,6 +138,19 @@
 
 <!-- The Travel Section -->
 <div id="sectiontravel" style="display: none;">
+
+  <!-- Nested Dropdown -->
+  <button type="button" class="nested-dropdown" aria-expanded="false" onclick="toggleNestedDropdown(this)">
+    <span class="nested-title">TRAVEL 1</span>
+    <svg class="arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+    </svg>
+  </button>
+  <div class="nested-dropdown-content">
+    <button type="button" class="nested-item active" onclick="selectNested('travel1', this)">TRAVEL 1</button>
+    <button type="button" class="nested-item" onclick="selectNested('travel2', this)">TRAVEL 2</button>
+  </div>
+
   <!-- Nested Content -->
   <div id="travel1" style="display:block;">
     red bag
@@ -137,6 +162,7 @@
 
 
 <script>
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   function toggleContent(type, element) {
     
     // Hide both content sections
@@ -144,7 +170,7 @@
     document.getElementById('sectionmultiwaystyling').style.display = 'none';
 
     // Remove 'active' class from ALL links in both sections
-    const allLinks = document.querySelectorAll('.section-links .link');
+    const allLinks = element.closest('.section-links').querySelectorAll('.link');
     allLinks.forEach(link => link.classList.remove('active'));
 
     // Show the selected content
@@ -179,6 +205,7 @@
     const isOpen = content.style.display === "block";
     content.style.display = isOpen ? "none" : "block";
     arrow.classList.toggle("rotate", !isOpen);
+    el.setAttribute("aria-expanded", String(!isOpen));
     }
 
     /* SELECT DROPDOWN ITEM */
@@ -187,11 +214,9 @@
 
       const parentSection = element.closest('[id^="section"]');
 
-      // Hide only nested content inside current section
-      parentSection.querySelectorAll('div[id]').forEach(el => {
-        if (el.id && el.id !== parentSection.id) {
-          el.style.display = 'none';
-        }
+      // Hide only the panels (direct children) of the current section
+      parentSection.querySelectorAll(':scope > div[id]').forEach(el => {
+        el.style.display = 'none';
       });
 
       // Show selected
@@ -203,7 +228,10 @@
         item.classList.remove('active');
       });
 
+      // The active item is hidden from the list, so keep keyboard focus on the bar
+      const hadFocus = document.activeElement === element;
       element.classList.add('active');
+      if (hadFocus) parentSection.querySelector('.nested-dropdown').focus({ preventScroll: true });
 
       // Update dropdown title
       const title = parentSection.querySelector('.nested-title');
@@ -215,6 +243,10 @@
       const currentTab = parentSection.id.replace('section','');
       window.location.hash = `tab=${currentTab}&subtab=${type}`;
     }
+
+  // Used by onclick handlers / other scripts, so keep these on window
+  Object.assign(window, { selectNested, toggleContent, toggleNestedDropdown });
+  })();
 </script>
 
 <script>

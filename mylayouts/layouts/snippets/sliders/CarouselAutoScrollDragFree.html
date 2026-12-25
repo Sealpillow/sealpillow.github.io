@@ -13,28 +13,11 @@
 
 
 <style>
-
-  /* Apply overflow-x: hidden globally */
-  body {
-    overflow-x: hidden;
-  }
-
-  /* Or apply to specific container (if needed) */
-  .carousel-container {
-    overflow-x: hidden;
-  }
+/* Apply overflow-x: hidden globally */
 
   /* Ensure Splide wrapper doesn't overflow */
-  .splide {
+  #carouselAutoScrollDragFree {
     overflow-x: hidden;
-  }
-
-  /* General image styling */
-  .carousel-container img {
-    width: 100%;           /* Each image fills 25% of container */
-    height: auto;
-    display: block;
-    margin: 0 auto;
   }
 
  /* ================= SLIDER ================= */
@@ -57,8 +40,8 @@
   height: 100%;
 }
 
-#carouselExploreSlider1 .slide-content img,
-#carouselExploreSlider1 .slide-content video {
+#carouselAutoScrollDragFree .slide-content img,
+#carouselAutoScrollDragFree .slide-content video {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -75,24 +58,23 @@
 }
 
 /* Hide arrows & pagination */
-.splide__arrows,
-.splide__pagination {
+#carouselAutoScrollDragFree .splide__arrows,
+#carouselAutoScrollDragFree .splide__pagination {
   display: none;
 }
 
 /* Drag cursor */
-.splide__track {
+#carouselAutoScrollDragFree .splide__track {
   cursor: grab;
 }
-.splide__track:active {
+#carouselAutoScrollDragFree .splide__track:active {
   cursor: grabbing;
 }
-
 </style>
 
 <!-- Slider-->
 <div class="slider-container">
-  <div class="splide" id="carouselExploreSlider1">
+  <div class="splide" id="carouselAutoScrollDragFree">
     <div class="splide__track">
       <ul class="splide__list"></ul>
     </div>
@@ -181,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
     createSplideSliderCarousel({
-      sliderId: 'carouselExploreSlider1',
+      sliderId: 'carouselAutoScrollDragFree',
       slides: [
         { type: 'image', src: "../../media/portrait-1.jpg", url: "$url('Product-Show', 'pid','PW2-76390057-9_CAMEL')$", analytics: "c_newarrival_pw_modelimage_1"},
         { type: 'image', src: "../../media/product-portrait-2.jpg", url: "$url('Product-Show', 'pid','PW1-65110103_COGNAC')$", analytics: "c_newarrival_pw_productimage_2"},

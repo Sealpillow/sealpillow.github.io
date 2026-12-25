@@ -50,79 +50,93 @@
   opacity: 1;
 }
 
-/* Slide Content */
-.slide-content {
-  overflow: hidden;
-  position: relative;
-  width: 100%;
-}
-
-/* Slide Content > Img */
-.slide-content img {
-  display: block;
-  height: auto;
-  object-fit: cover;
-  width: 100%;
-}
-
 /* Splide Arrows > Splide Pagination */
-.splide__arrows,
-  .splide__pagination {
+#hoverSwapSlider .splide__arrows,
+#hoverSwapSlider .splide__pagination {
   display: none;
 }
 
+/* Splide List */
+#hoverSwapSlider .splide__list {
+  height: auto;
+}
+
 /* Splide Track */
-.splide__track {
+#hoverSwapSlider .splide__track {
   cursor: grab;
 }
 
 /* Splide Track:Active */
-.splide__track:active {
+#hoverSwapSlider .splide__track:active {
   cursor: grabbing;
+}
+
+/* Desktop: Splide is not running, the same slides form a row */
+@media (min-width: 768px) {
+  #hoverSwapSlider {
+    visibility: visible;
+  }
+
+  #hoverSwapSlider .splide__track,
+  #hoverSwapSlider .splide__track:active {
+    cursor: auto;
+  }
+
+  #hoverSwapSlider .splide__list {
+    gap: 5px;
+  }
+
+  #hoverSwapSlider .splide__slide {
+    flex: 1;
+  }
+}
+
+/* Mobile: default image only, no swap */
+@media (max-width: 767px) {
+  .img-swap .img-hover {
+    display: none;
+  }
+
+  .img-swap:hover .img-default {
+    opacity: 1;
+  }
 }
 </style>
 
-<!-- DESKTOP: 3-column hover swap grid -->
-<div class="d-md-flex d-none" style="gap: 5px;">
+<!-- One set of cards: 3-column hover swap row on desktop, Splide carousel below 768px -->
+<div class="splide" id="hoverSwapSlider">
+  <div class="splide__track">
+    <ul class="splide__list">
+      <li class="splide__slide">
+        <a href="$url('Page-Show', 'cid', 'page-id')$">
+          <div class="img-swap">
+            <img class="img-default" src="../../media/portrait-1.jpg" alt="">
+            <img class="img-hover" src="../../media/landscape-1.jpg" alt="">
+          </div>
+        </a>
+        <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
+      </li>
 
-  <div style="flex: 1;">
-    <a href="$url('Page-Show', 'cid', 'page-id')$">
-      <div class="img-swap">
-        <img class="img-default" src="../../media/portrait-1.jpg" alt="">
-        <img class="img-hover" src="../../media/landscape-1.jpg" alt="">
-      </div>
-    </a>
-    <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
-  </div>
+      <li class="splide__slide">
+        <a href="$url('Page-Show', 'cid', 'page-id')$">
+          <div class="img-swap">
+            <img class="img-default" src="../../media/portrait-2.jpg" alt="">
+            <img class="img-hover" src="../../media/landscape-2.jpg" alt="">
+          </div>
+        </a>
+        <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
+      </li>
 
-  <div style="flex: 1;">
-    <a href="$url('Page-Show', 'cid', 'page-id')$">
-      <div class="img-swap">
-        <img class="img-default" src="../../media/portrait-2.jpg" alt="">
-        <img class="img-hover" src="../../media/landscape-2.jpg" alt="">
-      </div>
-    </a>
-    <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
-  </div>
-
-  <div style="flex: 1;">
-    <a href="$url('Page-Show', 'cid', 'page-id')$">
-      <div class="img-swap">
-        <img class="img-default" src="../../media/portrait-1.jpg" alt="">
-        <img class="img-hover" src="../../media/landscape-1.jpg" alt="">
-      </div>
-    </a>
-    <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
-  </div>
-
-</div>
-
-<!-- MOBILE: Splide carousel -->
-<div class="d-block d-md-none">
-  <div class="splide" id="hoverSwapSlider">
-    <div class="splide__track">
-      <ul class="splide__list"></ul>
-    </div>
+      <li class="splide__slide">
+        <a href="$url('Page-Show', 'cid', 'page-id')$">
+          <div class="img-swap">
+            <img class="img-default" src="../../media/portrait-1.jpg" alt="">
+            <img class="img-hover" src="../../media/landscape-1.jpg" alt="">
+          </div>
+        </a>
+        <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">Product Name</p>
+      </li>
+    </ul>
   </div>
 </div>
 
@@ -130,39 +144,33 @@
 document.addEventListener('DOMContentLoaded', function () {
   const slider = document.getElementById('hoverSwapSlider');
   if (!slider) return;
-  const list = slider.querySelector('.splide__list');
 
-  const slides = [
-    { src: '../../media/portrait-1.jpg', alt: 'Slide 1', url: "$url('Page-Show', 'cid', 'page-id')$", label: 'Product Name' },
-    { src: '../../media/portrait-2.jpg', alt: 'Slide 2', url: "$url('Page-Show', 'cid', 'page-id')$", label: 'Product Name' },
-    { src: '../../media/portrait-1.jpg', alt: 'Slide 3', url: "$url('Page-Show', 'cid', 'page-id')$", label: 'Product Name' },
-  ];
+  // Splide runs below 768px only
+  const mobile = window.matchMedia('(max-width: 767px)');
+  let splide = null;
 
-  slides.forEach(slide => {
-    const li = document.createElement('li');
-    li.className = 'splide__slide';
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'slide-content';
-
-    wrapper.innerHTML = `
-      <a href="${slide.url}">
-        <img src="${slide.src}" alt="${slide.alt}">
-      </a>
-      <p style="font-family: proxima-nova; font-size: 14px; margin: 12px 0 0;">${slide.label}</p>
-    `;
-
-    li.appendChild(wrapper);
-    list.appendChild(li);
-  });
-
-  new Splide('#hoverSwapSlider', {
+  const options = {
     type: 'loop',
     drag: 'free',
     perPage: 1,
     arrows: false,
     pagination: false,
     padding: { right: '6rem' },
-  }).mount();
+  };
+
+  function update() {
+    if (mobile.matches && !splide) {
+      splide = new Splide(slider, options).mount();
+    } else if (!mobile.matches && splide) {
+      splide.destroy(true);
+      splide = null;
+      // Undo what Splide leaves behind: its state class, and tabindex="-1" on links of slides that were out of view
+      slider.classList.remove('is-initialized');
+      slider.querySelectorAll('a[tabindex]').forEach(a => a.removeAttribute('tabindex'));
+    }
+  }
+
+  update();
+  mobile.addEventListener('change', update);
 });
 </script>

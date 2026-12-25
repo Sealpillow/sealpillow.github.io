@@ -1,0 +1,335 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One story, three ways to take it in. The markup is written once; the mode is a
+     class on the section and only the CSS below changes:
+       is-glance  headline and one line per part, small picture
+       is-read    the full article in one column
+       is-look    pictures large, headings as captions
+     Browsers with view transitions move every part to its new place. */
+  .read-modes {
+    padding: 48px 40px 72px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #151515;
+    background: #f1f1ee;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .read-modes *,
+  .read-modes *::before,
+  .read-modes *::after {
+    box-sizing: border-box;
+  }
+
+  .read-modes__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .read-modes__head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px 48px;
+    margin-bottom: 40px;
+  }
+
+  .read-modes__title {
+    margin: 0;
+    max-width: 15ch;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5.4vw, 80px);
+    font-weight: 400;
+    line-height: 1.02;
+    text-wrap: balance;
+  }
+
+  .read-modes__switch {
+    display: flex;
+    background: #dededa;
+  }
+
+  .read-modes__switch[hidden] {
+    display: none;
+  }
+
+  .read-modes__mode {
+    min-width: 108px;
+    padding: 11px 18px 12px;
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.3;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .read-modes__mode small {
+    display: block;
+    font-size: 13px;
+    color: #595955;
+  }
+
+  .read-modes__mode[aria-pressed="true"] {
+    color: #fff;
+    background: #151515;
+  }
+
+  .read-modes__mode[aria-pressed="true"] small {
+    color: #c9c9c4;
+  }
+
+  .read-modes__mode:focus-visible {
+    outline: 2px solid #151515;
+    outline-offset: 3px;
+  }
+
+  .read-modes__part {
+    margin: 0;
+  }
+
+  .read-modes__pic {
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .read-modes__pic img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .read-modes__name {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  .read-modes__key,
+  .read-modes__body p {
+    margin: 0;
+  }
+
+  /* Glance */
+  .read-modes.is-glance .read-modes__part {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: 32px;
+    padding: 18px 0;
+    border-top: 1px solid #bdbdb7;
+  }
+
+  .read-modes.is-glance .read-modes__pic {
+    aspect-ratio: 4 / 3;
+  }
+
+  .read-modes.is-glance .read-modes__name {
+    font-size: clamp(24px, 2.6vw, 38px);
+  }
+
+  .read-modes.is-glance .read-modes__key {
+    max-width: 44ch;
+    font-size: clamp(17px, 1.6vw, 22px);
+    line-height: 1.4;
+  }
+
+  .read-modes.is-glance .read-modes__body {
+    display: none;
+  }
+
+  /* Read. Also what is shown without the script. */
+  .read-modes:not(.is-glance, .is-look) .read-modes__part {
+    display: grid;
+    grid-template-columns: minmax(0, 300px) minmax(0, 620px);
+    grid-template-rows: auto auto 1fr;
+    justify-content: center;
+    gap: 14px 56px;
+    padding: 0 0 56px;
+  }
+
+  .read-modes:not(.is-glance, .is-look) .read-modes__pic {
+    grid-row: 1 / 4;
+    align-self: start;
+    aspect-ratio: 4 / 5;
+  }
+
+  .read-modes:not(.is-glance, .is-look) .read-modes__name {
+    font-size: 34px;
+  }
+
+  .read-modes:not(.is-glance, .is-look) .read-modes__key {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  .read-modes__body {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* Look */
+  .read-modes.is-look .read-modes__parts {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .read-modes.is-look .read-modes__part {
+    position: relative;
+    height: clamp(420px, 48vw, 640px);
+  }
+
+  .read-modes.is-look .read-modes__pic {
+    height: 100%;
+  }
+
+  .read-modes.is-look .read-modes__name {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 72px 20px 18px;
+    font-size: clamp(22px, 2.2vw, 32px);
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  }
+
+  .read-modes.is-look :is(.read-modes__key, .read-modes__body) {
+    display: none;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.1, 1);
+  }
+
+  @media (max-width: 767px) {
+    .read-modes {
+      padding: 32px 20px 48px;
+    }
+
+    .read-modes__head {
+      grid-template-columns: 1fr;
+      margin-bottom: 28px;
+    }
+
+    .read-modes__mode {
+      flex: 1;
+      min-width: 0;
+      padding-inline: 14px;
+    }
+
+    .read-modes.is-glance .read-modes__part {
+      grid-template-columns: 84px 1fr;
+      gap: 6px 16px;
+    }
+
+    .read-modes.is-glance .read-modes__pic {
+      grid-row: 1 / 3;
+      align-self: start;
+      aspect-ratio: 1;
+    }
+
+    .read-modes:not(.is-glance, .is-look) .read-modes__part {
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 44px;
+    }
+
+    .read-modes:not(.is-glance, .is-look) .read-modes__pic {
+      align-self: stretch;
+      aspect-ratio: 4 / 3;
+    }
+
+    .read-modes.is-look .read-modes__parts {
+      grid-template-columns: 1fr;
+    }
+
+    .read-modes.is-look .read-modes__part {
+      height: 118vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
+  }
+</style>
+
+<section class="read-modes">
+  <div class="read-modes__inner">
+    <header class="read-modes__head">
+      <h2 class="read-modes__title">How a cloth becomes a coat</h2>
+      <div class="read-modes__switch" role="group" aria-label="How do you want to take in this story?" hidden>
+        <button class="read-modes__mode" type="button" data-mode="glance" aria-pressed="true">Glance<small>20 seconds</small></button>
+        <button class="read-modes__mode" type="button" data-mode="read" aria-pressed="false">Read<small>2 minutes</small></button>
+        <button class="read-modes__mode" type="button" data-mode="look" aria-pressed="false">Look<small>3 pictures</small></button>
+      </div>
+    </header>
+    <div class="read-modes__parts">
+      <article class="read-modes__part">
+        <figure class="read-modes__pic"><img src="../../media/landscape-2.jpg" alt="White and red threads stretched on a wooden loom"></figure>
+        <h3 class="read-modes__name">The loom</h3>
+        <p class="read-modes__key">Each metre takes a day, and the red threads are counted by hand.</p>
+        <div class="read-modes__body">
+          <p>The mill has nine looms and runs six of them. The other three are kept for parts, because nobody has made this model since 1961.</p>
+          <p>Threads are tied in bundles of forty. If one snaps, the weaver hears it before she sees it, stops the frame and knots it again. A good day has three stops. A bad one has thirty.</p>
+        </div>
+      </article>
+      <article class="read-modes__part">
+        <figure class="read-modes__pic"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps"></figure>
+        <h3 class="read-modes__name">The cut</h3>
+        <p class="read-modes__key">Eleven pieces, one long back seam, and shoulders that sit without padding.</p>
+        <div class="read-modes__body">
+          <p>We started with a pattern from the archive and took things away. The lining went first, then the pads, then two of the four pockets.</p>
+          <p>What was left had to hang from the shoulder alone, so the back seam curves by eleven millimetres. You will not see it. You will notice when you sit down.</p>
+        </div>
+      </article>
+      <article class="read-modes__part">
+        <figure class="read-modes__pic"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey dress standing by a concrete wall"></figure>
+        <h3 class="read-modes__name">The wear</h3>
+        <p class="read-modes__key">It looks better after a winter, so we wore ours for two before selling it.</p>
+        <div class="read-modes__body">
+          <p>Twelve people in the studio were given a sample and one rule: no saving it for best. They came back with coffee, dog hair and one broken zip.</p>
+          <p>The zip was replaced by buttons. Everything else stayed, because the cloth had softened exactly where we hoped it would.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.read-modes').forEach((root, n) => {
+      const buttons = [...root.querySelectorAll('.read-modes__mode')];
+      const set = (mode) => {
+        buttons.forEach((b) => {
+          root.classList.toggle('is-' + b.dataset.mode, b.dataset.mode === mode);
+          b.setAttribute('aria-pressed', b.dataset.mode === mode);
+        });
+      };
+
+      // Names let the browser match each part before and after the change
+      root.querySelectorAll('.read-modes__pic, .read-modes__name, .read-modes__key').forEach((el, i) => {
+        el.style.viewTransitionName = `read-modes-${n}-${i}`;
+      });
+
+      root.querySelector('.read-modes__switch').hidden = false;
+      set('glance');
+      buttons.forEach((b) => b.addEventListener('click', () => {
+        if (document.startViewTransition) document.startViewTransition(() => set(b.dataset.mode));
+        else set(b.dataset.mode);
+      }));
+    });
+  })();
+</script>

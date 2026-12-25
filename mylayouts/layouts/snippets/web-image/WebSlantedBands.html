@@ -1,0 +1,198 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* The page cut into diagonal strips. The whole stack is skewed once with --slant;
+     pictures are skewed back so they stay upright, type keeps the angle.
+     each picture is a little taller than its strip (17% of its width) to fill the slant.
+     No script. */
+  .slant-bands {
+    --slant: -9deg;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #10222b;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slant-bands *,
+  .slant-bands *::before,
+  .slant-bands *::after {
+    box-sizing: border-box;
+  }
+
+  /* Pulled out at the top and bottom so the corners are always covered */
+  .slant-bands__stack {
+    margin: -8vw 0;
+    transform: skewY(var(--slant));
+  }
+
+  .slant-bands__band {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+  }
+
+  .slant-bands__pic {
+    position: relative;
+    flex: var(--share, 1);
+    display: block;
+    height: var(--tall, 34vw);
+    overflow: hidden;
+    color: inherit;
+    container-type: inline-size;
+  }
+
+  .slant-bands__pic img {
+    position: absolute;
+    top: -8.5cqw;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 17cqw);
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    transform: skewY(calc(var(--slant) * -1)) scale(var(--zoom, 1));
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  a.slant-bands__pic:hover img {
+    --zoom: 1.05;
+  }
+
+  .slant-bands__pic span {
+    position: absolute;
+    left: 40px;
+    bottom: 20px;
+    padding: 6px 12px 7px;
+    font-size: 17px;
+    color: #10222b;
+    background: #fff;
+  }
+
+  a.slant-bands__pic:hover span {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .slant-bands__text {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    align-items: end;
+    gap: 16px 56px;
+    width: 100%;
+    padding: 2.6vw 40px 3vw;
+  }
+
+  .slant-bands__title {
+    margin: 0;
+    font-size: clamp(44px, 9.4vw, 160px);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+
+  .slant-bands__text p {
+    margin: 0;
+    max-width: 40ch;
+    font-size: clamp(16px, 1.45vw, 21px);
+    line-height: 1.5;
+  }
+
+  .slant-bands__band--first {
+    --tall: 40vw;
+  }
+
+  .slant-bands__band--lime {
+    color: #10222b;
+    background: #d6e265;
+  }
+
+  .slant-bands__band--last {
+    padding-bottom: 17vw;
+    background: #10222b;
+  }
+
+  .slant-bands__link {
+    justify-self: start;
+    display: inline-block;
+    padding: 15px 28px 16px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #10222b;
+    background: #fff;
+  }
+
+  .slant-bands__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .slant-bands a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -8px;
+  }
+
+  .slant-bands .slant-bands__link:focus-visible {
+    outline-color: #10222b;
+  }
+
+  @media (max-width: 767px) {
+    .slant-bands__band--first {
+      --tall: 104vw;
+    }
+
+    .slant-bands__band {
+      --tall: 62vw;
+    }
+
+    .slant-bands__text {
+      grid-template-columns: 1fr;
+      padding: 24px 20px 28px;
+    }
+
+    .slant-bands__title {
+      font-size: 15vw;
+    }
+
+    .slant-bands__pic span {
+      left: 14px;
+      bottom: 14px;
+      font-size: 15px;
+    }
+
+    .slant-bands__band--last {
+      padding-bottom: 19vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slant-bands__pic img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="slant-bands">
+  <div class="slant-bands__stack">
+    <div class="slant-bands__band slant-bands__band--first">
+      <a class="slant-bands__pic" href="#"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water"></a>
+    </div>
+    <div class="slant-bands__band slant-bands__band--lime">
+      <div class="slant-bands__text">
+        <h2 class="slant-bands__title">Off the level</h2>
+        <p>A summer collection for people who lean: on railings, into corners, out of windows. Nothing here was photographed straight.</p>
+      </div>
+    </div>
+    <div class="slant-bands__band">
+      <a class="slant-bands__pic" href="#" style="--share: 1.4; --focus: 50% 8%"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps"><span>Shop men</span></a>
+      <a class="slant-bands__pic" href="#" ><img src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag"><span>Shop bags</span></a>
+    </div>
+    <div class="slant-bands__band slant-bands__band--last">
+      <div class="slant-bands__text">
+        <p>In stores and online from the first warm Friday in May.</p>
+        <a class="slant-bands__link" href="#">See the collection</a>
+      </div>
+    </div>
+  </div>
+</section>

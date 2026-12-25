@@ -1,0 +1,435 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A white screen with one word cut out of it, showing a picture through the letters.
+     Scrolling zooms into the stroke of one letter until you pass through it and the
+     picture fills the screen, then a caption and a link appear.
+     To change the word: edit the heading, set --lgate-size so it fills the width, and
+     choose where to pass through with two attributes on the heading:
+       data-letter  which letter, counting from 1
+       data-point   where in that letter, "across down" in percent of the letter
+     The point has to be on a stroke, not in a hole such as the middle of an O. Straight
+     strokes work best: I, T, L, H, N. The script measures the stroke and works out how far
+     to zoom, so no scale needs setting.
+     --lgate-travel is how much scrolling the scene lasts for.
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .letter-gate {
+    --lgate-travel: 240vh;
+    --lgate-size: 29vw;
+    --lgate-zoom: 0; /* 0 whole word, 1 through the letter; set by the script */
+    --lgate-caption: 1; /* 0 hidden, 1 shown; set by the script */
+    --lgate-vh: 1vh;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #0b2433; /* close to the picture's own tone */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .letter-gate {
+      --lgate-vh: 1svh;
+    }
+  }
+
+  .letter-gate,
+  .letter-gate *,
+  .letter-gate *::before,
+  .letter-gate *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, or with reduced motion: the cut-out word stands above the open picture */
+  .letter-gate__scene {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .letter-gate__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Black letters on white, blended with "screen": the white stays and the black turns clear */
+  .letter-gate__panel {
+    position: relative;
+    z-index: 1;
+    padding: 6vw 0;
+    color: #000;
+    background: #fff;
+    mix-blend-mode: screen;
+  }
+
+  .letter-gate__word {
+    margin: 0;
+    font-size: var(--lgate-size);
+    font-weight: 700;
+    line-height: 0.76; /* trims the line box to the capitals */
+    letter-spacing: -0.02em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .letter-gate__open {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-end;
+    min-height: calc(var(--lgate-vh) * 76);
+    padding: clamp(24px, 4vw, 64px);
+  }
+
+  /* Flat shade that keeps the caption readable, faded in together with it */
+  .letter-gate__open::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.28);
+    opacity: var(--lgate-caption);
+  }
+
+  .letter-gate__caption {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    opacity: var(--lgate-caption);
+  }
+
+  .letter-gate__text {
+    margin: 0;
+    font-size: clamp(20px, 1.9vw, 28px);
+    line-height: 1.35;
+  }
+
+  .letter-gate__link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .letter-gate__link:hover {
+    text-decoration: none;
+  }
+
+  .letter-gate__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* Scroll-driven state, switched on by the script */
+  .letter-gate.is-active {
+    height: calc(var(--lgate-vh) * 100 + var(--lgate-travel));
+  }
+
+  .letter-gate.is-active .letter-gate__scene {
+    position: sticky;
+    top: 0;
+    height: calc(var(--lgate-vh) * 100);
+  }
+
+  .letter-gate.is-active .letter-gate__img {
+    transform: scale(calc(1.14 - 0.14 * var(--lgate-zoom)));
+    will-change: transform;
+  }
+
+  /* The heading stays for screen readers, and lends its font to the canvas */
+  .letter-gate.is-active .letter-gate__panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The caption sits in the empty water: top right on wide screens, at the bottom on tall ones */
+  .letter-gate.is-active .letter-gate__open {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-items: flex-start;
+    min-height: 0;
+    padding-top: calc(var(--lgate-vh) * 11);
+  }
+
+  .letter-gate.is-active:not(.is-open) .letter-gate__caption {
+    pointer-events: none;
+  }
+
+  .letter-gate__canvas {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  @media (max-width: 1023px) and (orientation: portrait) {
+    .letter-gate__img {
+      object-position: 24% 50%;
+    }
+
+    .letter-gate.is-active .letter-gate__open {
+      justify-content: flex-start;
+      align-items: flex-end;
+      padding-top: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .letter-gate {
+      --lgate-travel: 190vh;
+    }
+
+    .letter-gate__panel {
+      padding: 40px 0;
+    }
+  }
+</style>
+
+<section class="letter-gate">
+  <div class="letter-gate__scene">
+    <img class="letter-gate__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" decoding="async">
+
+    <div class="letter-gate__panel">
+      <h2 class="letter-gate__word" data-letter="3" data-point="50 50">Drift</h2>
+    </div>
+
+    <div class="letter-gate__open">
+      <div class="letter-gate__caption">
+        <p class="letter-gate__text">
+          A short caption for the full picture, shown once the word has been left behind.
+        </p>
+        <a class="letter-gate__link" href="#">Step into the story</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // The panel is a canvas the size of the screen, redrawn from the font's outlines at each step.
+    // Nothing large is ever scaled: the letters stay sharp at any zoom, the browser holds one
+    // screen-sized layer throughout, and no layout runs while scrolling.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ZOOM = [0.04, 0.7]; // part of the travel spent zooming
+    const CAPTION = [0.7, 0.8]; // part in which the caption fades in; after that the scene holds
+    const FADE_FROM = 0.93; // the panel dissolves over the last of the zoom, which clears curved strokes
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+    const within = (n, [from, to]) => clamp((n - from) / (to - from), 0, 1);
+
+    // Draws one letter on a small hidden canvas and measures the stroke around the chosen point.
+    // Results are in em, from the letter's start on the baseline.
+    const findStroke = (letter, fontAt, across, down) => {
+      const size = 240;
+      const probe = document.createElement('canvas');
+      const pen = probe.getContext('2d', { willReadFrequently: true });
+      pen.font = fontAt(size);
+      const box = pen.measureText(letter);
+      const w = Math.max(1, Math.ceil(box.actualBoundingBoxLeft + box.actualBoundingBoxRight));
+      const h = Math.max(1, Math.ceil(box.actualBoundingBoxAscent + box.actualBoundingBoxDescent));
+      probe.width = w;
+      probe.height = h;
+      pen.font = fontAt(size); // resizing a canvas resets it
+      pen.fillText(letter, box.actualBoundingBoxLeft, box.actualBoundingBoxAscent);
+      const pixels = pen.getImageData(0, 0, w, h).data;
+      const ink = (x, y) => x >= 0 && x < w && y >= 0 && y < h && pixels[(y * w + x) * 4 + 3] > 127;
+
+      const from = Math.round(across * (w - 1));
+      const y = Math.round(down * (h - 1));
+      let x = from;
+      // A point that misses the stroke moves sideways to the nearest one
+      for (let step = 1; !ink(x, y) && step < w; step += 1) {
+        if (ink(from + step, y)) x = from + step;
+        else if (ink(from - step, y)) x = from - step;
+      }
+      let left = x;
+      let right = x;
+      while (ink(left - 1, y)) left -= 1;
+      while (ink(right + 1, y)) right += 1;
+      x = Math.round((left + right) / 2);
+      let top = y;
+      let bottom = y;
+      while (ink(x, top - 1)) top -= 1;
+      while (ink(x, bottom + 1)) bottom += 1;
+
+      return {
+        x: ((left + right + 1) / 2 - box.actualBoundingBoxLeft) / size,
+        y: (y + 0.5 - box.actualBoundingBoxAscent) / size,
+        halfWidth: (right - left + 1) / 2 / size,
+        halfHeight: (Math.min(y - top, bottom - y) + 0.5) / size
+      };
+    };
+
+    document.querySelectorAll('.letter-gate').forEach((root) => {
+      const scene = root.querySelector('.letter-gate__scene');
+      const panel = root.querySelector('.letter-gate__panel');
+      const word = root.querySelector('.letter-gate__word');
+      const caption = root.querySelector('.letter-gate__caption');
+      const canvas = document.createElement('canvas');
+      const pen = canvas.getContext('2d');
+      canvas.className = 'letter-gate__canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      let active = false;
+      let near = false;
+      let queued = false;
+      let travel = 1;
+      let art = null; // everything needed to draw the word
+      let drawn = -1;
+
+      const draw = (zoom) => {
+        if (!art || zoom === drawn) return;
+        drawn = zoom;
+        canvas.style.opacity = 1 - within(zoom, [FADE_FROM, 1]);
+        canvas.style.visibility = zoom < 1 ? 'visible' : 'hidden';
+        if (zoom === 1) return;
+        const { width, height, ratio, colour, font, letters, baseline, x, y, endScale } = art;
+        const scale = endScale ** zoom; // even steps feel like a steady speed
+        pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+        pen.globalCompositeOperation = 'source-over';
+        pen.fillStyle = colour;
+        pen.fillRect(0, 0, width + 1, height + 1); // one extra, so rounding leaves no hairline at the edge
+        // The chosen point grows in place while it moves to the middle of the screen
+        pen.translate(x + (width / 2 - x) * zoom, y + (height / 2 - y) * zoom);
+        pen.scale(scale, scale);
+        pen.translate(-x, -y);
+        pen.globalCompositeOperation = 'destination-out';
+        pen.font = font;
+        letters.forEach(({ letter, start }) => pen.fillText(letter, start, baseline));
+      };
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const progress = clamp(-root.getBoundingClientRect().top / travel, 0, 1);
+        const zoom = within(progress, ZOOM);
+        const shown = within(progress, CAPTION);
+        root.style.setProperty('--lgate-zoom', zoom.toFixed(4));
+        root.style.setProperty('--lgate-caption', shown.toFixed(3));
+        root.classList.toggle('is-open', shown > 0.5);
+        draw(zoom);
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        if (!active) return;
+        const width = scene.clientWidth;
+        const height = scene.clientHeight;
+        travel = Math.max(1, root.offsetHeight - height);
+        const style = getComputedStyle(word);
+        const size = parseFloat(style.fontSize);
+        const spacing = parseFloat(style.letterSpacing) || 0;
+        const fontAt = (px) => `${style.fontStyle} ${style.fontWeight} ${px}px ${style.fontFamily}`;
+        const font = fontAt(size);
+        const plain = word.textContent.trim();
+        const letters = [...(style.textTransform === 'uppercase' ? plain.toUpperCase() : plain)];
+        const colour = getComputedStyle(panel).backgroundColor;
+        if (!letters.length || !width || !height) return;
+
+        // Letter positions, with the font's own kerning
+        pen.font = font;
+        const box = pen.measureText(letters.join(''));
+        const total = box.width + spacing * (letters.length - 1);
+        const baseline = (height + box.actualBoundingBoxAscent - box.actualBoundingBoxDescent) / 2;
+        const placed = letters.map((letter, index) => {
+          const upTo = pen.measureText(letters.slice(0, index + 1).join('')).width;
+          const start = (width - total) / 2 + upTo - pen.measureText(letter).width + index * spacing;
+          return { letter, start };
+        });
+
+        const chosen = placed[clamp((parseInt(word.dataset.letter, 10) || 1) - 1, 0, placed.length - 1)];
+        const [across = 50, down = 50] = (word.dataset.point || '').trim().split(/\s+/).filter(Boolean).map(Number);
+        const stroke = findStroke(chosen.letter, fontAt, clamp(across / 100, 0, 1), clamp(down / 100, 0, 1));
+        const endScale = 1.1 * Math.max(
+          width / 2 / (stroke.halfWidth * size),
+          height / 2 / (stroke.halfHeight * size),
+          1
+        );
+
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * ratio);
+        canvas.height = Math.round(height * ratio);
+        art = {
+          width,
+          height,
+          ratio,
+          colour,
+          font,
+          letters: placed,
+          baseline,
+          x: chosen.start + stroke.x * size,
+          y: baseline + stroke.y * size,
+          endScale
+        };
+        drawn = -1;
+        update();
+      };
+
+      const setMode = () => {
+        active = !reduced.matches;
+        root.classList.toggle('is-active', active);
+        if (active) {
+          scene.append(canvas);
+          measure();
+        } else {
+          canvas.remove();
+          root.classList.remove('is-open');
+          root.style.removeProperty('--lgate-zoom');
+          root.style.removeProperty('--lgate-caption');
+        }
+      };
+
+      // Tabbing to the link while it is still hidden scrolls on to where it shows
+      caption.addEventListener('focusin', (event) => {
+        if (!active || !event.target.matches(':focus-visible')) return;
+        const top = root.getBoundingClientRect().top;
+        const target = travel * CAPTION[1];
+        if (-top < target) window.scrollTo(window.scrollX, window.scrollY + top + target + 1);
+      });
+
+      setMode();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      reduced.addEventListener('change', setMode);
+      // Measure again when a web font arrives, since its strokes differ
+      if (document.fonts) {
+        document.fonts.ready.then(measure);
+        document.fonts.addEventListener('loadingdone', measure);
+      }
+      new ResizeObserver(measure).observe(scene);
+
+      // Also runs once on the way out, so a fast jump always ends on the right state
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

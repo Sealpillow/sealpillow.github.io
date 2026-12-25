@@ -1,0 +1,440 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Coverflow: the centre slide faces you, its neighbours turn in towards it
+     and recede. Drag, click a side slide, or use the arrows or arrow keys.
+     The script only sets --offset on each slide (0 = centre, -1 = one to the
+     left, fractions while dragging); the CSS below turns that into a position.
+     To change it: keep the number of slides and captions equal, and tune the
+     look with the custom properties. data-start picks the first centred slide.
+     Without the script the slides are a plain swipeable row. */
+  .cover-turn {
+    --ct-width: clamp(220px, 26vw, 440px);
+    --ct-angle: 48deg;
+    /* In slide widths: how far back each step goes, extra room beside the
+       centre slide, and the distance from one slide to the next */
+    --ct-depth: 0.45;
+    --ct-gap: 0.36;
+    --ct-step: 0.42;
+    padding: 40px 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cover-turn,
+  .cover-turn *,
+  .cover-turn *::before,
+  .cover-turn *::after {
+    box-sizing: border-box;
+  }
+
+  .cover-turn__stage {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 12px 0;
+  }
+
+  .cover-turn__stage:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+
+  .cover-turn__slide {
+    flex: 0 0 auto;
+    width: var(--ct-width);
+    margin: 0;
+    background: #efefef;
+  }
+
+  .cover-turn__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: var(--ct-position, 50% 50%);
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+
+  .cover-turn__footer {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 420px) 48px;
+    gap: 16px;
+    align-items: start;
+    justify-content: center;
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+
+  .cover-turn__captions {
+    display: grid;
+    grid-area: 1 / 2;
+    gap: 20px;
+    text-align: center;
+  }
+
+  .cover-turn__title {
+    margin: 0 0 6px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.25;
+    color: inherit;
+  }
+
+  .cover-turn__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: inherit;
+  }
+
+  .cover-turn__link {
+    display: inline-block;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cover-turn__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .cover-turn__button {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    grid-row: 1;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #000;
+    background: none;
+    cursor: pointer;
+  }
+
+  .cover-turn__button--next {
+    grid-column: 3;
+  }
+
+  .cover-turn__button[aria-disabled="true"] {
+    opacity: 0.25;
+    cursor: default;
+  }
+
+  .cover-turn__button:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+
+  .cover-turn__icon {
+    display: block;
+    width: 24px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    transition: transform 0.25s;
+  }
+
+  @media (hover: hover) {
+    .cover-turn__button--prev:not([aria-disabled="true"]):hover .cover-turn__icon {
+      transform: translateX(-4px);
+    }
+
+    .cover-turn__button--next:not([aria-disabled="true"]):hover .cover-turn__icon {
+      transform: translateX(4px);
+    }
+  }
+
+  /* From here on: the script is running, so the slides share one grid cell */
+  .cover-turn--ready .cover-turn__stage {
+    display: grid;
+    justify-content: center;
+    gap: 0;
+    overflow: hidden;
+    perspective: 1200px;
+    cursor: grab;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cover-turn--ready .cover-turn__slide {
+    --turn: clamp(-1, var(--offset), 1);
+    --away: max(var(--offset), -1 * var(--offset));  /* abs(), for older browsers */
+    grid-area: 1 / 1;
+    z-index: calc(100 - var(--away) * 10);
+    opacity: clamp(0, 3 - var(--away), 1);           /* two slides show on each side */
+    transform:
+      translateX(calc((var(--turn) * var(--ct-gap) + var(--offset) * var(--ct-step)) * var(--ct-width)))
+      translateZ(calc(var(--away) * var(--ct-depth) * var(--ct-width) * -1))
+      rotateY(calc(var(--turn) * var(--ct-angle) * -1));
+    transition: transform 0.6s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 0.6s;
+  }
+
+  .cover-turn--dragging .cover-turn__stage {
+    cursor: grabbing;
+  }
+
+  .cover-turn--dragging .cover-turn__slide {
+    transition: none;
+  }
+
+  .cover-turn--ready .cover-turn__button {
+    display: flex;
+  }
+
+  /* Captions overlap in one cell, so the height never jumps */
+  .cover-turn--ready .cover-turn__caption {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .cover-turn--ready .cover-turn__caption--active {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.4s 0.1s;
+  }
+
+  /* Mobile: flatter and tighter, so both neighbours stay on the screen */
+  @media (max-width: 767px) {
+    .cover-turn {
+      --ct-width: min(54vw, 300px);
+      --ct-angle: 34deg;
+      --ct-depth: 0.55;
+      --ct-gap: 0.28;
+      --ct-step: 0.18;
+      padding: 28px 0;
+    }
+
+    .cover-turn--ready .cover-turn__stage {
+      perspective: 900px;
+    }
+
+    .cover-turn__footer {
+      gap: 8px;
+      padding: 0 8px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cover-turn--ready .cover-turn__slide,
+    .cover-turn--ready .cover-turn__caption--active,
+    .cover-turn__icon {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="cover-turn" aria-roledescription="carousel" aria-label="Featured stories">
+  <div class="cover-turn__stage" role="group" aria-label="Slides" tabindex="0">
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/portrait-3.jpg" alt="A grey cat eating from a white bowl" draggable="false">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/landscape-2.jpg" alt="Red and white threads tied to a wooden loom" draggable="false">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/portrait-1.jpg" alt="A man in jeans and a navy blazer sitting on stone steps" draggable="false">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/portrait-2.jpg" alt="A woman in a brown dress holding a black bag" draggable="false">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/landscape-1.jpg" alt="A person in a white shirt floating on dark blue water" draggable="false" style="--ct-position: 20% 50%">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/product-landscape-2.jpg" alt="A pair of brown suede loafers seen from above" draggable="false">
+    </figure>
+    <figure class="cover-turn__slide">
+      <img class="cover-turn__img" src="../../media/portrait-4.jpg" alt="A grey and white cat sitting against a violet-grey backdrop" draggable="false">
+    </figure>
+  </div>
+
+  <div class="cover-turn__footer">
+    <button class="cover-turn__button cover-turn__button--prev" type="button" aria-label="Previous slide">
+      <svg class="cover-turn__icon" viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H1M6 1 1 6l5 5"/></svg>
+    </button>
+
+    <!-- One caption per slide, in the same order -->
+    <div class="cover-turn__captions" aria-live="polite">
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">Morning routine</h3>
+        <p class="cover-turn__text">A quiet picture at the edge of the set keeps the row from feeling like a catalogue.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">On the loom</h3>
+        <p class="cover-turn__text">Wide pictures are cropped to the same upright cover, so pick one with a strong middle.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">The stone steps</h3>
+        <p class="cover-turn__text">A blazer worn with washed denim, and a place to sit for a while.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">Between the columns</h3>
+        <p class="cover-turn__text">The centre slide opens the set, with its caption set directly underneath.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">Open water</h3>
+        <p class="cover-turn__text">A white shirt, a dark sea, and very little else in the frame.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">Brown suede</h3>
+        <p class="cover-turn__text">Product shots sit well here when the item is centred on a plain ground.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+      <div class="cover-turn__caption">
+        <h3 class="cover-turn__title">Sitting still</h3>
+        <p class="cover-turn__text">The last slide stops the row. It does not loop back to the start.</p>
+        <a class="cover-turn__link" href="#">Read more</a>
+      </div>
+    </div>
+
+    <button class="cover-turn__button cover-turn__button--next" type="button" aria-label="Next slide">
+      <svg class="cover-turn__icon" viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h23M18 1l5 5-5 5"/></svg>
+    </button>
+  </div>
+</section>
+
+<script>
+(() => {
+  const DRAG_START = 6;  // px before a press counts as a drag
+
+  document.querySelectorAll('.cover-turn').forEach((flow) => {
+    const stage = flow.querySelector('.cover-turn__stage');
+    const slides = [...flow.querySelectorAll('.cover-turn__slide')];
+    const captions = [...flow.querySelectorAll('.cover-turn__caption')];
+    const prevButton = flow.querySelector('.cover-turn__button--prev');
+    const nextButton = flow.querySelector('.cover-turn__button--next');
+    if (!slides.length) return;
+
+    const last = slides.length - 1;
+    const limit = (value, min, max) => Math.min(Math.max(value, min), max);
+    let index = 0;
+    let drag = null;
+    let dragged = false;
+
+    // position is the slide in the centre, with a fraction during a drag
+    const place = (position) => {
+      slides.forEach((slide, i) => slide.style.setProperty('--offset', (i - position).toFixed(4)));
+    };
+
+    const setActive = (next) => {
+      index = next;
+      captions.forEach((caption, i) => caption.classList.toggle('cover-turn__caption--active', i === index));
+      prevButton.setAttribute('aria-disabled', String(index === 0));
+      nextButton.setAttribute('aria-disabled', String(index === last));
+    };
+
+    const goTo = (next) => {
+      setActive(limit(next, 0, last));
+      place(index);
+    };
+
+    const dragPosition = (clientX) => limit(drag.from - (clientX - drag.startX) / drag.step, -0.3, last + 0.3);
+
+    stage.addEventListener('pointerdown', (event) => {
+      if ((drag && drag.id !== event.pointerId) || event.button !== 0) return;
+      dragged = false;
+      drag = {
+        id: event.pointerId,
+        from: index,
+        startX: event.clientX,
+        step: slides[0].offsetWidth * 0.6,  // px of drag that move one slide
+        lastX: event.clientX,
+        lastTime: event.timeStamp,
+        speed: 0
+      };
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (event.buttons === 0) {
+        drag = null;  // the mouse was released outside the stage
+        return;
+      }
+      if (!dragged) {
+        if (Math.abs(event.clientX - drag.startX) < DRAG_START) return;
+        dragged = true;
+        stage.setPointerCapture(event.pointerId);
+        flow.classList.add('cover-turn--dragging');
+      }
+
+      const time = event.timeStamp - drag.lastTime;
+      if (time > 0) {
+        drag.speed = 0.6 * ((event.clientX - drag.lastX) / time) + 0.4 * drag.speed;
+        drag.lastX = event.clientX;
+        drag.lastTime = event.timeStamp;
+      }
+
+      const position = dragPosition(event.clientX);
+      const nearest = limit(Math.round(position), 0, last);
+      if (nearest !== index) setActive(nearest);
+      place(position);
+    });
+
+    const endDrag = (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (dragged) {
+        const { from, startX, lastTime, speed } = drag;
+        const dx = event.clientX - startX;
+        const isFling = Math.abs(speed) > 0.4 && event.timeStamp - lastTime < 80;
+        let target = event.type === 'pointercancel' ? index : Math.round(dragPosition(event.clientX));
+        // A short flick still moves one slide
+        if (target === from && isFling && speed * dx > 0) target += dx < 0 ? 1 : -1;
+        flow.classList.remove('cover-turn--dragging');
+        goTo(target);
+      }
+      drag = null;
+    };
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('dragstart', (event) => event.preventDefault());
+
+    stage.addEventListener('click', (event) => {
+      if (dragged) return;
+      const clicked = slides.indexOf(event.target.closest('.cover-turn__slide'));
+      // Slides further out than two are faded away, so they are not targets
+      if (clicked !== -1 && Math.abs(clicked - index) <= 2) goTo(clicked);
+    });
+
+    prevButton.addEventListener('click', () => goTo(index - 1));
+    nextButton.addEventListener('click', () => goTo(index + 1));
+
+    flow.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const hadLinkFocus = event.target.closest('.cover-turn__caption');
+      goTo(index + (event.key === 'ArrowRight' ? 1 : -1));
+      // The focused link belonged to the caption that has just been hidden
+      if (hadLinkFocus) captions[index].querySelector('a')?.focus({ preventScroll: true });
+    });
+
+    const start = parseInt(flow.dataset.start, 10);
+    goTo(Number.isNaN(start) ? Math.floor(last / 2) : start);
+    // First paint without the slides animating into place
+    flow.classList.add('cover-turn--ready', 'cover-turn--dragging');
+    getComputedStyle(slides[0]).transform;
+    flow.classList.remove('cover-turn--dragging');
+  });
+})();
+</script>

@@ -14,10 +14,17 @@
 
 /* Inline Tab */
 .inline-tab {
+  background: none;
+  border: 0;
   color: #999;
   cursor: pointer;
   font-family: proxima-nova;
   font-size: 12px;
+  font-weight: inherit;
+  line-height: inherit;
+  margin: 0;
+  padding: 0;
+  text-align: inherit;
 }
 
 /* Inline Tab */
@@ -25,86 +32,92 @@
   color: #000;
 }
 
-/* Inline Tab Wrapper */
-.inline-tab-wrapper {
+/* Inline Tab > Dropdown Header: keyboard focus */
+.inline-tab:focus-visible,
+.mobile-tab-dropdown-header:focus-visible {
+  outline: 2px solid #000;
+  outline-offset: -2px;
+}
+
+/* Inline Tab Bar */
+.inline-tab-bar {
   border-bottom: 1px solid #ddd;
   border-top: 1px solid #ddd;
+}
+
+/* Inline Tab Wrapper */
+.inline-tab-wrapper {
   display: flex;
   gap: 40px;
   justify-content: flex-start;
   padding: 14px;
 }
 
-/* Mobile Tab Dropdown Content > Inline Tab */
-.mobile-tab-dropdown-content .inline-tab.active {
-  display: none;
-}
-
-/* Mobile Tab Dropdown */
-.mobile-tab-dropdown {
-  border-bottom: 1px solid #ddd;
-  border-top: 1px solid #ddd;
-  display: none;
-}
-
 /* Mobile Tab Dropdown Header */
 .mobile-tab-dropdown-header {
   align-items: center;
+  background: none;
+  border: 0;
+  color: inherit;
   cursor: pointer;
-  display: flex;
+  display: none;
   font-family: proxima-nova;
   font-size: 12px;
   font-weight: 700;
   gap: 8px;
   justify-content: center;
+  line-height: inherit;
+  margin: 0;
   padding: 14px;
-}
-
-/* Mobile Tab Dropdown Content */
-.mobile-tab-dropdown-content {
-  display: none;
-  padding-bottom: 10px;
-  text-align: center;
-}
-
-/* Mobile Tab Dropdown Content > Inline Tab */
-.mobile-tab-dropdown-content .inline-tab {
-  display: block;
-  padding: 10px 14px;
+  text-align: inherit;
+  width: 100%;
 }
 
 /* Mobile — max-width: 767px */
 @media (max-width: 767px) {
-  /* Inline Tab Wrapper */
-  .inline-tab-wrapper {
-    display: none;
+  /* Mobile Tab Dropdown Header */
+  .mobile-tab-dropdown-header {
+    display: flex;
   }
 
-  /* Mobile Tab Dropdown */
-  .mobile-tab-dropdown {
+  /* Inline Tab Wrapper: the list under the header */
+  .inline-tab-wrapper {
+    display: none;
+    padding: 0 0 10px;
+  }
+
+  /* Inline Tab Wrapper > Open */
+  .inline-tab-wrapper.open {
     display: block;
+  }
+
+  /* Inline Tab */
+  .inline-tab {
+    display: block;
+    padding: 10px 14px;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Inline Tab > Active: the header already names it */
+  .inline-tab.active {
+    display: none;
   }
 }
 </style>
-<!-- Desktop: inline tabs -->
-<div class="inline-tab-wrapper">
-    <div class="inline-tab active" onclick="switchInlineTab('cassier-shoulder-bag', this)">CASSIER SHOULDER BAG</div>
-    <div class="inline-tab" onclick="switchInlineTab('cassier-tote-bag', this)">CASSIER TOTE BAG</div>
-    <div class="inline-tab" onclick="switchInlineTab('utility-tote-bag', this)">UTILITY TOTE BAG</div>
-</div>
-
-<!-- Mobile: dropdown -->
-<div class="mobile-tab-dropdown">
-    <div class="mobile-tab-dropdown-header" onclick="toggleMobileTabDropdown(this)">
+<!-- One list of tabs: a row on desktop, a dropdown on mobile -->
+<div class="inline-tab-bar">
+    <!-- Mobile: dropdown header -->
+    <button type="button" class="mobile-tab-dropdown-header" aria-expanded="false" onclick="toggleMobileTabDropdown(this)">
         <span class="mobile-tab-title">CASSIER SHOULDER BAG</span>
-        <svg class="arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="arrow" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
-    </div>
-    <div class="mobile-tab-dropdown-content">
-        <div class="inline-tab active" onclick="switchInlineTab('cassier-shoulder-bag', this); updateMobileTitle(this)">CASSIER SHOULDER BAG</div>
-        <div class="inline-tab" onclick="switchInlineTab('cassier-tote-bag', this); updateMobileTitle(this)">CASSIER TOTE BAG</div>
-        <div class="inline-tab" onclick="switchInlineTab('utility-tote-bag', this); updateMobileTitle(this)">UTILITY TOTE BAG</div>
+    </button>
+    <div class="inline-tab-wrapper">
+        <button type="button" class="inline-tab active" aria-pressed="true" onclick="switchInlineTab('cassier-shoulder-bag', this)">CASSIER SHOULDER BAG</button>
+        <button type="button" class="inline-tab" aria-pressed="false" onclick="switchInlineTab('cassier-tote-bag', this)">CASSIER TOTE BAG</button>
+        <button type="button" class="inline-tab" aria-pressed="false" onclick="switchInlineTab('utility-tote-bag', this)">UTILITY TOTE BAG</button>
     </div>
 </div>
 
@@ -120,7 +133,7 @@
 </div>
 
 <script>
-
+    (() => { // keeps this snippet's names private, so it can share a page with other snippets
     function switchInlineTab(type, element) {
       document.querySelectorAll('.tab-panel').forEach(el => {
         el.style.display = 'none';
@@ -129,26 +142,39 @@
       const selected = document.getElementById(type);
       if (selected) selected.style.display = 'block';
 
-      document.querySelectorAll('.inline-tab').forEach(item => item.classList.remove('active'));
-      
-      // Activate all tabs with same type
-      document.querySelectorAll(`.inline-tab[onclick*="${type}"]`).forEach(item => item.classList.add('active'));
-    }
-    function toggleMobileTabDropdown(el) {
-      const content = el.nextElementSibling;
-      const arrow = el.querySelector('.arrow');
-      const isOpen = content.style.display === 'block';
-      content.style.display = isOpen ? 'none' : 'block';
-      arrow.classList.toggle('rotate', !isOpen);
+      document.querySelectorAll('.inline-tab').forEach(item => {
+        item.classList.remove('active');
+        item.setAttribute('aria-pressed', 'false');
+      });
+      element.classList.add('active');
+      element.setAttribute('aria-pressed', 'true');
+
+      updateMobileTitle(element);
     }
 
-    function updateMobileTitle(element) {
-      const title = element.closest('.mobile-tab-dropdown').querySelector('.mobile-tab-title');
-      if (title) title.textContent = element.textContent;
-      // Close dropdown
-      const content = element.closest('.mobile-tab-dropdown-content');
-      const arrow = element.closest('.mobile-tab-dropdown').querySelector('.arrow');
-      content.style.display = 'none';
-      arrow.classList.remove('rotate');
+    function setMobileTabDropdown(bar, open) {
+      const header = bar.querySelector('.mobile-tab-dropdown-header');
+      bar.querySelector('.inline-tab-wrapper').classList.toggle('open', open);
+      header.querySelector('.arrow').classList.toggle('rotate', open);
+      header.setAttribute('aria-expanded', String(open));
     }
+
+    function toggleMobileTabDropdown(el) {
+      setMobileTabDropdown(el.closest('.inline-tab-bar'), el.getAttribute('aria-expanded') !== 'true');
+    }
+
+    // The mobile header always names the active tab
+    function updateMobileTitle(element) {
+      const bar = element.closest('.inline-tab-bar');
+      const header = bar.querySelector('.mobile-tab-dropdown-header');
+      const wasOpen = header.getAttribute('aria-expanded') === 'true';
+      bar.querySelector('.mobile-tab-title').textContent = element.textContent;
+      // Close dropdown; the chosen tab is hidden with it, so move focus to the header
+      setMobileTabDropdown(bar, false);
+      if (wasOpen) header.focus({ preventScroll: true });
+    }
+
+    // Used by onclick handlers / other scripts, so keep these on window
+    Object.assign(window, { switchInlineTab, toggleMobileTabDropdown });
+    })();
 </script>

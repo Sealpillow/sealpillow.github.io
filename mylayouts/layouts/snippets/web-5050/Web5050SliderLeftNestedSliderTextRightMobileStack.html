@@ -7,7 +7,7 @@
   - Big left slider: autoWidth, portrait(100%) + landscape video(100%), pagination dots
   - Small right slider: autoWidth, portrait(50%) + landscape video(100%), custom SVG arrows
   - Pagination: rectangular pill (28x4px), per-slide active color override (black slide 1, white slide 2)
-  - Text block background: #FAFAFA, left-aligned text, padding 10% 3%
+  - Text block background: #FAFAFA, left-aligned text, padding 10% top and bottom, 3% (at least 50px) at the sides
 -->
 
 <!-- CDN -->
@@ -31,7 +31,7 @@
   flex-direction: column;
   gap: 40px;
   justify-content: center;
-  padding: 10% 3%;
+  padding: 10% max(3%, 50px); /* 50px = room for the arrows */
   text-align: left;
   width: 50%;
 }
@@ -55,14 +55,19 @@
     .text-left-slider-right .slider-block {
     width: 100%; padding-bottom: 0;
   }
+
+  .text-left-slider-right .text-block {
+    padding-left: 3%;
+    padding-right: 3%;
+  }
 }
 
 /* Slider Container > Splide > Splide__Track > Splide__List > Splide__Slide */
 .slider-container,
-  .splide,
-  .splide__track,
-  .splide__list,
-  .splide__slide {
+#nestedSlider1, #nestedSlider2,
+#nestedSlider1 .splide__track, #nestedSlider2 .splide__track,
+#nestedSlider1 .splide__list, #nestedSlider2 .splide__list,
+#nestedSlider1 .splide__slide, #nestedSlider2 .splide__slide {
   height: 100%;
 }
 
@@ -83,29 +88,28 @@
 }
 
 /* Splide__Arrows */
-.splide__arrows {
+#nestedSlider1 .splide__arrows {
   display: none;
 }
 
 /* Splide__Pagination */
-.splide__pagination {
+#nestedSlider1 .splide__pagination, #nestedSlider2 .splide__pagination {
   display: block;
 }
 
 /* Splide__Pagination */
-.splide__pagination {
+#nestedSlider1 .splide__pagination, #nestedSlider2 .splide__pagination {
   bottom: 20px !important;
   display: flex;
   justify-content: right;
   position: absolute;
-  right: 2.5rem;
   transition: none !important;
   width: 100%;
   z-index: 10;
 }
 
 /* Splide__Pagination__Page */
-.splide__pagination__page {
+#nestedSlider1 .splide__pagination__page, #nestedSlider2 .splide__pagination__page {
   background: #999999;
   border: none !important;
   border-radius: 0;
@@ -118,71 +122,87 @@
 }
 
 /* Splide__Pagination__Page > Focus Visible */
-.splide__pagination__page:focus,
-  .splide__pagination__page:focus-visible {
+#nestedSlider1 .splide__pagination__page:focus, #nestedSlider2 .splide__pagination__page:focus,
+#nestedSlider1 .splide__pagination__page:focus-visible, #nestedSlider2 .splide__pagination__page:focus-visible {
   box-shadow: none;
   outline: none;
 }
 
 /* Splide__Pagination__Page > Is Active */
-.splide__pagination__page.is-active {
+#nestedSlider1 .splide__pagination__page.is-active, #nestedSlider2 .splide__pagination__page.is-active {
   opacity: 1;
 }
 
 /* Carouselslider1 > Splide__Pagination > Li > Nth Child > 1 > Splide__Pagination__Page > Is Active */
-#carouselSlider1 .splide__pagination li:nth-child(1) .splide__pagination__page.is-active {
+#nestedSlider1 .splide__pagination li:nth-child(1) .splide__pagination__page.is-active {
   background: black !important;
 }
 
 /* Carouselslider1 > Splide__Pagination > Li > Nth Child > 2 > Splide__Pagination__Page > Is Active */
-#carouselSlider1 .splide__pagination li:nth-child(2) .splide__pagination__page.is-active {
+#nestedSlider1 .splide__pagination li:nth-child(2) .splide__pagination__page.is-active {
   background: white !important;
 }
 
 /* Splide__Arrow */
-.splide__arrow {
+#nestedSlider1 .splide__arrow, #nestedSlider2 .splide__arrow {
   background: none;
   border: none;
   color: black;
   font-size: 32px;
   font-weight: bold;
   height: auto;
+  opacity: 1;
   padding: 0 10px;
   top: 50%;
   transform: translateY(-50%);
   width: auto;
 }
 
+/* Splide__Arrow > Svg — undoes Splide's own size and mirrored prev arrow */
+#nestedSlider1 .splide__arrow svg, #nestedSlider2 .splide__arrow svg {
+  height: 24px;
+  transform: none;
+  width: 24px;
+}
+
+/* In the column's side padding, beside the slider */
 /* Splide__Arrow  Prev */
-.splide__arrow--prev {
+#nestedSlider1 .splide__arrow--prev, #nestedSlider2 .splide__arrow--prev {
   left: -50px;
 }
 
 /* Splide__Arrow  Next */
-.splide__arrow--next {
+#nestedSlider1 .splide__arrow--next, #nestedSlider2 .splide__arrow--next {
   right: -50px;
 }
 
 /* Mobile — max-width: 767px */
 @media (max-width: 767px) {
+  /* Splide__Arrow — over the slides, on a pale circle so it shows on dark images */
+  #nestedSlider1 .splide__arrow, #nestedSlider2 .splide__arrow {
+    background: rgba(255, 255, 255, 0.75);
+    border-radius: 50%;
+    padding: 6px;
+  }
+
   /* Splide__Arrow  Prev */
-  .splide__arrow--prev {
+  #nestedSlider1 .splide__arrow--prev, #nestedSlider2 .splide__arrow--prev {
     left: 5px;
   }
 
   /* Splide__Arrow  Next */
-  .splide__arrow--next {
+  #nestedSlider1 .splide__arrow--next, #nestedSlider2 .splide__arrow--next {
     right: 5px;
   }
 }
 
 /* Splide__Track */
-.splide__track {
+#nestedSlider1 .splide__track, #nestedSlider2 .splide__track {
   cursor: grab;
 }
 
 /* Splide__Track */
-.splide__track:active {
+#nestedSlider1 .splide__track:active, #nestedSlider2 .splide__track:active {
   cursor: grabbing;
 }
 </style>
@@ -193,7 +213,7 @@
   <!-- BIG LEFT SLIDER -->
   <div class="slider-block">
     <div class="slider-container">
-      <div class="splide" id="carouselSlider1">
+      <div class="splide" id="nestedSlider1">
         <div class="splide__track">
           <ul class="splide__list"></ul>
         </div>
@@ -209,7 +229,7 @@
 
     <!-- SMALL INNER SLIDER -->
     <div class="slider-container">
-      <div class="splide" id="carouselSlider2">
+      <div class="splide" id="nestedSlider2">
         <div class="splide__track">
           <ul class="splide__list"></ul>
         </div>
@@ -262,13 +282,13 @@ document.addEventListener('DOMContentLoaded', function () {
       if (slide.type === 'video') {
         mediaHtml = `
           <video autoplay muted loop playsinline>
-            ${slide.srcMobile ? `<source src="${slide.srcMobile}" media="(max-width: 768px)" type="video/mp4">` : ''}
+            ${slide.srcMobile ? `<source src="${slide.srcMobile}" media="(max-width: 767px)" type="video/mp4">` : ''}
             <source src="${slide.srcDesktop || slide.src}" type="video/mp4">
           </video>`;
       } else {
         mediaHtml = `
           <picture>
-            ${slide.srcMobile ? `<source media="(max-width: 768px)" srcset="${slide.srcMobile}">` : ''}
+            ${slide.srcMobile ? `<source media="(max-width: 767px)" srcset="${slide.srcMobile}">` : ''}
             <img src="${slide.srcDesktop || slide.src}" alt="${slide.alt || ''}">
           </picture>`;
       }
@@ -292,7 +312,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ======== BIG LEFT SLIDER — perPage 1, pagination on ======== */
   createSplideSliderCarousel({
-    sliderId: 'carouselSlider1',
+    sliderId: 'nestedSlider1',
     slides: [
       {
         type: 'image', alt: 'Slide 1', width: '100%',
@@ -312,7 +332,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ======== SMALL RIGHT SLIDER — mixed widths, arrows on ======== */
   createSplideSliderCarousel({
-    sliderId: 'carouselSlider2',
+    sliderId: 'nestedSlider2',
     slides: [
       {
         type: 'image', alt: 'Slide 1', width: '50%',

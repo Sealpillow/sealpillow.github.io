@@ -30,7 +30,7 @@
     cursor: grab;
   }
 
-  body.grabbing { cursor: grabbing; }
+  body.grabbing { cursor: grabbing; -webkit-user-select: none; user-select: none; }
 
   /* subtle paper grain so flat kraft color doesn't feel flat/AI-flat */
   body::before {
@@ -43,10 +43,6 @@
       radial-gradient(rgba(35,32,28,0.035) 1px, transparent 1px);
     background-size: 3px 3px;
   }
-
-  body::-webkit-scrollbar { height: 10px; }
-  body::-webkit-scrollbar-track { background: var(--paper-dark); }
-  body::-webkit-scrollbar-thumb { background: var(--thread); border-radius: 10px; }
 
   /* ---- Intro marker ---- */
   .intro {
@@ -290,7 +286,7 @@
 </head>
 <body>
 
-  <div class="timeline-wrapper" id="timelineWrapper">
+  <div class="timeline-wrapper" id="timelineProgressWrapper">
     <div class="intro">
       <div class="eyebrow">Trail &amp; Co — Est. 2020</div>
       <h1>Seven years on the last</h1>
@@ -364,7 +360,7 @@
     }
   ];
 
-  const wrapper = document.getElementById('timelineWrapper');
+  const wrapper = document.getElementById('timelineProgressWrapper');
   const tapeTicks = document.getElementById('tapeTicks');
   const tapeFill = document.getElementById('tapeFill');
   const dragNote = document.getElementById('dragNote');

@@ -50,12 +50,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!tab || !page) return;
 
     const pathParts = window.location.pathname.split('/').filter(Boolean);
-    const countryCode = pathParts[0];
+    // First folder of the path; left out on a page at the site root ("/" or "/index.html")
+    const countryCode = pathParts[0] && !pathParts[0].includes('.') ? `/${pathParts[0]}` : '';
 
     let hash = `#tab=${tab}`;
     if (subtab) hash += `&subtab=${subtab}`;
 
-    link.href = `/${countryCode}/${page}.html${hash}`;
+    link.href = `${countryCode}/${page}.html${hash}`;
   });
 
 });

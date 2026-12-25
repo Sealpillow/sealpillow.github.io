@@ -1,0 +1,378 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A tall picture divided into four columns by thin lines. Hovering, focusing
+     or tapping a column brings up its picture behind the whole section, with its
+     text and link. On mobile the columns are bands that open one by one.
+     Each column holds its own image, title, text and link. Give the column that
+     starts open .is-active and aria-expanded="true".
+     --sr-focus on an image sets which part of it stays in the crop. */
+  .strip-reveal {
+    position: relative;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #111;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .strip-reveal *,
+  .strip-reveal *::before,
+  .strip-reveal *::after {
+    box-sizing: border-box;
+  }
+
+  .strip-reveal__media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Flat tint so the white text stays readable on any picture */
+  .strip-reveal__media::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.42);
+  }
+
+  .strip-reveal__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--sr-focus, 50% 50%);
+  }
+
+  .strip-reveal__body {
+    position: relative;
+    z-index: 2;
+  }
+
+  .strip-reveal__title {
+    margin: 0;
+    font-size: inherit;
+    font-weight: 400;
+  }
+
+  .strip-reveal__toggle {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-size: clamp(20px, 2.2vw, 34px);
+    line-height: 1.2;
+    text-align: left;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+  }
+
+  .strip-reveal__toggle:focus-visible,
+  .strip-reveal__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* Opens by animating the row from 0fr to 1fr, so no height is needed */
+  .strip-reveal__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.5s ease, opacity 0.4s ease, visibility 0.5s;
+  }
+
+  .strip-reveal__clip {
+    min-height: 0;
+    margin: 0 -8px;
+    padding: 0 8px;
+    overflow: hidden;
+  }
+
+  .strip-reveal__text {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .strip-reveal__link {
+    display: inline-block;
+    margin: 14px 0 8px;
+    padding: 6px 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1px;
+  }
+
+  .strip-reveal__link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Closed columns. Only once the script runs, so nothing is hidden without it */
+  .strip-reveal.is-ready .strip-reveal__col:not(.is-active) .strip-reveal__panel {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  /* Desktop: four full-height columns over one shared picture area. The columns
+     are not positioned, so each picture fills the whole section. */
+  @media (min-width: 768px) {
+    .strip-reveal {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      height: 88vh;
+      min-height: 540px;
+    }
+
+    .strip-reveal__col {
+      display: grid;
+    }
+
+    /* The old picture stays solid underneath until the new one has faded in */
+    .strip-reveal__media {
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0s linear 0.7s;
+    }
+
+    .strip-reveal__col.is-active .strip-reveal__media {
+      z-index: 1;
+      opacity: 1;
+      transition: opacity 0.7s ease;
+    }
+
+    .strip-reveal__body {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 32px clamp(16px, 2.2vw, 36px);
+    }
+
+    .strip-reveal__col + .strip-reveal__col .strip-reveal__body {
+      border-left: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .strip-reveal__text {
+      padding-top: 14px;
+    }
+  }
+
+  /* Mobile: stacked bands. The title stays put and the picture opens below it */
+  @media (max-width: 767px) {
+    .strip-reveal__col {
+      position: relative;
+    }
+
+    .strip-reveal__col + .strip-reveal__col {
+      border-top: 1px solid rgba(255, 255, 255, 0.45);
+    }
+
+    .strip-reveal__media {
+      transition: opacity 0.5s ease;
+    }
+
+    .strip-reveal.is-ready .strip-reveal__col:not(.is-active) .strip-reveal__media {
+      opacity: 0;
+    }
+
+    /* Fixed at the open height, so the picture is uncovered, not rescaled */
+    .strip-reveal__img {
+      height: calc(100vw + 76px);
+      min-height: 100%;
+    }
+
+    .strip-reveal__body {
+      padding: 0 20px;
+    }
+
+    .strip-reveal__toggle {
+      position: relative;
+      min-height: 76px;
+      padding: 12px 40px 12px 0;
+      font-size: 24px;
+    }
+
+    .strip-reveal__toggle:focus-visible {
+      outline-offset: -6px;
+    }
+
+    /* Plus sign; the upright stroke turns flat when open */
+    .strip-reveal__toggle::before,
+    .strip-reveal__toggle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: 16px;
+      height: 1px;
+      background: currentColor;
+      transition: transform 0.4s ease;
+    }
+
+    .strip-reveal__toggle::after {
+      transform: rotate(90deg);
+    }
+
+    .strip-reveal__toggle[aria-expanded="true"]::after {
+      transform: rotate(0deg);
+    }
+
+    .strip-reveal__copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-end;
+      min-height: 100vw;
+      padding-bottom: 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strip-reveal .strip-reveal__media,
+    .strip-reveal .strip-reveal__panel,
+    .strip-reveal .strip-reveal__toggle::before,
+    .strip-reveal .strip-reveal__toggle::after {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="strip-reveal" aria-label="Four chapters">
+  <div class="strip-reveal__col is-active">
+    <div class="strip-reveal__media">
+      <img class="strip-reveal__img" src="../../media/landscape-1.jpg" alt="" style="--sr-focus: 40% 50%">
+    </div>
+    <div class="strip-reveal__body">
+      <h3 class="strip-reveal__title">
+        <button class="strip-reveal__toggle" type="button" aria-expanded="true">Water</button>
+      </h3>
+      <div class="strip-reveal__panel">
+        <div class="strip-reveal__clip">
+          <div class="strip-reveal__copy">
+            <p class="strip-reveal__text">Light layers, photographed at the end of a long afternoon in the sea.</p>
+            <a class="strip-reveal__link" href="#">Read about water</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip-reveal__col">
+    <div class="strip-reveal__media">
+      <img class="strip-reveal__img" src="../../media/portrait-2.jpg" alt="" style="--sr-focus: 50% 14%">
+    </div>
+    <div class="strip-reveal__body">
+      <h3 class="strip-reveal__title">
+        <button class="strip-reveal__toggle" type="button" aria-expanded="false">Concrete</button>
+      </h3>
+      <div class="strip-reveal__panel">
+        <div class="strip-reveal__clip">
+          <div class="strip-reveal__copy">
+            <p class="strip-reveal__text">Clean lines and one strong colour, set against the columns of the city.</p>
+            <a class="strip-reveal__link" href="#">Read about concrete</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip-reveal__col">
+    <div class="strip-reveal__media">
+      <img class="strip-reveal__img" src="../../media/landscape-2.jpg" alt="">
+    </div>
+    <div class="strip-reveal__body">
+      <h3 class="strip-reveal__title">
+        <button class="strip-reveal__toggle" type="button" aria-expanded="false">Thread</button>
+      </h3>
+      <div class="strip-reveal__panel">
+        <div class="strip-reveal__clip">
+          <div class="strip-reveal__copy">
+            <p class="strip-reveal__text">At the loom, where a stripe is counted out by hand before it is woven.</p>
+            <a class="strip-reveal__link" href="#">Read about thread</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="strip-reveal__col">
+    <div class="strip-reveal__media">
+      <img class="strip-reveal__img" src="../../media/portrait-1.jpg" alt="" style="--sr-focus: 50% 28%">
+    </div>
+    <div class="strip-reveal__body">
+      <h3 class="strip-reveal__title">
+        <button class="strip-reveal__toggle" type="button" aria-expanded="false">Stone</button>
+      </h3>
+      <div class="strip-reveal__panel">
+        <div class="strip-reveal__clip">
+          <div class="strip-reveal__copy">
+            <p class="strip-reveal__text">Tailoring worn loosely, for sitting on the steps and watching people pass.</p>
+            <a class="strip-reveal__link" href="#">Read about stone</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const bands = window.matchMedia('(max-width: 767px)');
+
+    document.querySelectorAll('.strip-reveal').forEach((root) => {
+      const cols = [...root.querySelectorAll('.strip-reveal__col')];
+
+      const setOpen = (col, open) => {
+        col.classList.toggle('is-active', open);
+        col.querySelector('.strip-reveal__toggle').setAttribute('aria-expanded', String(open));
+      };
+
+      const openOnly = (chosen) => cols.forEach((col) => setOpen(col, col === chosen));
+
+      const colOf = (event) => event.target.closest('.strip-reveal__col');
+
+      root.addEventListener('pointerover', (event) => {
+        const col = colOf(event);
+        if (!bands.matches && event.pointerType !== 'touch' && col) openOnly(col);
+      });
+
+      root.addEventListener('focusin', (event) => {
+        const col = colOf(event);
+        if (!bands.matches && col) openOnly(col);
+      });
+
+      // Columns: a tap anywhere opens one. Bands: the title opens and closes its own,
+      // and the others stay as they are so the page does not jump.
+      root.addEventListener('click', (event) => {
+        const col = colOf(event);
+        if (!col) return;
+        if (!bands.matches) openOnly(col);
+        else if (event.target.closest('.strip-reveal__toggle')) {
+          setOpen(col, !col.classList.contains('is-active'));
+        }
+      });
+
+      // Back to columns: exactly one is open
+      bands.addEventListener('change', () => {
+        if (!bands.matches) openOnly(cols.find((col) => col.classList.contains('is-active')) || cols[0]);
+      });
+
+      root.classList.add('is-ready');
+    });
+  })();
+</script>

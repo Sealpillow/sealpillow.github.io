@@ -1,31 +1,36 @@
 <style>
-.img-shift-left {
+.inset-link-pair {
     width: 67%;
     margin: 100px 0px 100px;
     display: flex;
     gap: 12px;
 }
 
-.img-shift-left__link {
+.inset-link-pair__link {
     display: flex;
     gap: 12px;
     width: 100%;
 }
 
-.img-shift-left__media {
+.inset-link-pair__media {
     flex: 1 1 50%;
     display: block;
     position: relative;
 }
 
-.img-shift-left__img {
+/* Lets the image size itself on the media box, like the first one */
+.inset-link-pair__media picture {
+    display: contents;
+}
+
+.inset-link-pair__img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.img-shift-left__overlay-text {
+.inset-link-pair__overlay-text {
     position: absolute;
     bottom: 16px;
     left: 16px;
@@ -37,28 +42,30 @@
 }
 
 @media (max-width: 767px) {
-    .img-shift-left {
+    .inset-link-pair {
         width: 100%;
         margin: 50px 0px 50px;
         flex-direction: column;
     }
 
-    .img-shift-left__link {
+    .inset-link-pair__link {
         flex-direction: column;
     }
 }
 </style>
 
-<section class="img-shift-left">
-    <a class="js-shop-the-collection img-shift-left__link" data-pid="PM1-56380050_BLACK" href="$url('Product-Show','pid','PM1-56380050_BLACK')$">
-        <picture class="img-shift-left__media">
+<section class="inset-link-pair">
+    <a class="js-shop-the-collection inset-link-pair__link" data-pid="PM1-56380050_BLACK" href="$url('Product-Show','pid','PM1-56380050_BLACK')$">
+        <picture class="inset-link-pair__media">
             <source srcset="../../media/portrait-1.jpg" media="(min-width: 768px)">
-            <img class="img-shift-left__img" src="../../media/portrait-1.jpg" alt="">
+            <img class="inset-link-pair__img" src="../../media/portrait-1.jpg" alt="">
         </picture>
-        <picture class="img-shift-left__media">
-            <source srcset="../../media/portrait-2.jpg" media="(min-width: 768px)">
-            <img class="img-shift-left__img" src="../../media/portrait-2.jpg" alt="">
-            <p class="img-shift-left__overlay-text">[Overlay label]</p>
-        </picture>
+        <div class="inset-link-pair__media">
+            <picture>
+                <source srcset="../../media/portrait-2.jpg" media="(min-width: 768px)">
+                <img class="inset-link-pair__img" src="../../media/portrait-2.jpg" alt="">
+            </picture>
+            <p class="inset-link-pair__overlay-text">[Overlay label]</p>
+        </div>
     </a>
 </section>

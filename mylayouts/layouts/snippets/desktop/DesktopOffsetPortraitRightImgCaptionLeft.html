@@ -1,11 +1,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { overflow-x: hidden; }
 /* Col Split Offset__Top2 */
 .col-split-offset__top2 {
   margin-bottom: 50px;
   margin-left: auto;
   width: 50%;
+}
+
+/* Keep wide images inside the snippet instead of scrolling the page sideways */
+.col-split-offset__top2,
+.col-split-offset__bottom2 {
+  overflow-x: clip;
 }
 
 /* Col Split Offset__Top2 > Img */
@@ -42,11 +47,12 @@ body { overflow-x: hidden; }
 /* Col Split Offset__Caption2 > P */
 .col-split-offset__caption2 p {
   font-size: 14px;
+  max-width: 480px;   /* keeps lines a comfortable length on wide screens */
   padding-right: 20%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Col Split Offset__Top2 > Col Split Offset__Bottom2 */
   .col-split-offset__top2,
     .col-split-offset__bottom2 {

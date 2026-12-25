@@ -1,0 +1,524 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Product gallery: a rail of thumbnails beside one large image, with arrows
+     and an enlarged view. On mobile the image is swiped and the same thumbnail
+     buttons become dots.
+     To change it: add or remove .rail-gal__slide items. The thumbnails are made
+     from them by the script. Pick a fit for each picture:
+       (none)     fills the frame, for editorial pictures
+       --whole    shows the whole product, for shots on the #f1f1f1 ground
+       --cutout   the same, for cut-outs on white, which take on the ground colour
+     data-large on an image gives the enlarged view its own file.
+     Without the script the images are a plain swipeable row. */
+  .rail-gal {
+    --rg-thumb: 72px;
+    --rg-gap: 16px;
+    --rg-ground: #f1f1f1;
+    display: grid;
+    grid-template-columns: var(--rg-thumb) minmax(0, 1fr);
+    gap: var(--rg-gap);
+    /* The 4:5 image is as large as fits in the height of the screen */
+    width: min(100% - 48px, 760px, max(440px, (100vh - 64px) * 0.8 + var(--rg-thumb) + var(--rg-gap)));
+    width: min(100% - 48px, 760px, max(440px, (100svh - 64px) * 0.8 + var(--rg-thumb) + var(--rg-gap)));
+    margin: 32px auto;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rail-gal,
+  .rail-gal *,
+  .rail-gal *::before,
+  .rail-gal *::after {
+    box-sizing: border-box;
+  }
+
+  /* The list is absolute, so a long rail scrolls and never stretches the gallery */
+  .rail-gal__rail {
+    position: relative;
+  }
+
+  .rail-gal__thumbs {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .rail-gal__thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-gal__item {
+    flex: none;
+    margin: 0;
+  }
+
+  .rail-gal__thumb {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: var(--rg-ground);
+    cursor: pointer;
+  }
+
+  .rail-gal__thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .rail-gal__thumb[aria-current="true"]::after {
+    border-color: #000;
+  }
+
+  .rail-gal__thumb:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  @media (hover: hover) {
+    .rail-gal__thumb:hover::after {
+      border-color: #8a8a8a;
+    }
+
+    .rail-gal__thumb[aria-current="true"]:hover::after {
+      border-color: #000;
+    }
+  }
+
+  .rail-gal__main {
+    position: relative;
+    min-width: 0;
+  }
+
+  .rail-gal__view {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .rail-gal__view::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-gal__view:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .rail-gal__slide {
+    position: relative;
+    flex: 0 0 100%;
+    aspect-ratio: 4 / 5;
+    margin: 0;
+    overflow: hidden;
+    background: var(--rg-ground);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  /* Shared by the slides and the thumbnails */
+  .rail-gal__img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--rg-position, 50% 50%);
+  }
+
+  .rail-gal__img--whole,
+  .rail-gal__img--cutout {
+    object-fit: contain;
+  }
+
+  .rail-gal__img--cutout {
+    mix-blend-mode: multiply;
+  }
+
+  .rail-gal__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1;
+    color: #000;
+    background: #fff;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .rail-gal__button:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .rail-gal__button:hover {
+      color: #fff;
+      background: #000;
+    }
+  }
+
+  .rail-gal__icon {
+    display: block;
+    width: 20px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+  }
+
+  .rail-gal__enlarge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 0 16px;
+  }
+
+  .rail-gal__arrows {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    gap: 1px;
+  }
+
+  /* The buttons need the script, so they stay hidden without it */
+  .rail-gal:not(.rail-gal--ready) .rail-gal__button {
+    display: none;
+  }
+
+  /* Enlarged view: a full-screen native dialog */
+  .rail-gal__dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    color: #000;
+    background: #fff;
+  }
+
+  .rail-gal__dialog[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .rail-gal__dialog-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px 8px 24px;
+  }
+
+  .rail-gal__dialog-bar--bottom {
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 16px;
+  }
+
+  .rail-gal__count {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail-gal__close {
+    padding: 0 12px;
+  }
+
+  .rail-gal__large {
+    position: relative;
+    min-height: 0;
+    outline: none;
+  }
+
+  /* scale-down: fits the screen, and never blows a small file up past its own size */
+  .rail-gal__large-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: scale-down;
+  }
+
+  /* Mobile: edge-to-edge swipeable image, thumbnails become a row of dots */
+  @media (max-width: 767px) {
+    .rail-gal {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      margin: 0 0 24px;
+    }
+
+    .rail-gal__rail {
+      order: 1;
+    }
+
+    .rail-gal__thumbs {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0;
+      overflow: visible;
+    }
+
+    .rail-gal__thumb {
+      width: 32px;
+      height: 44px;
+      aspect-ratio: auto;
+      background: none;
+    }
+
+    .rail-gal__thumb .rail-gal__img {
+      display: none;
+    }
+
+    .rail-gal__thumb::after,
+    .rail-gal__thumb:hover::after {
+      inset: 50% auto auto 50%;
+      width: 7px;
+      height: 7px;
+      margin: -3.5px 0 0 -3.5px;
+      border: 1px solid #000;
+      border-radius: 50%;
+    }
+
+    .rail-gal__thumb[aria-current="true"]::after {
+      background: #000;
+    }
+
+    .rail-gal__arrows {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail-gal__thumb::after,
+    .rail-gal__button {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="rail-gal" aria-label="Product images">
+  <div class="rail-gal__rail">
+    <ul class="rail-gal__thumbs"></ul>
+  </div>
+
+  <div class="rail-gal__main">
+    <div class="rail-gal__view" role="group" aria-label="Images" tabindex="0">
+      <figure class="rail-gal__slide">
+        <img class="rail-gal__img rail-gal__img--cutout" src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a knotted front, seen from the front">
+      </figure>
+      <figure class="rail-gal__slide">
+        <img class="rail-gal__img" src="../../media/portrait-2.jpg" alt="A woman in a brown dress holding a black bag">
+      </figure>
+      <figure class="rail-gal__slide">
+        <!-- This picture is cut off at its lower edge, so it stands on the bottom of the frame -->
+        <img class="rail-gal__img rail-gal__img--whole" src="../../media/product-landscape-1.jpg" alt="Dark brown tote bag with a rounded handle" style="--rg-position: 50% 100%">
+      </figure>
+      <figure class="rail-gal__slide">
+        <img class="rail-gal__img rail-gal__img--whole" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer, side view">
+      </figure>
+      <figure class="rail-gal__slide">
+        <!-- Shaded backdrop with the product in the middle: cropping hides nothing and avoids a visible edge -->
+        <img class="rail-gal__img" src="../../media/product-landscape-2.jpg" alt="A pair of brown suede loafers seen from above">
+      </figure>
+      <figure class="rail-gal__slide">
+        <img class="rail-gal__img rail-gal__img--cutout" src="../../media/product-portrait-1.jpg" alt="Black leather loafer, side view">
+      </figure>
+    </div>
+
+    <button class="rail-gal__button rail-gal__enlarge" type="button" aria-haspopup="dialog">Enlarge</button>
+
+    <div class="rail-gal__arrows">
+      <button class="rail-gal__button" type="button" data-step="-1" aria-label="Previous image">
+        <svg class="rail-gal__icon" viewBox="0 0 20 12" aria-hidden="true"><path d="M20 6H1M6 1 1 6l5 5"/></svg>
+      </button>
+      <button class="rail-gal__button" type="button" data-step="1" aria-label="Next image">
+        <svg class="rail-gal__icon" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <dialog class="rail-gal__dialog" aria-label="Enlarged image">
+    <div class="rail-gal__dialog-bar">
+      <p class="rail-gal__count" aria-live="polite" aria-atomic="true"></p>
+      <button class="rail-gal__button rail-gal__close" type="button">Close</button>
+    </div>
+    <!-- tabindex: a click on the image keeps focus in the dialog, so the arrow keys go on working -->
+    <div class="rail-gal__large" tabindex="-1">
+      <img class="rail-gal__large-img" alt="">
+    </div>
+    <div class="rail-gal__dialog-bar rail-gal__dialog-bar--bottom">
+      <button class="rail-gal__button" type="button" data-step="-1" aria-label="Previous image">
+        <svg class="rail-gal__icon" viewBox="0 0 20 12" aria-hidden="true"><path d="M20 6H1M6 1 1 6l5 5"/></svg>
+      </button>
+      <button class="rail-gal__button" type="button" data-step="1" aria-label="Next image">
+        <svg class="rail-gal__icon" viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h19M14 1l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+(() => {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll('.rail-gal').forEach((gallery) => {
+    const view = gallery.querySelector('.rail-gal__view');
+    const list = gallery.querySelector('.rail-gal__thumbs');
+    const dialog = gallery.querySelector('.rail-gal__dialog');
+    const largeImage = gallery.querySelector('.rail-gal__large-img');
+    const count = gallery.querySelector('.rail-gal__count');
+    const images = [...view.querySelectorAll('.rail-gal__img')];
+    if (!images.length) return;
+
+    let index = 0;
+    let moving = false;  // true while the script, not a finger, is scrolling the view
+    let settleTimer = 0;
+    let frame = 0;
+
+    // One thumbnail per slide, with the same picture and the same fit
+    const thumbs = images.map((image, i) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      const picture = image.cloneNode();
+      item.className = 'rail-gal__item';
+      button.className = 'rail-gal__thumb';
+      button.type = 'button';
+      button.setAttribute('aria-label', `Show image ${i + 1} of ${images.length}`);
+      button.addEventListener('click', () => goTo(i));
+      picture.alt = '';
+      button.append(picture);
+      item.append(button);
+      list.append(item);
+      return button;
+    });
+
+    const setActive = (next) => {
+      index = next;
+      thumbs.forEach((thumb, i) => thumb.setAttribute('aria-current', String(i === index)));
+
+      // Keep the current thumbnail in sight by scrolling the rail only, not the page
+      const thumb = thumbs[index];
+      const top = thumb.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (top < 0) list.scrollTop += top;
+      else if (top + thumb.offsetHeight > list.clientHeight) list.scrollTop += top + thumb.offsetHeight - list.clientHeight;
+
+      if (dialog.open) showLarge();
+    };
+
+    const showLarge = () => {
+      const image = images[index];
+      largeImage.src = image.dataset.large || image.currentSrc || image.src;
+      largeImage.alt = image.alt;
+      count.textContent = `${index + 1} / ${images.length}`;
+    };
+
+    const goTo = (next) => {
+      const target = (next + images.length) % images.length;
+      // Slide to a neighbour, but cut straight to an image further away
+      const isNeighbour = Math.abs(target - index) === 1;
+      const smooth = isNeighbour && !dialog.open && !reducedMotion.matches;
+      moving = true;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(settle, 150);
+      setActive(target);
+      view.scrollTo({ left: target * view.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+    };
+
+    const settle = () => {
+      moving = false;
+    };
+
+    view.addEventListener('scroll', () => {
+      if (moving) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(settle, 150);
+        return;
+      }
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const nearest = Math.round(view.scrollLeft / view.clientWidth);
+        if (!moving && nearest !== index && images[nearest]) setActive(nearest);
+      });
+    }, { passive: true });
+
+    // A swipe or trackpad takes over from a scroll the script started
+    view.addEventListener('touchstart', settle, { passive: true });
+    view.addEventListener('wheel', settle, { passive: true });
+
+    // Stay on the same image when the gallery changes width
+    new ResizeObserver(() => {
+      view.scrollTo({ left: index * view.clientWidth, behavior: 'instant' });
+    }).observe(view);
+
+    gallery.querySelectorAll('[data-step]').forEach((button) => {
+      button.addEventListener('click', () => goTo(index + Number(button.dataset.step)));
+    });
+
+    const onArrowKeys = (event) => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      goTo(index + (event.key === 'ArrowRight' ? 1 : -1));
+    };
+    view.addEventListener('keydown', onArrowKeys);
+    dialog.addEventListener('keydown', onArrowKeys);
+
+    // Escape and returning focus to the button are built into <dialog>
+    gallery.querySelector('.rail-gal__enlarge').addEventListener('click', () => {
+      showLarge();
+      dialog.showModal();
+    });
+    gallery.querySelector('.rail-gal__close').addEventListener('click', () => dialog.close());
+
+    // Keep the page behind from scrolling. ctrlKey is a trackpad pinch, which should still zoom.
+    dialog.addEventListener('wheel', (event) => {
+      if (!event.ctrlKey) event.preventDefault();
+    }, { passive: false });
+
+    gallery.classList.add('rail-gal--ready');
+    setActive(0);
+  });
+})();
+</script>

@@ -1,0 +1,200 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Editorial spread: a title running down the side of a tall image, short copy at
+     the foot of the opposite column and a small page number at its head.
+     Add --reverse to mirror the spread. The title wraps to a second vertical line
+     when it is longer than the image; lower --vt-title to keep it on one. */
+  .vert-title {
+    container-type: inline-size;
+    width: 100%;
+    margin: 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .vert-title,
+  .vert-title *,
+  .vert-title *::before,
+  .vert-title *::after {
+    box-sizing: border-box;
+  }
+
+  .vert-title__spread {
+    --vt-media: min(40cqw, 720px); /* image width; its height is 4/3 of this. Keep cqw: cqi would follow the vertical title and measure height */
+    --vt-title: 0.24; /* title size as a share of the image width */
+    display: grid;
+    grid-template-columns: auto var(--vt-media) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "title media folio"
+      "title media copy";
+    column-gap: 3cqw;
+    padding: clamp(40px, 5cqw, 96px) 3cqw;
+  }
+
+  .vert-title--reverse .vert-title__spread {
+    grid-template-columns: minmax(0, 1fr) var(--vt-media) auto;
+    grid-template-areas:
+      "folio media title"
+      "copy media title";
+  }
+
+  .vert-title__title {
+    grid-area: title;
+    align-self: start;
+    height: calc(var(--vt-media) * 4 / 3); /* fixed, so the column width never depends on the window height */
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: calc(var(--vt-media) * var(--vt-title));
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    writing-mode: vertical-rl;
+  }
+
+  .vert-title__media {
+    grid-area: media;
+    margin: 0;
+  }
+
+  .vert-title__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .vert-title__folio {
+    grid-area: folio;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .vert-title--reverse .vert-title__folio {
+    text-align: left;
+  }
+
+  .vert-title__copy {
+    grid-area: copy;
+    align-self: end;
+    max-width: 380px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Keeps the copy beside the image, as in the default spread */
+  .vert-title--reverse .vert-title__copy {
+    justify-self: end;
+  }
+
+  .vert-title__lead {
+    margin: 0 0 16px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+
+  .vert-title__body {
+    margin: 0 0 20px;
+  }
+
+  .vert-title__link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .vert-title__link:hover {
+    text-decoration: none;
+  }
+
+  .vert-title__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Tablet and mobile: the title keeps a slim column beside the image. The page
+     number drops under the title and the copy under the image. */
+  @media (max-width: 1023px) {
+    .vert-title__spread {
+      --vt-media: 72cqw;
+      --vt-title: 0.165;
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "title media"
+        "folio copy";
+      column-gap: max(12px, 3cqw);
+      row-gap: 28px;
+      padding: 48px max(20px, 3cqw);
+    }
+
+    .vert-title--reverse .vert-title__spread {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "media title"
+        "copy folio";
+    }
+
+    .vert-title__folio {
+      padding-top: 8px;
+      text-align: left;
+    }
+
+    .vert-title--reverse .vert-title__folio {
+      text-align: right;
+    }
+
+    .vert-title__copy {
+      max-width: 520px;
+    }
+
+    .vert-title--reverse .vert-title__copy {
+      justify-self: start;
+    }
+  }
+</style>
+
+<section class="vert-title">
+  <div class="vert-title__spread">
+    <h2 class="vert-title__title">After Hours</h2>
+    <figure class="vert-title__media">
+      <img class="vert-title__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" loading="lazy">
+    </figure>
+    <p class="vert-title__folio">42</p>
+    <div class="vert-title__copy">
+      <p class="vert-title__lead">The city empties out, and the day clothes stay on.</p>
+      <p class="vert-title__body">
+        A plain dress and one roomy bag see the evening through. Keep this passage to a few lines, so it sits
+        quietly at the foot of the page.
+      </p>
+      <a class="vert-title__link" href="#">Read the story</a>
+    </div>
+  </div>
+</section>
+
+<section class="vert-title vert-title--reverse">
+  <div class="vert-title__spread">
+    <h2 class="vert-title__title">Stone Steps</h2>
+    <figure class="vert-title__media">
+      <img class="vert-title__img" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and wide jeans seated on stone steps" loading="lazy">
+    </figure>
+    <p class="vert-title__folio">43</p>
+    <div class="vert-title__copy">
+      <p class="vert-title__lead">A seat in the sun, and nowhere else to be.</p>
+      <p class="vert-title__body">
+        The mirrored spread puts the title on the outer edge. Pair it with the first one to open and close a
+        story, or use either alone.
+      </p>
+      <a class="vert-title__link" href="#">See the looks</a>
+    </div>
+  </div>
+</section>

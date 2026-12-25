@@ -14,7 +14,7 @@
      LOGO — DESKTOP SIZING
      Fixes the logo dimensions on large screens (>=1023px)
      =========================================================== */
-  @media (min-width: 1023px) {
+  @media (min-width: 1024px) {
     .parallax_banner-logo {
       height: 40px !important;
       width: 150px !important;
@@ -142,9 +142,9 @@
     font-size: 2rem;
     color: #333;
   }
-  .demo-section:nth-child(1) { background: #eee; }
-  .demo-section:nth-child(2) { background: #222; color: white; }
-  .demo-section:nth-child(3) { background: pink; }
+  .demo-section[data-icon-color="black"] { background: #eee; }
+  .demo-section[data-icon-color="white"] { background: #222; color: white; }
+  .demo-section[data-icon-color="custom"] { background: pink; }
 </style>
 
 <!-- =============================================================
@@ -172,7 +172,8 @@
      Use instead of Option A when you'd rather not ship separate
      white/black/custom gif files. A single SVG symbol follows
      `--icon-color` (see the ".logo_static .theme_color" rule above).
-     NOTE: only works if the sprite symbol's <path>s use
+     NOTE: the page must already contain the symbol `#logo-sprite`; it is
+     not part of this snippet. It only works if the symbol's <path>s use
      fill="currentColor" (no hardcoded fill) — otherwise use Option A.
      ============================================================= -->
 <a href="$url('Home-Show')$" class="logo_static" title="Home">

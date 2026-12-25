@@ -1,0 +1,256 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A scratch card. The foil is a canvas over the card; rubbing removes it, and once
+     data-clear percent are gone the rest falls away by itself.
+     Page scrolling works everywhere except on the foil. Without the script there is no
+     foil and the offer is simply shown. */
+  .scratch-card {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 36px 20px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+    color: #fff;
+    background: #1d3fae;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .scratch-card *,
+  .scratch-card *::before,
+  .scratch-card *::after {
+    box-sizing: border-box;
+  }
+
+  .scratch-card__title {
+    margin: 0 0 24px;
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .scratch-card__card {
+    position: relative;
+    color: #14204a;
+    background: #fff;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .scratch-card__prize {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    aspect-ratio: 335 / 420;
+    padding: 0 16px 22px;
+  }
+
+  .scratch-card__prize img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 92%;
+  }
+
+  .scratch-card__offer {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  .scratch-card__code {
+    margin: 8px 0 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  /* One tap selects the whole code */
+  .scratch-card__code strong {
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .scratch-card__foil {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    transition: opacity 0.6s;
+  }
+
+  .scratch-card.is-open .scratch-card__foil {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scratch-card__foot {
+    display: grid;
+    align-items: center;
+    min-height: 56px;
+    margin-top: 16px;
+  }
+
+  .scratch-card__foot > * {
+    grid-area: 1 / 1;
+  }
+
+  .scratch-card__skip {
+    justify-self: center;
+    min-height: 44px;
+    padding: 0 8px;
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .scratch-card__shop {
+    padding: 17px 20px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #14204a;
+    background: #ffd84d;
+  }
+
+  .scratch-card__skip[hidden],
+  .scratch-card.is-live:not(.is-open) .scratch-card__shop {
+    display: none;
+  }
+
+  .scratch-card :is(a, button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .scratch-card__foil {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="scratch-card" data-clear="45">
+  <h2 class="scratch-card__title">There is something under here</h2>
+  <div class="scratch-card__card">
+    <div class="scratch-card__prize">
+      <img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow">
+      <div>
+        <p class="scratch-card__offer">20% off the bow bag</p>
+        <p class="scratch-card__code">Use code <strong>TIEDUP</strong> until Sunday</p>
+      </div>
+    </div>
+  </div>
+  <div class="scratch-card__foot">
+    <button class="scratch-card__skip" type="button" hidden>Show it without scratching</button>
+    <a class="scratch-card__shop" href="#">Shop the bow bag</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.scratch-card').forEach((root) => {
+      const card = root.querySelector('.scratch-card__card');
+      const prize = root.querySelector('.scratch-card__prize');
+      const skip = root.querySelector('.scratch-card__skip');
+      const goal = Number(root.dataset.clear) / 100;
+      const foil = document.createElement('canvas');
+      const pen = foil.getContext('2d', { willReadFrequently: true });
+      let from = null;
+      let touched = false;
+
+      const paint = () => {
+        const { width: w, height: h } = card.getBoundingClientRect();
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        foil.width = Math.round(w * dpr);
+        foil.height = Math.round(h * dpr);
+        pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const sheen = pen.createLinearGradient(0, 0, w, h);
+        [[0, '#b9bec9'], [0.3, '#e6e9ee'], [0.48, '#a9afbc'], [0.7, '#dfe2e8'], [1, '#a4aab8']].forEach(([at, c]) => sheen.addColorStop(at, c));
+        pen.fillStyle = sheen;
+        pen.fillRect(0, 0, w, h);
+        // Fine diagonal print, like the back of a ticket
+        pen.save();
+        pen.translate(w / 2, h / 2);
+        pen.rotate(-Math.PI / 8);
+        pen.fillStyle = 'rgba(29, 63, 174, 0.2)';
+        pen.font = '700 15px "Helvetica Neue", Arial, sans-serif';
+        for (let y = -h; y < h; y += 30) {
+          for (let x = -w - ((y / 30) & 1) * 40; x < w; x += 82) pen.fillText('Scratch', x, y);
+        }
+        pen.restore();
+      };
+
+      const open = () => {
+        if (root.classList.contains('is-open')) return;
+        const focus = document.activeElement === skip;
+        root.classList.add('is-open');
+        prize.removeAttribute('aria-hidden');
+        skip.hidden = true;
+        if (focus) root.querySelector('.scratch-card__shop').focus({ preventScroll: true });
+      };
+
+      // Share of foil that is gone, read from a coarse sample
+      const cleared = () => {
+        const { data } = pen.getImageData(0, 0, foil.width, foil.height);
+        let gone = 0;
+        let all = 0;
+        for (let i = 3; i < data.length; i += 4 * 97) { all++; if (data[i] < 128) gone++; }
+        return gone / all;
+      };
+
+      const rub = (e) => {
+        const r = foil.getBoundingClientRect();
+        const to = [e.clientX - r.left, e.clientY - r.top];
+        pen.globalCompositeOperation = 'destination-out';
+        pen.lineWidth = 46;
+        pen.lineCap = 'round';
+        pen.beginPath();
+        pen.moveTo(...(from || to));
+        pen.lineTo(to[0] + 0.01, to[1]);
+        pen.stroke();
+        pen.globalCompositeOperation = 'source-over';
+        from = to;
+        touched = true;
+      };
+
+      foil.className = 'scratch-card__foil';
+      foil.setAttribute('aria-hidden', 'true');
+      card.append(foil);
+      prize.setAttribute('aria-hidden', 'true');
+      skip.hidden = false;
+      root.classList.add('is-live');
+      paint();
+      new ResizeObserver(() => { if (!touched) paint(); }).observe(card);
+
+      foil.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        foil.setPointerCapture(e.pointerId);
+        from = null;
+        rub(e);
+      });
+      foil.addEventListener('pointermove', (e) => {
+        if (!foil.hasPointerCapture(e.pointerId)) return;
+        (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(rub);
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => foil.addEventListener(t, () => {
+        from = null;
+        if (cleared() >= goal) open();
+      }));
+      skip.addEventListener('click', open);
+    });
+  })();
+</script>

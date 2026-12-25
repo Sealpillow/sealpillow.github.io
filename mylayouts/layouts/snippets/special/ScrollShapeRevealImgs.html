@@ -1,0 +1,354 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Four pictures that open through a shape as they scroll into view.
+     Pick the shape with a class on the <img>: --circle, --slit, --blinds or --wipe.
+
+     How it works, in modern CSS:
+     1. @property registers --shape-p as a number, so the browser can animate it.
+     2. One keyframe rule takes it from 0 (closed) to 1 (open).
+     3. animation-timeline: view() ties that animation to the picture's own trip
+        across the screen, and animation-range says which part of the trip counts.
+     4. Each shape is a single clip-path written in terms of --shape-p.
+     Browsers without view() get the same number from the short script at the end.
+     To add a shape, write another clip-path that covers the picture at --shape-p: 1.
+
+     view() follows the nearest scrolling parent. A parent with overflow: hidden counts
+     as one and stops the effect (the pictures are then simply open). Use overflow: clip. */
+  @property --shape-p {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 1;
+  }
+
+  @keyframes shape-open {
+    from {
+      --shape-p: 0;
+    }
+
+    to {
+      --shape-p: 1;
+    }
+  }
+
+  .shape-open {
+    --shape-vh: 1vh;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(72px, 10vw, 150px) clamp(12px, 1.9vw, 28px);
+    max-width: 1520px;
+    margin: 0 auto;
+    padding: clamp(72px, 9vw, 140px) clamp(24px, 5vw, 80px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .shape-open {
+      --shape-vh: 1svh;
+    }
+  }
+
+  .shape-open,
+  .shape-open *,
+  .shape-open *::before,
+  .shape-open *::after {
+    box-sizing: border-box;
+  }
+
+  .shape-open__intro {
+    grid-column: 1 / 10;
+  }
+
+  .shape-open__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(40px, 6.2vw, 100px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .shape-open__text {
+    max-width: 440px;
+    margin: 24px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .shape-open__item {
+    margin: 0;
+  }
+
+  /* Portrait pictures never grow taller than 85% of the screen, so a whole shape can be seen */
+  .shape-open__item--first {
+    grid-column: 7 / 12;
+    width: 100%;
+    max-width: calc(var(--shape-vh) * 68);
+  }
+
+  .shape-open__item--second {
+    grid-column: 1 / 9;
+  }
+
+  .shape-open__item--third {
+    grid-column: 6 / -1;
+  }
+
+  .shape-open__item--fourth {
+    grid-column: 2 / 7;
+    grid-row: 5;
+    width: 100%;
+    max-width: calc(var(--shape-vh) * 68);
+  }
+
+  /* Pale ground that the shape opens on */
+  .shape-open__frame {
+    background: #efefef;
+  }
+
+  .shape-open__img {
+    --shape-p: 1; /* open, unless something below says otherwise */
+    --shape-x: 50%; /* where the circle and the slit open from */
+    --shape-y: 50%;
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .shape-open__img--wide {
+    aspect-ratio: 3 / 2;
+  }
+
+  /* The shapes */
+  .shape-open__img--circle {
+    clip-path: circle(calc(var(--shape-p) * 110%) at var(--shape-x) var(--shape-y));
+  }
+
+  .shape-open__img--slit {
+    clip-path: inset(
+      0
+      calc((1 - var(--shape-p)) * (100% - var(--shape-x)))
+      0
+      calc((1 - var(--shape-p)) * var(--shape-x))
+    );
+  }
+
+  /* Five slats drawn as one outline. Each is a hair taller than a fifth, so no
+     line shows between them once they are open. */
+  .shape-open__img--blinds {
+    --shape-slat: calc(var(--shape-p) * 20.4%);
+    clip-path: polygon(
+      0 0, 100% 0, 100% var(--shape-slat), 0 var(--shape-slat),
+      0 20%, 100% 20%, 100% calc(20% + var(--shape-slat)), 0 calc(20% + var(--shape-slat)),
+      0 40%, 100% 40%, 100% calc(40% + var(--shape-slat)), 0 calc(40% + var(--shape-slat)),
+      0 60%, 100% 60%, 100% calc(60% + var(--shape-slat)), 0 calc(60% + var(--shape-slat)),
+      0 80%, 100% 80%, 100% calc(80% + var(--shape-slat)), 0 calc(80% + var(--shape-slat))
+    );
+  }
+
+  /* The leaning edge travels 150%: the width of the picture plus its own 50% lean */
+  .shape-open__img--wipe {
+    clip-path: polygon(
+      -60% 0,
+      calc(var(--shape-p) * 150%) 0,
+      calc(var(--shape-p) * 150% - 50%) 100%,
+      -60% 100%
+    );
+  }
+
+  /* entry 0% is the picture's top edge reaching the bottom of the screen, and entry
+     100% is the moment all of it is in view. Going on to 120% lets the last part open
+     nearer the middle. Change these two numbers in the script as well.
+     The 1ms is ignored here, but some browsers need a duration to run the animation. */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) and (animation-range: entry 10% entry 120%) {
+      .shape-open__img {
+        animation: shape-open 1ms linear both;
+        animation-timeline: view();
+        animation-range: entry 10% entry 120%;
+      }
+    }
+  }
+
+  .shape-open__caption {
+    max-width: 440px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .shape-open__outro {
+    grid-column: 8 / 12;
+    grid-row: 5;
+    align-self: end;
+  }
+
+  .shape-open__outro .shape-open__text {
+    margin-top: 0;
+  }
+
+  .shape-open__link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .shape-open__link:hover {
+    text-decoration: none;
+  }
+
+  .shape-open__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Mobile: one column. Portraits keep a margin on one side, landscapes become squares. */
+  @media (max-width: 767px) {
+    .shape-open {
+      display: block;
+      padding: 56px 20px 72px;
+    }
+
+    .shape-open__item {
+      margin-top: 64px;
+    }
+
+    .shape-open__item--first {
+      width: 84%;
+      margin-left: auto;
+    }
+
+    .shape-open__item--fourth {
+      width: 84%;
+    }
+
+    .shape-open__img--wide {
+      aspect-ratio: 1;
+    }
+
+    .shape-open__outro {
+      margin-top: 48px;
+    }
+  }
+</style>
+
+<section class="shape-open">
+  <header class="shape-open__intro">
+    <h2 class="shape-open__title">Four ways to open a picture</h2>
+    <p class="shape-open__text">
+      Each picture arrives through a different shape and is whole by the time it reaches the middle of the screen.
+    </p>
+  </header>
+
+  <figure class="shape-open__item shape-open__item--first">
+    <div class="shape-open__frame">
+      <img
+        class="shape-open__img shape-open__img--circle"
+        style="--shape-x: 55%; --shape-y: 35%"
+        src="../../media/portrait-2.jpg"
+        alt="Woman in a long brown dress holding a black leather bag"
+      >
+    </div>
+    <figcaption class="shape-open__caption">The circle. Best for a picture with one clear subject.</figcaption>
+  </figure>
+
+  <figure class="shape-open__item shape-open__item--second">
+    <div class="shape-open__frame">
+      <img
+        class="shape-open__img shape-open__img--wide shape-open__img--slit"
+        style="--shape-x: 30%; object-position: 12% 50%"
+        src="../../media/landscape-1.jpg"
+        alt="Person in a white shirt floating on dark blue water"
+      >
+    </div>
+    <figcaption class="shape-open__caption">The slit. A door left ajar, then opened to both sides.</figcaption>
+  </figure>
+
+  <figure class="shape-open__item shape-open__item--third">
+    <div class="shape-open__frame">
+      <img
+        class="shape-open__img shape-open__img--wide shape-open__img--blinds"
+        src="../../media/landscape-2.jpg"
+        alt="Red and white threads stretched over a wooden loom"
+      >
+    </div>
+    <figcaption class="shape-open__caption">The blinds. Good for texture, pattern and detail.</figcaption>
+  </figure>
+
+  <figure class="shape-open__item shape-open__item--fourth">
+    <div class="shape-open__frame">
+      <img
+        class="shape-open__img shape-open__img--wipe"
+        src="../../media/portrait-1.jpg"
+        alt="Man in a navy blazer and wide jeans sitting on stone steps"
+      >
+    </div>
+    <figcaption class="shape-open__caption">The wipe. A leaning edge that crosses from left to right.</figcaption>
+  </figure>
+
+  <div class="shape-open__outro">
+    <p class="shape-open__text">
+      One shape used throughout keeps a page calm. Save a second one for the picture that matters most.
+    </p>
+    <a class="shape-open__link" href="#">See the full story</a>
+  </div>
+</section>
+
+<script>
+  // Only for browsers without scroll-driven animations: works out the same 0 to 1 number
+  (() => {
+    if (CSS.supports('(animation-timeline: view()) and (animation-range: entry 10% entry 120%)')) return;
+
+    const START = 0.1; // entry 10%
+    const END = 1.2; // entry 120%
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.shape-open').forEach((root) => {
+      const imgs = [...root.querySelectorAll('.shape-open__img')];
+      let near = false;
+      let queued = false;
+
+      const update = () => {
+        queued = false;
+        if (reduced.matches) {
+          imgs.forEach((img) => img.style.removeProperty('--shape-p'));
+          return;
+        }
+        const screen = window.innerHeight;
+        const values = imgs.map((img) => {
+          const box = img.getBoundingClientRect();
+          const entry = (screen - box.top) / Math.min(box.height || 1, screen);
+          return Math.min(Math.max((entry - START) / (END - START), 0), 1);
+        });
+        imgs.forEach((img, i) => img.style.setProperty('--shape-p', values[i].toFixed(4)));
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // Only follow the scroll while the section is near the screen
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      update();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', requestUpdate);
+      reduced.addEventListener('change', requestUpdate);
+    });
+  })();
+</script>

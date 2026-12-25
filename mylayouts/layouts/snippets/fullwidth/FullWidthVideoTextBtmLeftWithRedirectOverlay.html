@@ -16,24 +16,66 @@
   object-fit: cover;
   width: 100%;
 }
+
+/* One video at a time: desktop from 768px, mobile below */
+.video-wrap .video-mobile {
+  display: none;
+}
+
+/* Mobile - max-width: 767px */
+@media (max-width: 767px) {
+  .video-wrap .video-desktop {
+    display: none;
+  }
+
+  .video-wrap .video-mobile {
+    display: block;
+  }
+}
+
+/* Slide Info: text over the bottom-left corner */
+.slide-info {
+  bottom: 13px;
+  left: 0;
+  margin-left: 18px;
+  position: absolute;
+}
+
+/* Modifier: text over the bottom-right corner */
+.slide-info--right {
+  left: auto;
+  margin-left: 0;
+  margin-right: 18px;
+  right: 0;
+  text-align: right;
+}
+
+/* Slide Info > Headline */
+.slide-info h5 {
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.2;
+  margin-top: 0;
+}
 </style>
 
 <div class="video-wrap js-vertical-slider">
     <!-- Video Background (Desktop) -->
-    <video class="d-md-block d-none" id="myVideoDesktop" playsinline auto autoplay loop muted
+    <video class="video-desktop" id="myVideoDesktop" playsinline auto autoplay loop muted
         style="width: 100%; object-fit: cover;">
         <source src="../../media/landscape_video-1.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
 
     <!-- Mobile Video -->
-    <video class="d-md-none d-block" id="myVideoMobile" playsinline auto autoplay loop muted
+    <video class="video-mobile" id="myVideoMobile" playsinline auto autoplay loop muted
         style="width: 100%; object-fit: cover;">
         <source src="../../media/portrait_video-2.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
     <!-- Slide Info with overlapping text -->
-    <div class="slide-info" style="position: absolute; bottom: 13px; left: 0;margin-left: 18px;">
+    <!-- Text sits bottom left; add slide-info--right to put it bottom right -->
+    <div class="slide-info">
         <h5 style="color:white; margin-bottom: 5px">A NEW DIMENSION</h5>
         <div class="discover-more" style="color:white;">
             Discover more
@@ -41,6 +83,7 @@
     </div>
     <!-- Clickable overlay -->
     <a href="$url('Page-Show', 'cid', 'a-new-dimension-this-fall-with-jatte')$"
+        aria-label="A New Dimension, discover more"
         data-content-analytic='{"contentId":"homepage-parallax-banner","contentType":"asset","itemId":"homepage-parallax-banner","link":"images/homepage/2025/13aug25/a1.jpg?$staticlink$","text":"Homepage Parallax Banner Desktop"}'
         style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;text-decoration:none;">
     </a>

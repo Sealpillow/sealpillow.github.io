@@ -1,0 +1,223 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Full-screen opener: one picture splits down the middle and its halves part
+     as you scroll, uncovering a second picture and a title.
+     Change the two pictures, the title, and --curtain-travel (how much
+     scrolling the pinned scene lasts for).
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .split-curtain {
+    --curtain-travel: 170vh;
+    --curtain-open: 0; /* 0 closed, 1 fully open; set by the script */
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #111;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .split-curtain,
+  .split-curtain *,
+  .split-curtain *::before,
+  .split-curtain *::after {
+    box-sizing: border-box;
+  }
+
+  .split-curtain__scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100vh;
+    min-height: 420px;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .split-curtain__back,
+  .split-curtain__front {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Flat shade that keeps the title readable over any picture */
+  .split-curtain__scene::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .split-curtain__content {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  .split-curtain__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(44px, 7.5vw, 112px);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .split-curtain__text {
+    max-width: 440px;
+    margin: 24px auto 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .split-curtain__link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .split-curtain__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion, the scene is simply open */
+  .split-curtain__front {
+    display: none;
+    z-index: 2;
+    background: #efefef;
+  }
+
+  /* Scroll-driven state, switched on by the script */
+  .split-curtain.is-active {
+    height: calc(100vh + var(--curtain-travel));
+  }
+
+  .split-curtain.is-active .split-curtain__scene {
+    position: sticky;
+    top: 0;
+  }
+
+  .split-curtain.is-active .split-curtain__back {
+    transform: scale(calc(1.1 - 0.1 * var(--curtain-open)));
+  }
+
+  /* Both halves are the whole picture with the other side clipped away. They
+     overlap by 1px so no hairline shows while the curtain is closed. */
+  .split-curtain.is-active .split-curtain__front {
+    display: block;
+    will-change: transform;
+  }
+
+  .split-curtain__front--left {
+    clip-path: inset(0 calc(50% - 1px) 0 0);
+    transform: translateX(calc(-51% * var(--curtain-open)));
+  }
+
+  .split-curtain__front--right {
+    clip-path: inset(0 0 0 50%);
+    transform: translateX(calc(51% * var(--curtain-open)));
+  }
+
+  /* Mobile: move the crop to the subject of the front picture */
+  @media (max-width: 767px) {
+    .split-curtain {
+      --curtain-travel: 130vh;
+    }
+
+    .split-curtain__front {
+      object-position: 22% 50%;
+    }
+  }
+</style>
+
+<section class="split-curtain">
+  <div class="split-curtain__scene">
+    <img class="split-curtain__back" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+
+    <div class="split-curtain__content">
+      <h2 class="split-curtain__title">Behind the surface</h2>
+      <p class="split-curtain__text">
+        A short line that explains what the opening picture was hiding, and invites the reader into the story.
+      </p>
+      <a class="split-curtain__link" href="#">Read the story</a>
+    </div>
+
+    <!-- The picture that parts. The script makes the second half from this one.
+         Lazy, so it is never downloaded when the scene is shown open. -->
+    <img class="split-curtain__front" src="../../media/landscape-1.jpg" alt="" loading="lazy">
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const OPEN_BY = 0.75; // fully open at 75% of the travel, then the scene holds for reading
+
+    document.querySelectorAll('.split-curtain').forEach((root) => {
+      const scene = root.querySelector('.split-curtain__scene');
+      const content = root.querySelector('.split-curtain__content');
+      const left = root.querySelector('.split-curtain__front');
+      let right = null;
+      let active = false;
+      let queued = false;
+
+      const openDistance = () => (root.offsetHeight - scene.offsetHeight) * OPEN_BY;
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const open = -root.getBoundingClientRect().top / openDistance();
+        root.style.setProperty('--curtain-open', Math.min(Math.max(open, 0), 1).toFixed(4));
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const setMode = () => {
+        active = !reduced.matches;
+        if (active && !right) {
+          left.loading = 'eager';
+          right = left.cloneNode();
+          left.classList.add('split-curtain__front--left');
+          right.classList.add('split-curtain__front--right');
+          left.after(right);
+        }
+        root.classList.toggle('is-active', active);
+        update();
+      };
+
+      // Tabbing to the link while it is still covered opens the curtain
+      content.addEventListener('focusin', (event) => {
+        if (!active || !event.target.matches(':focus-visible')) return;
+        const top = root.getBoundingClientRect().top;
+        if (-top < openDistance()) {
+          window.scrollTo(window.scrollX, window.scrollY + top + openDistance() + 1);
+        }
+      });
+
+      setMode();
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', requestUpdate);
+      reduced.addEventListener('change', setMode);
+    });
+  })();
+</script>

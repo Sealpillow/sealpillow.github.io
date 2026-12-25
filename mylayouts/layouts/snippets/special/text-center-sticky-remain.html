@@ -14,29 +14,31 @@
   z-index: 50;
 }
 
-/* Sticky Desktop */
-.sticky-desktop {
-  font-family: aktiv-grotesk-extended;
+/* Sticky Text */
+.sticky-text {
+  font-family: aktiv-grotesk-extended, sans-serif;
   font-size: 20px;
 }
 
-/* Sticky Mobile */
-.sticky-mobile {
-  font-family: aktiv-grotesk-extended;
-  font-size: 15px;
-  width:80%;
+/* Tablet & Mobile — max-width: 991px */
+@media (max-width: 991px) {
+  /* Sticky Text */
+  .sticky-text {
+    font-size: 15px;
+    max-width: 80vw;
+    width: max-content;
+  }
+}
+
+/* Scroll Trigger — section height, about one screen */
+.scroll-trigger {
+  min-height: 100vh;
 }
 </style>
 
 <div class="scroll-sticky-text">
 
-    <!-- Desktop -->
-    <div class="sticky-desktop d-none d-lg-block" id="scrollStickyTextDesktop">
-        THE DEMI Pastel Edition
-    </div>
-
-    <!-- Mobile -->
-    <div class="sticky-mobile d-block d-lg-none" id="scrollStickyTextMobile">
+    <div class="sticky-text" id="stickyRemainText">
         THE DEMI Pastel Edition
     </div>
 
@@ -54,8 +56,8 @@
 </div>
 
 <script>
-const stickyDesktop = document.getElementById("scrollStickyTextDesktop");
-const stickyMobile = document.getElementById("scrollStickyTextMobile");
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
+const stickyText = document.getElementById("stickyRemainText");
 
 const triggers = document.querySelectorAll(".scroll-trigger");
 
@@ -69,13 +71,11 @@ const observer = new IntersectionObserver((entries)=>{
             const color = entry.target.dataset.color;
 
             if(text){
-                stickyDesktop.textContent = text;
-                stickyMobile.textContent = text;
+                stickyText.textContent = text;
             }
 
             if(color){
-                stickyDesktop.style.color = color;
-                stickyMobile.style.color = color;
+                stickyText.style.color = color;
             }
 
         }
@@ -85,5 +85,5 @@ const observer = new IntersectionObserver((entries)=>{
 },{ threshold:0.6 });
 
 triggers.forEach(trigger => observer.observe(trigger));
-
+})();
 </script>

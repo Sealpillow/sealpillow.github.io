@@ -1,0 +1,567 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pinboard whose pictures, colour chips, word and note can be dragged around.
+     To add a piece, copy an <li> and set its starting place:
+       --lx, --ly  position from 0 to 100, where 100 touches the right or bottom edge
+       --w         width in % of the board
+       --lr        tilt
+       --mx, --my, --mw  the same three for mobile
+     Positions are shares of the free space, so a piece can never sit outside the
+     board and the arrangement holds at every size. */
+  .mood-pin {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mood-pin,
+  .mood-pin *,
+  .mood-pin *::before,
+  .mood-pin *::after {
+    box-sizing: border-box;
+  }
+
+  .mood-pin__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 20px;
+  }
+
+  .mood-pin__title {
+    margin: 0;
+    font-size: clamp(26px, 2.6vw, 38px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .mood-pin__hint {
+    max-width: 460px;
+    margin: 8px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .mood-pin__controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mood-pin__button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 20px;
+    font: inherit;
+    font-size: 14px;
+    color: #000;
+    background: #fff;
+    border: 1px solid #000;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .mood-pin__button:hover {
+    color: #fff;
+    background: #000;
+  }
+
+  .mood-pin__button:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  /* The hint and the buttons only make sense once the script runs */
+  .mood-pin:not(.is-ready) .mood-pin__hint,
+  .mood-pin:not(.is-ready) .mood-pin__controls {
+    display: none;
+  }
+
+  .mood-pin__board {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #e6e4e0;
+  }
+
+  /* Inset leaves room for the corners of tilted pieces */
+  .mood-pin__pieces {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    bottom: 28px;
+    left: 28px;
+    container-type: size;
+    isolation: isolate;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The <li> carries the position, the button inside it the tilt and the lift */
+  .mood-pin__piece {
+    --x: var(--lx);
+    --y: var(--ly);
+    --r: var(--lr, 0deg);
+    --fit: 1;
+    --lift: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(var(--w) * 1cqw);
+    margin: 0;
+    padding: 0;
+    transform: translate(calc(var(--x) * (1cqw - 1%)), calc(var(--y) * (1cqh - 1%)));
+  }
+
+  .mood-pin__piece.is-arranging {
+    transition: transform 0.65s cubic-bezier(0.3, 0, 0.1, 1) calc(var(--i, 0) * 25ms);
+  }
+
+  .mood-pin__grip {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    transform: rotate(var(--r)) scale(calc(var(--fit) * var(--lift)));
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Only the pieces block touch scrolling; the empty board still scrolls the page */
+  .mood-pin.is-ready .mood-pin__grip {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .mood-pin__piece.is-arranging .mood-pin__grip {
+    transition: transform 0.65s cubic-bezier(0.3, 0, 0.1, 1) calc(var(--i, 0) * 25ms);
+  }
+
+  .mood-pin__grip:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .mood-pin__piece.is-held {
+    --lift: 1.05;
+  }
+
+  .mood-pin__piece.is-held .mood-pin__grip {
+    cursor: grabbing;
+    box-shadow: 0 18px 32px rgba(0, 0, 0, 0.24);
+  }
+
+  .mood-pin__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio, 4 / 5);
+    object-fit: cover;
+    background: #efefef;
+    pointer-events: none;
+  }
+
+  .mood-pin__chip {
+    display: block;
+    background: #fff;
+  }
+
+  .mood-pin__swatch {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+  }
+
+  .mood-pin__chip-name {
+    display: block;
+    padding: 6px 8px 8px;
+    font-size: 12px;
+    line-height: 1.2;
+  }
+
+  .mood-pin__note {
+    display: block;
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    background: #fff;
+  }
+
+  .mood-pin__piece--note {
+    min-width: 132px;
+  }
+
+  .mood-pin__piece--word {
+    width: max-content;
+  }
+
+  .mood-pin__word {
+    display: block;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 9cqw;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  .mood-pin__piece--word.is-held .mood-pin__grip {
+    box-shadow: none;
+  }
+
+  .mood-pin__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Mobile: a tall board with its own starting arrangement and larger pieces */
+  @media (max-width: 767px) {
+    .mood-pin {
+      padding: 40px 16px;
+    }
+
+    .mood-pin__board {
+      aspect-ratio: 2 / 3;
+    }
+
+    .mood-pin__pieces {
+      top: 16px;
+      right: 16px;
+      bottom: 16px;
+      left: 16px;
+    }
+
+    .mood-pin__piece {
+      --x: var(--mx, var(--lx));
+      --y: var(--my, var(--ly));
+      width: calc(var(--mw, var(--w)) * 1cqw);
+    }
+
+    .mood-pin__piece--note {
+      min-width: 0;
+    }
+
+    .mood-pin__piece--word {
+      width: max-content;
+    }
+
+    .mood-pin__word {
+      font-size: 14cqw;
+    }
+
+    .mood-pin__note {
+      padding: 10px;
+      font-size: 12px;
+    }
+
+    .mood-pin__chip-name {
+      padding: 5px 6px 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mood-pin__piece.is-arranging,
+    .mood-pin__piece.is-arranging .mood-pin__grip,
+    .mood-pin__grip {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="mood-pin">
+  <div class="mood-pin__head">
+    <div>
+      <h2 class="mood-pin__title">Make the moodboard yours</h2>
+      <p class="mood-pin__hint">Drag any piece, or select one and move it with the arrow keys.</p>
+    </div>
+    <div class="mood-pin__controls">
+      <button class="mood-pin__button" type="button" data-arrange="tidy">Tidy up</button>
+      <button class="mood-pin__button" type="button" data-arrange="scatter">Scatter</button>
+    </div>
+  </div>
+
+  <div class="mood-pin__board">
+    <!-- The order here is also the order of the tidy grid, left to right -->
+    <ul class="mood-pin__pieces">
+      <li class="mood-pin__piece" style="--lx: 6; --ly: 17; --w: 19; --lr: -2deg; --mx: 7; --my: 4; --mw: 40">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 23; --ly: 8; --w: 9; --lr: 3deg; --mx: 48; --my: 6; --mw: 17">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__chip">
+            <span class="mood-pin__swatch" style="background: #54443b"></span>
+            <span class="mood-pin__chip-name">Umber</span>
+          </span>
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 49; --ly: 8; --w: 30; --lr: 1deg; --mx: 91; --my: 29; --mw: 54">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" style="--ratio: 3 / 2" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece mood-pin__piece--note" style="--lx: 71; --ly: 40; --w: 15; --lr: -2deg; --mx: 96; --my: 4; --mw: 32">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__note">Soft wool, dark leather and one bright thing.</span>
+        </button>
+      </li>
+
+      <li class="mood-pin__piece mood-pin__piece--word" style="--lx: 35; --ly: 56; --mx: 7; --my: 43">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__word">Quiet</span>
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 95; --ly: 13; --w: 17; --lr: 2deg; --mx: 6; --my: 72; --mw: 34">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 80; --ly: 12; --w: 9; --lr: -4deg; --mx: 36; --my: 57; --mw: 17">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__chip">
+            <span class="mood-pin__swatch" style="background: #5a7590"></span>
+            <span class="mood-pin__chip-name">Denim</span>
+          </span>
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 90; --ly: 79; --w: 20; --lr: -2deg; --mx: 91; --my: 58; --mw: 36">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" style="--ratio: 3 / 2" src="../../media/product-landscape-3.jpg" alt="Navy and white low-top trainer" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 99; --ly: 65; --w: 9; --lr: 4deg; --mx: 96; --my: 74; --mw: 17">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__chip">
+            <span class="mood-pin__swatch" style="background: #6c6a7c"></span>
+            <span class="mood-pin__chip-name">Slate</span>
+          </span>
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 10; --ly: 87; --w: 24; --lr: 2deg; --mx: 14; --my: 97; --mw: 44">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" style="--ratio: 3 / 2" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 58; --ly: 83; --w: 14; --lr: 1deg; --mx: 64; --my: 82; --mw: 28">
+        <button class="mood-pin__grip" type="button">
+          <img class="mood-pin__img" style="--ratio: 1" src="../../media/product-landscape-1.jpg" alt="Brown leather tote with rounded handles" draggable="false">
+        </button>
+      </li>
+
+      <li class="mood-pin__piece" style="--lx: 47; --ly: 88; --w: 9; --lr: -3deg; --mx: 84; --my: 96; --mw: 17">
+        <button class="mood-pin__grip" type="button">
+          <span class="mood-pin__chip">
+            <span class="mood-pin__swatch" style="background: #c39a5c"></span>
+            <span class="mood-pin__chip-name">Sand</span>
+          </span>
+        </button>
+      </li>
+    </ul>
+    <p class="mood-pin__status" role="status"></p>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const STEP = 16; // px per arrow key press; Shift moves four times as far
+    const ARRANGE_MS = 1100; // a little longer than the CSS transition plus its stagger
+    const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.mood-pin').forEach((root, rootIndex) => {
+      const layer = root.querySelector('.mood-pin__pieces');
+      const pieces = [...layer.querySelectorAll('.mood-pin__piece')];
+      const hint = root.querySelector('.mood-pin__hint');
+      const status = root.querySelector('.mood-pin__status');
+      let top = pieces.length; // z-index of the front piece
+      let tidied = false;
+      let arrangeTimer;
+      let statusTimer;
+
+      const say = (text, delay = 0) => {
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => { status.textContent = text; }, delay);
+      };
+
+      const setPlace = (piece, x, y) => {
+        piece.style.setProperty('--x', x.toFixed(3));
+        piece.style.setProperty('--y', y.toFixed(3));
+      };
+
+      // Where the piece is on screen right now, even halfway through an animation
+      const getPlace = (piece) => {
+        const board = layer.getBoundingClientRect();
+        const box = piece.getBoundingClientRect();
+        const freeX = Math.max(board.width - box.width, 1);
+        const freeY = Math.max(board.height - box.height, 1);
+        return {
+          freeX,
+          freeY,
+          x: ((box.left - board.left) / freeX) * 100,
+          y: ((box.top - board.top) / freeY) * 100
+        };
+      };
+
+      // Moves by a distance in px from a place returned by getPlace
+      const moveFrom = (piece, from, dx, dy) => {
+        const x = clamp(from.x + (dx / from.freeX) * 100, 0, 100);
+        const y = clamp(from.y + (dy / from.freeY) * 100, 0, 100);
+        piece.classList.remove('is-arranging');
+        setPlace(piece, x, y);
+        tidied = false;
+        return { x, y };
+      };
+
+      const raise = (piece) => {
+        if (Number(piece.style.zIndex) === top) return;
+        top += 1;
+        piece.style.zIndex = top;
+      };
+
+      const arrange = (animate) => {
+        clearTimeout(arrangeTimer);
+        pieces.forEach((piece) => piece.classList.toggle('is-arranging', animate));
+        if (!animate) return;
+        arrangeTimer = setTimeout(() => {
+          pieces.forEach((piece) => piece.classList.remove('is-arranging'));
+        }, ARRANGE_MS);
+      };
+
+      // Equal cells, each piece centred in its own and shrunk only if it does not fit
+      const tidy = (animate) => {
+        const boardW = layer.clientWidth;
+        const boardH = layer.clientHeight;
+        const count = pieces.length;
+        const roomIn = (n) => Math.min(boardW / n, boardH / Math.ceil(count / n));
+        let cols = 1; // the column count whose cells have the longest short side
+        for (let n = 2; n <= count; n += 1) if (roomIn(n) > roomIn(cols)) cols = n;
+        const rows = Math.ceil(count / cols);
+        const cellW = boardW / cols;
+        const cellH = boardH / rows;
+        const sizes = pieces.map((piece) => [piece.offsetWidth, piece.offsetHeight]);
+
+        arrange(animate);
+        pieces.forEach((piece, i) => {
+          const [w, h] = sizes[i];
+          const row = Math.floor(i / cols);
+          const inRow = Math.min(cols, count - row * cols); // a short last row is centred
+          const centreX = ((i % cols) + 0.5 + (cols - inRow) / 2) * cellW;
+          const centreY = (row + 0.5) * cellH;
+          setPlace(
+            piece,
+            ((centreX - w / 2) / Math.max(boardW - w, 1)) * 100,
+            ((centreY - h / 2) / Math.max(boardH - h, 1)) * 100
+          );
+          piece.style.setProperty('--r', '0deg');
+          piece.style.setProperty('--fit', Math.min(1, (cellW * 0.9) / w, (cellH * 0.9) / h).toFixed(3));
+        });
+        tidied = true;
+      };
+
+      // Dropping the inline values hands every piece back to its starting place in the markup
+      const scatter = () => {
+        arrange(true);
+        pieces.forEach((piece) => {
+          ['--x', '--y', '--r', '--fit', 'z-index'].forEach((name) => piece.style.removeProperty(name));
+        });
+        top = pieces.length;
+        tidied = false;
+      };
+
+      hint.id = hint.id || `mood-pin-hint-${rootIndex + 1}`;
+
+      pieces.forEach((piece, i) => {
+        const grip = piece.querySelector('.mood-pin__grip');
+        let drag = null;
+
+        piece.style.setProperty('--i', i);
+        grip.setAttribute('aria-roledescription', 'movable piece');
+        grip.setAttribute('aria-describedby', hint.id);
+
+        grip.addEventListener('pointerdown', (event) => {
+          if (event.button !== 0 || drag) return;
+          drag = { id: event.pointerId, x: event.clientX, y: event.clientY, from: getPlace(piece) };
+          grip.setPointerCapture(event.pointerId);
+          grip.focus({ preventScroll: true }); // Safari does not focus buttons on click
+          moveFrom(piece, drag.from, 0, 0);
+          raise(piece);
+          piece.classList.add('is-held');
+        });
+
+        grip.addEventListener('pointermove', (event) => {
+          if (!drag || event.pointerId !== drag.id) return;
+          moveFrom(piece, drag.from, event.clientX - drag.x, event.clientY - drag.y);
+        });
+
+        const drop = (event) => {
+          if (!drag || event.pointerId !== drag.id) return;
+          drag = null;
+          piece.classList.remove('is-held');
+        };
+        grip.addEventListener('pointerup', drop);
+        grip.addEventListener('pointercancel', drop);
+        grip.addEventListener('lostpointercapture', drop);
+
+        // Tabbing to a piece that is partly covered brings it to the front
+        grip.addEventListener('focus', () => raise(piece));
+
+        grip.addEventListener('keydown', (event) => {
+          const direction = KEYS[event.key];
+          if (!direction || event.altKey || event.ctrlKey || event.metaKey) return;
+          event.preventDefault();
+          const step = event.shiftKey ? STEP * 4 : STEP;
+          const place = moveFrom(piece, getPlace(piece), direction[0] * step, direction[1] * step);
+          say(`${Math.round(place.x)}% across, ${Math.round(place.y)}% down`, 400);
+        });
+      });
+
+      root.querySelectorAll('[data-arrange]').forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.dataset.arrange === 'tidy') {
+            tidy(true);
+            say('Pieces tidied into a grid');
+          } else {
+            scatter();
+            say('Pieces scattered');
+          }
+        });
+      });
+
+      // The grid has other columns on other board shapes, so an untouched one is redone
+      new ResizeObserver(() => {
+        if (tidied) tidy(false);
+      }).observe(layer);
+
+      root.classList.add('is-ready');
+    });
+  })();
+</script>

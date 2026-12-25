@@ -1,7 +1,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <style>
-
 .video-media-container {
     width: 80%;
     margin: 0 auto;
@@ -10,17 +9,30 @@
     filter: grayscale(0);
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* One video at a time: desktop from 768px, mobile below */
+.iframe-wrapper--mobile {
+    display: none;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   .video-media-container {
     width: 100%;
+  }
+
+  .iframe-wrapper--desktop {
+    display: none;
+  }
+
+  .iframe-wrapper--mobile {
+    display: block;
   }
 }
 </style>
 
 <div class="video-media-container">
   <!-- Desktop Video -->
-  <div class="iframe-wrapper d-none d-md-block" style="padding:56.2% 0 0 0;position:relative;">
+  <div class="iframe-wrapper iframe-wrapper--desktop" style="padding:56.2% 0 0 0;position:relative;">
     <iframe
       src="https://player.vimeo.com/video/1216359775?h=2c9ec2fc44&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&controls=0&loop=1"
       frameborder="0"
@@ -31,8 +43,8 @@
     </iframe>
   </div>
 
-  <!-- Mobile Video -->
-  <div class="iframe-wrapper d-block d-md-none" style="padding:56% 0 0 0;position:relative;">
+  <!-- Mobile Video: upright, 9:16 -->
+  <div class="iframe-wrapper iframe-wrapper--mobile" style="padding:177.78% 0 0 0;position:relative;">
     <iframe
       src="https://player.vimeo.com/video/1216031514?h=71e9590ebc&badge=0&autopause=0&player_id=0&app_id=58479&autoplay=1&muted=1&loop=1&controls=0"
       frameborder="0"

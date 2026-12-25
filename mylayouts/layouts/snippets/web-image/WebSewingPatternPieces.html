@@ -1,0 +1,371 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pictures cut into sewing pattern pieces on a sheet of pattern paper.
+     Each piece is one inline SVG that draws the same path several times:
+       1. a wide ink stroke, then a slightly narrower paper stroke on top of it,
+          which leaves a cutting line at an even distance around the shape
+       2. the picture, clipped to the path
+       3. a dashed stroke on the path itself: the seam line
+     To change a shape, edit its <path> in <defs>; every layer follows it.
+     Keep 40 units free around the path for the seam allowance. */
+  .pattern-sheet {
+    --paper: #efe8da;
+    --allowance: #f7f2e8;
+    --ink: #2b2a28;
+    position: relative;
+    overflow: hidden;
+    padding: 56px 0 72px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pattern-sheet,
+  .pattern-sheet *,
+  .pattern-sheet *::before,
+  .pattern-sheet *::after {
+    box-sizing: border-box;
+  }
+
+  /* Faint lines of the other sizes, running across the whole sheet */
+  .pattern-sheet__lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: #d6cab3;
+    stroke-width: 1;
+    pointer-events: none;
+  }
+
+  .pattern-sheet__lines path {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pattern-sheet__grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 4.2fr) minmax(0, 3.2fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 40px 5%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .pattern-sheet__intro {
+    grid-column: 2 / 4;
+    padding-top: 24px;
+  }
+
+  .pattern-sheet__title {
+    max-width: 14ch;
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5vw, 76px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.015em;
+  }
+
+  .pattern-sheet__text {
+    max-width: 46ch;
+    margin: 20px 0 0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .pattern-sheet__piece--front {
+    grid-row: 1 / 4;
+    grid-column: 1;
+  }
+
+  .pattern-sheet__piece--sleeve {
+    grid-row: 2 / 4;
+    grid-column: 2;
+  }
+
+  .pattern-sheet__piece--collar {
+    grid-row: 2;
+    grid-column: 3;
+  }
+
+  .pattern-sheet__piece--pocket {
+    grid-row: 3;
+    grid-column: 3;
+    width: 88%;
+  }
+
+  .pattern-sheet__piece {
+    display: block;
+    align-self: start;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .pattern-sheet__piece:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+  }
+
+  .pattern-sheet__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  /* 1. Cutting line: ink, then paper 1.5 units narrower on each side */
+  .pattern-sheet__cut {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 47;
+  }
+
+  .pattern-sheet__paper {
+    fill: var(--allowance);
+    stroke: var(--allowance);
+    stroke-width: 44;
+  }
+
+  .pattern-sheet__photo {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  /* 3. Seam line, straddling the edge of the picture */
+  .pattern-sheet__seam {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 9 6;
+  }
+
+  .pattern-sheet__notch {
+    fill: var(--ink);
+  }
+
+  .pattern-sheet__grain {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.5;
+  }
+
+  .pattern-sheet__caption {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 14px;
+    padding: 0 5%;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .pattern-sheet__no {
+    flex: none;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 30px;
+    line-height: 1;
+  }
+
+  .pattern-sheet__name {
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    transition: text-decoration-color 0.25s;
+  }
+
+  .pattern-sheet__note {
+    display: block;
+    color: #5f5a50;
+  }
+
+  /* Hover: the stitches run along the seam while the picture eases closer */
+  @media (hover: hover) {
+    .pattern-sheet__piece:hover .pattern-sheet__photo {
+      transform: scale(1.04);
+    }
+
+    .pattern-sheet__piece:hover .pattern-sheet__seam {
+      animation: pattern-sheet-stitch 0.9s linear infinite;
+    }
+
+    .pattern-sheet__piece:hover .pattern-sheet__name {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  @keyframes pattern-sheet-stitch {
+    to { stroke-dashoffset: -30; }
+  }
+
+  @media (max-width: 767px) {
+    .pattern-sheet {
+      padding: 32px 0 48px;
+    }
+
+    .pattern-sheet__grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: none;
+      gap: 32px 20px;
+      padding: 0 16px;
+    }
+
+    .pattern-sheet__intro {
+      grid-column: 1 / -1;
+      padding: 0 8px;
+    }
+
+    .pattern-sheet__piece--front {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      width: 92%;
+    }
+
+    .pattern-sheet__piece--sleeve {
+      grid-row: 3 / 5;
+      grid-column: 1;
+    }
+
+    .pattern-sheet__piece--collar {
+      grid-row: 3;
+      grid-column: 2;
+    }
+
+    .pattern-sheet__piece--pocket {
+      grid-row: 4;
+      grid-column: 2;
+      width: 100%;
+    }
+
+    .pattern-sheet__caption {
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .pattern-sheet__no {
+      font-size: 24px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pattern-sheet__photo {
+      transition: none;
+    }
+
+    .pattern-sheet__piece:hover .pattern-sheet__photo {
+      transform: none;
+    }
+
+    .pattern-sheet__piece:hover .pattern-sheet__seam {
+      animation: none;
+    }
+  }
+</style>
+
+<section class="pattern-sheet">
+  <svg class="pattern-sheet__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M-2 18 C 22 26, 34 6, 52 12 S 88 34, 102 22" />
+    <path d="M-2 21 C 22 29, 34 9, 52 15 S 88 37, 102 25" stroke-dasharray="10 6" />
+    <path d="M-2 24 C 22 32, 34 12, 52 18 S 88 40, 102 28" stroke-dasharray="2 5" />
+    <path d="M38 -2 C 44 30, 34 60, 45 102" />
+    <path d="M40 -2 C 46 30, 36 60, 47 102" stroke-dasharray="10 6" />
+    <path d="M-2 88 C 30 78, 62 98, 102 80" />
+    <path d="M-2 91 C 30 81, 62 101, 102 83" stroke-dasharray="10 6" />
+  </svg>
+
+  <div class="pattern-sheet__grid">
+    <div class="pattern-sheet__intro">
+      <h2 class="pattern-sheet__title">Cut from the same cloth</h2>
+      <p class="pattern-sheet__text">Four pieces, one season. Lay them side by side and the shape of the collection starts to show.</p>
+    </div>
+
+    <a class="pattern-sheet__piece pattern-sheet__piece--front" href="#">
+      <svg class="pattern-sheet__svg" viewBox="0 0 560 760" role="img" aria-label="Woman in a long grey dress holding a black bag, cut to the shape of a dress front">
+        <defs>
+          <path id="ps-front" d="M40 150 C 130 150, 190 112, 200 40 L 384 82 C 362 190, 404 282, 500 312 L 520 720 L 40 720 Z" />
+          <clipPath id="ps-front-clip"><use href="#ps-front" /></clipPath>
+        </defs>
+        <use class="pattern-sheet__cut" href="#ps-front" />
+        <use class="pattern-sheet__paper" href="#ps-front" />
+        <g clip-path="url(#ps-front-clip)">
+          <image class="pattern-sheet__photo" href="../../media/portrait-2.jpg" x="-190" y="36" width="833" height="1020" preserveAspectRatio="xMidYMin slice" />
+        </g>
+        <use class="pattern-sheet__seam" href="#ps-front" />
+        <path class="pattern-sheet__notch" d="M532 500 l-14 -7 v14 z M534 516 l-14 -7 v14 z M392 178 l-14 -8 v15 z" />
+        <path class="pattern-sheet__grain" d="M110 330 V640 M102 344 L110 330 L118 344 M102 626 L110 640 L118 626" />
+      </svg>
+      <span class="pattern-sheet__caption">
+        <span class="pattern-sheet__no">1</span>
+        <span><span class="pattern-sheet__name">Front: the long dress</span><span class="pattern-sheet__note">Cut 1 on the fold</span></span>
+      </span>
+    </a>
+
+    <a class="pattern-sheet__piece pattern-sheet__piece--sleeve" href="#">
+      <svg class="pattern-sheet__svg" viewBox="0 0 420 600" role="img" aria-label="Man in a navy jacket and jeans sitting on stone steps, cut to the shape of a sleeve">
+        <defs>
+          <path id="ps-sleeve" d="M40 236 C 104 222, 116 40, 210 40 C 304 40, 316 222, 380 236 L 336 560 L 84 560 Z" />
+          <clipPath id="ps-sleeve-clip"><use href="#ps-sleeve" /></clipPath>
+        </defs>
+        <use class="pattern-sheet__cut" href="#ps-sleeve" />
+        <use class="pattern-sheet__paper" href="#ps-sleeve" />
+        <g clip-path="url(#ps-sleeve-clip)">
+          <image class="pattern-sheet__photo" href="../../media/portrait-1.jpg" x="-40" y="34" width="432" height="529" />
+        </g>
+        <use class="pattern-sheet__seam" href="#ps-sleeve" />
+        <path class="pattern-sheet__notch" d="M210 19 l-7 13 h14 z M80 139 l14 6 l-3 -14 z M340 139 l-14 6 l3 -14 z" />
+        <path class="pattern-sheet__grain" d="M210 340 V510 M202 354 L210 340 L218 354 M202 496 L210 510 L218 496" />
+      </svg>
+      <span class="pattern-sheet__caption">
+        <span class="pattern-sheet__no">2</span>
+        <span><span class="pattern-sheet__name">Sleeve: the navy jacket</span><span class="pattern-sheet__note">Cut 2, one reversed</span></span>
+      </span>
+    </a>
+
+    <a class="pattern-sheet__piece pattern-sheet__piece--collar" href="#">
+      <svg class="pattern-sheet__svg" viewBox="0 0 360 200" role="img" aria-label="Red and white threads on a wooden loom, cut to the shape of a collar">
+        <defs>
+          <path id="ps-collar" d="M40 122 C 120 166, 240 166, 320 122 L 298 40 C 232 84, 128 84, 62 40 Z" />
+          <clipPath id="ps-collar-clip"><use href="#ps-collar" /></clipPath>
+        </defs>
+        <use class="pattern-sheet__cut" href="#ps-collar" />
+        <use class="pattern-sheet__paper" href="#ps-collar" />
+        <g clip-path="url(#ps-collar-clip)">
+          <image class="pattern-sheet__photo" href="../../media/landscape-2.jpg" x="-10" y="-30" width="400" height="267" />
+        </g>
+        <use class="pattern-sheet__seam" href="#ps-collar" />
+        <path class="pattern-sheet__notch" d="M180 176 l-7 -13 h14 z" />
+      </svg>
+      <span class="pattern-sheet__caption">
+        <span class="pattern-sheet__no">3</span>
+        <span><span class="pattern-sheet__name">Collar: from the loom</span><span class="pattern-sheet__note">Cut 2, plus interfacing</span></span>
+      </span>
+    </a>
+
+    <a class="pattern-sheet__piece pattern-sheet__piece--pocket" href="#">
+      <svg class="pattern-sheet__svg" viewBox="0 0 320 340" role="img" aria-label="Close view of a black leather bag, cut to the shape of a pocket">
+        <defs>
+          <path id="ps-pocket" d="M40 40 H280 V232 L160 300 L40 232 Z" />
+          <clipPath id="ps-pocket-clip"><use href="#ps-pocket" /></clipPath>
+        </defs>
+        <use class="pattern-sheet__cut" href="#ps-pocket" />
+        <use class="pattern-sheet__paper" href="#ps-pocket" />
+        <g clip-path="url(#ps-pocket-clip)">
+          <image class="pattern-sheet__photo" href="../../media/portrait-2.jpg" x="-222" y="-415" width="750" height="918" />
+        </g>
+        <use class="pattern-sheet__seam" href="#ps-pocket" />
+        <path class="pattern-sheet__notch" d="M19 136 l13 -7 v14 z M301 136 l-13 -7 v14 z" />
+      </svg>
+      <span class="pattern-sheet__caption">
+        <span class="pattern-sheet__no">4</span>
+        <span><span class="pattern-sheet__name">Pocket: the black bag</span><span class="pattern-sheet__note">Cut 1</span></span>
+      </span>
+    </a>
+  </div>
+</section>

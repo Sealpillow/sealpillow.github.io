@@ -1,0 +1,188 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One huge word split in two by a tall portrait. The first half passes over
+     the picture's edge and the second half passes behind it.
+     Sizes are in cqi (percent of the section width), so the composition keeps its
+     proportions. For another word, change --pw-size until both halves plus the picture
+     fill the row, and update the heading's aria-label. The second half starts behind the
+     picture, so open on a round letter such as O, C or G that still reads when part of
+     it is hidden. */
+  .parted-word {
+    container-type: inline-size;
+    width: 100%;
+    margin: 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .parted-word,
+  .parted-word *,
+  .parted-word *::before,
+  .parted-word *::after {
+    box-sizing: border-box;
+  }
+
+  .parted-word__spread {
+    --pw-size: 26cqi;
+    --pw-img: 30cqi;
+    --pw-overlap: 5cqi;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto;
+    padding: 3cqi 2.5cqi;
+  }
+
+  /* The headline fills the whole grid and the small text shares its corners */
+  .parted-word__title {
+    grid-area: 1 / 1 / -1 / -1;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    font-size: var(--pw-size);
+    font-weight: 700;
+    line-height: 0.74; /* trims the line box to the capitals */
+    letter-spacing: -0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .parted-word__half {
+    flex: none;
+  }
+
+  .parted-word__half--front {
+    z-index: 3;
+    margin-right: calc(var(--pw-overlap) * -1);
+  }
+
+  .parted-word__half--back {
+    z-index: 1;
+    margin-left: calc(var(--pw-overlap) * -1);
+  }
+
+  .parted-word__img {
+    z-index: 2;
+    display: block;
+    flex: none;
+    width: var(--pw-img);
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    object-position: 25% 50%;
+    background: #efefef;
+  }
+
+  /* Corner text, narrow enough to stay clear of the picture */
+  .parted-word__meta {
+    z-index: 1;
+    max-width: min(22cqi, 280px);
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .parted-word__meta--top-left {
+    grid-area: 1 / 1;
+  }
+
+  .parted-word__meta--top-right {
+    grid-area: 1 / 2;
+    justify-self: end;
+    text-align: right;
+  }
+
+  .parted-word__meta--btm-left {
+    grid-area: 3 / 1;
+    align-self: end;
+  }
+
+  .parted-word__meta--btm-right {
+    grid-area: 3 / 2;
+    justify-self: end;
+    align-self: end;
+    text-align: right;
+  }
+
+  .parted-word__link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .parted-word__link:hover {
+    text-decoration: none;
+  }
+
+  .parted-word__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Mobile: first half, picture, second half, top to bottom and still overlapping.
+     The picture sits right, so the first half crosses its background and not the face. */
+  @media (max-width: 767px) {
+    .parted-word__spread {
+      --pw-size: 46cqi;
+      --pw-img: 62cqi;
+      --pw-overlap: 8cqi;
+      padding: 24px 5cqi 40px;
+    }
+
+    .parted-word__title {
+      grid-area: 2 / 1 / 3 / -1;
+      flex-direction: column;
+      align-items: stretch;
+      margin: 32px 0;
+    }
+
+    .parted-word__half--front {
+      align-self: flex-start;
+      margin: 0 0 calc(var(--pw-overlap) * -1);
+    }
+
+    .parted-word__half--back {
+      align-self: flex-end;
+      margin: -5cqi 0.05em 0 0;
+    }
+
+    .parted-word__img {
+      align-self: flex-end;
+    }
+
+    .parted-word__meta {
+      max-width: 40cqi;
+    }
+
+    .parted-word__meta--btm-left {
+      max-width: 52cqi;
+    }
+
+    .parted-word__meta--btm-right {
+      max-width: 32cqi;
+    }
+  }
+</style>
+
+<section class="parted-word">
+  <div class="parted-word__spread">
+    <h2 class="parted-word__title" aria-label="Slow">
+      <span class="parted-word__half parted-word__half--front" aria-hidden="true">Sl</span>
+      <img class="parted-word__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+      <span class="parted-word__half parted-word__half--back" aria-hidden="true">ow</span>
+    </h2>
+
+    <p class="parted-word__meta parted-word__meta--top-left">Notes on dressing</p>
+    <p class="parted-word__meta parted-word__meta--top-right">Autumn edit</p>
+    <p class="parted-word__meta parted-word__meta--btm-left">
+      Fewer pieces, worn for longer and chosen with care.
+    </p>
+    <p class="parted-word__meta parted-word__meta--btm-right">
+      <a class="parted-word__link" href="#">Read the story</a>
+    </p>
+  </div>
+</section>

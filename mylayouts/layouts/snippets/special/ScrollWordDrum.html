@@ -1,0 +1,347 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A pinned list of large words that turns like a drum as you scroll. The word in the
+     middle is black, the others fade away above and below, and the picture and the
+     one-line note change with it. Every word is a link.
+     Add, remove or reorder the <li> items (5 to 7 work best). Each holds its own word,
+     note and picture. Settings: --wdrum-size (type size), --wdrum-step (how far apart
+     the words sit on the drum) and --wdrum-travel (how much scrolling it lasts for).
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .word-drum {
+    --wdrum-travel: 260vh;
+    --wdrum-step: 20deg;
+    --wdrum-gutter: clamp(24px, 5vw, 96px);
+    --wdrum-vh: 1vh;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .word-drum {
+      --wdrum-vh: 1svh;
+    }
+  }
+
+  .word-drum,
+  .word-drum *,
+  .word-drum *::before,
+  .word-drum *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, with reduced motion or on very short screens: a plain index,
+     one row for each word */
+  .word-drum__list {
+    margin: 0;
+    padding: 64px var(--wdrum-gutter);
+    list-style: none;
+  }
+
+  .word-drum__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) clamp(96px, 11vw, 160px);
+    align-items: center;
+    column-gap: clamp(20px, 3vw, 48px);
+    margin: 0;
+    padding: 20px 0;
+    border-top: 1px solid #dcdcdc;
+  }
+
+  .word-drum__item:last-child {
+    border-bottom: 1px solid #dcdcdc;
+  }
+
+  .word-drum__word {
+    justify-self: start;
+    font-size: clamp(32px, 5vw, 76px);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .word-drum__word:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.12em;
+  }
+
+  .word-drum__word:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .word-drum__note {
+    max-width: 440px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .word-drum__img {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  /* For a wide product shot on a plain background: shows all of it on the same grey */
+  .word-drum__img--whole {
+    object-fit: contain;
+    background: #f1f1f1;
+  }
+
+  /* Drum state, switched on by the script. The items themselves are not positioned, so
+     their words, notes and pictures all take their place from the pinned scene. */
+  .word-drum.is-active {
+    --wdrum-size: min(8.4vw, calc(var(--wdrum-vh) * 13));
+    --wdrum-axis: 50%; /* height of the centred word */
+    --wdrum-pic-w: min(34vw, calc(var(--wdrum-vh) * 57));
+    --wdrum-pic-left: calc(100% - var(--wdrum-gutter) - var(--wdrum-pic-w));
+    --wdrum-pic-top: calc(50% - var(--wdrum-pic-w) * 0.625 - 20px);
+    --wdrum-note-w: var(--wdrum-pic-w);
+    --wdrum-note-left: var(--wdrum-pic-left);
+    height: calc(var(--wdrum-vh) * 100 + var(--wdrum-travel));
+  }
+
+  .word-drum.is-active .word-drum__scene {
+    position: sticky;
+    top: 0;
+    height: calc(var(--wdrum-vh) * 100);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .word-drum.is-active .word-drum__list {
+    padding: 0;
+  }
+
+  .word-drum.is-active .word-drum__item {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  /* --wdrum-d is how many places a word is from the middle, below zero when it is above.
+     The word is pushed out to the drum's surface, turned, and the whole drum is moved back
+     by its radius, so the centred word is flat, sharp and at its real size. */
+  .word-drum.is-active .word-drum__word {
+    --wdrum-d: 0;
+    --wdrum-away: max(var(--wdrum-d), -1 * var(--wdrum-d));
+    --wdrum-radius: 3.3em;
+    position: absolute;
+    top: var(--wdrum-axis);
+    left: var(--wdrum-gutter);
+    margin-top: -0.55em; /* half the line height */
+    font-size: var(--wdrum-size);
+    transform:
+      perspective(12em)
+      translateZ(calc(var(--wdrum-radius) * -1))
+      rotateX(calc(var(--wdrum-d) * var(--wdrum-step) * -1))
+      translateZ(var(--wdrum-radius));
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    opacity: max(1 - 0.76 * var(--wdrum-away), 0.36 - 0.12 * var(--wdrum-away));
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .word-drum.is-active .is-near .word-drum__word {
+    pointer-events: auto;
+  }
+
+  /* The new picture fades in on top of the old one, which leaves once it is covered */
+  .word-drum.is-active .word-drum__img {
+    position: absolute;
+    top: var(--wdrum-pic-top);
+    left: var(--wdrum-pic-left);
+    width: var(--wdrum-pic-w);
+    height: calc(var(--wdrum-pic-w) * 1.25);
+    opacity: 0;
+    transition: opacity 0s 0.4s;
+  }
+
+  .word-drum.is-active .is-current .word-drum__img {
+    z-index: 1;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+
+  .word-drum.is-active .word-drum__note {
+    position: absolute;
+    top: calc(var(--wdrum-pic-top) + var(--wdrum-pic-w) * 1.25 + 14px);
+    left: var(--wdrum-note-left);
+    width: var(--wdrum-note-w);
+    max-width: none;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+  }
+
+  .word-drum.is-active .is-current .word-drum__note {
+    opacity: 1;
+    transition: opacity 0.3s ease 0.1s;
+  }
+
+  /* Mobile: the picture sits on top, the drum turns underneath */
+  @media (max-width: 767px) {
+    .word-drum {
+      --wdrum-travel: 220vh;
+    }
+
+    .word-drum__list {
+      padding: 48px var(--wdrum-gutter);
+    }
+
+    .word-drum__item {
+      grid-template-columns: minmax(0, 1fr) 88px;
+      row-gap: 6px;
+    }
+
+    .word-drum__word {
+      align-self: end;
+    }
+
+    .word-drum__note {
+      grid-area: 2 / 1;
+      align-self: start;
+      font-size: 14px;
+    }
+
+    .word-drum__img {
+      grid-area: 1 / 2 / 3;
+    }
+
+    .word-drum.is-active {
+      --wdrum-size: min(13.5vw, calc(var(--wdrum-vh) * 7.2));
+      --wdrum-axis: 77%;
+      --wdrum-pic-w: min(66vw, calc(var(--wdrum-vh) * 34));
+      --wdrum-pic-left: var(--wdrum-gutter);
+      --wdrum-pic-top: calc(var(--wdrum-vh) * 5);
+      --wdrum-note-w: calc(100% - var(--wdrum-gutter) * 2);
+    }
+  }
+</style>
+
+<section class="word-drum" aria-label="Browse by category">
+  <div class="word-drum__scene">
+    <ul class="word-drum__list">
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Tailoring</a>
+        <p class="word-drum__note">Navy wool over washed denim, sleeves pushed up.</p>
+        <img class="word-drum__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" loading="lazy" decoding="async">
+      </li>
+
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Shirts</a>
+        <p class="word-drum__note">White cotton, cut loose and worn open.</p>
+        <img class="word-drum__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" loading="lazy" decoding="async" style="object-position: 17% 50%">
+      </li>
+
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Loafers</a>
+        <p class="word-drum__note">Brown suede on a pale rubber sole.</p>
+        <img class="word-drum__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above" loading="lazy" decoding="async">
+      </li>
+
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Dresses</a>
+        <p class="word-drum__note">A long line, drawn in once at the waist.</p>
+        <img class="word-drum__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" loading="lazy" decoding="async">
+      </li>
+
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Sneakers</a>
+        <p class="word-drum__note">Navy and white, for the days in between.</p>
+        <img class="word-drum__img word-drum__img--whole" src="../../media/product-landscape-3.jpg" alt="Navy and white low-top sneaker, side view" loading="lazy" decoding="async">
+      </li>
+
+      <li class="word-drum__item">
+        <a class="word-drum__word" href="#">Textiles</a>
+        <p class="word-drum__note">Striped threads, straight from the loom.</p>
+        <img class="word-drum__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" loading="lazy" decoding="async">
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const canTurn = window.matchMedia('(min-height: 440px) and (prefers-reduced-motion: no-preference)');
+    const TURN = [0.04, 0.9]; // part of the travel spent turning; the first and last words hold outside it
+    const REST = 0.2; // each word stands still for this share of a step before and after it is centred
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.word-drum').forEach((root) => {
+      const scene = root.querySelector('.word-drum__scene');
+      const items = [...root.querySelectorAll('.word-drum__item')].map((element) => ({
+        element,
+        word: element.querySelector('.word-drum__word')
+      }));
+      const last = items.length - 1;
+      let active = false;
+      let near = false;
+      let queued = false;
+      let travel = 1;
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const progress = -root.getBoundingClientRect().top / travel;
+        const place = clamp((progress - TURN[0]) / (TURN[1] - TURN[0]), 0, 1) * last;
+        const step = Math.floor(place);
+        const part = clamp((place - step - REST) / (1 - 2 * REST), 0, 1);
+        const centre = step + part * part * (3 - 2 * part);
+        const current = Math.round(centre);
+        items.forEach(({ element, word }, index) => {
+          const distance = index - centre;
+          word.style.setProperty('--wdrum-d', distance.toFixed(3));
+          element.classList.toggle('is-near', Math.abs(distance) < 2.5);
+          element.classList.toggle('is-current', index === current);
+        });
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        active = canTurn.matches && last > 0;
+        root.classList.toggle('is-active', active);
+        travel = Math.max(1, root.offsetHeight - scene.offsetHeight);
+        update();
+      };
+
+      // Tabbing to a word turns the drum until that word is in the middle
+      items.forEach(({ word }, index) => {
+        word.addEventListener('focus', () => {
+          if (!active || !word.matches(':focus-visible')) return;
+          const target = travel * (TURN[0] + (index / Math.max(last, 1)) * (TURN[1] - TURN[0]));
+          window.scrollTo(window.scrollX, window.scrollY + root.getBoundingClientRect().top + target);
+        });
+      });
+
+      measure();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      canTurn.addEventListener('change', measure);
+
+      // Also runs once on the way out, so a fast jump always ends on the right word
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

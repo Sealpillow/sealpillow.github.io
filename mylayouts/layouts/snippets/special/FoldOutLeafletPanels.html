@@ -1,0 +1,301 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A small leaflet that unfolds panel by panel into a four-panel spread.
+     Every panel sits inside the one before it and turns around the edge they share,
+     so opening one carries the rest along. Wide screens unfold to the right, phones
+     unfold downwards. Without the script the leaflet lies open. */
+  .fold-out {
+    --panel-w: min(24vw, 340px);
+    --panel-h: calc(var(--panel-w) * 1.62);
+    --step: 0.55s;
+    padding: 56px 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #15201b;
+    background: #cfd8d3;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .fold-out *,
+  .fold-out *::before,
+  .fold-out *::after {
+    box-sizing: border-box;
+  }
+
+  .fold-out__stage {
+    display: flex;
+    justify-content: center;
+    perspective: 2400px;
+  }
+
+  /* As wide as the open spread. Closed, it slides so the cover is centred. */
+  .fold-out__sheet {
+    width: calc(var(--panel-w) * 4);
+    height: var(--panel-h);
+    transform-style: preserve-3d;
+    transition: transform calc(var(--step) * 3) cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  .fold-out__panel {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: var(--panel-w);
+    height: var(--panel-h);
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    transition: transform var(--step) cubic-bezier(0.45, 0, 0.2, 1);
+  }
+
+  .fold-out__sheet > .fold-out__panel {
+    left: 0;
+  }
+
+  .fold-out__face {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: #f6f3ea;
+    overflow: hidden;
+  }
+
+  /* Soft crease on the folded edge, darker while the panel is turned away */
+  .fold-out__face::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(21, 32, 27, 0.16), transparent 9%, transparent 93%, rgba(21, 32, 27, 0.07));
+    pointer-events: none;
+  }
+
+  .fold-out__face img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .fold-out__cover-text {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 80px 24px 24px;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(10, 14, 12, 0.75));
+  }
+
+  .fold-out__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(28px, 2.7vw, 42px);
+    font-weight: 400;
+    line-height: 1.06;
+    text-wrap: balance;
+  }
+
+  .fold-out__toggle {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: flex-start;
+    width: 100%;
+    padding: 20px 24px;
+    font: inherit;
+    font-size: 16px;
+    color: #fff;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-shadow: 0 0 12px rgba(0, 0, 0, 0.6);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .fold-out__toggle[hidden] {
+    display: none;
+  }
+
+  .fold-out__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 2vw, 30px);
+  }
+
+  .fold-out__text h3 {
+    margin: 0 0 12px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(22px, 2vw, 30px);
+    font-weight: 400;
+    line-height: 1.12;
+  }
+
+  .fold-out__text p,
+  .fold-out__text ol {
+    margin: 0 0 14px;
+    padding: 0;
+    font-size: clamp(14px, 1.2vw, 16px);
+    line-height: 1.5;
+  }
+
+  .fold-out__text ol {
+    list-style-position: inside;
+  }
+
+  .fold-out__text li {
+    padding: 10px 0;
+    border-top: 1px solid #b9c2ba;
+  }
+
+  .fold-out__half {
+    flex: 0 0 44%;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .fold-out__face--dark {
+    color: #f6f3ea;
+    background: #1f3a2f;
+  }
+
+  .fold-out__link {
+    margin-top: auto;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .fold-out :is(a, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
+
+  /* Folded: panels turn behind the one before them, zigzag. Closing runs from the
+     last panel to the first, opening the other way round. */
+  .fold-out.is-folded .fold-out__sheet {
+    transform: translateX(calc(var(--panel-w) * 1.5));
+  }
+
+  .fold-out__panel--2 { transition-delay: 0s; }
+  .fold-out__panel--3 { transition-delay: var(--step); }
+  .fold-out__panel--4 { transition-delay: calc(var(--step) * 2); }
+
+  .fold-out.is-folded .fold-out__panel--2 { transform: rotateY(179.6deg); transition-delay: calc(var(--step) * 2); }
+  .fold-out.is-folded .fold-out__panel--3 { transform: rotateY(-179.2deg); transition-delay: var(--step); }
+  .fold-out.is-folded .fold-out__panel--4 { transform: rotateY(179.6deg); transition-delay: 0s; }
+
+  @media (max-width: 767px) {
+    .fold-out {
+      --panel-w: min(calc(100vw - 40px), 440px);
+      --panel-h: 340px;
+      padding: 32px 0;
+    }
+
+    .fold-out__sheet {
+      width: var(--panel-w);
+      height: calc(var(--panel-h) * 4);
+      transition: height calc(var(--step) * 3) cubic-bezier(0.45, 0, 0.2, 1);
+    }
+
+    .fold-out__panel {
+      top: 100%;
+      left: 0;
+      transform-origin: 50% 0;
+    }
+
+    .fold-out__sheet > .fold-out__panel {
+      top: 0;
+    }
+
+    .fold-out__face::after {
+      background: linear-gradient(rgba(21, 32, 27, 0.16), transparent 9%, transparent 93%, rgba(21, 32, 27, 0.07));
+    }
+
+    .fold-out__face--split {
+      flex-direction: row;
+    }
+
+    .fold-out.is-folded .fold-out__sheet {
+      height: var(--panel-h);
+      transform: none;
+    }
+
+    .fold-out.is-folded .fold-out__panel--2 { transform: rotateX(-179.6deg); }
+    .fold-out.is-folded .fold-out__panel--3 { transform: rotateX(179.2deg); }
+    .fold-out.is-folded .fold-out__panel--4 { transform: rotateX(-179.6deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fold-out {
+      --step: 0s;
+    }
+  }
+</style>
+
+<section class="fold-out">
+  <div class="fold-out__stage">
+    <div class="fold-out__sheet">
+      <div class="fold-out__panel">
+        <div class="fold-out__face">
+          <img src="../../media/portrait-1.jpg" alt="Man in a navy jacket sitting on stone steps in an old town">
+          <div class="fold-out__cover-text"><h2 class="fold-out__title">A walk through the old town</h2></div>
+          <button class="fold-out__toggle" type="button" aria-expanded="true" hidden>Fold</button>
+        </div>
+        <div class="fold-out__panel fold-out__panel--2">
+          <div class="fold-out__face fold-out__face--split">
+            <img class="fold-out__half" src="../../media/product-landscape-2.jpg" alt="Brown suede loafers seen from above">
+            <div class="fold-out__text">
+              <h3>Start with the shoes</h3>
+              <p>Six kilometres of cobbles ask for a soft sole. We wore suede loafers, broken in the week before.</p>
+            </div>
+          </div>
+          <div class="fold-out__panel fold-out__panel--3">
+            <div class="fold-out__face fold-out__face--dark">
+              <div class="fold-out__text">
+                <h3>Four stops</h3>
+                <ol>
+                  <li>Coffee at the cathedral steps</li>
+                  <li>The bookbinder's yard</li>
+                  <li>Lunch under the arches</li>
+                  <li>The river, before the light goes</li>
+                </ol>
+              </div>
+            </div>
+            <div class="fold-out__panel fold-out__panel--4">
+              <div class="fold-out__face fold-out__face--split">
+                <img class="fold-out__half" src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water">
+                <div class="fold-out__text">
+                  <h3>End in the water</h3>
+                  <p>There is a ladder by the second bridge. Locals use it until October.</p>
+                  <a class="fold-out__link" href="#">Shop the walk</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.fold-out').forEach((root) => {
+      const button = root.querySelector('.fold-out__toggle');
+      const inside = root.querySelector('.fold-out__panel--2');
+      const set = (open) => {
+        root.classList.toggle('is-folded', !open);
+        inside.inert = !open;
+        button.setAttribute('aria-expanded', open);
+        button.textContent = open ? 'Fold' : 'Unfold';
+      };
+      button.hidden = false;
+      set(false);
+      button.addEventListener('click', () => set(root.classList.contains('is-folded')));
+    });
+  })();
+</script>

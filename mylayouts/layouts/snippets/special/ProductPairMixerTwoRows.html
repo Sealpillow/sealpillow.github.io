@@ -1,0 +1,576 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Bags above, shoes below. Each row slides on its own and the two products in
+     the middle make the pair. Rows are native scroll-snap lists, so swiping works
+     without the script; the script adds dragging with a mouse, arrow keys, the
+     buttons, the filter and the summary.
+     Per product:
+       data-for     which filter it belongs to
+       data-match   the same word on a bag and a shoe marks a natural pair
+       --drop       how far the photo hangs below its cell, so everything stands on
+                    the row's line (43% for 750 x 1080 files, 40% for 501 x 670)
+       --lift       brightness that turns a grey backdrop white. Multiply removes it. */
+  .pair-mixer {
+    --bg: #efefef;
+    --bag: clamp(300px, 34vw, 480px);
+    --shoe: clamp(240px, 26vw, 370px);
+    padding: 40px 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pair-mixer,
+  .pair-mixer *,
+  .pair-mixer *::before,
+  .pair-mixer *::after {
+    box-sizing: border-box;
+  }
+
+  .pair-mixer__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 40px;
+    padding: 0 40px;
+  }
+
+  .pair-mixer__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 60px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .pair-mixer__filter {
+    display: flex;
+    gap: 24px;
+  }
+
+  .pair-mixer__choice {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    color: #5c5c5c;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .pair-mixer__choice[aria-pressed="true"] {
+    color: #000;
+    border-bottom-color: #000;
+  }
+
+  .pair-mixer__row {
+    position: relative;
+  }
+
+  /* Half a row of padding on each side lets the first and last product reach the middle */
+  .pair-mixer__list {
+    display: flex;
+    margin: 0;
+    padding: 0 calc(50% - var(--w) / 2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .pair-mixer__list::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pair-mixer__list.is-moving {
+    scroll-snap-type: none;
+  }
+
+  .pair-mixer__list.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .pair-mixer__list:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .pair-mixer__row--bags {
+    --w: var(--bag);
+  }
+
+  .pair-mixer__row--shoes {
+    --w: var(--shoe);
+  }
+
+  /* Fade and blend are on the same element, so the blend still reaches the page */
+  .pair-mixer__item {
+    position: relative;
+    flex: none;
+    width: var(--w);
+    margin: 0;
+    overflow: hidden;
+    scroll-snap-align: center;
+    mix-blend-mode: multiply;
+    opacity: var(--near, 1);
+  }
+
+  .pair-mixer__item[hidden] {
+    display: none;
+  }
+
+  .pair-mixer__row--bags .pair-mixer__item {
+    aspect-ratio: 1 / 0.64;
+  }
+
+  .pair-mixer__row--shoes .pair-mixer__item {
+    aspect-ratio: 1 / 0.46;
+  }
+
+  .pair-mixer__img {
+    position: absolute;
+    bottom: calc(var(--drop, 40%) * -1);
+    left: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(var(--lift, 1));
+    pointer-events: none;
+  }
+
+  /* The shoe cell is lower, so the same photo hangs further below it */
+  .pair-mixer__row--shoes .pair-mixer__img {
+    bottom: calc(var(--drop, 40%) * -1.4);
+  }
+
+  .pair-mixer__arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    width: 52px;
+    height: 52px;
+    margin-top: -26px;
+    padding: 0;
+    color: #000;
+    background: var(--bg);
+    border: 1px solid #000;
+    border-radius: 0;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .pair-mixer__arrow--prev {
+    left: calc(50% - var(--bag) / 2 - 84px);
+  }
+
+  .pair-mixer__arrow--next {
+    right: calc(50% - var(--bag) / 2 - 84px);
+  }
+
+  .pair-mixer__arrow svg {
+    display: block;
+    width: 22px;
+    margin: 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+
+  .pair-mixer__arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The pair, written out */
+  .pair-mixer__sum {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 32px;
+    margin-top: 28px;
+    padding: 0 40px;
+  }
+
+  .pair-mixer__pair {
+    grid-column: 2;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .pair-mixer__names {
+    display: block;
+    font-size: 20px;
+  }
+
+  .pair-mixer__match {
+    justify-self: start;
+    max-width: 22ch;
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 20px;
+    font-style: italic;
+    line-height: 1.3;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .pair-mixer__match.is-on {
+    opacity: 1;
+  }
+
+  .pair-mixer__actions {
+    display: flex;
+    grid-column: 3;
+    gap: 12px;
+    justify-self: end;
+  }
+
+  .pair-mixer__btn {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    font: inherit;
+    font-size: 16px;
+    white-space: nowrap;
+    color: #000;
+    text-decoration: none;
+    background: transparent;
+    border: 1px solid #000;
+    border-radius: 0;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+  }
+
+  .pair-mixer__btn--main {
+    color: #fff;
+    background: #000;
+  }
+
+  @media (hover: hover) {
+    .pair-mixer__arrow:hover,
+    .pair-mixer__btn:hover {
+      color: #fff;
+      background: #000;
+    }
+
+    .pair-mixer__btn--main:hover {
+      color: #000;
+      background: transparent;
+    }
+  }
+
+  .pair-mixer__arrow:focus-visible,
+  .pair-mixer__btn:focus-visible,
+  .pair-mixer__choice:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  .pair-mixer:not(.is-ready) .pair-mixer__filter,
+  .pair-mixer:not(.is-ready) .pair-mixer__arrow,
+  .pair-mixer:not(.is-ready) .pair-mixer__sum {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .pair-mixer__sum {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pair-mixer__match {
+      order: 1;
+      align-self: center;
+      max-width: none;
+      min-height: 1.3em;
+      text-align: center;
+    }
+
+    .pair-mixer__actions {
+      order: 2;
+      align-self: center;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .pair-mixer {
+      --bag: 74vw;
+      --shoe: 60vw;
+      padding: 28px 0;
+    }
+
+    .pair-mixer__head,
+    .pair-mixer__sum {
+      padding: 0 20px;
+    }
+
+    .pair-mixer__sum {
+      margin-top: 18px;
+    }
+
+    .pair-mixer__arrow {
+      display: none;
+    }
+
+    .pair-mixer__actions {
+      align-self: stretch;
+    }
+
+    .pair-mixer__btn {
+      flex: 1;
+      padding: 0 12px;
+    }
+  }
+</style>
+
+<section class="pair-mixer" aria-label="Mix a bag and a pair of shoes">
+  <div class="pair-mixer__head">
+    <h2 class="pair-mixer__title">Find your pair</h2>
+    <div class="pair-mixer__filter" role="group" aria-label="Show">
+      <button class="pair-mixer__choice" type="button" data-show="all" aria-pressed="true">All</button>
+      <button class="pair-mixer__choice" type="button" data-show="women" aria-pressed="false">Women</button>
+      <button class="pair-mixer__choice" type="button" data-show="men" aria-pressed="false">Men</button>
+    </div>
+  </div>
+
+  <div class="pair-mixer__row pair-mixer__row--bags">
+    <button class="pair-mixer__arrow pair-mixer__arrow--prev" type="button" aria-label="Previous bag"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H1M6 1L1 6l5 5" /></svg></button>
+    <ul class="pair-mixer__list" tabindex="0" aria-label="Bags">
+      <li class="pair-mixer__item" data-for="men" data-match="duffle" data-name="Small duffle" data-price="179"><img class="pair-mixer__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pm_productimage_3.webp" width="750" height="1080" alt="Small black duffle bag" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-match="stud" data-name="Studded bucket bag" data-price="219"><img class="pair-mixer__img" src="../../media/g_keycapsule_pw_productimage_1.webp" width="501" height="670" alt="Black bucket bag with small studs and a chain" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-match="smart" data-name="Zipped pouch" data-price="149"><img class="pair-mixer__img" src="../../media/g_keycapsule_pm_productimage_2.webp" width="501" height="670" alt="Black leather zipped pouch" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-match="red" data-name="Scarf top-handle bag" data-price="249" data-start><img class="pair-mixer__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pw_productimage_3.webp" width="750" height="1080" alt="Red leather bag with a scarf tied around its handle" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-name="Tan tied bag" data-price="210"><img class="pair-mixer__img" style="--drop: 21%" src="../../media/product-portrait-2.jpg" width="501" height="670" alt="Tan leather bag with a tied front" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-match="belt" data-name="Belt bag" data-price="139"><img class="pair-mixer__img" src="../../media/g_keycapsule_pm_productimage_1.webp" width="501" height="670" alt="Black leather belt bag" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-match="chain" data-name="Quilted chain bag" data-price="189"><img class="pair-mixer__img" src="../../media/g_keycapsule_pw_productimage_2.webp" width="501" height="670" alt="Black quilted bag with a chain strap" draggable="false"></li>
+    </ul>
+    <button class="pair-mixer__arrow pair-mixer__arrow--next" type="button" aria-label="Next bag"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h23M18 1l5 5-5 5" /></svg></button>
+  </div>
+
+  <div class="pair-mixer__row pair-mixer__row--shoes">
+    <button class="pair-mixer__arrow pair-mixer__arrow--prev" type="button" aria-label="Previous shoes"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M24 6H1M6 1L1 6l5 5" /></svg></button>
+    <ul class="pair-mixer__list" tabindex="0" aria-label="Shoes">
+      <li class="pair-mixer__item" data-for="women" data-match="stud" data-name="Studded flat" data-price="119"><img class="pair-mixer__img" src="../../media/g_keycapsule_pw_productimage_3.webp" width="501" height="670" alt="Black flat shoe with small studs" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-match="smart" data-name="Patent lace-up" data-price="189"><img class="pair-mixer__img" src="../../media/g_keycapsule_pm_productimage_4.webp" width="501" height="670" alt="Black patent lace-up shoe" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-match="red" data-name="Red heeled sandal" data-price="129" data-start><img class="pair-mixer__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pw_productimage_2.webp" width="750" height="1080" alt="Red sandal with a block heel" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-match="duffle" data-name="Driving shoe" data-price="159"><img class="pair-mixer__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pm_productimage_4.webp" width="750" height="1080" alt="Black leather driving shoe" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="women" data-match="chain" data-name="Studded slingback" data-price="139"><img class="pair-mixer__img" src="../../media/g_keycapsule_pw_productimage_4.webp" width="501" height="670" alt="Black slingback heel with small studs" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-match="belt" data-name="Polished loafer" data-price="179"><img class="pair-mixer__img" src="../../media/g_keycapsule_pm_productimage_3.webp" width="501" height="670" alt="Polished black loafer" draggable="false"></li>
+      <li class="pair-mixer__item" data-for="men" data-name="Gathered loafer" data-price="160"><img class="pair-mixer__img" src="../../media/product-portrait-1.jpg" width="501" height="670" alt="Black loafer with a gathered front" draggable="false"></li>
+    </ul>
+    <button class="pair-mixer__arrow pair-mixer__arrow--next" type="button" aria-label="Next shoes"><svg viewBox="0 0 24 12" aria-hidden="true"><path d="M0 6h23M18 1l5 5-5 5" /></svg></button>
+  </div>
+
+  <div class="pair-mixer__sum">
+    <p class="pair-mixer__match">Made for each other</p>
+    <p class="pair-mixer__pair" role="status"></p>
+    <div class="pair-mixer__actions">
+      <button class="pair-mixer__btn" type="button" data-surprise>Surprise me</button>
+      <a class="pair-mixer__btn pair-mixer__btn--main" href="#">Shop both</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    document.querySelectorAll('.pair-mixer').forEach(function (root) {
+      var still = matchMedia('(prefers-reduced-motion: reduce)');
+      var pair = root.querySelector('.pair-mixer__pair');
+      var match = root.querySelector('.pair-mixer__match');
+      var choices = Array.from(root.querySelectorAll('.pair-mixer__choice'));
+
+      function makeRow(row) {
+        var list = row.querySelector('.pair-mixer__list');
+        var all = Array.from(row.querySelectorAll('.pair-mixer__item'));
+        var prev = row.querySelector('.pair-mixer__arrow--prev');
+        var next = row.querySelector('.pair-mixer__arrow--next');
+        var self = { current: null, target: null };
+        var frame = 0;
+        var settle = 0;
+        var drag = null;
+
+        self.shown = function () { return all.filter(function (item) { return !item.hidden; }); };
+
+        function leftOf(item) {
+          var shown = self.shown();
+          return shown.indexOf(item) * shown[0].getBoundingClientRect().width;
+        }
+
+        // Fades the neighbours by distance and finds the product in the middle
+        self.read = function () {
+          var shown = self.shown();
+          var at = list.scrollLeft / shown[0].getBoundingClientRect().width;
+          shown.forEach(function (item, i) {
+            item.style.setProperty('--near', Math.max(0.16, 1 - Math.abs(i - at) * 0.84).toFixed(3));
+          });
+          var i = Math.min(shown.length - 1, Math.max(0, Math.round(at)));
+          self.current = shown[i];
+          prev.disabled = i === 0;
+          next.disabled = i === shown.length - 1;
+        };
+
+        function release() {
+          list.classList.remove('is-moving');
+          self.target = null;
+          self.read();
+          write();
+        }
+
+        self.go = function (item, duration) {
+          cancelAnimationFrame(frame);
+          list.classList.add('is-moving');
+          self.target = item;
+          var from = list.scrollLeft;
+          var started = performance.now();
+          if (still.matches || !duration) {
+            list.scrollLeft = leftOf(item);
+            release();
+            return;
+          }
+          (function step(now) {
+            var p = Math.min(1, Math.max(0, (now - started) / duration));
+            list.scrollLeft = from + (leftOf(item) - from) * (1 - Math.pow(1 - p, 4));
+            if (p < 1) frame = requestAnimationFrame(step);
+            else release();
+          })(started);
+        };
+
+        self.step = function (by) {
+          var shown = self.shown();
+          var i = shown.indexOf(self.target || self.current) + by;
+          self.go(shown[Math.min(shown.length - 1, Math.max(0, i))], 450);
+        };
+
+        self.filter = function (show) {
+          var keep = self.current;
+          all.forEach(function (item) { item.hidden = show !== 'all' && item.dataset.for !== show; });
+          self.go(keep.hidden ? self.shown()[0] : keep, 0);
+        };
+
+        list.addEventListener('scroll', function () {
+          self.read();
+          clearTimeout(settle);
+          if (!self.target && !drag) settle = setTimeout(write, 120);
+        }, { passive: true });
+
+        list.addEventListener('keydown', function (e) {
+          var by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+          if (!by) return;
+          e.preventDefault();
+          self.step(by);
+        });
+        prev.addEventListener('click', function () { self.step(-1); });
+        next.addEventListener('click', function () { self.step(1); });
+
+        // A finger scrolls the list natively. A mouse needs help.
+        list.addEventListener('pointerdown', function (e) {
+          cancelAnimationFrame(frame);
+          self.target = null;
+          if (e.pointerType !== 'mouse' || e.button !== 0) {
+            list.classList.remove('is-moving');
+            return;
+          }
+          drag = { x: e.clientX, left: list.scrollLeft, last: e.clientX, time: e.timeStamp, speed: 0, far: false };
+          list.setPointerCapture(e.pointerId);
+          list.classList.add('is-moving', 'is-dragging');
+        });
+        list.addEventListener('pointermove', function (e) {
+          if (!drag) return;
+          var dt = e.timeStamp - drag.time;
+          if (dt > 0) drag.speed = (drag.last - e.clientX) / dt;
+          if (Math.abs(e.clientX - drag.x) > 6) drag.far = true;
+          drag.last = e.clientX;
+          drag.time = e.timeStamp;
+          list.scrollLeft = drag.left + drag.x - e.clientX;
+        });
+        function drop(e) {
+          if (!drag) return;
+          var was = drag;
+          drag = null;
+          list.classList.remove('is-dragging');
+          var shown = self.shown();
+          var w = shown[0].getBoundingClientRect().width;
+          var at = list.scrollLeft / w;
+          if (!was.far && e.type === 'pointerup') {
+            // A plain click brings that neighbour to the middle
+            var box = list.getBoundingClientRect();
+            at += (e.clientX - box.left - box.width / 2) / w;
+          } else if (e.timeStamp - was.time < 80) {
+            at += was.speed * 180 / w;
+          }
+          self.go(shown[Math.min(shown.length - 1, Math.max(0, Math.round(at)))], 450);
+        }
+        list.addEventListener('pointerup', drop);
+        list.addEventListener('pointercancel', drop);
+
+        self.start = function () {
+          self.read();
+          self.go(row.querySelector('[data-start]') || all[0], 0);
+        };
+        return self;
+      }
+
+      var bags = makeRow(root.querySelector('.pair-mixer__row--bags'));
+      var shoes = makeRow(root.querySelector('.pair-mixer__row--shoes'));
+
+      function write() {
+        if (!bags.current || !shoes.current || bags.target || shoes.target) return;
+        var a = bags.current.dataset;
+        var b = shoes.current.dataset;
+        var made = !!a.match && a.match === b.match;
+        var names = document.createElement('span');
+        names.className = 'pair-mixer__names';
+        names.textContent = a.name + ' + ' + b.name.charAt(0).toLowerCase() + b.name.slice(1);
+        var text = '$' + (Number(a.price) + Number(b.price)) + ' for both';
+        if (pair.dataset.now === names.textContent) return;
+        pair.dataset.now = names.textContent;
+        pair.replaceChildren(names, text);
+        match.classList.toggle('is-on', made);
+        match.setAttribute('aria-hidden', String(!made));
+      }
+
+      root.querySelector('[data-surprise]').addEventListener('click', function () {
+        [bags, shoes].forEach(function (row, i) {
+          var others = row.shown().filter(function (item) { return item !== row.current; });
+          row.go(others[Math.floor(Math.random() * others.length)], 1100 + i * 500);
+        });
+      });
+
+      choices.forEach(function (choice) {
+        choice.addEventListener('click', function () {
+          choices.forEach(function (c) { c.setAttribute('aria-pressed', String(c === choice)); });
+          bags.filter(choice.dataset.show);
+          shoes.filter(choice.dataset.show);
+        });
+      });
+
+      // Keep the chosen pair in the middle when the cells change size
+      var width = 0;
+      new ResizeObserver(function () {
+        if (root.clientWidth === width) return;
+        width = root.clientWidth;
+        [bags, shoes].forEach(function (row) { if (row.current) row.go(row.target || row.current, 0); });
+      }).observe(root);
+
+      root.classList.add('is-ready');
+      bags.start();
+      shoes.start();
+    });
+  })();
+</script>

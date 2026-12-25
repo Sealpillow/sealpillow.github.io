@@ -38,18 +38,30 @@
 .slide-text {
   bottom: 20px;
   left: 20px;
+  line-height: normal;
   position: absolute;
   z-index: 10;
 }
 
+/* Slide Text > H3 > P */
+.slide-text h3,
+.slide-text p {
+  margin: 0;
+}
+
+/* Splide__List — keeps its own height when the page has no doctype */
+#carouselSliderPagination .splide__list {
+  height: auto;
+}
+
 /* Splide__Arrows > Splide__Pagination */
-.splide__arrows,
-  .splide__pagination {
+#carouselSliderPagination .splide__arrows,
+#carouselSliderPagination .splide__pagination {
   display: block;
 }
 
 /* Splide__Pagination */
-.splide__pagination {
+#carouselSliderPagination .splide__pagination {
   bottom: 10px;
   display: flex;
   justify-content: center;
@@ -60,7 +72,7 @@
 }
 
 /* Splide__Pagination__Page */
-.splide__pagination__page {
+#carouselSliderPagination .splide__pagination__page {
   background: #999999;
   border-radius: 0;
   height: 4px;
@@ -72,25 +84,25 @@
 }
 
 /* Splide__Pagination__Page > Focus Visible */
-.splide__pagination__page:focus,
-  .splide__pagination__page:focus-visible {
+#carouselSliderPagination .splide__pagination__page:focus,
+#carouselSliderPagination .splide__pagination__page:focus-visible {
   box-shadow: none;
   outline: none;
 }
 
 /* Splide__Pagination__Page > Is Active */
-.splide__pagination__page.is-active {
+#carouselSliderPagination .splide__pagination__page.is-active {
   background: #000;
   opacity: 1;
 }
 
 /* Splide__Track */
-.splide__track {
+#carouselSliderPagination .splide__track {
   cursor: grab;
 }
 
 /* Splide__Track */
-.splide__track:active {
+#carouselSliderPagination .splide__track:active {
   cursor: grabbing;
 }
 </style>
@@ -187,6 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
     options: {
       perPage: 1,
       padding: { left: '0rem', right: '0rem' },
+      breakpoints: {}, /* one slide at every width */
     }
   });
 

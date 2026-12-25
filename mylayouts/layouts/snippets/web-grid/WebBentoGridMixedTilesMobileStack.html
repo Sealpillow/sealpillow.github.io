@@ -1,0 +1,354 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One tight grid of six tiles with different spans and different content.
+     Each arrangement is drawn as a map in grid-template-areas; edit the map to
+     move tiles, but keep every area a rectangle and leave no empty cells.
+     Sizes use cqi (1% of the section's own width), so it fits any slot. */
+  .bento-mix {
+    --bm-gap: 8px;
+    box-sizing: border-box;
+    container-type: inline-size;
+    max-width: 1680px;
+    margin: 0 auto;
+    padding: 24px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bento-mix *,
+  .bento-mix *::before,
+  .bento-mix *::after {
+    box-sizing: border-box;
+  }
+
+  /* Rows have a set height but grow if a text tile needs more room */
+  .bento-mix__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(18cqi, auto));
+    grid-template-areas:
+      "tall  tall  video video video   video"
+      "tall  tall  video video video   video"
+      "tall  tall  word  word  product product"
+      "quote quote small small product product";
+    gap: var(--bm-gap);
+  }
+
+  .bento-mix__tile {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  .bento-mix__tile--tall { grid-area: tall; }
+  .bento-mix__tile--video { grid-area: video; }
+  .bento-mix__tile--word { grid-area: word; }
+  .bento-mix__tile--product { grid-area: product; }
+  .bento-mix__tile--quote { grid-area: quote; }
+  .bento-mix__tile--small { grid-area: small; }
+
+  /* Media fills its tile and never sets the row height */
+  .bento-mix__media {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .bento-mix__tile--tall .bento-mix__media {
+    object-position: 56% 50%;
+  }
+
+  /* Video */
+  .bento-mix__toggle {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    color: #fff;
+    background: #000;
+    cursor: pointer;
+  }
+
+  .bento-mix__toggle[hidden] {
+    display: none;
+  }
+
+  .bento-mix__icon {
+    display: block;
+    width: 12px;
+    height: 12px;
+    fill: currentColor;
+  }
+
+  .bento-mix__icon--play,
+  .bento-mix__toggle.is-paused .bento-mix__icon--pause {
+    display: none;
+  }
+
+  .bento-mix__toggle.is-paused .bento-mix__icon--play {
+    display: block;
+  }
+
+  /* Word: sized for four or five letters. Lower --bm-word for a longer one. */
+  .bento-mix__tile--word {
+    --bm-word: 11cqi;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: #000;
+  }
+
+  .bento-mix__word {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: var(--bm-word);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  /* Product: the whole tile is the link */
+  .bento-mix__product {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bento-mix__shot {
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* Multiply drops the photo's white background into the grey tile. The
+     product sits low in this shot, so the crop is taken from the bottom. */
+  .bento-mix__shot .bento-mix__media {
+    object-position: 50% 100%;
+    mix-blend-mode: multiply;
+  }
+
+  .bento-mix__info {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 0 20px 20px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .bento-mix__cta {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bento-mix__product:hover .bento-mix__cta {
+    text-decoration-thickness: 2px;
+  }
+
+  .bento-mix__product:focus-visible,
+  .bento-mix__toggle:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .bento-mix__toggle:focus-visible {
+    outline-color: #fff;
+  }
+
+  /* Quote */
+  .bento-mix__tile--quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    background: #e3ddd2;
+  }
+
+  .bento-mix__quote {
+    max-width: 24em;
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(18px, 1.9cqi, 30px);
+    line-height: 1.25;
+  }
+
+  .bento-mix__source {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  /* Tablet: the video runs the full width, the tall image anchors the left */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .bento-mix__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(6, minmax(27cqi, auto));
+      grid-template-areas:
+        "video video video   video"
+        "video video video   video"
+        "tall  tall  word    word"
+        "tall  tall  quote   quote"
+        "tall  tall  product product"
+        "small small product product";
+    }
+
+    .bento-mix__tile--word {
+      --bm-word: 17cqi;
+    }
+
+    .bento-mix__quote {
+      font-size: 22px;
+    }
+  }
+
+  /* Mobile: two columns. Video, word and quote span both; the tall image
+     holds the left column beside the small image and the product. */
+  @media (max-width: 767px) {
+    .bento-mix {
+      --bm-gap: 6px;
+      padding: 12px;
+    }
+
+    .bento-mix__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows:
+        56cqi
+        36cqi
+        minmax(68cqi, auto)
+        40cqi
+        auto;
+      grid-template-areas:
+        "video video"
+        "tall  small"
+        "tall  product"
+        "word  word"
+        "quote quote";
+    }
+
+    .bento-mix__tile--word {
+      --bm-word: 34cqi;
+    }
+
+    .bento-mix__info {
+      padding: 0 12px 14px;
+    }
+
+    .bento-mix__tile--quote {
+      gap: 24px;
+      padding: 24px 16px;
+    }
+
+    .bento-mix__quote {
+      font-size: 24px;
+    }
+  }
+</style>
+
+<section class="bento-mix" aria-label="Mixed tile grid">
+  <div class="bento-mix__grid">
+    <div class="bento-mix__tile bento-mix__tile--tall">
+      <img class="bento-mix__media" src="../../media/portrait-2.jpg"
+        alt="Woman in a long brown dress holding a black bag in front of her" loading="lazy">
+    </div>
+
+    <div class="bento-mix__tile bento-mix__tile--video">
+      <video class="bento-mix__media" src="../../media/landscape_video-1.mp4" autoplay muted loop playsinline
+        aria-label="A black leather bag carried under one arm"></video>
+      <!-- Shown by the script, which also makes it work -->
+      <button class="bento-mix__toggle" type="button" aria-label="Pause video" hidden>
+        <svg class="bento-mix__icon bento-mix__icon--pause" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M1 0h3v12H1zM8 0h3v12H8z" />
+        </svg>
+        <svg class="bento-mix__icon bento-mix__icon--play" viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M1 0l11 6-11 6z" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="bento-mix__tile bento-mix__tile--word">
+      <h2 class="bento-mix__word">Form</h2>
+    </div>
+
+    <div class="bento-mix__tile bento-mix__tile--product">
+      <a class="bento-mix__product" href="#">
+        <span class="bento-mix__shot">
+          <img class="bento-mix__media" src="../../media/product-portrait-2.jpg" alt="" loading="lazy">
+        </span>
+        <span class="bento-mix__info">
+          <span>Tie-front top handle bag</span>
+          <span class="bento-mix__cta">View</span>
+        </span>
+      </a>
+    </div>
+
+    <figure class="bento-mix__tile bento-mix__tile--quote">
+      <blockquote class="bento-mix__quote">A short line in the maker's own words, two or three lines at most.</blockquote>
+      <figcaption class="bento-mix__source">Name, role</figcaption>
+    </figure>
+
+    <div class="bento-mix__tile bento-mix__tile--small">
+      <img class="bento-mix__media" src="../../media/landscape-2.jpg"
+        alt="Red and white threads stretched and knotted on a wooden loom" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<script>
+  /* Pause button for the looping video, which starts paused for people who
+     prefer reduced motion */
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.bento-mix').forEach((root) => {
+      const video = root.querySelector('video');
+      const toggle = root.querySelector('.bento-mix__toggle');
+      if (!video || !toggle) return;
+
+      const sync = () => {
+        toggle.classList.toggle('is-paused', video.paused);
+        toggle.setAttribute('aria-label', video.paused ? 'Play video' : 'Pause video');
+      };
+
+      video.addEventListener('play', sync);
+      video.addEventListener('pause', sync);
+      toggle.addEventListener('click', () => {
+        if (video.paused) video.play().catch(sync);
+        else video.pause();
+      });
+
+      if (reduced.matches) {
+        video.autoplay = false;
+        video.pause();
+      }
+
+      sync();
+      toggle.hidden = false;
+    });
+  })();
+</script>

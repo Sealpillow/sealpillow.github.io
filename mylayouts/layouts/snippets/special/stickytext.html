@@ -21,6 +21,11 @@
   transform: translate(-50%, -50%);
 }
 
+/* Scroll Trigger — section height, about one screen */
+.scroll-trigger {
+  min-height: 100vh;
+}
+
 /* Final Section */
 .final-section {
   overflow: hidden;
@@ -29,13 +34,13 @@
 
 /* Sticky Desktop > Demi */
 .sticky-desktop .demi {
-  font-family: aktiv-grotesk-extended !important;
+  font-family: aktiv-grotesk-extended, sans-serif !important;
   font-weight: 500 !important;
 }
 
 /* Sticky Desktop > Pastel */
 .sticky-desktop .pastel {
-  font-family: aktiv-grotesk-extended !important;
+  font-family: aktiv-grotesk-extended, sans-serif !important;
   font-weight: 300 !important;
 }
 
@@ -53,12 +58,12 @@
 
     <div class="scroll-sticky-text">
         <!-- Desktop -->
-        <div class="sticky-desktop d-none d-lg-block" id="scrollStickyTextDesktop">
+        <div class="sticky-desktop d-none d-lg-block" id="stickyTextDesktop">
             <span class="demi"></span><span class="pastel"></span>
         </div>
 
         <!-- Mobile 
-        <div class="sticky-mobile d-block d-lg-none" id="scrollStickyTextMobile">
+        <div class="sticky-mobile d-block d-lg-none" id="stickyTextMobile">
             <span class="demi">THE DEMI</span><span class="pastel">Pastel Edition</span>
         </div>-->
 
@@ -76,9 +81,10 @@
 
 
 <script>
-    const stickyDesktop = document.getElementById("scrollStickyTextDesktop");
+    (() => { // keeps this snippet's names private, so it can share a page with other snippets
+    const stickyDesktop = document.getElementById("stickyTextDesktop");
     const stickyWrapper = document.querySelector(".scroll-sticky-text");
-    //const stickyMobile = document.getElementById("scrollStickyTextMobile");
+    //const stickyMobile = document.getElementById("stickyTextMobile");
 
     const triggers = document.querySelectorAll(".scroll-trigger");
 
@@ -115,4 +121,5 @@
 }, { threshold: 0.7 });
 
     triggers.forEach(trigger => observer.observe(trigger));
+    })();
 </script>

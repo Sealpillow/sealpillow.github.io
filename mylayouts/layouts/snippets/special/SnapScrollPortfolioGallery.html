@@ -1,8 +1,13 @@
 <style>
+  /* On the root, so both html and the slides can read it */
+  :root {
+    --snap-feature-offset: 0px; /* set to sticky header height, e.g. 64px */
+  }
+
   /* Root snapping only while the component is on the page */
   html:has(.snap-feature) {
     scroll-snap-type: y mandatory;
-    scroll-padding-top: var(--snap-feature-offset, 0px);
+    scroll-padding-top: var(--snap-feature-offset);
   }
 
   /* Snap point at the very top so the header stays reachable */
@@ -11,7 +16,6 @@
   }
 
   .snap-feature {
-    --snap-feature-offset: 0px; /* set to sticky header height, e.g. 64px */
     --snap-feature-ink: #1a1a1a;
     --snap-feature-muted: #767676;
     --snap-feature-bg: #ffffff;

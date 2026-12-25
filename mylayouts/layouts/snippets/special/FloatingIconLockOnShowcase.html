@@ -100,11 +100,6 @@
     min-width: 18px;
   }
 
-  /* Copy of the nav for mobile, shown under the icon instead of on the video */
-  .hero-jump-nav--inline {
-    display: none;
-  }
-
   /* ...DEMO ONLY up to here. */
 
   /* ★ EXTRACT — the floating icon (CSS).
@@ -131,11 +126,7 @@
   /* DEMO ONLY from here... */
   @media (max-width: 767.98px) {
     /* Nav moves off the video to sit under the icon */
-    .hero-video-wrap .hero-jump-nav {
-      display: none;
-    }
-
-    .hero-jump-nav.hero-jump-nav--inline {
+    .hero-jump-nav {
       position: static;
       display: flex;
       justify-content: center;
@@ -359,15 +350,24 @@
 
 <!-- PART 1: hero -->
 <div class="hero-video-wrap">
-  <video class="d-md-block d-none" playsinline autoplay loop muted style="width: 100%; object-fit: cover;">
+  <video playsinline autoplay loop muted style="width: 100%; object-fit: cover;">
+    <source src="../../media/portrait_video-1.mp4" type="video/mp4" media="(max-width: 767.98px)">
     <source src="../../media/landscape_video-1.mp4" type="video/mp4">
     Your browser does not support the video tag.
   </video>
-  <video class="d-md-none d-block" playsinline autoplay loop muted style="width: 100%; object-fit: cover;">
-    <source src="../../media/portrait_video-1.mp4" type="video/mp4">
-    Your browser does not support the video tag.
-  </video>
 
+  <!-- ...DEMO ONLY paused. -->
+
+  <!-- ★ EXTRACT — the floating icon (HTML). The icon starts centred on
+       screen and travels once the element matched by data-stop-at reaches
+       the middle of the viewport. Point data-stop-at at whatever section
+       you actually want it to lock onto. -->
+  <div class="hero-float-icon js-hero-float-icon" data-stop-at="#showcase-collection .js-center-slider">
+    <img class="hero-float-icon__img" src="../../media/logo-symbol.svg" alt="">
+  </div>
+  <!-- ★ END EXTRACT -->
+
+  <!-- DEMO ONLY: jump links, over the video on desktop, under the icon on mobile -->
   <nav class="hero-jump-nav" aria-label="Page sections">
     <ol class="hero-jump-nav__list">
       <li class="hero-jump-nav__item">
@@ -379,29 +379,6 @@
     </ol>
   </nav>
 </div>
-
-<!-- ...DEMO ONLY paused. -->
-
-<!-- ★ EXTRACT — the floating icon (HTML). The icon starts centred on
-     screen and travels once the element matched by data-stop-at reaches
-     the middle of the viewport. Point data-stop-at at whatever section
-     you actually want it to lock onto. -->
-<div class="hero-float-icon js-hero-float-icon" data-stop-at="#showcase-collection .js-center-slider">
-  <img class="hero-float-icon__img" src="../../media/logo-symbol.svg" alt="">
-</div>
-<!-- ★ END EXTRACT -->
-
-<!-- DEMO ONLY: mobile-only copy of the hero nav, under the icon -->
-<nav class="hero-jump-nav hero-jump-nav--inline" aria-label="Page sections">
-  <ol class="hero-jump-nav__list">
-    <li class="hero-jump-nav__item">
-      <a class="hero-jump-nav__link" href="#showcase-collection"><span class="hero-jump-nav__num">01</span><span class="hero-jump-nav__text">The Collection</span></a>
-    </li>
-    <li class="hero-jump-nav__item">
-      <a class="hero-jump-nav__link" href="#showcase-buffer"><span class="hero-jump-nav__num">02</span><span class="hero-jump-nav__text">After the Collection</span></a>
-    </li>
-  </ol>
-</nav>
 
 <!-- DEMO ONLY resumes: PART 2, the real target. Scroll from the hero
      straight into this — the icon stays centred on screen until this
@@ -492,7 +469,20 @@
 </script>
 <!-- ★ END EXTRACT -->
 
-<!-- DEMO ONLY: this second script only drives the carousel below (the
+<!-- DEMO ONLY: the browser picks the hero video file once per load, so load
+     it again when the window crosses the mobile breakpoint -->
+<script>
+(function () {
+  var video = document.querySelector('.hero-video-wrap video');
+  if (!video) return;
+  window.matchMedia('(max-width: 767.98px)').addEventListener('change', function () {
+    video.load();
+    video.play().catch(function () {});
+  });
+})();
+</script>
+
+<!-- DEMO ONLY: this last script only drives the carousel below (the
      real target in this demo) — it has nothing to do with the floating
      icon and isn't needed when you extract it. Same script as
      sliders/CarouselCenterFocusDragGrow.html. -->

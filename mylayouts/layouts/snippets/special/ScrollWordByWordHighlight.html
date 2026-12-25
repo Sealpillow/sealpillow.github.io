@@ -1,0 +1,267 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Large statement that holds still while its words turn from pale grey to black,
+     one after another, as you scroll. Small pictures in the line light up in turn too.
+     Edit the paragraph as normal text: the script splits it into words for you.
+     Keep links out of the statement itself; the one below it lights up last.
+     Settings: --litw-travel (how much scrolling it lasts for), --litw-pale (how faint
+     the unread words are) and --litw-soft (how many words are fading in at once).
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .lit-words {
+    --litw-travel: 200vh;
+    --litw-pale: 0.16;
+    --litw-soft: 4;
+    --litw-progress: 0; /* 0 all pale, 1 all black; set by the script */
+    --litw-vh: 1vh;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .lit-words {
+      --litw-vh: 1svh;
+    }
+  }
+
+  .lit-words,
+  .lit-words *,
+  .lit-words *::before,
+  .lit-words *::after {
+    box-sizing: border-box;
+  }
+
+  .lit-words__content {
+    padding: 64px clamp(24px, 6vw, 96px);
+  }
+
+  .lit-words__statement {
+    position: relative;
+    max-width: 19em;
+    margin: 0;
+    font-size: clamp(22px, min(6vw, var(--litw-vh) * 7.4), 88px);
+    font-weight: 400;
+    line-height: 1.16;
+    letter-spacing: -0.02em;
+  }
+
+  /* Sits in the line like a word, a little taller than the capitals */
+  .lit-words__pic {
+    --litw-ratio: 1.7;
+    display: inline-block;
+    width: calc(0.8em * var(--litw-ratio));
+    max-width: none;
+    height: 0.8em;
+    margin: 0 0.04em;
+    object-fit: cover;
+    vertical-align: -0.05em;
+    background: #efefef;
+  }
+
+  .lit-words__pic--square {
+    --litw-ratio: 1.05;
+  }
+
+  .lit-words__link {
+    display: inline-block;
+    margin-top: 28px;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .lit-words__link:hover {
+    text-decoration: none;
+  }
+
+  .lit-words__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* The whole sentence for screen readers, made by the script */
+  .lit-words__full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* Scroll-driven state, switched on by the script. Without it, or with reduced
+     motion, the statement is simply black from the start. */
+  .lit-words.is-active {
+    height: calc(var(--litw-vh) * 100 + var(--litw-travel));
+  }
+
+  .lit-words.is-active .lit-words__scene {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-content: center;
+    height: calc(var(--litw-vh) * 100);
+  }
+
+  /* --litw-i is the place of a word in the line, --litw-count the number of words.
+     Opacity limits itself to 1, so only the lower end needs a stop. */
+  .lit-words.is-active .lit-words__word {
+    opacity: calc(
+      var(--litw-pale) + (1 - var(--litw-pale)) *
+      max(0, (var(--litw-progress) * (var(--litw-count) + var(--litw-soft)) - var(--litw-i)) / var(--litw-soft))
+    );
+  }
+
+  @media (max-width: 767px) {
+    .lit-words {
+      --litw-travel: 160vh;
+    }
+
+    .lit-words__content {
+      padding: 48px 24px;
+    }
+
+    .lit-words__statement {
+      font-size: clamp(22px, min(8vw, var(--litw-vh) * 4.8), 48px);
+    }
+
+    .lit-words__link {
+      margin-top: 20px;
+    }
+  }
+</style>
+
+<section class="lit-words">
+  <div class="lit-words__scene">
+    <div class="lit-words__content">
+      <!-- The pictures only decorate the sentence, so their alt text stays empty -->
+      <p class="lit-words__statement">
+        Begin with the cloth, not the sketch. It is woven
+        <img class="lit-words__pic" src="../../media/landscape-2.jpg" alt="">
+        slowly, left to rest, and cut only once it is clear how it wants to fall. What remains is simple: a long dress, a
+        good bag
+        <img class="lit-words__pic" src="../../media/portrait-2.jpg" alt="" style="object-position: 50% 77%">
+        and soft shoes
+        <img class="lit-words__pic lit-words__pic--square" src="../../media/product-landscape-2.jpg" alt="">
+        for the walk home.
+      </p>
+      <a class="lit-words__link" href="#">Read how it is made</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const LEAD = 0.2; // the first words light up while the scene is still this far (in screens) from the top
+    const LIT_BY = 0.85; // every word is black at 85% of the travel, then the scene holds for reading
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.lit-words').forEach((root) => {
+      const scene = root.querySelector('.lit-words__scene');
+      const content = root.querySelector('.lit-words__content');
+      const statement = root.querySelector('.lit-words__statement');
+      const link = root.querySelector('.lit-words__link');
+      let count = 0;
+      let active = false;
+      let near = false;
+      let queued = false;
+      let startAt = 0; // px before the scene pins
+      let endAt = 1; // px after the scene pins
+
+      const mark = (element) => {
+        element.classList.add('lit-words__word');
+        element.style.setProperty('--litw-i', count);
+        count += 1;
+      };
+
+      // Wraps each word in an inline span and leaves the spaces alone, so lines still break
+      // naturally. Inline tags such as <em> are kept.
+      const split = (node) => {
+        [...node.childNodes].forEach((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            const parts = document.createDocumentFragment();
+            child.textContent.split(/([ \t\r\n]+)/).forEach((part) => {
+              if (!part.trim()) {
+                parts.append(part);
+                return;
+              }
+              const word = document.createElement('span');
+              word.textContent = part;
+              mark(word);
+              parts.append(word);
+            });
+            child.replaceWith(parts);
+          } else if (child.nodeName === 'IMG') {
+            mark(child);
+          } else if (child.nodeType === Node.ELEMENT_NODE) {
+            split(child);
+          }
+        });
+      };
+
+      // Screen readers get one unbroken sentence, the split words are for the eye only
+      const full = document.createElement('span');
+      full.className = 'lit-words__full';
+      full.textContent = statement.textContent.replace(/\s+/g, ' ').trim();
+      const visual = document.createElement('span');
+      visual.setAttribute('aria-hidden', 'true');
+      visual.append(...statement.childNodes);
+      statement.append(full, visual);
+      split(visual);
+      if (link) mark(link);
+      root.style.setProperty('--litw-count', count);
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const progress = (startAt - root.getBoundingClientRect().top) / (startAt + endAt);
+        root.style.setProperty('--litw-progress', clamp(progress, 0, 1).toFixed(4));
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // A statement taller than the screen could not be read while pinned, so it is shown plainly
+      const measure = () => {
+        active = !reduced.matches && content.offsetHeight <= window.innerHeight;
+        root.classList.toggle('is-active', active);
+        if (active) {
+          startAt = scene.offsetHeight * LEAD;
+          endAt = (root.offsetHeight - scene.offsetHeight) * LIT_BY;
+        }
+        update();
+      };
+
+      // Tabbing to the link while it is still pale scrolls to where everything is lit
+      content.addEventListener('focusin', (event) => {
+        if (!active || !event.target.matches(':focus-visible')) return;
+        const top = root.getBoundingClientRect().top;
+        if (-top < endAt) window.scrollTo(window.scrollX, window.scrollY + top + endAt + 1);
+      });
+
+      measure();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      reduced.addEventListener('change', measure);
+      if (document.fonts) document.fonts.ready.then(measure);
+
+      // Also runs once on the way out, so a fast jump never leaves the words half lit
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

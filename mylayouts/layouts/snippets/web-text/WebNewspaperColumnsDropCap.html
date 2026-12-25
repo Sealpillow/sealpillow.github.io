@@ -1,0 +1,418 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Newspaper front page: masthead, headline across the page, then a two-column
+     picture with a boxed side story beside it and the lead story in ruled columns
+     below. Three columns on desktop, two on tablet, one on mobile.
+     Text length is free: the columns balance themselves. */
+  .gazette {
+    --gz-gap: 40px;
+    --gz-rule: #b5b5b5;
+    padding: 48px 40px 80px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gazette,
+  .gazette *,
+  .gazette *::before,
+  .gazette *::after {
+    box-sizing: border-box;
+  }
+
+  .gazette__page {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  /* Masthead */
+  .gazette__name {
+    margin: 0 0 20px;
+    font-size: clamp(30px, 4.4vw, 56px);
+    line-height: 1;
+    text-align: center;
+  }
+
+  .gazette__issue {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    margin: 0;
+    padding: 9px 0 8px;
+    border-top: 1px solid #000;
+    border-bottom: 3px double #000;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .gazette__issue > :last-child {
+    text-align: right;
+  }
+
+  /* Headline block */
+  .gazette__lead {
+    padding: 40px 0 28px;
+    text-align: center;
+  }
+
+  .gazette__headline {
+    margin: 0;
+    font-size: clamp(38px, 7vw, 92px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .gazette__standfirst {
+    max-width: 34em;
+    margin: 24px auto 0;
+    font-size: 20px;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .gazette__byline {
+    margin: 18px 0 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  /* The grid uses the same gap as the text columns, so the picture lines up with
+     the two columns under it. It sits outside the column flow and cannot split. */
+  .gazette__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "figure figure side"
+      "body body body";
+    gap: 32px var(--gz-gap);
+    padding-top: 28px;
+    border-top: 1px solid #000;
+  }
+
+  .gazette__figure {
+    grid-area: figure;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  /* 3:2, growing if the side story beside it is taller */
+  .gazette__media {
+    position: relative;
+    flex: 1 0 auto;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    background: #efefef;
+  }
+
+  .gazette__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .gazette__caption {
+    margin-top: 8px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #555;
+  }
+
+  /* Lead story */
+  .gazette__body {
+    grid-area: body;
+    columns: 3;
+    column-gap: var(--gz-gap);
+    column-rule: 1px solid var(--gz-rule);
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+
+  .gazette__para {
+    margin: 0;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .gazette__para + .gazette__para,
+  .gazette__keep + .gazette__para {
+    text-indent: 1.3em;
+  }
+
+  /* Three-line drop cap */
+  .gazette__para--first::first-letter {
+    float: left;
+    padding: 1px 8px 0 0;
+    font-size: 5.5em;
+    line-height: 0.82;
+  }
+
+  /* A subhead and its first paragraph stay in one column, so a subhead is never
+     left alone at the foot. Keep that paragraph short. */
+  .gazette__keep {
+    -webkit-column-break-inside: avoid;
+    break-inside: avoid;
+    margin-top: 20px;
+  }
+
+  .gazette__subhead {
+    margin: 0 0 6px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    -webkit-hyphens: none;
+    hyphens: none;
+  }
+
+  /* Boxed side story */
+  .gazette__side {
+    grid-area: side;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px 22px;
+    border: 1px solid #000;
+  }
+
+  .gazette__side-label {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #000;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .gazette__side-title {
+    margin: 0 0 12px;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  .gazette__side-copy {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .gazette__side-text {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  /* Fills whatever height is left in the box; shown on desktop only */
+  .gazette__side-img {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    object-fit: cover;
+    object-position: 50% 92%;
+  }
+
+  .gazette__side-link {
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .gazette__side-link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .gazette__side-link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  /* Tablet: two columns, side story in a full-width box at the end */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .gazette {
+      --gz-gap: 32px;
+      padding: 40px 32px 72px;
+    }
+
+    .gazette__grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "figure"
+        "body"
+        "side";
+    }
+
+    .gazette__body {
+      columns: 2;
+    }
+
+    .gazette__side-img {
+      display: none;
+    }
+
+    .gazette__side {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--gz-gap);
+    }
+  }
+
+  /* Mobile: one column */
+  @media (max-width: 767px) {
+    .gazette {
+      padding: 32px 20px 56px;
+    }
+
+    .gazette__issue {
+      gap: 10px;
+      font-size: 11px;
+    }
+
+    .gazette__lead {
+      padding: 28px 0 24px;
+    }
+
+    .gazette__standfirst {
+      margin-top: 18px;
+      font-size: 18px;
+    }
+
+    .gazette__grid {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "figure"
+        "body"
+        "side";
+      row-gap: 24px;
+      padding-top: 20px;
+    }
+
+    .gazette__body {
+      columns: auto;
+    }
+
+    .gazette__side-img {
+      display: none;
+    }
+
+    .gazette__side {
+      margin-top: 8px;
+    }
+  }
+</style>
+
+<!-- lang switches on hyphenation in the narrow columns -->
+<article class="gazette" lang="en">
+  <div class="gazette__page">
+    <p class="gazette__name">The Sample Gazette</p>
+    <p class="gazette__issue">
+      <time datetime="2026-03-14">14 March 2026</time>
+      <span>Issue No. 12</span>
+      <span>Spring edition</span>
+    </p>
+
+    <header class="gazette__lead">
+      <h2 class="gazette__headline">Stripes return to the front page</h2>
+      <p class="gazette__standfirst">
+        A plain woven stripe is the quiet lead story of the season, and it begins with threads tied by hand.
+      </p>
+      <p class="gazette__byline">Words by Name Surname. Photographs by Name Surname.</p>
+    </header>
+
+    <div class="gazette__grid">
+      <figure class="gazette__figure">
+        <div class="gazette__media">
+          <img class="gazette__img" src="../../media/landscape-2.jpg"
+            alt="Red and white striped threads stretched over the beam of a wooden loom">
+        </div>
+        <figcaption class="gazette__caption">
+          The warp is tied to the loom in bundles before weaving begins. The picture spans two columns on desktop.
+        </figcaption>
+      </figure>
+
+      <div class="gazette__body">
+        <p class="gazette__para gazette__para--first">
+          There is nothing loud about a stripe. It is a line, then a space, then another line, repeated until the eye
+          stops counting. This season it is everywhere again, on shirting, on lining, on the inside of a cuff that
+          only shows when the sleeve is turned back.
+        </p>
+        <p class="gazette__para">
+          Its appeal is easy to explain. A stripe gives a plain garment some direction without asking for attention.
+          It can lengthen a shirt, square off a jacket or steady a loose shape, and it sits comfortably beside almost
+          anything already in the wardrobe.
+        </p>
+        <p class="gazette__para">
+          It also rewards a closer look. From across a room the cloth reads as a single soft colour. Up close it
+          separates into threads, some fine and some heavy, none of them quite the same distance apart.
+        </p>
+
+        <div class="gazette__keep">
+          <h3 class="gazette__subhead">It starts on the loom</h3>
+          <p class="gazette__para">
+            Long before the cutting table, the order of the colours is set thread by thread. The bundles are combed
+            out, tied on and pulled tight.
+          </p>
+        </div>
+        <p class="gazette__para">
+          From then on the pattern cannot be changed. The weaver can choose how closely to pack the rows and how soft
+          the finished cloth will be, but the stripe itself has already been written. It is a slow way to work, and
+          the slowness is part of what people are paying for.
+        </p>
+        <p class="gazette__para">
+          Small shifts in tension give the cloth its character. A machine will hide them. A hand loom leaves them in,
+          and the result is a surface that moves a little in the light.
+        </p>
+
+        <div class="gazette__keep">
+          <h3 class="gazette__subhead">How to wear it now</h3>
+          <p class="gazette__para">
+            Keep the rest simple. One striped piece, one solid colour and one good pair of shoes will carry most days.
+          </p>
+        </div>
+        <p class="gazette__para">
+          If two stripes meet, let one be much finer than the other, so they read as texture and not as an argument.
+          Navy, cream and brown are the safest company. Denim is the most relaxed.
+        </p>
+        <p class="gazette__para">
+          Above all, look at how the lines meet at the seams. Where a stripe runs on cleanly from the body to the
+          sleeve, somebody took the time to match it, and that is usually a sign of the care taken everywhere else.
+        </p>
+      </div>
+
+      <aside class="gazette__side">
+        <div>
+          <p class="gazette__side-label">Also inside</p>
+          <h3 class="gazette__side-title">The case for one good bag</h3>
+        </div>
+        <div class="gazette__side-copy">
+          <p class="gazette__side-text">
+            A bag that is used every day soon tells you what it is for. The best ones hold their shape when they are
+            empty, close with one hand and look better after a year of being carried. We asked our editors which they
+            reach for first, and why the answer is so rarely the newest one.
+          </p>
+          <img class="gazette__side-img" src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a tied front" loading="lazy">
+          <a class="gazette__side-link" href="#">Continued on page 4</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>

@@ -29,6 +29,15 @@
   width: 50%;
 }
 
+/* Text Left Slider Right > Text Block > Inner Text */
+/* Up to 440px wide, centred, never closer than 20px to the edges (no media query needed) */
+.text-left-slider-right .inner-text {
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 440px;
+  padding: 0 20px;
+}
+
 /* Slider Block */
 .slider-block {
   height: auto;
@@ -81,23 +90,23 @@
 }
 
 /* Splide__Arrows > Splide__Pagination */
-.splide__arrows,
-  .splide__pagination {
+#paginSliderTextLeft .splide__arrows,
+#paginSliderTextLeft .splide__pagination {
   display: block;
 }
 
 /* Splide__Track */
-.splide__track {
+#paginSliderTextLeft .splide__track {
   cursor: grab;
 }
 
 /* Splide__Track */
-.splide__track:active {
+#paginSliderTextLeft .splide__track:active {
   cursor: grabbing;
 }
 
 /* Splide__Pagination */
-.splide__pagination {
+#paginSliderTextLeft .splide__pagination {
   bottom: 10px;
   display: flex;
   justify-content: center;
@@ -108,7 +117,7 @@
 }
 
 /* Splide__Pagination__Page */
-.splide__pagination__page {
+#paginSliderTextLeft .splide__pagination__page {
   background: #999999;
   border-radius: 0;
   height: 4px;
@@ -119,7 +128,7 @@
 }
 
 /* Splide__Pagination__Page > Is Active */
-.splide__pagination__page.is-active {
+#paginSliderTextLeft .splide__pagination__page.is-active {
   background: #000;
   opacity: 1;
 }
@@ -155,7 +164,7 @@
   <!-- SWIPER BLOCK -->
   <div class="slider-block">
     <div class="slider-container">
-      <div class="splide" id="carouselExploreSlider1">
+      <div class="splide" id="paginSliderTextLeft">
         <div class="splide__track">
           <ul class="splide__list"></ul>
         </div>
@@ -185,12 +194,12 @@
       let mediaHtml = '';
       if (slide.type === 'video') {
         mediaHtml = `
-          <video autoplay muted loop playsinline">
+          <video autoplay muted loop playsinline>
             <source src="${slide.src}" type="video/mp4">
           </video>
         `;
       } else {
-        mediaHtml = `<img src="${slide.src}" alt="${slide.alt || ''}" ">`;
+        mediaHtml = `<img src="${slide.src}" alt="${slide.alt || ''}">`;
       }
 
       // Wrap in anchor
@@ -239,7 +248,7 @@
    
 
     createSplideSliderCarousel({
-    sliderId: 'carouselExploreSlider1',
+    sliderId: 'paginSliderTextLeft',
     slides: [
         { type: 'image', src: "../../media/portrait-1.jpg", alt: "Slide 1" },
         { type: 'image', src: "../../media/portrait-2.jpg", alt: "Slide 2" },

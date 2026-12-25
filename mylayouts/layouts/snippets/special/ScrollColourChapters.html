@@ -1,0 +1,458 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Colour chapters: a long story over one shared background that changes flat colour
+     from chapter to chapter as you scroll. Pick each colour from the chapter's own
+     picture and set it in the markup with --chapter-bg, plus --chapter-ink for the text
+     (#fff on dark colours, #000 on light ones, which also stays readable in between).
+     Add, remove or reorder the <article> chapters freely.
+     The background uses position: sticky, so it stops working when any parent has
+     overflow: hidden, auto or scroll. Use overflow: clip on that parent instead. */
+  .colour-chapters {
+    --chapters-gutter: clamp(24px, 5vw, 96px);
+    position: relative;
+    isolation: isolate;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .colour-chapters,
+  .colour-chapters *,
+  .colour-chapters *::before,
+  .colour-chapters *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script each chapter simply stands on its own block of colour */
+  .colour-chapters__chapter {
+    position: relative;
+    z-index: 1;
+    padding: clamp(96px, 20vh, 220px) var(--chapters-gutter);
+    color: var(--chapter-ink, #000);
+    background: var(--chapter-bg, #efefef);
+  }
+
+  .colour-chapters__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(44px, 7vw, 124px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+
+  .colour-chapters__title--medium {
+    font-size: clamp(38px, 5vw, 84px);
+    line-height: 1.04;
+  }
+
+  .colour-chapters__lead {
+    margin: 0;
+    font-size: clamp(20px, 1.8vw, 28px);
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+
+  .colour-chapters__text {
+    max-width: 440px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .colour-chapters__figure {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .colour-chapters__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+  }
+
+  .colour-chapters__link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .colour-chapters__link:hover {
+    text-decoration: none;
+  }
+
+  .colour-chapters__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* 1. Opener: wide picture running off the right edge, title above, text hung below */
+  .colour-chapters__chapter--opener {
+    padding-right: 0;
+  }
+
+  .colour-chapters__chapter--opener .colour-chapters__title {
+    max-width: 9em;
+    padding-right: var(--chapters-gutter);
+  }
+
+  .colour-chapters__chapter--opener .colour-chapters__figure {
+    margin: clamp(32px, 5vw, 80px) 0 0 22%;
+  }
+
+  .colour-chapters__chapter--opener .colour-chapters__img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .colour-chapters__chapter--opener .colour-chapters__text {
+    margin: 28px 0 0 22%;
+    padding-right: 24px;
+  }
+
+  /* 2. Tall picture off the left edge, text and a close-up on the right */
+  .colour-chapters__chapter--tall {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    column-gap: clamp(32px, 7vw, 128px);
+    padding-left: 0;
+  }
+
+  .colour-chapters__chapter--tall .colour-chapters__img--main {
+    aspect-ratio: 4 / 5;
+  }
+
+  .colour-chapters__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .colour-chapters__side .colour-chapters__title {
+    margin-bottom: 24px;
+  }
+
+  /* A second crop of the same picture. Width sets the zoom, left and top move it. */
+  .colour-chapters__figure--closeup {
+    width: min(100%, 420px);
+    aspect-ratio: 4 / 3;
+  }
+
+  .colour-chapters__figure--closeup .colour-chapters__img {
+    position: absolute;
+    top: -231%;
+    left: -19%;
+    width: 210%;
+    max-width: none;
+  }
+
+  /* 3. Centred words, then a panorama from edge to edge */
+  .colour-chapters__chapter--panorama {
+    padding-right: 0;
+    padding-left: 0;
+    text-align: center;
+  }
+
+  .colour-chapters__chapter--panorama .colour-chapters__title {
+    max-width: 12em;
+    margin: 0 auto;
+    padding: 0 var(--chapters-gutter);
+  }
+
+  .colour-chapters__chapter--panorama .colour-chapters__text {
+    max-width: 488px;
+    margin: 28px auto 0;
+    padding: 0 24px;
+  }
+
+  .colour-chapters__chapter--panorama .colour-chapters__figure {
+    margin-top: clamp(48px, 7vw, 112px);
+  }
+
+  .colour-chapters__chapter--panorama .colour-chapters__img {
+    aspect-ratio: 21 / 9;
+  }
+
+  /* 4. Two staggered portraits with the closing words beside them */
+  .colour-chapters__chapter--pair {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr) minmax(0, 4fr);
+    column-gap: clamp(20px, 3vw, 56px);
+  }
+
+  .colour-chapters__chapter--pair .colour-chapters__img {
+    aspect-ratio: 4 / 5;
+  }
+
+  .colour-chapters__chapter--pair .colour-chapters__figure + .colour-chapters__figure {
+    margin-top: 60%;
+  }
+
+  .colour-chapters__chapter--pair .colour-chapters__title {
+    margin-bottom: 24px;
+  }
+
+  /* Shared background, added by the script: one full-screen layer per chapter,
+     each fading in over the last */
+  .colour-chapters__backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .colour-chapters__screen {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .colour-chapters__layer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    opacity: 0;
+  }
+
+  .colour-chapters__layer:first-child {
+    opacity: 1;
+  }
+
+  .colour-chapters.is-shared .colour-chapters__chapter {
+    color: var(--chapters-ink, var(--chapter-ink, #000));
+    background: none;
+    transition: color 0.2s linear;
+  }
+
+  /* Mobile: one column, with each chapter keeping its own shape */
+  @media (max-width: 767px) {
+    .colour-chapters__chapter--opener .colour-chapters__figure {
+      margin-left: 0;
+    }
+
+    .colour-chapters__chapter--opener .colour-chapters__img {
+      aspect-ratio: 5 / 4;
+      object-position: 20% 50%;
+    }
+
+    .colour-chapters__chapter--opener .colour-chapters__text {
+      margin-left: 0;
+    }
+
+    .colour-chapters__chapter--tall {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 32px;
+    }
+
+    .colour-chapters__chapter--tall .colour-chapters__figure--main {
+      margin-right: 12%;
+    }
+
+    .colour-chapters__side {
+      gap: 32px;
+      padding-left: var(--chapters-gutter);
+    }
+
+    .colour-chapters__figure--closeup {
+      align-self: flex-end;
+      width: 72%;
+    }
+
+    .colour-chapters__chapter--panorama .colour-chapters__img {
+      aspect-ratio: 4 / 3;
+    }
+
+    .colour-chapters__chapter--pair {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+      column-gap: 12px;
+      row-gap: 40px;
+    }
+
+    .colour-chapters__chapter--pair .colour-chapters__copy {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<section class="colour-chapters">
+  <!-- Deep blue from the water -->
+  <article class="colour-chapters__chapter colour-chapters__chapter--opener" style="--chapter-bg: #0a3346; --chapter-ink: #fff;">
+    <h2 class="colour-chapters__title">The colour of deep water</h2>
+    <figure class="colour-chapters__figure">
+      <img class="colour-chapters__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" decoding="async">
+    </figure>
+    <p class="colour-chapters__text">
+      Each chapter takes its background from the picture it holds. Keep scrolling and the whole page moves on to the
+      next colour before the next picture arrives.
+    </p>
+  </article>
+
+  <!-- Pale concrete from the steps -->
+  <article class="colour-chapters__chapter colour-chapters__chapter--tall" style="--chapter-bg: #bdbbab; --chapter-ink: #000;">
+    <figure class="colour-chapters__figure colour-chapters__figure--main">
+      <img class="colour-chapters__img colour-chapters__img--main" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" decoding="async">
+    </figure>
+    <div class="colour-chapters__side">
+      <div>
+        <h2 class="colour-chapters__title colour-chapters__title--medium">Stone, warmed by the afternoon</h2>
+        <p class="colour-chapters__lead">
+          A light chapter after a dark one gives the reader room to breathe, and the text turns black to match.
+        </p>
+      </div>
+      <figure class="colour-chapters__figure colour-chapters__figure--closeup">
+        <img class="colour-chapters__img" src="../../media/portrait-1.jpg" alt="Close-up of dark leather boat shoes on the steps" decoding="async">
+      </figure>
+    </div>
+  </article>
+
+  <!-- Dark red from the thread -->
+  <article class="colour-chapters__chapter colour-chapters__chapter--panorama" style="--chapter-bg: #7f2e28; --chapter-ink: #fff;">
+    <h2 class="colour-chapters__title">One red thread through all of it</h2>
+    <p class="colour-chapters__text">
+      Choose a colour that is really in the picture, even if there is only a little of it. Small accents make the
+      strongest chapters.
+    </p>
+    <figure class="colour-chapters__figure">
+      <img class="colour-chapters__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" decoding="async">
+    </figure>
+  </article>
+
+  <!-- Slate violet from the studio floor -->
+  <article class="colour-chapters__chapter colour-chapters__chapter--pair" style="--chapter-bg: #5b586b; --chapter-ink: #fff;">
+    <figure class="colour-chapters__figure">
+      <img class="colour-chapters__img" src="../../media/portrait-4.jpg" alt="Grey long-haired cat sitting in a violet-grey studio" decoding="async">
+    </figure>
+    <figure class="colour-chapters__figure">
+      <img class="colour-chapters__img" src="../../media/portrait-3.jpg" alt="The same cat eating from a white bowl" decoding="async">
+    </figure>
+    <div class="colour-chapters__copy">
+      <h2 class="colour-chapters__title colour-chapters__title--medium">Dusk, indoors</h2>
+      <p class="colour-chapters__text">
+        End on a quiet tone and let the pictures sink into the page. The last colour holds until the section is over.
+      </p>
+      <a class="colour-chapters__link" href="#">Read the full story</a>
+    </div>
+  </article>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    // A colour starts to change when the next chapter reaches FROM of the screen height, and is done at TO
+    const FROM = 0.85;
+    const TO = 0.4;
+
+    const toNumbers = (colour) => colour.match(/[\d.]+/g).slice(0, 3).map(Number);
+
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.map((n) => {
+        const c = n / 255;
+        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+
+    const contrast = (a, b) => {
+      const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+      return (light + 0.05) / (dark + 0.05);
+    };
+
+    document.querySelectorAll('.colour-chapters').forEach((root) => {
+      const chapters = [...root.querySelectorAll('.colour-chapters__chapter')];
+      const backdrop = document.createElement('div');
+      const screen = document.createElement('div');
+      let layers = [];
+      let near = false;
+      let queued = false;
+      let ink = '';
+
+      backdrop.className = 'colour-chapters__backdrop';
+      backdrop.setAttribute('aria-hidden', 'true');
+      screen.className = 'colour-chapters__screen';
+      backdrop.append(screen);
+
+      const update = () => {
+        queued = false;
+        if (!layers.length) return;
+        const vh = window.innerHeight;
+        const tops = chapters.map((chapter) => chapter.getBoundingClientRect().top);
+
+        // Follow the mix on screen, and give the text whichever of the two inks reads better on it
+        let mix = layers[0].bg;
+        let nextInk = layers[0].ink;
+        layers.forEach((layer, i) => {
+          if (!i) return;
+          const amount = Math.min(Math.max((FROM - tops[i] / vh) / (FROM - TO), 0), 1);
+          layer.el.style.opacity = amount.toFixed(3);
+          if (!amount) return;
+          mix = mix.map((n, c) => n + (layer.bg[c] - n) * amount);
+          if (contrast(layer.ink, mix) >= contrast(nextInk, mix)) nextInk = layer.ink;
+        });
+
+        const value = `rgb(${nextInk.join(', ')})`;
+        if (value === ink) return;
+        ink = value;
+        root.style.setProperty('--chapters-ink', value);
+      };
+
+      const requestUpdate = () => {
+        if (queued || !near) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const setMode = () => {
+        const shared = !reduced.matches;
+        root.classList.toggle('is-shared', shared);
+        if (!shared) {
+          backdrop.remove();
+          layers = [];
+          return;
+        }
+        // One layer per chapter; reading the colours back from it accepts any CSS colour format
+        root.prepend(backdrop);
+        screen.textContent = '';
+        layers = chapters.map((chapter) => {
+          const el = document.createElement('div');
+          const style = getComputedStyle(chapter);
+          el.className = 'colour-chapters__layer';
+          el.style.backgroundColor = style.getPropertyValue('--chapter-bg').trim() || '#efefef';
+          el.style.color = style.getPropertyValue('--chapter-ink').trim() || '#000';
+          screen.append(el);
+          return { el, bg: [], ink: [] };
+        });
+        layers.forEach((layer) => {
+          const style = getComputedStyle(layer.el);
+          layer.bg = toNumbers(style.backgroundColor);
+          layer.ink = toNumbers(style.color);
+        });
+        ink = '';
+        update();
+      };
+
+      setMode();
+      new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        requestAnimationFrame(update); // also settles the colour after a jump past the section
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', requestUpdate);
+      reduced.addEventListener('change', setMode);
+    });
+  })();
+</script>

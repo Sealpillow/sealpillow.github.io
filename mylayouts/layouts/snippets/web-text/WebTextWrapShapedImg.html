@@ -1,0 +1,175 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Body copy that follows the outline of a shaped image: an oval on the left,
+     then a circle on the right.
+     --sw-shape sets both the cut-out and the wrap, so change it in one place.
+     --sw-ratio is the image box. Other shapes to try:
+       Arch:     --sw-shape: inset(0 round 50% 50% 0 0 / 40% 40% 0 0);  --sw-ratio: 4 / 5;
+       Diamond:  --sw-shape: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);  --sw-ratio: 4 / 5;
+       Slant:    --sw-shape: polygon(0 0, 100% 0, 70% 100%, 0 100%);     --sw-ratio: 3 / 4;
+     (the slant is for the left side; for the right use polygon(0 0, 100% 0, 100% 100%, 30% 100%)) */
+  .shape-wrap {
+    --sw-gutter: 40px;
+    padding: 90px var(--sw-gutter) 100px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 19px;
+    line-height: 1.65;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shape-wrap,
+  .shape-wrap *,
+  .shape-wrap *::before,
+  .shape-wrap *::after {
+    box-sizing: border-box;
+  }
+
+  .shape-wrap__inner {
+    display: flow-root;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .shape-wrap__title {
+    margin: 0 0 40px;
+    font-size: 48px;
+    font-weight: 400;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .shape-wrap__para {
+    margin: 0 0 1.2em;
+  }
+
+  /* --sw-hang lets the image reach past the text column.
+     --sw-space is the clear strip between the outline and the words. */
+  .shape-wrap__img {
+    --sw-shape: ellipse(50% 50% at 50% 50%);
+    --sw-ratio: 4 / 5;
+    --sw-width: 400px;
+    --sw-hang: 120px;
+    --sw-space: 28px;
+    display: block;
+    clear: both;
+    width: var(--sw-width);
+    height: auto;
+    aspect-ratio: var(--sw-ratio);
+    object-fit: cover;
+    background: #efefef;
+    clip-path: var(--sw-shape);
+    /* border-box, because the wrap would otherwise measure from the margins */
+    shape-outside: var(--sw-shape) border-box;
+    shape-margin: var(--sw-space);
+  }
+
+  .shape-wrap__img--left {
+    float: left;
+    margin: 0 var(--sw-space) var(--sw-space) calc(var(--sw-hang) * -1);
+  }
+
+  .shape-wrap__img--right {
+    float: right;
+    margin: 0 calc(var(--sw-hang) * -1) var(--sw-space) var(--sw-space);
+  }
+
+  .shape-wrap__img--circle {
+    --sw-shape: circle(50% at 50% 50%);
+    --sw-ratio: 1 / 1;
+    --sw-width: 360px;
+    --sw-hang: 100px;
+  }
+
+  /* Tablet: less overhang, slightly smaller shapes */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .shape-wrap__img {
+      --sw-width: 330px;
+      --sw-hang: 24px;
+      --sw-space: 24px;
+    }
+
+    .shape-wrap__img--circle {
+      --sw-width: 300px;
+    }
+  }
+
+  /* Mobile: the shape sits against the screen edge, which leaves about 20
+     characters beside its widest point. For longer words, set float: none,
+     margin: 0 auto 24px and --sw-width: 70% to centre it above the text. */
+  @media (max-width: 767px) {
+    .shape-wrap {
+      --sw-gutter: 20px;
+      padding-top: 56px;
+      padding-bottom: 64px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .shape-wrap__title {
+      margin-bottom: 28px;
+      font-size: 34px;
+    }
+
+    .shape-wrap__img {
+      --sw-width: 46%;
+      --sw-hang: var(--sw-gutter);
+      --sw-space: 14px;
+    }
+  }
+</style>
+
+<article class="shape-wrap">
+  <div class="shape-wrap__inner">
+    <h2 class="shape-wrap__title">Soft edges, and the words that follow them</h2>
+
+    <img class="shape-wrap__img shape-wrap__img--left" src="../../media/portrait-1.jpg"
+      alt="A man in a navy blazer and wide blue jeans, seated on stone steps" loading="lazy">
+
+    <p class="shape-wrap__para">
+      Most pages are built from boxes. The picture has four corners, the text has four corners, and the space between
+      them is a straight line. Take the corners away and the page starts to behave differently. The first lines run
+      long, then draw in as the picture swells, and open out again when it falls away.
+    </p>
+
+    <p class="shape-wrap__para">
+      It is an old idea from the printed page, and it suits clothes well. A shoulder is a curve. So is a lapel, the
+      turn of a collar and the fold of denim at the knee. An oval keeps the eye on the person and lets the background
+      go, the way a portrait in a locket does.
+    </p>
+
+    <p class="shape-wrap__para">
+      The copy needs a little room to make the curve visible. Give it a dozen lines or more, keep the left edge of the
+      words clear of the image, and let the ends of the lines fall where they like. Two or three short paragraphs
+      work better than one long one, because each break gives the reader a place to rest beside the picture.
+    </p>
+
+    <p class="shape-wrap__para">
+      Between shapes, the text goes back to its full width. This plain stretch matters as much as the curves do. It
+      resets the page, so that the next picture arrives as a change of pace and not as a pattern the reader has
+      already stopped seeing.
+    </p>
+
+    <img class="shape-wrap__img shape-wrap__img--right shape-wrap__img--circle" src="../../media/landscape-2.jpg"
+      alt="Striped threads stretched over the beam of a wooden loom" loading="lazy">
+
+    <p class="shape-wrap__para">
+      Then the second shape comes in from the other side. Here it is a circle, cut close on a detail: threads pulled
+      tight across a loom, with nothing around them to say how large or small they are. A tight crop holds a circle
+      better than a wide scene, because there is no edge the reader feels is missing.
+    </p>
+
+    <p class="shape-wrap__para">
+      Now it is the ends of the lines that bend. The left edge stays straight, which makes this side easier to read, so
+      it is the better choice when the copy is long. Use the left for a portrait and an opening, and the right for a
+      detail that supports what is being said.
+    </p>
+
+    <p class="shape-wrap__para">
+      Two shapes are usually enough for one story. After that, let the page be square again, and the curves will be
+      what people remember.
+    </p>
+  </div>
+</article>

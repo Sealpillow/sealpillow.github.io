@@ -2,7 +2,7 @@
   SLIDER: Splide Carousel — Responsive Sources (srcDesktop / srcMobile)
   SOURCE: unisex-landing-page-v1.html / unisex-landing-page-v2.html / versality-landing-page.html
   PATTERN: createSplideSliderCarousel({ sliderId, slides, options })
-  - Images use <picture> + <source media="(max-width:768px)"> for responsive switching
+  - Images use <picture> + <source media="(max-width:767px)"> for responsive switching
   - Videos use dual <source> (mobile first) for responsive switching
   - Per-slide `width` sets li.style.width — use with autoWidth:true for mixed aspect ratios
   - Falls back to slide.src if srcDesktop is not provided
@@ -16,10 +16,10 @@
 <style>
 /* Slider Container > Splide > Splide__Track > Splide__List > Splide__Slide */
 .slider-container,
-  .splide,
-  .splide__track,
-  .splide__list,
-  .splide__slide {
+#carouselResponsiveSrc,
+#carouselResponsiveSrc .splide__track,
+#carouselResponsiveSrc .splide__list,
+#carouselResponsiveSrc .splide__slide {
   height: 100%;
 }
 
@@ -34,11 +34,21 @@
 
 /* Slide Content */
 .slide-content {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   line-height: 0;
   overflow: hidden;
   position: relative;
   width: 100%;
+}
+
+/* Slide Content > Media — gives up height for the text below it */
+.slide-content > a,
+.slide-content > picture,
+.slide-content > video {
+  flex: 1 1 0;
+  min-height: 0;
 }
 
 /* Slide Content > Picture */
@@ -59,6 +69,8 @@
 
 /* Slide Text */
 .slide-text {
+  flex: none;
+  line-height: normal;
   padding: 8px 0;
   text-align: left;
   width: 100%;
@@ -78,37 +90,37 @@
 }
 
 /* Splide__Arrows > Splide__Pagination */
-.splide__arrows,
-  .splide__pagination {
+#carouselResponsiveSrc .splide__arrows,
+#carouselResponsiveSrc .splide__pagination {
   display: none;
 }
 
 /* Splide__Pagination__Page */
-.splide__pagination__page {
+#carouselResponsiveSrc .splide__pagination__page {
   outline: none;
 }
 
 /* Splide__Pagination__Page > Focus Visible */
-.splide__pagination__page:focus,
-  .splide__pagination__page:focus-visible {
+#carouselResponsiveSrc .splide__pagination__page:focus,
+#carouselResponsiveSrc .splide__pagination__page:focus-visible {
   box-shadow: none;
   outline: none;
 }
 
 /* Splide__Track */
-.splide__track {
+#carouselResponsiveSrc .splide__track {
   cursor: grab;
 }
 
 /* Splide__Track */
-.splide__track:active {
+#carouselResponsiveSrc .splide__track:active {
   cursor: grabbing;
 }
 </style>
 
 <!-- SLIDER HTML -->
 <div class="slider-container">
-  <div class="splide" id="carouselSlider1">
+  <div class="splide" id="carouselResponsiveSrc">
     <div class="splide__track">
       <ul class="splide__list"></ul>
     </div>
@@ -130,6 +142,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
       if (slide.width) {
         li.style.width = slide.width;
+        li.dataset.width = slide.width;
       }
 
       const wrapper = document.createElement('div');
@@ -139,14 +152,14 @@ document.addEventListener('DOMContentLoaded', function () {
       if (slide.type === 'video') {
         mediaHtml = `
           <video autoplay muted loop playsinline>
-            ${slide.srcMobile ? `<source src="${slide.srcMobile}" media="(max-width: 768px)" type="video/mp4">` : ''}
+            ${slide.srcMobile ? `<source src="${slide.srcMobile}" media="(max-width: 767px)" type="video/mp4">` : ''}
             <source src="${slide.srcDesktop || slide.src}" type="video/mp4">
           </video>
         `;
       } else {
         mediaHtml = `
           <picture>
-            ${slide.srcMobile ? `<source media="(max-width: 768px)" srcset="${slide.srcMobile}">` : ''}
+            ${slide.srcMobile ? `<source media="(max-width: 767px)" srcset="${slide.srcMobile}">` : ''}
             <img src="${slide.srcDesktop || slide.src}" alt="${slide.alt || ''}">
           </picture>
         `;
@@ -192,12 +205,20 @@ document.addEventListener('DOMContentLoaded', function () {
       ...options,
     });
 
+    /* Splide writes its own widths while autoWidth is off; put the slide widths back when it is on again */
+    splide.on('updated', () => {
+      if (!splide.options.autoWidth) return;
+      slider.querySelectorAll('.splide__slide').forEach(li => {
+        li.style.width = li.dataset.width || '';
+      });
+    });
+
     splide.mount();
   }
 
   /* ======== USAGE 1: autoWidth — mixed portrait/landscape slides ======== */
   createSplideSliderCarousel({
-    sliderId: 'carouselSlider1',
+    sliderId: 'carouselResponsiveSrc',
     slides: [
       {
         type: 'image',
@@ -226,7 +247,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ],
     options: {
       autoWidth: true,
-      focus: 'left',
+      focus: 0,
       pagination: false,
       arrows: false,
       breakpoints: {

@@ -1,0 +1,416 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One wall of products that glides into new groups when another heading is chosen.
+     Each product carries its groups as data attributes (data-type, data-for,
+     data-detail). Each button names one attribute and lists its groups in order:
+       data-group="type"  data-order="Bags|Shoes"
+     A group is as many columns wide as it has products, up to the full wall, so
+     groups of 4 and 3 share one row of 7. Change --cols for a different wall.
+     Per product photo:
+       --drop   how far the photo hangs below its cell, so every product stands on
+                the same line (43% for the 750 x 1080 files, 40% for 501 x 670)
+       --lift   brightness that turns a grey backdrop white. Multiply removes it. */
+  .regroup-wall {
+    --bg: #efefef;
+    --cols: 7;
+    --gap: 12px;
+    padding: 48px 40px 56px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .regroup-wall,
+  .regroup-wall *,
+  .regroup-wall *::before,
+  .regroup-wall *::after {
+    box-sizing: border-box;
+  }
+
+  .regroup-wall__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px 40px;
+    margin-bottom: 36px;
+  }
+
+  .regroup-wall__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 60px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .regroup-wall__controls {
+    display: flex;
+    align-items: baseline;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .regroup-wall__controls[hidden] {
+    display: none;
+  }
+
+  .regroup-wall__label {
+    font-size: 16px;
+  }
+
+  .regroup-wall__btn {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    color: #5c5c5c;
+    background: none;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .regroup-wall__btn:hover {
+    color: #000;
+  }
+
+  .regroup-wall__btn[aria-pressed="true"] {
+    color: #000;
+    border-bottom-color: #000;
+  }
+
+  .regroup-wall__btn:focus-visible,
+  .regroup-wall__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  .regroup-wall__groups {
+    display: grid;
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    gap: 40px var(--gap);
+  }
+
+  .regroup-wall__group {
+    grid-column: span var(--span, var(--cols));
+    min-width: 0;
+  }
+
+  .regroup-wall__name {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding-top: 10px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.3;
+    border-top: 1px solid #000;
+  }
+
+  .regroup-wall__count {
+    color: #5c5c5c;
+  }
+
+  /* As many columns as the group is wide, so its cells line up with the wall */
+  .regroup-wall__list {
+    display: grid;
+    grid-template-columns: repeat(var(--span, var(--cols)), minmax(0, 1fr));
+    gap: 24px var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Blend and movement sit on the same element: a transform on anything between
+     the photo and the section would stop the blend and show the photo's box */
+  .regroup-wall__item {
+    margin: 0;
+    mix-blend-mode: multiply;
+  }
+
+  .regroup-wall__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .regroup-wall__pic {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 0.66;
+    overflow: hidden;
+  }
+
+  .regroup-wall__img {
+    position: absolute;
+    bottom: calc(var(--drop, 40%) * -1);
+    left: 0;
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: brightness(var(--lift, 1));
+  }
+
+  .regroup-wall__info {
+    display: block;
+    padding-top: 8px;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .regroup-wall__price {
+    display: block;
+    color: #5c5c5c;
+  }
+
+  @media (hover: hover) {
+    .regroup-wall__link:hover .regroup-wall__title-text {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+  }
+
+  .regroup-wall__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 1023px) {
+    .regroup-wall {
+      padding: 36px 24px 44px;
+    }
+
+    .regroup-wall__info {
+      font-size: 13px;
+    }
+  }
+
+  /* Mobile: four across, groups under each other, names left to the product page */
+  @media (max-width: 767px) {
+    .regroup-wall {
+      --cols: 4;
+      --gap: 6px;
+      padding: 28px 16px 36px;
+    }
+
+    .regroup-wall__head {
+      margin-bottom: 24px;
+    }
+
+    .regroup-wall__groups {
+      row-gap: 28px;
+    }
+
+    .regroup-wall__group {
+      grid-column: 1 / -1;
+    }
+
+    .regroup-wall__list {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+      row-gap: 12px;
+    }
+
+    .regroup-wall__info {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+</style>
+
+<section class="regroup-wall">
+  <div class="regroup-wall__head">
+    <h2 class="regroup-wall__title">Fourteen ways in</h2>
+    <div class="regroup-wall__controls" role="group" aria-label="Arrange by" hidden>
+      <span class="regroup-wall__label" aria-hidden="true">Arrange by</span>
+      <button class="regroup-wall__btn" type="button" data-group="type" data-order="Bags|Shoes">Type</button>
+      <button class="regroup-wall__btn" type="button" data-group="for" data-order="Women|Men">Wearer</button>
+      <button class="regroup-wall__btn" type="button" data-group="detail" data-order="Plain black|Studded|In colour">Detail</button>
+    </div>
+  </div>
+
+  <!-- Without the script this is one plain wall -->
+  <div class="regroup-wall__groups">
+    <div class="regroup-wall__group">
+      <ul class="regroup-wall__list">
+        <li class="regroup-wall__item" data-type="Bags" data-for="Women" data-detail="In colour">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pw_productimage_3.webp" width="750" height="1080" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Scarf top-handle bag</span><span class="regroup-wall__price">$249</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Women" data-detail="Studded">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pw_productimage_1.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Studded bucket bag</span><span class="regroup-wall__price">$219</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Women" data-detail="Studded">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pw_productimage_2.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Quilted chain bag</span><span class="regroup-wall__price">$189</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Women" data-detail="In colour">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" style="--drop: 21%" src="../../media/product-portrait-2.jpg" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Tan tied bag</span><span class="regroup-wall__price">$210</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pm_productimage_3.webp" width="750" height="1080" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Small duffle</span><span class="regroup-wall__price">$179</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pm_productimage_1.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Belt bag</span><span class="regroup-wall__price">$139</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Bags" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pm_productimage_2.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Zipped pouch</span><span class="regroup-wall__price">$149</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Women" data-detail="In colour">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pw_productimage_2.webp" width="750" height="1080" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Red heeled sandal</span><span class="regroup-wall__price">$129</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Women" data-detail="Studded">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pw_productimage_3.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Studded flat</span><span class="regroup-wall__price">$119</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Women" data-detail="Studded">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pw_productimage_4.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Studded slingback</span><span class="regroup-wall__price">$139</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" style="--drop: 43%; --lift: 1.06" src="../../media/c_newarrival_pm_productimage_4.webp" width="750" height="1080" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Driving shoe</span><span class="regroup-wall__price">$159</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pm_productimage_3.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Polished loafer</span><span class="regroup-wall__price">$179</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/g_keycapsule_pm_productimage_4.webp" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Patent lace-up</span><span class="regroup-wall__price">$189</span></span>
+          </a>
+        </li>
+        <li class="regroup-wall__item" data-type="Shoes" data-for="Men" data-detail="Plain black">
+          <a class="regroup-wall__link" href="#">
+            <span class="regroup-wall__pic"><img class="regroup-wall__img" src="../../media/product-portrait-1.jpg" width="501" height="670" alt=""></span>
+            <span class="regroup-wall__info"><span class="regroup-wall__title-text">Gathered loafer</span><span class="regroup-wall__price">$160</span></span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <p class="regroup-wall__status" role="status"></p>
+</section>
+
+<script>
+  (function () {
+    var COLUMNS = 7; // same as --cols on desktop
+
+    document.querySelectorAll('.regroup-wall').forEach(function (wall) {
+      var holder = wall.querySelector('.regroup-wall__groups');
+      var items = Array.from(wall.querySelectorAll('.regroup-wall__item'));
+      var buttons = Array.from(wall.querySelectorAll('.regroup-wall__btn'));
+      var status = wall.querySelector('.regroup-wall__status');
+      var still = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function arrange(button, animate) {
+        var key = button.dataset.group;
+
+        // Where everything is now, including mid-flight if a change is still running
+        var before = items.map(function (item) { return item.getBoundingClientRect(); });
+        items.forEach(function (item) {
+          item.getAnimations().forEach(function (a) { a.cancel(); });
+        });
+
+        holder.textContent = '';
+        var summary = button.dataset.order.split('|').map(function (name) {
+          var members = items.filter(function (item) { return item.dataset[key] === name; });
+          if (!members.length) return '';
+
+          var group = document.createElement('div');
+          var heading = document.createElement('h3');
+          var count = document.createElement('span');
+          var list = document.createElement('ul');
+          group.className = 'regroup-wall__group';
+          heading.className = 'regroup-wall__name';
+          count.className = 'regroup-wall__count';
+          list.className = 'regroup-wall__list';
+          group.style.setProperty('--span', Math.min(members.length, COLUMNS));
+          heading.textContent = name;
+          count.textContent = members.length;
+          heading.appendChild(count);
+          members.forEach(function (item) { list.appendChild(item); });
+          group.append(heading, list);
+          holder.appendChild(group);
+          return name + ' ' + members.length;
+        });
+
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        if (!animate) return;
+        status.textContent = 'Arranged by ' + button.textContent + ': ' + summary.filter(Boolean).join(', ');
+        if (still.matches) return;
+
+        items.forEach(function (item, i) {
+          var now = item.getBoundingClientRect();
+          var dx = before[i].left - now.left;
+          var dy = before[i].top - now.top;
+          if (!dx && !dy) return;
+          item.animate(
+            [{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }],
+            { duration: 750, delay: (i % 7) * 25, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', fill: 'backwards' }
+          );
+        });
+        holder.querySelectorAll('.regroup-wall__name').forEach(function (heading) {
+          heading.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 250, fill: 'backwards' });
+        });
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function () {
+          if (button.getAttribute('aria-pressed') !== 'true') arrange(button, true);
+        });
+      });
+
+      wall.querySelector('.regroup-wall__controls').hidden = false;
+      arrange(buttons[0], false);
+    });
+  })();
+</script>

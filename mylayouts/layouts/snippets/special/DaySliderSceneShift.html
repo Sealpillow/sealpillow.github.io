@@ -1,0 +1,455 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One scene taken through the day with a slider. The picture's light, the page
+     colour, the clock and the copy all follow the same time.
+     The light is made in CSS from a single photo: a filter for exposure, a
+     multiply layer for the colour of the air and a screen layer for the sun or
+     lamp. The script blends these between the times in the `light` table below.
+     If you have the same scene shot at different hours, give a moment its own
+     picture with data-img and it fades in at that time. */
+  .day-shift {
+    --page: #f1ebe2;
+    --text: #000;
+    --bright: 1;
+    --contrast: 1;
+    --sat: 1;
+    --air: rgb(255, 255, 255);
+    --glow: rgba(255, 255, 255, 0);
+    --glow-x: 50%;
+    --glow-y: 0%;
+    padding: 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .day-shift,
+  .day-shift *,
+  .day-shift *::before,
+  .day-shift *::after {
+    box-sizing: border-box;
+  }
+
+  .day-shift__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: 6%;
+    max-width: 1360px;
+    margin: 0 auto;
+  }
+
+  .day-shift__scene {
+    position: relative;
+    grid-row: 1 / 4;
+    height: min(820px, calc(100vh - 80px));
+    min-height: 560px;
+    margin: 0;
+    overflow: hidden;
+    isolation: isolate;
+    background: #cfcabf;
+  }
+
+  .day-shift__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 30%;
+    filter: brightness(var(--bright)) contrast(var(--contrast)) saturate(var(--sat));
+  }
+
+  .day-shift__img--extra {
+    opacity: 0;
+  }
+
+  .day-shift__scene::before,
+  .day-shift__scene::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .day-shift__scene::before {
+    background: var(--air);
+    mix-blend-mode: multiply;
+  }
+
+  .day-shift__scene::after {
+    background: radial-gradient(circle at var(--glow-x) var(--glow-y), var(--glow), transparent 68%);
+    mix-blend-mode: screen;
+  }
+
+  .day-shift__clock {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(64px, 9.5vw, 148px);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .day-shift__clock small {
+    margin-left: 0.12em;
+    font-size: 0.3em;
+    letter-spacing: 0;
+  }
+
+  /* All moments share one cell, so the block keeps the height of the longest */
+  .day-shift__moments {
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: 32px 0;
+    list-style: none;
+  }
+
+  .day-shift.is-ready .day-shift__moment {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0s 0.3s;
+  }
+
+  .day-shift.is-ready .day-shift__moment.is-on {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity 0.45s 0.15s, visibility 0s;
+  }
+
+  .day-shift__moment {
+    max-width: 440px;
+    margin: 0;
+  }
+
+  .day-shift:not(.is-ready) .day-shift__moment {
+    margin-bottom: 32px;
+  }
+
+  .day-shift__title {
+    margin: 0 0 12px;
+    font-size: clamp(24px, 2.2vw, 32px);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .day-shift__text {
+    margin: 0 0 16px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .day-shift__link {
+    font-size: 16px;
+    color: inherit;
+    text-underline-offset: 5px;
+  }
+
+  .day-shift__control {
+    min-width: 0;
+  }
+
+  .day-shift:not(.is-ready) .day-shift__control,
+  .day-shift:not(.is-ready) .day-shift__clock {
+    display: none;
+  }
+
+  .day-shift__range {
+    display: block;
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    background: none;
+    cursor: grab;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .day-shift__range:active {
+    cursor: grabbing;
+  }
+
+  .day-shift__range::-webkit-slider-runnable-track {
+    height: 1px;
+    background: currentColor;
+  }
+
+  .day-shift__range::-moz-range-track {
+    height: 1px;
+    background: currentColor;
+  }
+
+  .day-shift__range::-webkit-slider-thumb {
+    width: 32px;
+    height: 32px;
+    margin-top: -16px;
+    background: var(--page);
+    border: 1px solid var(--text);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 8px var(--page), inset 0 0 0 20px var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .day-shift__range::-moz-range-thumb {
+    width: 32px;
+    height: 32px;
+    background: var(--page);
+    border: 1px solid var(--text);
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 8px var(--page), inset 0 0 0 20px var(--text);
+  }
+
+  .day-shift__range {
+    color: var(--text);
+  }
+
+  .day-shift__range:focus-visible,
+  .day-shift__link:focus-visible,
+  .day-shift__stop:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 4px;
+  }
+
+  /* Stops stand under their own time: left is the share of the day that has passed.
+     16px is half the slider's handle, which never leaves the track. */
+  .day-shift__stops {
+    position: relative;
+    height: 44px;
+  }
+
+  .day-shift__stop {
+    position: absolute;
+    top: 0;
+    left: calc(16px + (100% - 32px) * var(--at));
+    min-width: 44px;
+    height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 14px;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transform: translateX(-50%);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .day-shift__stop[aria-pressed="true"] {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  @media (max-width: 767px) {
+    .day-shift {
+      padding: 0 0 20px;
+    }
+
+    .day-shift__layout {
+      display: block;
+    }
+
+    .day-shift__scene {
+      height: 46vh;
+      height: 46svh;
+      min-height: 320px;
+    }
+
+    .day-shift__img {
+      object-position: 60% 22%;
+    }
+
+    .day-shift__clock {
+      padding: 20px 20px 0;
+      font-size: 60px;
+    }
+
+    .day-shift__moments {
+      align-content: start;
+      padding: 14px 20px 8px;
+    }
+
+    .day-shift__control {
+      padding: 0 20px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .day-shift.is-ready .day-shift__moment,
+    .day-shift.is-ready .day-shift__moment.is-on {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="day-shift" aria-label="One look, morning to night">
+  <div class="day-shift__layout">
+    <figure class="day-shift__scene">
+      <img class="day-shift__img" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and wide jeans sitting on stone steps, with a cathedral behind him">
+    </figure>
+
+    <p class="day-shift__clock" aria-hidden="true"></p>
+
+    <!-- data-time is in minutes after midnight -->
+    <ol class="day-shift__moments">
+      <li class="day-shift__moment" data-time="390" data-label="Dawn">
+        <h2 class="day-shift__title">Out before the city</h2>
+        <p class="day-shift__text">Cold stone, first coffee. The jacket stays buttoned until the sun clears the rooftops.</p>
+        <a class="day-shift__link" href="#">Shop the navy jacket</a>
+      </li>
+      <li class="day-shift__moment" data-time="750" data-label="Midday">
+        <h2 class="day-shift__title">Everything in full light</h2>
+        <p class="day-shift__text">Washed denim, a white cuff, nothing to hide. Lunch on the steps because the benches are taken.</p>
+        <a class="day-shift__link" href="#">Shop the wide jeans</a>
+      </li>
+      <li class="day-shift__moment" data-time="1110" data-label="Sunset">
+        <h2 class="day-shift__title">The long way home</h2>
+        <p class="day-shift__text">The walls turn gold for twenty minutes. Collar up, sleeves down, no reason to hurry.</p>
+        <a class="day-shift__link" href="#">Shop the boat shoes</a>
+      </li>
+      <li class="day-shift__moment" data-time="1320" data-label="Night">
+        <h2 class="day-shift__title">Same clothes, new plans</h2>
+        <p class="day-shift__text">Someone calls. The street lamps are on and the look already works.</p>
+        <a class="day-shift__link" href="#">Shop the full look</a>
+      </li>
+    </ol>
+
+    <div class="day-shift__control">
+      <input class="day-shift__range" type="range" min="330" max="1380" step="5" value="390" aria-label="Time of day">
+      <div class="day-shift__stops"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    // How the light looks at each time. Values in between are blended.
+    // page: page colour. air: colour multiplied over the photo. glow: sun or lamp (r, g, b, strength).
+    var light = [
+      { t: 330,  page: [198, 205, 216], bright: 0.80, contrast: 0.94, sat: 0.60, air: [150, 172, 212], glow: [255, 210, 190, 0.10], x: 8,  y: 34 },
+      { t: 420,  page: [241, 231, 219], bright: 1.00, contrast: 0.96, sat: 0.86, air: [255, 232, 214], glow: [255, 206, 158, 0.46], x: 8,  y: 22 },
+      { t: 750,  page: [246, 245, 241], bright: 1.10, contrast: 1.04, sat: 1.06, air: [255, 255, 255], glow: [255, 255, 245, 0.18], x: 50, y: -8 },
+      { t: 990,  page: [245, 232, 208], bright: 1.05, contrast: 1.04, sat: 1.08, air: [255, 240, 212], glow: [255, 214, 140, 0.34], x: 84, y: 12 },
+      { t: 1110, page: [233, 170, 122], bright: 0.96, contrast: 1.06, sat: 1.12, air: [255, 190, 138], glow: [255, 140, 64, 0.58],  x: 94, y: 30 },
+      { t: 1190, page: [92, 76, 104],   bright: 0.72, contrast: 1.04, sat: 0.86, air: [168, 142, 190], glow: [255, 120, 84, 0.26],  x: 98, y: 44 },
+      { t: 1290, page: [24, 30, 46],    bright: 0.80, contrast: 1.08, sat: 0.74, air: [104, 126, 190], glow: [255, 186, 104, 0.60], x: 88, y: 16 },
+      { t: 1380, page: [14, 18, 30],    bright: 0.66, contrast: 1.10, sat: 0.64, air: [88, 110, 176],  glow: [255, 180, 96, 0.54],  x: 88, y: 16 }
+    ];
+
+    function mix(a, b, k) { return a + (b - a) * k; }
+    function mixAll(a, b, k) { return a.map(function (v, i) { return mix(v, b[i], k); }); }
+    function rgb(c) { return c.slice(0, 3).map(Math.round).join(','); }
+
+    // Black or white text, whichever stands out more on the page colour
+    function textOn(c) {
+      var l = c.map(function (v) {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2] > 0.179 ? '#000' : '#fff';
+    }
+
+    document.querySelectorAll('.day-shift').forEach(function (root) {
+      var range = root.querySelector('.day-shift__range');
+      var clock = root.querySelector('.day-shift__clock');
+      var scene = root.querySelector('.day-shift__scene');
+      var stops = root.querySelector('.day-shift__stops');
+      var still = matchMedia('(prefers-reduced-motion: reduce)');
+      var min = +range.min;
+      var max = +range.max;
+      var frame = 0;
+
+      var moments = Array.from(root.querySelectorAll('.day-shift__moment')).map(function (el) {
+        var moment = { el: el, time: +el.dataset.time };
+        if (el.dataset.img) {
+          moment.img = scene.querySelector('.day-shift__img').cloneNode();
+          moment.img.src = el.dataset.img;
+          moment.img.alt = '';
+          moment.img.classList.add('day-shift__img--extra');
+          scene.appendChild(moment.img);
+        }
+        moment.stop = document.createElement('button');
+        moment.stop.type = 'button';
+        moment.stop.className = 'day-shift__stop';
+        moment.stop.textContent = el.dataset.label;
+        moment.stop.style.setProperty('--at', (moment.time - min) / (max - min));
+        moment.stop.addEventListener('click', function () { travel(moment.time); });
+        stops.appendChild(moment.stop);
+        return moment;
+      });
+
+      function draw(time) {
+        var i = 1;
+        while (i < light.length - 1 && light[i].t < time) i++;
+        var a = light[i - 1];
+        var b = light[i];
+        var k = Math.min(1, Math.max(0, (time - a.t) / (b.t - a.t)));
+        var page = mixAll(a.page, b.page, k);
+        var glow = mixAll(a.glow, b.glow, k);
+        var css = {
+          '--page': 'rgb(' + rgb(page) + ')',
+          '--text': textOn(page),
+          '--bright': mix(a.bright, b.bright, k),
+          '--contrast': mix(a.contrast, b.contrast, k),
+          '--sat': mix(a.sat, b.sat, k),
+          '--air': 'rgb(' + rgb(mixAll(a.air, b.air, k)) + ')',
+          '--glow': 'rgba(' + rgb(glow) + ',' + glow[3].toFixed(3) + ')',
+          '--glow-x': mix(a.x, b.x, k) + '%',
+          '--glow-y': mix(a.y, b.y, k) + '%'
+        };
+        Object.keys(css).forEach(function (name) { root.style.setProperty(name, css[name]); });
+
+        var m = Math.round(time / 5) * 5;
+        var h = Math.floor(m / 60);
+        var label = (h % 12 || 12) + ':' + String(m % 60).padStart(2, '0');
+        var half = h < 12 ? 'am' : 'pm';
+        clock.innerHTML = label + '<small>' + half + '</small>';
+        range.setAttribute('aria-valuetext', label + ' ' + half);
+
+        var current = moments.reduce(function (best, moment) {
+          return Math.abs(moment.time - time) < Math.abs(best.time - time) ? moment : best;
+        });
+        moments.forEach(function (moment) {
+          moment.el.classList.toggle('is-on', moment === current);
+          moment.stop.setAttribute('aria-pressed', String(moment === current));
+          if (moment.img) moment.img.style.opacity = Math.max(0, 1 - Math.abs(moment.time - time) / 150);
+        });
+      }
+
+      // The stops do not jump: the hours pass on the way there
+      function travel(to) {
+        cancelAnimationFrame(frame);
+        var from = +range.value;
+        var started = performance.now();
+        var duration = still.matches ? 0 : 500 + Math.abs(to - from) * 1.6;
+        function step(now) {
+          var p = duration ? Math.min(1, Math.max(0, (now - started) / duration)) : 1;
+          var eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          var time = mix(from, to, eased);
+          range.value = time;
+          draw(time);
+          if (p < 1) frame = requestAnimationFrame(step);
+        }
+        frame = requestAnimationFrame(step);
+      }
+
+      range.addEventListener('input', function () {
+        cancelAnimationFrame(frame);
+        draw(+range.value);
+      });
+
+      root.classList.add('is-ready');
+      draw(+range.value);
+    });
+  })();
+</script>

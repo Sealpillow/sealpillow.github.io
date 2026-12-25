@@ -1,0 +1,265 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Photo prints lying loosely over each other. Hover, keyboard focus or a tap
+     straightens a print and lifts it to the front.
+     Rearrange them with the custom properties on each print:
+       --x, --y   top left corner, in % of the table
+       --w        width, in % of the table
+       --r        angle
+       --z        which print lies on top
+       --ratio    crop of the photo */
+  .print-pile {
+    box-sizing: border-box;
+    padding: 48px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #efefef;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .print-pile *,
+  .print-pile *::before,
+  .print-pile *::after {
+    box-sizing: border-box;
+  }
+
+  .print-pile__table {
+    --grow: 1; /* scales every print around its own centre */
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 16 / 10;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .print-pile__item {
+    position: absolute;
+    top: var(--y);
+    left: calc(var(--x) - var(--w) * (var(--grow) - 1) / 2);
+    z-index: var(--z, 1);
+    width: calc(var(--w) * var(--grow));
+    margin: 0;
+    padding: 0;
+  }
+
+  .print-pile__print {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 10px 10px 0;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14), 0 6px 18px rgba(0, 0, 0, 0.1);
+    transform: rotate(var(--r, 0deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .print-pile__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio, 4 / 5);
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .print-pile__caption {
+    display: block;
+    padding: 9px 2px 11px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 14px;
+    font-style: italic;
+    line-height: 18px;
+  }
+
+  /* Lifted: straight, slightly larger, in front of the rest */
+  .print-pile__item.is-lifted,
+  .print-pile__item:focus-within {
+    z-index: 30;
+  }
+
+  .print-pile__item.is-lifted .print-pile__print,
+  .print-pile__print:focus-visible {
+    transform: rotate(0deg) scale(1.04);
+  }
+
+  .print-pile__print:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  @media (hover: hover) {
+    .print-pile__item:hover {
+      z-index: 40;
+    }
+
+    .print-pile__item:hover .print-pile__print {
+      transform: rotate(0deg) scale(1.04);
+    }
+
+    /* Keeps the hover alive when a corner turns away from the pointer */
+    .print-pile__item:hover::before {
+      content: "";
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      bottom: -20px;
+      left: -20px;
+    }
+  }
+
+  /* Tablet: the same arrangement with larger prints on a squarer table */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .print-pile {
+      padding: 40px 32px;
+    }
+
+    .print-pile__table {
+      --grow: 1.15;
+      aspect-ratio: 5 / 4;
+    }
+  }
+
+  /* Mobile: a zig-zag down the page. Prints hug the left and right edges in
+     turn and each one covers the bottom of the print before it. --x, --y, --w
+     and --z are not used here; add --wide to a print for a larger width. */
+  @media (max-width: 767px) {
+    .print-pile {
+      padding: 32px 20px;
+    }
+
+    .print-pile__table {
+      display: flex;
+      flex-direction: column;
+      aspect-ratio: auto;
+    }
+
+    .print-pile__item {
+      position: relative;
+      top: auto;
+      left: auto;
+      z-index: 1;
+      width: 60%;
+    }
+
+    .print-pile__item--wide {
+      width: 70%;
+    }
+
+    .print-pile__item + .print-pile__item {
+      margin-top: -14%;
+    }
+
+    .print-pile__item:nth-child(even) {
+      align-self: flex-end;
+    }
+
+    /* The caption stays on the outer side, clear of the next print */
+    .print-pile__item:nth-child(even) .print-pile__caption {
+      text-align: right;
+    }
+
+    .print-pile__print {
+      padding: 8px 8px 0;
+      transform: rotate(calc(var(--r, 0deg) * 0.7));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .print-pile__print {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="print-pile" aria-label="Scattered prints">
+  <ul class="print-pile__table">
+    <li class="print-pile__item print-pile__item--wide"
+      style="--x: 2%; --y: 4%; --w: 38%; --r: -4deg; --z: 1; --ratio: 3 / 2">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/landscape-1.jpg"
+          alt="Person in a white shirt floating on their back in dark water" loading="lazy">
+        <span class="print-pile__caption">Still water</span>
+      </button>
+    </li>
+
+    <li class="print-pile__item" style="--x: 37%; --y: 21%; --w: 24%; --r: 3deg; --z: 2">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/portrait-2.jpg"
+          alt="Woman in a long brown dress holding a black bag" loading="lazy">
+        <span class="print-pile__caption">Grey columns</span>
+      </button>
+    </li>
+
+    <li class="print-pile__item" style="--x: 12%; --y: 48%; --w: 20%; --r: 6deg; --z: 4">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/portrait-4.jpg"
+          alt="Grey and white cat sitting with its head tilted" loading="lazy">
+        <span class="print-pile__caption">The studio cat</span>
+      </button>
+    </li>
+
+    <li class="print-pile__item" style="--x: 57%; --y: 2%; --w: 26%; --r: -2.5deg; --z: 3">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/portrait-1.jpg"
+          alt="Man in a navy blazer and jeans seated on stone steps" loading="lazy">
+        <span class="print-pile__caption">Stone steps</span>
+      </button>
+    </li>
+
+    <li class="print-pile__item print-pile__item--wide"
+      style="--x: 68%; --y: 52%; --w: 28%; --r: 5deg; --z: 5; --ratio: 3 / 2">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/landscape-2.jpg"
+          alt="Red and white threads knotted on a wooden loom" loading="lazy">
+        <span class="print-pile__caption">Threads, tied off</span>
+      </button>
+    </li>
+
+    <li class="print-pile__item" style="--x: 48%; --y: 67%; --w: 17%; --r: -6deg; --z: 6; --ratio: 1 / 1">
+      <button class="print-pile__print" type="button" aria-pressed="false">
+        <img class="print-pile__img" src="../../media/product-portrait-2.jpg" style="object-position: 50% 100%"
+          alt="Tan leather bag with a tied front" loading="lazy">
+        <span class="print-pile__caption">Tied bag</span>
+      </button>
+    </li>
+  </ul>
+</section>
+
+<script>
+  /* Tap or click keeps a print lifted until it is pressed again, another one is
+     pressed, or Escape. Hover and focus work without this script. */
+  (() => {
+    document.querySelectorAll('.print-pile').forEach((root) => {
+      const prints = [...root.querySelectorAll('.print-pile__print')];
+
+      const lift = (target) => {
+        prints.forEach((print) => {
+          const on = print === target;
+          print.setAttribute('aria-pressed', String(on));
+          print.closest('.print-pile__item').classList.toggle('is-lifted', on);
+        });
+      };
+
+      prints.forEach((print) => {
+        print.addEventListener('click', () => {
+          lift(print.getAttribute('aria-pressed') === 'true' ? null : print);
+        });
+      });
+
+      root.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') lift(null);
+      });
+    });
+  })();
+</script>

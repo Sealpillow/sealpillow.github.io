@@ -17,7 +17,7 @@
 
 /* Body > Html */
 body, html {
-  overflow-x: hidden; height: auto;
+  height: auto;
 }
 
 /* Page > Parallax */
@@ -124,6 +124,11 @@ body, html {
 /* Option Card */
 .option-card:hover {
   border-color: var(--warm-gray); transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,0.08);
+}
+
+/* Option Card > Focus Visible */
+.option-card:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
 }
 
 /* Option Card */
@@ -266,44 +271,6 @@ body, html {
   background: var(--gold);
 }
 
-/* Keyframes > Shake */
-@keyframes shake {
-  /* 0 > 100 */
-  0%,100% {
-    transform:translateX(0)
-  }
-
-  /* 20 */
-  20% {
-    transform:translateX(-5px)
-  }
-
-  /* 40 */
-  40% {
-    transform:translateX(5px)
-  }
-
-  /* 60 */
-  60% {
-    transform:translateX(-3px)
-  }
-
-  /* 80 */
-  80% {
-    transform:translateX(3px)
-  }
-}
-
-/* Question Block > Needs Answer */
-.question-block.needs-answer {
-  animation: shake 0.4s ease;
-}
-
-/* Question Block > Needs Answer > Question Label */
-.question-block.needs-answer .question-label {
-  color: var(--rust);
-}
-
 /* Results Panel */
 #results-panel {
   display: none; animation: fadeSlide 0.6s ease;
@@ -329,14 +296,34 @@ body, html {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px;
 }
 
-/* A > Product Card */
-a.product-card {
-  display: block; text-decoration: none; color: inherit; background: white; border: 1px solid var(--sand); overflow: hidden; transition: all 0.3s ease; animation: fadeUp 0.5s ease both;
+/* Product Card */
+.product-card {
+  display: block; position: relative; background: white; border: 1px solid var(--sand); overflow: hidden; transition: all 0.3s ease; animation: fadeUp 0.5s ease backwards;
 }
 
-/* A > Product Card */
-a.product-card:hover {
+/* Product Card */
+.product-card:hover {
   box-shadow: 0 12px 40px rgba(0,0,0,0.1); transform: translateY(-4px);
+}
+
+/* Product Link: its ::after covers the whole card, so the card is one link */
+.product-link, .product-link:hover {
+  color: inherit; text-decoration: none;
+}
+
+/* Product Link */
+.product-link::after {
+  content: ''; position: absolute; inset: 0;
+}
+
+/* Product Link */
+.product-link:focus-visible {
+  outline: none;
+}
+
+/* Product Link */
+.product-link:focus-visible::after {
+  outline: 2px solid var(--gold); outline-offset: -2px;
 }
 
 /* Keyframes > Fadeup */
@@ -367,8 +354,8 @@ a.product-card:hover {
   width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.4s ease;
 }
 
-/* A > Product Card > Product Image > Picture > Img */
-a.product-card:hover .product-image picture img {
+/* Product Card > Product Image > Picture > Img */
+.product-card:hover .product-image picture img {
   transform: scale(1.04);
 }
 
@@ -429,7 +416,7 @@ a.product-card:hover .product-image picture img {
 
 /* Qns Btn Wish */
 .qns-btn-wish {
-  width: 30px; height: 30px; border: 1px solid var(--sand); background: none; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--warm-gray);
+  position: relative; z-index: 1; width: 30px; height: 30px; border: 1px solid var(--sand); background: none; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--warm-gray);
 }
 
 /* Qns Btn Wish */
@@ -743,6 +730,7 @@ a.product-card:hover .product-image picture img {
 </div>
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 // ══════════════════════════════════════════════════════════════
 // MODE TOGGLE
 // ══════════════════════════════════════════════════════════════
@@ -832,7 +820,7 @@ function renderOptionCard(q, opt) {
     visual = `<span class="option-icon">${opt.icon}</span>`;
   }
   return `
-    <div class="option-card" data-q="${q.key}" data-v="${opt.value}" onclick="selectCard(this)">
+    <div class="option-card" data-q="${q.key}" data-v="${opt.value}" role="button" tabindex="0" aria-pressed="false" onclick="selectCard(this)" onkeydown="selectCardByKey(event,this)">
       <div class="check-badge">✓</div>
       ${visual}
       <div class="option-name">${opt.name}</div>
@@ -858,11 +846,17 @@ renderProgressStrip();
 renderQuestionBlocks();
 
 // ── Interaction ───────────────────────────────────────────────
+function selectCardByKey(e, card) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  if (!e.repeat) selectCard(card);
+}
+
 function selectCard(card) {
   const qKey = card.dataset.q, val = card.dataset.v;
   const schema = questionSchema.find(s => s.key === qKey);
   if (schema.selectMode === 'single') {
-    document.querySelectorAll(`[data-q="${qKey}"]`).forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll(`[data-q="${qKey}"]`).forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
     answers[qKey] = [val];
     card.classList.add('selected');
   } else {
@@ -870,6 +864,7 @@ function selectCard(card) {
     if (idx === -1) { answers[qKey].push(val); card.classList.add('selected'); }
     else            { answers[qKey].splice(idx, 1); card.classList.remove('selected'); }
   }
+  card.setAttribute('aria-pressed', card.classList.contains('selected'));
   updateProgressPips();
   updateSubmitState();
 }
@@ -1328,29 +1323,34 @@ function buildPersonaCard(p) {
 // SHOW RESULTS
 // ══════════════════════════════════════════════════════════════
 function showResults() {
-  // Validate all answered — highlight any missed
-  let allGood = true;
-  questionSchema.forEach(q => {
-    const block = document.getElementById(`block-${q.key}`);
-    if (answers[q.key].length === 0) {
-      allGood = false;
-      block.classList.remove('needs-answer');
-      void block.offsetWidth; // reflow to retrigger animation
-      block.classList.add('needs-answer');
-      setTimeout(() => block.classList.remove('needs-answer'), 600);
-    }
-  });
-  if (!allGood) {
-    // Scroll to first unanswered
-    const first = questionSchema.find(q => answers[q.key].length === 0);
-    if (first) document.getElementById(`block-${first.key}`).scrollIntoView({ behavior: 'smooth', block: 'center' });
-    return;
-  }
-
   document.getElementById('quiz-form').style.display = 'none';
   buildResults();
   document.getElementById('results-panel').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Products for the current answers, in display order (used by the page and the PDF)
+function getRecommendedProducts(persona) {
+  let scored = [];
+  if (RECOMMENDATION_MODE === 'persona') {
+    scored = products.filter(p => p.personas.includes(persona.id));
+  } else {
+    const calcScore = p => {
+      let s = 0;
+      if (answers.qns1.some(v => p.qns1 && p.qns1.includes(v))) s += 3;
+      if (answers.qns2.some(v => p.qns2 && p.qns2.includes(v))) s += 3;
+      if (answers.qns3.some(v => p.qns3 && p.qns3.includes(v))) s += 2;
+      if (answers.qns4.some(v => p.qns4 && p.qns4.includes(v))) s += 2;
+      return s;
+    };
+    const withScores = products.map(p => ({ ...p, score: calcScore(p) }));
+    scored = withScores.filter(p => p.score >= 4).sort((a, b) => b.score - a.score);
+    if (scored.length < 4) scored = withScores.filter(p => p.score >= 2).sort((a, b) => b.score - a.score);
+  }
+
+  const TYPE_ORDER = ['shoes', 'bags', 'accessories'];
+  scored.sort((a, b) => (TYPE_ORDER.indexOf(a.type) === -1 ? 99 : TYPE_ORDER.indexOf(a.type)) - (TYPE_ORDER.indexOf(b.type) === -1 ? 99 : TYPE_ORDER.indexOf(b.type)));
+  return scored;
 }
 
 function buildResults() {
@@ -1371,25 +1371,7 @@ function buildResults() {
   document.getElementById('filterTags').innerHTML =
     Object.values(answers).flat().map(v => `<span class="tag">${tagMap[v]||v}</span>`).join('');
 
-  let scored = [];
-  if (RECOMMENDATION_MODE === 'persona') {
-    scored = products.filter(p => p.personas.includes(persona.id));
-  } else {
-    const calcScore = p => {
-      let s = 0;
-      if (answers.qns1.some(v => p.qns1 && p.qns1.includes(v))) s += 3;
-      if (answers.qns2.some(v => p.qns2 && p.qns2.includes(v))) s += 3;
-      if (answers.qns3.some(v => p.qns3 && p.qns3.includes(v))) s += 2;
-      if (answers.qns4.some(v => p.qns4 && p.qns4.includes(v))) s += 2;
-      return s;
-    };
-    const withScores = products.map(p => ({ ...p, score: calcScore(p) }));
-    scored = withScores.filter(p => p.score >= 4).sort((a, b) => b.score - a.score);
-    if (scored.length < 4) scored = withScores.filter(p => p.score >= 2).sort((a, b) => b.score - a.score);
-  }
-
-  const TYPE_ORDER = ['shoes', 'bags', 'accessories'];
-  scored.sort((a, b) => (TYPE_ORDER.indexOf(a.type) === -1 ? 99 : TYPE_ORDER.indexOf(a.type)) - (TYPE_ORDER.indexOf(b.type) === -1 ? 99 : TYPE_ORDER.indexOf(b.type)));
+  const scored = getRecommendedProducts(persona);
 
   const bClass = { new:'badge-new', sale:'badge-sale', limited:'badge-limited' };
   const bLabel = { new:'New In', sale:'On Sale', limited:'Limited Ed.' };
@@ -1402,7 +1384,7 @@ function buildResults() {
 
   grid.innerHTML = scored.map((p, i) => {
     const aAttr = p.analytics ? ` data-content-analytic='${JSON.stringify(p.analytics)}'` : '';
-    return `<a href="${p.link||'#'}" class="product-card" style="animation-delay:${i*0.07}s"${aAttr}>
+    return `<div class="product-card" style="animation-delay:${i*0.07}s">
       <div class="product-image" style="background:${p.bg}">
         <picture>
           <source media="(min-width:768px)" srcset="${p.imgDesktop||''}">
@@ -1413,13 +1395,13 @@ function buildResults() {
       </div>
       <div class="product-info">
         <div class="product-category">${p.type==='bags'?'Bags':'Shoes'}</div>
-        <div class="product-name">${p.name}</div>
+        <div class="product-name"><a href="${p.link||'#'}" class="product-link"${aAttr}>${p.name}</a></div>
         <div class="product-desc">${p.desc}</div>
         <div class="product-footer">
           <div class="product-price"><span class="currency">${p.currency} </span>${p.price}</div>
-          <button class="qns-btn-wish" onclick="toggleWish(event,this)">&#9825;</button>
+          <button type="button" class="qns-btn-wish" aria-label="Add ${p.name} to wishlist" aria-pressed="false" onclick="toggleWish(event,this)">&#9825;</button>
         </div>
-      </div></a>`;
+      </div></div>`;
   }).join('');
 }
 
@@ -1446,14 +1428,7 @@ async function downloadPDF() {
   btn.disabled=true;
   try {
     const {jsPDF}=window.jspdf, persona=resolvePersona();
-    let scored=[];
-    if(RECOMMENDATION_MODE==='persona'){
-      scored=products.filter(p=>p.personas.includes(persona.id));
-    } else {
-      const calcScore=p=>{let s=0;if(answers.qns1.some(v=>p.qns1&&p.qns1.includes(v)))s+=3;if(answers.qns2.some(v=>p.qns2&&p.qns2.includes(v)))s+=3;if(answers.qns3.some(v=>p.qns3&&p.qns3.includes(v)))s+=2;if(answers.qns4.some(v=>p.qns4&&p.qns4.includes(v)))s+=2;return s;};
-      scored=products.map(p=>({...p,score:calcScore(p)})).filter(p=>p.score>=4).sort((a,b)=>b.score-a.score);
-      if(scored.length<4)scored=products.map(p=>({...p,score:calcScore(p)})).filter(p=>p.score>=2).sort((a,b)=>b.score-a.score);
-    }
+    const scored=getRecommendedProducts(persona);
     const bLabel={new:'New In',sale:'On Sale',limited:'Limited Ed.'}, bColor={new:'#2A2520',sale:'#9B4F2A',limited:'#B8962E'};
     const tagMap={};questionSchema.forEach(q=>q.options.forEach(o=>{tagMap[o.value]=o.name;}));
     const tagsHTML=Object.values(answers).flat().map(v=>`<span style="font-size:8px;letter-spacing:0.12em;padding:4px 12px;border:1px solid #B8962E;color:#B8962E;text-transform:uppercase;font-weight:500;display:inline-block;margin:2px;">${tagMap[v]||v}</span>`).join('');
@@ -1511,11 +1486,11 @@ async function downloadPDF() {
   finally{btn.innerHTML=originalHTML;btn.disabled=false;}
 }
 
-function toggleWish(e,b){e.preventDefault();const on=b.innerHTML==='&#9825;';b.innerHTML=on?'&#9829;':'&#9825;';b.style.color=on?'#9B4F2A':'';b.style.borderColor=on?'#9B4F2A':'';}
+function toggleWish(e,b){e.preventDefault();const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.innerHTML=on?'&#9829;':'&#9825;';b.style.color=on?'#9B4F2A':'';b.style.borderColor=on?'#9B4F2A':'';}
 
 function restart() {
   questionSchema.forEach(q => answers[q.key] = []);
-  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.option-card').forEach(c => { c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
   document.querySelectorAll('.progress-pip').forEach(p => p.classList.remove('filled'));
   document.getElementById('submitBtn').disabled = true;
   const hint = document.getElementById('submitHint');
@@ -1525,6 +1500,10 @@ function restart() {
   document.getElementById('quiz-form').style.display = 'block';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
+// Used by onclick handlers / other scripts, so keep these on window
+Object.assign(window, { downloadPDF, restart, selectCard, selectCardByKey, shareToFacebook, shareToInstagram, shareToPinterest, shareToTwitter, shareToWhatsApp, showResults, toggleWish });
+})();
 </script>
 </body>
 </html>

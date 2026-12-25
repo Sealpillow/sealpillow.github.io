@@ -8,15 +8,11 @@
 <!-- Scripts -->
 <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
 <style>
-
-
-
 /* Set fixed height for both swipers to match */
 .synced-keycapsule {
   display: flex;
   justify-content: space-between;
 }
-
 
 /* Main keycapsule wrapper grid */
 .keycapsule-wrapper {
@@ -54,13 +50,11 @@
   justify-content: center;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .rightkeycapsule-grid[data-layout="2x1"] {
     grid-template-columns: 80%;
-    grid-template-rows: 40% 40%;
     gap: 1rem;
     padding:3rem;
-    justify-content: center;
   }
 }
 
@@ -84,16 +78,13 @@
   object-position: bottom;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .rightkeycapsule-grid[data-layout="3x1"] {
     grid-template-columns: 50%;
-    grid-template-rows: 30% 30% 30%;
     gap: 1rem;
     padding:1rem;
-    justify-content: center;
   }
 }
-
 
 /* 2 row 3 column (3 top 2 bottom) */
 .rightkeycapsule-grid[data-layout="2x3"] {
@@ -116,7 +107,6 @@
 .rightkeycapsule-grid[data-layout="2x3"] > :nth-child(5) {
     grid-column: 4 / span 2;
 }
-
 
 /* 3 top 2 btm */
 .rightkeycapsule-grid[data-layout="3x2"] {
@@ -142,11 +132,9 @@
     grid-column: span 2;
 }
 
-
-
 /* 2 top 1 mid*/
 .rightkeycapsule-grid[data-layout="3-product"] {
-  grid-template-columns: 33.33% 33.33% 33.33%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: 50% 50%;
   align-items: center;
   justify-items: center;
@@ -167,8 +155,6 @@
   grid-row: 2;
   justify-self: center;
 }
-
-
 
 /* 2 row 3 column (3 top 2 bottom) */
 .rightkeycapsule-grid[data-layout="special"] {
@@ -195,9 +181,6 @@
     grid-column: 3 / span 2;
     grid-row: 2;
 }
-
-
-
 
 /* 2 top 1 mid 2 btm */
 .rightkeycapsule-grid[data-layout="dice-layout"] {
@@ -234,22 +217,16 @@
   grid-row: 3;
 }
 
-
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   /* Keycapsule wrapper on mobile */
   .keycapsule-wrapper {
     grid-template-columns: 1fr;
-    grid-template-rows: 1fr;
-    height: auto;
-  }
-
-  .rightkeycapsule-swiper {
     height: auto;
   }
 }
 
 /* Swiper container styles */
-.swiper {
+.synced-keycapsule .swiper {
   width: 100%;
   height: 100%;
 }
@@ -263,15 +240,18 @@
   flex: 1;  /* Ensure both swipers take equal space */
 }
 
-
-
 /* Image styles for swipers */
 .leftkeycapsule-swiper img,
+.leftkeycapsule-swiper video,
 .rightkeycapsule-swiper img {
   width: 100%;
   height: auto;
   object-fit: cover;
-  
+}
+
+.leftkeycapsule-swiper img,
+.leftkeycapsule-swiper video {
+  display: block;
 }
 
 /* Left swiper pagination */
@@ -292,7 +272,7 @@
   border: none;
   outline: none;
   border-radius: 0;
-  background-color: rgba(0, 0, 0, 0.3);
+  background-color: grey;
   opacity: 1;
   transition: all 0.3s ease;
 }
@@ -301,35 +281,8 @@
 .leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet-active {
   height: 6px;
   transform: scaleY(1);
-}
-
-.leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(1).swiper-pagination-bullet-active {
   background-color: black;
 }
-
-.leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(2).swiper-pagination-bullet-active {
-  background-color: black;
-}
-
-@media (max-width: 768px) {
-  .leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(1).swiper-pagination-bullet-active {
-  background-color: black;
-  }
-
-  .leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(2).swiper-pagination-bullet-active {
-    background-color: black;
-  }
-}
-
-/* Inactive bullet styles */
-.leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(1):not(.swiper-pagination-bullet-active) {
-  background-color: grey;
-}
-
-.leftkeycapsule-swiper .swiper-pagination .swiper-pagination-bullet:nth-child(2):not(.swiper-pagination-bullet-active) {
-  background-color: grey;
-}
-
 
 /* Editorial overlay container */
 .keycapsule-text-overlay {
@@ -337,7 +290,13 @@
   bottom: 20px !important;
   left: 20px;
   z-index: 5;
-  color: black;
+  color: var(--text-desktop, black);
+}
+
+@media (max-width: 767px) {
+  .keycapsule-text-overlay {
+    color: var(--text-mobile, black);
+  }
 }
 
 /* Bottom left capsules text */
@@ -351,10 +310,6 @@
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-}
-
-.underline-black {
-  display: inline-block;
 }
 
 /* ==============================
@@ -374,23 +329,13 @@
   bottom: 0;
   width: 0%; /* Start with no width */
   height: 1px; /* Fixed consistent height */
-  background: #000; /* Use dynamic color classes */
+  background: currentColor; /* Same colour as the text */
   transition: width 0.35s ease; /* Animate only the width */
-}
-
-.underline-black::after {
-  background: #000;
-}
-
-.underline-white::after {
-  background: #fff;
 }
 
 .leftkeycapsule-swiper .swiper-slide a:hover .bottom-left-discover-capsules::after {
   width: 100%; /* Expand to full width on hover */
 }
-
-
 </style>
 
 <section class="synced-keycapsule">
@@ -409,6 +354,7 @@
 </section>
 
 <script>
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   // Left Swiper (Lifestyle)
   const leftSlides = [
     {
@@ -454,22 +400,16 @@
     if (slide.media.type === "image"){ 
       newSlide.innerHTML = `
         <a href="${slide.link}" data-content-analytic='{"contentId":"${slide.analytics.contentId}", "contentType": "${slide.analytics.contentType}"}'>
-          <!-- Image for desktop -->
-          <img class="d-md-block d-none" src="${slide.media.desktop}" loading="lazy">
+          <!-- Desktop image from 768px, mobile image below -->
+          <picture>
+            <source media="(min-width: 768px)" srcset="${slide.media.desktop}">
+            <img src="${slide.media.mobile}" alt="" loading="lazy">
+          </picture>
           
-          <!-- Image for mobile -->
-          <img class="d-block d-md-none" src="${slide.media.mobile}" loading="lazy">
-          
-          <!-- Text for desktop -->
-          <div class="d-md-block d-none keycapsule-text-overlay" style="color: ${slide.desktoptextColor};">
+          <!-- Text; its colour can differ on desktop and mobile -->
+          <div class="keycapsule-text-overlay" style="--text-desktop: ${slide.desktoptextColor}; --text-mobile: ${slide.mobiletextColor};">
             <div class="bottom-left-capsules">${slide.title}</div>
-            <div class="bottom-left-discover-capsules underline-${slide.desktoptextColor}">${slide.discoverText}</div>
-          </div>
-
-          <!-- Text for mobile -->
-          <div class="d-block d-md-none keycapsule-text-overlay" style="color: ${slide.mobiletextColor};">
-            <div class="bottom-left-capsules">${slide.title}</div>
-            <div class="bottom-left-discover-capsules underline-${slide.mobiletextColor}">${slide.discoverText}</div>
+            <div class="bottom-left-discover-capsules">${slide.discoverText}</div>
           </div>
         </a>
       `;
@@ -477,28 +417,17 @@
     else{
       newSlide.innerHTML = `
         <a href="${slide.link}" data-content-analytic='{"contentId":"${slide.analytics.contentId}", "contentType": "${slide.analytics.contentType}"}'>
-          <!-- Video for desktop -->
-          <video class="d-md-block d-none" autoplay muted loop>
-            <source src="${slide.media.desktop}" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-
-          <!-- Video for mobile -->
-          <video class="d-block d-md-none" autoplay muted loop>
+          <!-- Desktop video from 768px, mobile video below -->
+          <video autoplay muted loop playsinline>
+            <source media="(min-width: 768px)" src="${slide.media.desktop}" type="video/mp4">
             <source src="${slide.media.mobile}" type="video/mp4">
             Your browser does not support the video tag.
           </video>
-
-          <!-- Text for desktop -->
-          <div class="keycapsule-text-overlay" style="color: ${slide.desktoptextColor};">
+          
+          <!-- Text; its colour can differ on desktop and mobile -->
+          <div class="keycapsule-text-overlay" style="--text-desktop: ${slide.desktoptextColor}; --text-mobile: ${slide.mobiletextColor};">
             <div class="bottom-left-capsules">${slide.title}</div>
-            <div class="bottom-left-discover-capsules underline-${slide.desktoptextColor}">${slide.discoverText}</div>
-          </div>
-
-          <!-- Text for mobile -->
-          <div class="keycapsule-text-overlay" style="color: ${slide.mobiletextColor};">
-            <div class="bottom-left-capsules">${slide.title}</div>
-            <div class="bottom-left-discover-capsules underline-${slide.mobiletextColor}">${slide.discoverText}</div>
+            <div class="bottom-left-discover-capsules">${slide.discoverText}</div>
           </div>
         </a>
       `;
@@ -515,6 +444,7 @@
       products: [
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PW2-45060028_SAND')$",
           analytics: {
             contentId: "g_keycapsule_pw_productimage_1",
@@ -523,6 +453,7 @@
         },
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PW2-45060028_OLIVE')$",
           analytics: {
             contentId: "g_keycapsule_pw_productimage_2",
@@ -531,6 +462,7 @@
         },
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PW2-45060028_BLACK')$",
           analytics: {
             contentId: "g_keycapsule_pw_productimage_3",
@@ -554,6 +486,7 @@
       products: [
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PM2-25210276_BLK.TU')$",
           analytics: {
             contentId: "g_keycapsule_pm_productimage_1",
@@ -562,6 +495,7 @@
         },
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PM2-26320286_BLK.TU')$",
           analytics: {
             contentId: "g_keycapsule_pm_productimage_2",
@@ -570,6 +504,7 @@
         },
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PM1-65110334_BLK.TU')$",
           analytics: {
             contentId: "g_keycapsule_pm_productimage_3",
@@ -578,6 +513,7 @@
         },
         {
           img: "../../media/product-portrait-2.jpg",
+          alt: "Bag",
           link: "$url('Product-Show', 'pid', 'PM1-56600021_BLACK')$",
           analytics: {
             contentId: "g_keycapsule_pm_productimage_4",
@@ -601,7 +537,7 @@
       productDiv.classList.add(`product-${index + 1}`);
       productDiv.innerHTML = `
         <a href="${product.link}" data-content-analytic='{"contentId":"${product.analytics.contentId}", "contentType": "${product.analytics.contentType}"}'>
-          <img src="${product.img}" loading="lazy">
+          <img src="${product.img}" alt="${product.alt}" loading="lazy">
         </a>
       `;
       grid.appendChild(productDiv);
@@ -626,6 +562,8 @@ const leftkeycapsule = new Swiper('.leftkeycapsule-swiper', {
     pauseOnMouseEnter: false,
   },
   loop: true,  // Keep looping on left swiper
+  // Swiper's own list without video, so that a video slide can be dragged with the mouse
+  focusableElements: 'input, select, option, textarea, button, label',
   pagination: {
     el: '.leftkeycapsule-pagination',
     clickable: true,
@@ -638,29 +576,18 @@ const rightkeycapsule = new Swiper('.rightkeycapsule-swiper', {
   slidesPerView: 1,
   speed: 800,
   allowTouchMove: false,
-  
-  autoplay: {
-    delay: 5000,
-    disableOnInteraction: false,
-    pauseOnMouseEnter: false,
-  },
   loop: false, // Disable looping on the right swiper
-  on: {
-    slideChange: function () {
-      // Sync right swiper with left swiper
-      if (leftkeycapsule.realIndex !== rightkeycapsule.realIndex) {
-        leftkeycapsule.slideTo(rightkeycapsule.realIndex);
-      }
-    },
-  },
 });
 
-// Sync left swiper with right swiper
-leftkeycapsule.on('slideChange', function () {
-  if (leftkeycapsule.realIndex !== rightkeycapsule.realIndex) {
-    rightkeycapsule.slideTo(leftkeycapsule.realIndex);
-  }
+// The left swiper has the only timer; the right one follows it
+leftkeycapsule.on('realIndexChange', function () {
+  rightkeycapsule.slideTo(leftkeycapsule.realIndex);
 });
 
-
+// The browser picks the file from the <source media> list once per load,
+// so load again when the window crosses the breakpoint
+window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+  document.getElementById('left-slides').querySelectorAll('video').forEach(video => video.load());
+});
+  })();
 </script>

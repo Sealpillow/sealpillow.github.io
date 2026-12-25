@@ -1,0 +1,329 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Opens on one full-screen picture. Scrolling pulls back: it shrinks into the
+     centre of a 3x3 grid while the other pictures close in around it, and a
+     caption appears. Mobile shows a 2x3 grid.
+     Change the pictures (the one marked --hero opens the scene) and
+     --hero-cell-travel (how much scrolling the scene lasts for).
+     Pinning uses position: sticky, so no parent may have overflow: hidden,
+     auto or scroll. Use overflow: clip on that parent instead. */
+  .hero-cell {
+    --hero-cell-travel: 200;
+    --hero-cell-vh: 1vh;
+    --hero-cell-caption: 1; /* 0 hidden, 1 shown; set by the script */
+    --hero-cell-gap: 12px;
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .hero-cell {
+      --hero-cell-vh: 1svh;
+    }
+  }
+
+  .hero-cell,
+  .hero-cell *,
+  .hero-cell *::before,
+  .hero-cell *::after {
+    box-sizing: border-box;
+  }
+
+  .hero-cell__scene {
+    --hero-cell-width: max(680px, (var(--hero-cell-vh) * 100 - 130px) * 1.6); /* keeps the cells near 16:10 */
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 20px;
+    height: calc(var(--hero-cell-vh) * 100);
+    min-height: 480px;
+    padding: 24px;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .hero-cell__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: var(--hero-cell-gap);
+    width: 100%;
+    max-width: var(--hero-cell-width);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* No will-change here: browsers would then stretch a small bitmap of the hero
+     over the full screen and it would look soft */
+  .hero-cell__item {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    background: var(--tone, #efefef);
+  }
+
+  .hero-cell__item--hero {
+    --tone: #0b2334;
+    z-index: 1;
+  }
+
+  .hero-cell__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  /* Whole product on its own background tone */
+  .hero-cell__img--contain {
+    object-fit: contain;
+  }
+
+  .hero-cell__caption {
+    display: flex;
+    align-items: baseline;
+    gap: 16px 40px;
+    width: 100%;
+    max-width: var(--hero-cell-width);
+    opacity: var(--hero-cell-caption);
+    transform: translateY(calc((1 - var(--hero-cell-caption)) * 16px));
+  }
+
+  .hero-cell__title {
+    flex: none;
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 36px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .hero-cell__text {
+    max-width: 420px;
+    margin: 0 0 0 auto;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .hero-cell__link {
+    flex: none;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hero-cell__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  /* Scroll-driven state, switched on by the script */
+  .hero-cell.is-active {
+    height: calc(var(--hero-cell-vh) * (100 + var(--hero-cell-travel)));
+  }
+
+  .hero-cell.is-active .hero-cell__scene {
+    position: sticky;
+    top: 0;
+  }
+
+  /* Mobile: two columns, so three of the nine pictures are left out */
+  @media (max-width: 767px) {
+    .hero-cell {
+      --hero-cell-travel: 160;
+      --hero-cell-gap: 8px;
+    }
+
+    .hero-cell__scene {
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .hero-cell__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: none;
+    }
+
+    .hero-cell__item--wide-only {
+      display: none;
+    }
+
+    .hero-cell__caption {
+      display: block;
+    }
+
+    .hero-cell__text {
+      margin: 6px 0 0;
+    }
+
+    .hero-cell__link {
+      display: inline-block;
+    }
+  }
+</style>
+
+<section class="hero-cell">
+  <div class="hero-cell__scene">
+    <ul class="hero-cell__grid">
+      <li class="hero-cell__item" style="--tone: #6b6a5a">
+        <img class="hero-cell__img" style="--focus: 50% 22%" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps">
+      </li>
+      <li class="hero-cell__item" style="--tone: #cbcbcb">
+        <img class="hero-cell__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+      </li>
+      <li class="hero-cell__item hero-cell__item--wide-only" style="--tone: #3a2a22">
+        <img class="hero-cell__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      </li>
+      <li class="hero-cell__item hero-cell__item--wide-only" style="--tone: #5a5862">
+        <img class="hero-cell__img" style="--focus: 50% 28%" src="../../media/portrait-4.jpg" alt="Long-haired grey and white cat sitting upright">
+      </li>
+
+      <!-- The opening picture. On mobile the two items before it put it in the middle row. -->
+      <li class="hero-cell__item hero-cell__item--hero">
+        <img class="hero-cell__img" style="--focus: 10% 50%" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water">
+      </li>
+
+      <li class="hero-cell__item" style="--tone: #8a8883">
+        <img class="hero-cell__img" style="--focus: 50% 8%" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+      </li>
+      <li class="hero-cell__item hero-cell__item--wide-only" style="--tone: #f1f1f1">
+        <img class="hero-cell__img hero-cell__img--contain" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer seen from the side">
+      </li>
+      <li class="hero-cell__item" style="--tone: #5a5862">
+        <img class="hero-cell__img" style="--focus: 50% 85%" src="../../media/portrait-3.jpg" alt="Grey and white cat eating from a white bowl">
+      </li>
+      <li class="hero-cell__item" style="--tone: #f1f1f1">
+        <img class="hero-cell__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag">
+      </li>
+    </ul>
+
+    <div class="hero-cell__caption">
+      <h2 class="hero-cell__title">One picture among many</h2>
+      <p class="hero-cell__text">Open on a single image, then step back to show the whole story it belongs to.</p>
+      <a class="hero-cell__link" href="#">View the series</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Very short screens show the finished grid instead
+    const canPin = window.matchMedia('(min-height: 480px) and (prefers-reduced-motion: no-preference)');
+    const SETTLED_BY = 0.8; // the grid is complete at 80% of the travel, then holds for reading
+    const HERO_LANDS = 0.82; // share of the movement after which the hero is home; the rest follow
+    const clamp = (n) => Math.min(Math.max(n, 0), 1);
+    const smooth = (n) => n * n * (3 - 2 * n);
+
+    document.querySelectorAll('.hero-cell').forEach((root) => {
+      const scene = root.querySelector('.hero-cell__scene');
+      const caption = root.querySelector('.hero-cell__caption');
+      const hero = root.querySelector('.hero-cell__item--hero');
+      const others = [...root.querySelectorAll('.hero-cell__item')].filter((item) => item !== hero);
+      let active = false;
+      let near = false;
+      let queued = false;
+      let travel = 1;
+      let cover = 2; // scale at which the hero cell fills the scene
+      let shift = { x: 0, y: 0 }; // from the hero cell to the middle of the scene
+      let cells = [];
+
+      const update = () => {
+        queued = false;
+        if (!active) return;
+        const progress = clamp(-root.getBoundingClientRect().top / travel);
+        const move = progress / SETTLED_BY;
+
+        // Scale falls by an even ratio, which reads as a steady pull back
+        const scaleAt = (landsAt) => Math.pow(cover, 1 - smooth(clamp(move / landsAt)));
+
+        const scale = scaleAt(HERO_LANDS);
+        const off = (scale - 1) / (cover - 1);
+        hero.style.transform = scale > 1
+          ? `translate(${shift.x * off}px, ${shift.y * off}px) scale(${scale})`
+          : 'none';
+
+        // Neighbours keep their distance as if the whole grid were being zoomed,
+        // so they come in from beyond the edges and never touch the hero
+        cells.forEach(({ el, x, y, landsAt }) => {
+          const spread = scaleAt(landsAt) - 1;
+          el.style.transform = spread > 0 ? `translate(${x * spread}px, ${y * spread}px)` : 'none';
+        });
+
+        root.style.setProperty('--hero-cell-caption', clamp((progress - 0.76) / 0.1).toFixed(3));
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // offsetLeft and friends ignore transforms, so this reads the finished grid
+      const centreOf = (el) => ({
+        x: el.offsetLeft + el.offsetWidth / 2,
+        y: el.offsetTop + el.offsetHeight / 2,
+      });
+
+      const measure = () => {
+        if (!active) return;
+        const home = centreOf(hero);
+        const width = scene.clientWidth;
+        const height = scene.clientHeight;
+        travel = Math.max(1, root.offsetHeight - scene.offsetHeight);
+        cover = Math.max(width / hero.offsetWidth, height / hero.offsetHeight, 1) * 1.01;
+        shift = { x: width / 2 - home.x, y: height / 2 - home.y };
+        const shown = others.filter((el) => el.offsetWidth);
+        cells = shown.map((el, i) => {
+          const centre = centreOf(el);
+          const landsAt = 0.88 + (0.12 * i) / Math.max(1, shown.length - 1);
+          return { el, x: centre.x - home.x, y: centre.y - home.y, landsAt };
+        });
+        requestUpdate();
+      };
+
+      const setMode = () => {
+        active = canPin.matches;
+        root.classList.toggle('is-active', active);
+        if (!active) {
+          [hero, ...others].forEach((el) => { el.style.transform = ''; });
+          root.style.removeProperty('--hero-cell-caption');
+        }
+        measure();
+        update();
+      };
+
+      // Tabbing to the link before the caption shows moves on to the finished grid
+      caption.addEventListener('focusin', (event) => {
+        if (!active || !event.target.matches(':focus-visible')) return;
+        const top = root.getBoundingClientRect().top;
+        const target = travel * 0.92;
+        if (-top < target) window.scrollTo(window.scrollX, window.scrollY + top + target);
+      });
+
+      setMode();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      canPin.addEventListener('change', setMode);
+
+      const observer = new ResizeObserver(measure);
+      observer.observe(scene);
+      observer.observe(hero); // a caption that wraps to another line changes the cells
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

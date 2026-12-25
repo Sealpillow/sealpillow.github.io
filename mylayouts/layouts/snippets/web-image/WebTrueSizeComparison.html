@@ -1,0 +1,317 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A bag next to things everybody knows the size of, on a centimetre grid.
+     Everything on the stage is sized in --cm, so the proportions are always true.
+     Per bag: --w and --h in centimetres, and where the product sits inside its photo
+     (--x0 --x1 --y0 --y1, 0 to 1), which cuts away the empty space around it. */
+  .true-size {
+    padding: 48px 40px 56px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #14233c;
+    background: #e9eef2;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .true-size *,
+  .true-size *::before,
+  .true-size *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script all bags stand in a row, so the stage may scroll */
+  .true-size:not(.is-live) .true-size__bags {
+    display: flex;
+    gap: calc(var(--cm) * 5);
+  }
+
+  .true-size:not(.is-live) .true-size__stage {
+    overflow-x: auto;
+  }
+
+  .true-size__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    container-type: inline-size;
+  }
+
+  .true-size__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 40px;
+    margin-bottom: 24px;
+  }
+
+  .true-size__title {
+    margin: 0;
+    font-size: clamp(30px, 3.8vw, 54px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+  }
+
+  .true-size__picks {
+    display: flex;
+    gap: 24px;
+  }
+
+  .true-size__picks[hidden] {
+    display: none;
+  }
+
+  .true-size__pick {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 16px;
+    color: #4c5b72;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .true-size__pick[aria-pressed="true"] {
+    color: #14233c;
+    border-color: #14233c;
+  }
+
+  .true-size__pick:focus-visible {
+    outline: 2px solid #14233c;
+    outline-offset: 3px;
+  }
+
+  .true-size__stage {
+    --cm: calc(100cqw / 80);
+    position: relative;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: flex-end;
+    height: calc(var(--cm) * 33);
+    padding-left: calc(var(--cm) * 3);
+    background:
+      linear-gradient(#c3ced9, #c3ced9) 0 100% / 100% 1px no-repeat,
+      repeating-linear-gradient(0deg, transparent 0 calc(var(--cm) * 5 - 1px), #cfd9e2 calc(var(--cm) * 5 - 1px) calc(var(--cm) * 5)),
+      repeating-linear-gradient(90deg, transparent 0 calc(var(--cm) * 5 - 1px), #cfd9e2 calc(var(--cm) * 5 - 1px) calc(var(--cm) * 5));
+    border-bottom: 2px solid #14233c;
+  }
+
+  .true-size__scale {
+    position: absolute;
+    inset: 0 auto 0 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    list-style: none;
+  }
+
+  .true-size__scale li {
+    position: absolute;
+    left: 4px;
+    bottom: calc(var(--cm) * var(--at));
+    padding-right: 4px;
+    line-height: 1;
+    white-space: nowrap;
+    transform: translateY(50%);
+    background: #e9eef2;
+  }
+
+  .true-size__bags {
+    display: grid;
+    justify-items: center;
+    align-items: end;
+  }
+
+  .true-size__bag {
+    grid-area: 1 / 1;
+    position: relative;
+    width: calc(var(--cm) * var(--w));
+    height: calc(var(--cm) * var(--h));
+    margin: 0;
+  }
+
+  .true-size__bag img {
+    position: absolute;
+    left: calc(-100% * var(--x0) / (var(--x1) - var(--x0)));
+    bottom: calc(-100% * (1 - var(--y1)) / (var(--y1) - var(--y0)));
+    width: calc(100% / (var(--x1) - var(--x0)));
+    height: calc(100% / (var(--y1) - var(--y0)));
+    max-width: none;
+    filter: brightness(var(--lift, 1.01));
+    mix-blend-mode: multiply;
+  }
+
+  .true-size.is-live .true-size__bag {
+    visibility: hidden;
+    transform: scale(0.94);
+    transform-origin: 50% 100%;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1), visibility 0.3s;
+  }
+
+  .true-size.is-live .true-size__bag.is-on {
+    visibility: visible;
+    transform: none;
+    opacity: 1;
+  }
+
+  /* Dimension lines: width above, height beside */
+  .true-size__dim {
+    position: absolute;
+    font-size: 14px;
+    line-height: 1;
+    white-space: nowrap;
+    border: solid #b8332a;
+    border-width: 0;
+  }
+
+  .true-size__dim span {
+    position: absolute;
+    padding: 3px 5px;
+    color: #a12a22;
+    background: #e9eef2;
+  }
+
+  .true-size__dim--w {
+    bottom: calc(100% + 14px);
+    left: 0;
+    width: 100%;
+    height: 9px;
+    border-width: 0 1px;
+    background: linear-gradient(#b8332a, #b8332a) 0 50% / 100% 1px no-repeat;
+  }
+
+  .true-size__dim--w span {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .true-size__dim--h {
+    top: 0;
+    left: calc(100% + 12px);
+    width: 9px;
+    height: 100%;
+    border-width: 1px 0;
+    background: linear-gradient(#b8332a, #b8332a) 50% 0 / 1px 100% no-repeat;
+  }
+
+  .true-size__dim--h span {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .true-size__thing {
+    margin: 0;
+  }
+
+  .true-size__thing svg {
+    display: block;
+    width: calc(var(--cm) * var(--w));
+    height: calc(var(--cm) * var(--h));
+    overflow: visible;
+    stroke: #14233c;
+    stroke-width: 1.5;
+    fill: #fff;
+  }
+
+  .true-size__thing svg * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .true-size__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 32px;
+    margin: 16px 0 0;
+    padding: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    list-style: none;
+  }
+
+  .true-size__key a {
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .true-size {
+      padding: 32px 16px 40px;
+    }
+
+    .true-size__stage {
+      --cm: calc(100cqw / 66);
+      height: calc(var(--cm) * 40);
+    }
+
+    .true-size__picks {
+      gap: 18px;
+    }
+
+    .true-size__dim--h {
+      left: calc(100% + 5px);
+    }
+
+    .true-size__thing--book {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .true-size.is-live .true-size__bag {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="true-size">
+  <div class="true-size__inner">
+    <div class="true-size__head">
+      <h2 class="true-size__title">How big is it, really?</h2>
+      <div class="true-size__picks" role="group" aria-label="Choose a bag" hidden></div>
+    </div>
+    <div class="true-size__stage">
+      <ul class="true-size__scale" aria-hidden="true">
+        <li style="--at: 5">5</li><li style="--at: 10">10</li><li style="--at: 15">15</li><li style="--at: 20">20</li><li style="--at: 25">25</li><li style="--at: 30">30 cm</li>
+      </ul>
+      <div class="true-size__bags">
+        <figure class="true-size__bag" data-name="Red top-handle" style="--w: 25; --h: 24.8; --x0: .252; --x1: .744; --y0: .453; --y1: .792; --lift: 1.06"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag, 25 by 25 centimetres"><span class="true-size__dim true-size__dim--w"><span>25 cm</span></span><span class="true-size__dim true-size__dim--h"><span>25 cm</span></span></figure>
+        <figure class="true-size__bag" data-name="Quilted chain" style="--w: 20; --h: 11.9; --x0: .244; --x1: .752; --y0: .558; --y1: .785"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt="Black quilted chain bag, 20 by 12 centimetres"><span class="true-size__dim true-size__dim--w"><span>20 cm</span></span><span class="true-size__dim true-size__dim--h"><span>12 cm</span></span></figure>
+        <figure class="true-size__bag" data-name="Small duffle" style="--w: 36; --h: 24.2; --x0: .237; --x1: .769; --y0: .546; --y1: .794; --lift: 1.06"><img src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag, 36 by 24 centimetres"><span class="true-size__dim true-size__dim--w"><span>36 cm</span></span><span class="true-size__dim true-size__dim--h"><span>24 cm</span></span></figure>
+      </div>
+      <figure class="true-size__thing" style="--w: 7.2; --h: 14.7"><svg viewBox="0 0 72 147" role="img" aria-label="Phone, 15 centimetres tall"><rect width="72" height="147" rx="10"/><rect x="4" y="4" width="64" height="139" rx="7" fill="#dfe7ee"/><rect x="25" y="9" width="22" height="6" rx="3" fill="#14233c"/></svg></figure>
+      <figure class="true-size__thing true-size__thing--book" style="--w: 13; --h: 19.8"><svg viewBox="0 0 130 198" role="img" aria-label="Paperback, 20 centimetres tall"><path d="M0 0h130v198H0z"/><path d="M10 0v198M34 46h72M34 62h50M34 166h36" fill="none"/></svg></figure>
+      <figure class="true-size__thing" style="--w: 7; --h: 26"><svg viewBox="0 0 70 260" role="img" aria-label="Water bottle, 26 centimetres tall"><path d="M22 34h26v18c0 14 22 16 22 42v154a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V94c0-26 22-28 22-42z"/><path d="M18 4a4 4 0 0 1 4-4h26a4 4 0 0 1 4 4v30H18z" fill="#14233c"/><path d="M0 128h70M0 206h70" fill="none"/></svg></figure>
+    </div>
+    <ul class="true-size__key">
+      <li>Phone, 15 cm</li><li class="true-size__thing--book">Paperback, 20 cm</li><li>Water bottle, 26 cm</li><li><a href="#">Shop bags by size</a></li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.true-size').forEach((root) => {
+      const bags = [...root.querySelectorAll('.true-size__bag')];
+      const picks = root.querySelector('.true-size__picks');
+      const choose = (n) => bags.forEach((bag, i) => {
+        bag.classList.toggle('is-on', i === n);
+        picks.children[i].setAttribute('aria-pressed', i === n);
+      });
+      bags.forEach((bag, i) => {
+        const b = picks.appendChild(document.createElement('button'));
+        b.type = 'button';
+        b.className = 'true-size__pick';
+        b.textContent = bag.dataset.name;
+        b.addEventListener('click', () => choose(i));
+      });
+      picks.hidden = false;
+      root.classList.add('is-live');
+      choose(0);
+    });
+  })();
+</script>

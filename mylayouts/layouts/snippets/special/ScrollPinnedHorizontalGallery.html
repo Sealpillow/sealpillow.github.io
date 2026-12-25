@@ -1,0 +1,380 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pinned horizontal gallery: the section holds still while vertical scrolling
+     moves the row sideways, then lets go. Add, remove or reorder the <li> items
+     freely; the script works out how long the section has to be.
+     Set --hpin-top to the height of a fixed header, if the page has one.
+     Pinning uses position: sticky, so it stops working when any parent has
+     overflow: hidden, auto or scroll. Use overflow: clip on that parent instead. */
+  .hpin {
+    --hpin-top: 0px;
+    --hpin-vh: 1vh;
+    --hpin-gutter: clamp(24px, 6vw, 96px);
+    position: relative;
+    padding: 64px 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .hpin {
+      --hpin-vh: 1svh;
+    }
+  }
+
+  .hpin,
+  .hpin *,
+  .hpin *::before,
+  .hpin *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script, on mobile and with reduced motion this is a plain swipeable row */
+  .hpin__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .hpin__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hpin__viewport:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+
+  .hpin__track {
+    display: flex;
+    align-items: center;
+    gap: clamp(24px, 4vw, 72px);
+    width: max-content;
+    margin: 0;
+    padding: 0 var(--hpin-gutter);
+    list-style: none;
+  }
+
+  /* Each size sets a picture height (in % of the screen height) and a ratio.
+     The width follows from the two, but never passes 82% of the screen width. */
+  .hpin__item {
+    --hpin-h: 66;
+    --hpin-ratio: 0.8;
+    flex: none;
+    width: min(calc(var(--hpin-vh) * var(--hpin-h) * var(--hpin-ratio)), 82vw);
+    margin: 0;
+    scroll-snap-align: center;
+  }
+
+  .hpin__item--wide {
+    --hpin-h: 50;
+    --hpin-ratio: 1.5;
+  }
+
+  .hpin__item--small {
+    --hpin-h: 34;
+    --hpin-ratio: 1;
+  }
+
+  .hpin__item--text {
+    width: clamp(260px, 26vw, 400px);
+  }
+
+  .hpin__item--top {
+    align-self: flex-start;
+  }
+
+  .hpin__item--bottom {
+    align-self: flex-end;
+  }
+
+  .hpin__figure {
+    margin: 0;
+  }
+
+  .hpin__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--hpin-ratio);
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .hpin__caption {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .hpin__title {
+    margin: 0 0 20px;
+    font-size: clamp(32px, 3.4vw, 52px);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+
+  .hpin__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hpin__link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hpin__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .hpin__progress {
+    display: none;
+    height: 2px;
+    margin: 40px var(--hpin-gutter) 0;
+    background: #dcdcdc;
+  }
+
+  .hpin.is-ready .hpin__progress {
+    display: block;
+  }
+
+  .hpin__bar {
+    display: block;
+    height: 2px;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  /* Pinned state, switched on by the script */
+  .hpin.is-pinned {
+    padding: 0;
+  }
+
+  .hpin.is-pinned .hpin__sticky {
+    position: sticky;
+    top: var(--hpin-top);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: calc(var(--hpin-vh) * 100 - var(--hpin-top));
+  }
+
+  .hpin.is-pinned .hpin__viewport {
+    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
+    scroll-snap-type: none;
+  }
+
+  .hpin.is-pinned .hpin__track {
+    will-change: transform;
+  }
+
+  .hpin.is-pinned .hpin__progress {
+    position: absolute;
+    right: 0;
+    bottom: 28px;
+    left: 0;
+    margin-top: 0;
+  }
+
+  /* Mobile: widths come from the screen width, so the next item always peeks in */
+  @media (max-width: 767px) {
+    .hpin {
+      padding: 48px 0;
+    }
+
+    .hpin__item {
+      width: 74vw;
+    }
+
+    .hpin__item--wide {
+      width: 84vw;
+    }
+
+    .hpin__item--small {
+      width: 56vw;
+    }
+
+    .hpin__item--text {
+      width: 74vw;
+    }
+
+    .hpin__progress {
+      margin-top: 32px;
+    }
+  }
+</style>
+
+<section class="hpin">
+  <div class="hpin__sticky">
+    <div class="hpin__viewport" role="region" aria-label="Gallery, scrolls sideways" tabindex="0">
+      <!-- Pictures are not lazy-loaded: browsers fetch sideways ones too late, so they would pop in -->
+      <ul class="hpin__track">
+        <li class="hpin__item hpin__item--text">
+          <h2 class="hpin__title">A season, read from left to right</h2>
+          <p class="hpin__text">
+            Keep scrolling down and the pictures travel sideways. Open with a short introduction like this one, then
+            let the images set the pace.
+          </p>
+        </li>
+
+        <li class="hpin__item">
+          <figure class="hpin__figure">
+            <img class="hpin__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" decoding="async">
+            <figcaption class="hpin__caption">The long dress, with a structured bag</figcaption>
+          </figure>
+        </li>
+
+        <li class="hpin__item hpin__item--small hpin__item--bottom">
+          <figure class="hpin__figure">
+            <img class="hpin__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above" decoding="async">
+            <figcaption class="hpin__caption">Suede loafers</figcaption>
+          </figure>
+        </li>
+
+        <li class="hpin__item hpin__item--wide">
+          <figure class="hpin__figure">
+            <img class="hpin__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" decoding="async">
+            <figcaption class="hpin__caption">White cotton, open water</figcaption>
+          </figure>
+        </li>
+
+        <li class="hpin__item hpin__item--text hpin__item--bottom">
+          <p class="hpin__text">
+            A text panel between pictures gives the eye somewhere to rest. Two or three lines are enough, since the
+            reader is moving past it.
+          </p>
+        </li>
+
+        <li class="hpin__item">
+          <figure class="hpin__figure">
+            <img class="hpin__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" decoding="async">
+            <figcaption class="hpin__caption">Navy blazer, washed denim</figcaption>
+          </figure>
+        </li>
+
+        <li class="hpin__item hpin__item--wide hpin__item--top">
+          <figure class="hpin__figure">
+            <img class="hpin__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" decoding="async">
+            <figcaption class="hpin__caption">Threads set on the loom</figcaption>
+          </figure>
+        </li>
+
+        <li class="hpin__item hpin__item--text">
+          <h3 class="hpin__title">The end of the row</h3>
+          <p class="hpin__text">
+            Close with the next step. Once this panel is in view, the page carries on scrolling as normal.
+          </p>
+          <a class="hpin__link" href="#">See every look</a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="hpin__progress" aria-hidden="true"><span class="hpin__bar"></span></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Pin only where there is room for it and motion is welcome
+    const canPin = window.matchMedia(
+      '(min-width: 768px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)'
+    );
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.hpin').forEach((root) => {
+      const sticky = root.querySelector('.hpin__sticky');
+      const viewport = root.querySelector('.hpin__viewport');
+      const track = root.querySelector('.hpin__track');
+      const bar = root.querySelector('.hpin__bar');
+      let pinned = false;
+      let distance = 0; // how far the row has to travel, in px
+      let stickyTop = 0;
+      let queued = false;
+
+      const update = () => {
+        queued = false;
+        let progress;
+        if (pinned) {
+          const travelled = clamp(stickyTop - root.getBoundingClientRect().top, 0, distance);
+          track.style.transform = `translate3d(${-travelled}px, 0, 0)`;
+          progress = distance ? travelled / distance : 1;
+        } else {
+          const max = viewport.scrollWidth - viewport.clientWidth;
+          progress = max > 0 ? clamp(viewport.scrollLeft / max, 0, 1) : 1;
+        }
+        bar.style.transform = `scaleX(${progress})`;
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // One pixel of vertical scroll moves the row one pixel sideways
+      const measure = () => {
+        if (pinned) {
+          distance = Math.max(0, track.offsetWidth - viewport.clientWidth);
+          stickyTop = parseFloat(getComputedStyle(sticky).top) || 0;
+          root.style.height = `${sticky.offsetHeight + distance}px`;
+        }
+        update();
+      };
+
+      const setMode = () => {
+        pinned = canPin.matches;
+        root.classList.toggle('is-pinned', pinned);
+        if (pinned) {
+          viewport.scrollLeft = 0;
+          viewport.removeAttribute('tabindex');
+        } else {
+          root.style.height = '';
+          track.style.transform = '';
+          viewport.setAttribute('tabindex', '0'); // lets the arrow keys scroll the row
+        }
+        measure();
+      };
+
+      // Tabbing to a link further along the row scrolls the page to where it shows
+      track.addEventListener('focusin', (event) => {
+        if (!pinned || !event.target.matches(':focus-visible')) return;
+        const box = event.target.getBoundingClientRect();
+        const view = viewport.getBoundingClientRect();
+        if (box.left >= view.left && box.right <= view.right) return;
+        const centre = box.left - track.getBoundingClientRect().left + box.width / 2;
+        const target = clamp(centre - viewport.clientWidth / 2, 0, distance);
+        const start = root.getBoundingClientRect().top + window.scrollY - stickyTop;
+        window.scrollTo(window.scrollX, start + target);
+      });
+
+      root.classList.add('is-ready');
+      setMode();
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      viewport.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', measure);
+      canPin.addEventListener('change', setMode);
+
+      // The track changes size when pictures load or items are added
+      const observer = new ResizeObserver(measure);
+      observer.observe(track);
+      observer.observe(viewport);
+    });
+  })();
+</script>

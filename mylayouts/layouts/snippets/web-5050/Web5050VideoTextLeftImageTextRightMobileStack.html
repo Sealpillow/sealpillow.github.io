@@ -1,8 +1,6 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
-<link rel="stylesheet" href="https://use.typekit.net/dzf2sjt.css" />
-<link rel="stylesheet" href="https://use.typekit.net/pkr8irj.css" />
   <style>
 /* Equal Height Container */
 .equal-height-container {
@@ -24,8 +22,9 @@
   flex-grow: 1;
   justify-content: flex-start;
   margin: 0 auto;
-  padding: 20px 5%;
-  width: 80%;
+  max-width: 600px;   /* 500px of text + side padding */
+  padding: 20px 50px;
+  width: 100%;
 }
 
 /* Equal Height Content > P */
@@ -33,11 +32,25 @@
   margin: 0 0 15px;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Equal Height Container */
+  .equal-height-container {
+    flex-direction: column;
+  }
+
+  /* Equal Height Column */
+  .equal-height-column {
+    flex: none;
+  }
+
+  /* Equal Height Column > First Child */
+  .equal-height-column:first-child {
+    margin-bottom: 24px;
+  }
+
   /* Equal Height Content */
   .equal-height-content {
-    padding: 20px 15px;
     text-align: center;
   }
 }
@@ -53,6 +66,12 @@
   flex: 1;
 }
 
+/* Equal Height Wrapper > Picture */
+.equal-height-wrapper picture {
+  display: block;
+  width: 100%;
+}
+
 /* Equal Height Wrapper > Video > Img */
 .equal-height-wrapper video,
     .equal-height-wrapper img {
@@ -64,17 +83,19 @@
 
 
 
-<!-- DESKTOP VIEW -->
-<div class="d-none d-md-block w-100">
+<div class="w-100">
   <div class="equal-height-container">
     
     <!-- VIDEO COLUMN -->
     <div class="equal-height-column">
       <div class="equal-height-wrapper">
-        <div class="w-100 d-none d-md-block" style="padding: 100% 0 0 0; position: relative;">
+        <div class="w-100" style="padding: 100% 0 0 0; position: relative;">
             <!-- Replacing iframe with <video> -->
             <video playsinline autoplay loop muted
                    style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
+              <!-- Mobile video -->
+              <source src="../../media/landscape_video-2.mp4" media="(max-width: 767px)" type="video/mp4">
+              <!-- Desktop video -->
               <source src="../../media/landscape_video-1.mp4" type="video/mp4">
               Your browser does not support the video tag.
             </video>
@@ -92,7 +113,10 @@
     <!-- IMAGE COLUMN -->
     <div class="equal-height-column">
       <div class="equal-height-wrapper">
-        <img src="../../media/portrait-1.jpg" alt="Jatte Vibe">
+        <picture>
+          <source srcset="../../media/portrait-2.jpg" media="(max-width: 767px)">
+          <img src="../../media/portrait-1.jpg" alt="Jatte Vibe">
+        </picture>
       </div>
       <div class="equal-height-content">
         <p style="font-size: 20px;">The Jatte Vibe</p>
@@ -105,42 +129,3 @@
 
   </div>
 </div>
-
-
-<!-- MOBILE VIEW -->
-<div class="d-block d-md-none w-100">
-
-  <!-- VIDEO SECTION -->
-  <div class="mb-4">
-    <div style="padding:0 100% 0 0; position:relative; padding-bottom: 100%;"> <!-- 16:9 -->
-      <!-- Replacing iframe with <video> -->
-      <video playsinline autoplay loop muted
-             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
-        <source src="../../media/landscape_video-2.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-      </video>
-    </div>
-    <div class="equal-height-content text-center">
-      <p style="font-size: 20px;">A Belief Carried Throughout</p>
-      <p style="font-size: 14px;">
-        At the core of Jatte is a belief in intention. No overstyling, no excess. Just clarity in design
-        and confidence in material. When everything has a purpose, nothing needs to shout.
-      </p>
-    </div>
-  </div>
-
-  <!-- IMAGE SECTION -->
-  <div>
-    <img src="../../media/portrait-2.jpg" alt="Jatte Vibe" class="img-fluid w-100">
-    <div class="equal-height-content text-center">
-      <p style="font-size: 20px;">The Jatte Vibe</p>
-      <p style="font-size: 14px;">
-        Made for the ones who dress without trying. Effortless but never accidental. On the move,
-        in the know, always one beat ahead. This is their go-to, and now it’s yours too.
-      </p>
-    </div>
-  </div>
-
-</div>
-
-

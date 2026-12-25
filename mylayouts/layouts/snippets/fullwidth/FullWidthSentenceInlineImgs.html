@@ -1,0 +1,127 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A large sentence with small linked pictures set between the words.
+     Each picture stands on the baseline at the height of a capital letter and
+     widens on hover or focus. It grows over its neighbours and does not push them,
+     so the lines never re-wrap under the pointer.
+     Place a picture before a word, not before a comma or full stop, so punctuation
+     cannot start a line. Set the crop per picture with --pl-position.
+     Add --pill to the section for fully rounded pictures. */
+  .pic-line {
+    container-type: inline-size;
+    width: 100%;
+    margin: 0;
+    overflow: hidden; /* a widened picture at the end of a line stays inside */
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pic-line,
+  .pic-line *,
+  .pic-line *::before,
+  .pic-line *::after {
+    box-sizing: border-box;
+  }
+
+  .pic-line__text {
+    margin: 0;
+    padding: clamp(56px, 7cqi, 136px) clamp(20px, 5cqi, 112px);
+    font-size: clamp(34px, 7.4cqi, 144px);
+    font-weight: 400;
+    line-height: 1.14;
+    letter-spacing: -0.035em;
+    transition: color 0.45s ease;
+  }
+
+  .pic-line__pic {
+    position: relative;
+    display: inline-block;
+    width: 1.8em;
+    height: 0.72em;
+    height: 1cap; /* exact capital height where supported */
+    margin: 0 0.04em;
+    vertical-align: baseline;
+  }
+
+  .pic-line__img {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pl-position, 50% 50%);
+    background: #efefef;
+    transform: translateX(-50%);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  }
+
+  .pic-line--pill .pic-line__img {
+    border-radius: 1em;
+  }
+
+  /* The white edge keeps the letters clear of the widened picture */
+  .pic-line__pic:hover .pic-line__img,
+  .pic-line__pic:focus-visible .pic-line__img {
+    width: 160%;
+    box-shadow: 0 0 0 0.07em #fff;
+  }
+
+  .pic-line__pic:focus-visible {
+    outline: none;
+  }
+
+  .pic-line__pic:focus-visible .pic-line__img {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  /* The sentence steps back while a picture is open */
+  .pic-line__text:has(.pic-line__pic:hover),
+  .pic-line__text:has(.pic-line__pic:focus-visible) {
+    color: #767676;
+  }
+
+  @media (max-width: 767px) {
+    .pic-line__text {
+      font-size: clamp(30px, 11cqi, 84px);
+    }
+  }
+
+  /* Touch: no hover to open the pictures, so they start wider */
+  @media (hover: none) {
+    .pic-line__pic {
+      width: 2.3em;
+    }
+
+    .pic-line__pic:hover .pic-line__img,
+    .pic-line__pic:focus-visible .pic-line__img {
+      width: 125%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pic-line__text,
+    .pic-line__img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="pic-line">
+  <h2 class="pic-line__text">
+    We took
+    <a class="pic-line__pic" href="#"><img class="pic-line__img" src="../../media/portrait-1.jpg" alt="Navy jacket and wide jeans" style="--pl-position: 50% 11%;"></a>
+    the long way home, past
+    <a class="pic-line__pic" href="#"><img class="pic-line__img" src="../../media/landscape-1.jpg" alt="The open water story" style="--pl-position: 50% 56%;"></a>
+    cold open water, in
+    <a class="pic-line__pic" href="#"><img class="pic-line__img" src="../../media/product-landscape-2.jpg" alt="Brown suede loafers" style="--pl-position: 50% 45%;"></a>
+    soft leather and with
+    <a class="pic-line__pic" href="#"><img class="pic-line__img" src="../../media/portrait-2.jpg" alt="Black leather bag" style="--pl-position: 50% 67%;"></a>
+    one good bag between us.
+  </h2>
+</section>

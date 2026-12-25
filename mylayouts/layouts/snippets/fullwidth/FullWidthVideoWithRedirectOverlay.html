@@ -17,24 +17,41 @@
   object-fit: cover;
   width: 100%;
 }
+
+/* One video at a time: desktop from 768px, mobile below */
+.video-wrap .video-mobile {
+  display: none;
+}
+
+/* Mobile - max-width: 767px */
+@media (max-width: 767px) {
+  .video-wrap .video-desktop {
+    display: none;
+  }
+
+  .video-wrap .video-mobile {
+    display: block;
+  }
+}
 </style>
 
 <div class="video-wrap js-vertical-slider">
     <!-- Video Background (Desktop) -->
-    <video class="d-md-block d-none" id="myVideoDesktop" playsinline auto autoplay loop muted controls
+    <video class="video-desktop" id="myVideoDesktop" playsinline auto autoplay loop muted
         style="width: 100%; object-fit: cover;">
         <source src="../../media/landscape_video-1.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
 
     <!-- Mobile Video -->
-    <video class="d-md-none d-block" id="myVideoMobile" playsinline auto autoplay loop muted controls
+    <video class="video-mobile" id="myVideoMobile" playsinline auto autoplay loop muted
         style="width: 100%; object-fit: cover;">
         <source src="../../media/portrait_video-2.mp4" type="video/mp4">
         Your browser does not support the video tag.
     </video>
     <!-- Clickable overlay -->
     <a href="$url('Page-Show', 'cid', 'a-new-dimension-this-fall-with-jatte')$"
+        aria-label="Discover A New Dimension"
         data-content-analytic='{"contentId":"homepage-parallax-banner","contentType":"asset","itemId":"homepage-parallax-banner","link":"images/homepage/2025/13aug25/a1.jpg?$staticlink$","text":"Homepage Parallax Banner Desktop"}'
         style="position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;text-decoration:none;">
     </a>

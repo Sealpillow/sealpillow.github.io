@@ -1,0 +1,270 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A woven care label, much larger than life, sewn over the edge of a picture.
+     It hangs from its two top stitches and swings a little when pointed at.
+     Each block of the label is a plain list or paragraph; the stitched lines are
+     dashed borders. Care symbols are inline SVGs that share one stroke style. */
+  .care-label {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1d1c1a;
+    background: #e4e0d8;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .care-label *,
+  .care-label *::before,
+  .care-label *::after {
+    box-sizing: border-box;
+  }
+
+  .care-label__media {
+    position: relative;
+    min-height: 860px;
+  }
+
+  .care-label__media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 20%;
+  }
+
+  .care-label__side {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 48px;
+    padding-right: 40px;
+  }
+
+  /* The ribbon starts above the section, so it looks sewn in at the top edge */
+  .care-label__ribbon {
+    position: relative;
+    align-self: start;
+    margin: -10px 0 56px -150px;
+    padding: 58px 26px 40px;
+    width: 300px;
+    font-size: 13px;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.028) 0 1px, transparent 1px 3px),
+      linear-gradient(90deg, #ece8df, #fbf9f4 12%, #fbf9f4 86%, #e9e4da);
+    box-shadow: 0 18px 30px -12px rgba(20, 16, 10, 0.45);
+    transform-origin: 50% 0;
+    transition: transform 0.9s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .care-label__ribbon:hover {
+    transform: rotate(-1.6deg);
+  }
+
+  /* The two hand stitches that hold it */
+  .care-label__ribbon::before,
+  .care-label__ribbon::after {
+    content: "";
+    position: absolute;
+    top: 26px;
+    width: 26px;
+    height: 3px;
+    background: #8d2f2a;
+    border-radius: 2px;
+  }
+
+  .care-label__ribbon::before {
+    left: 22px;
+    transform: rotate(-9deg);
+  }
+
+  .care-label__ribbon::after {
+    right: 22px;
+    transform: rotate(7deg);
+  }
+
+  .care-label__brand {
+    margin: 0 0 20px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: 0;
+    text-align: center;
+  }
+
+  .care-label__block {
+    margin: 0;
+    padding: 18px 0;
+    border-top: 2px dashed #b9b1a2;
+  }
+
+  .care-label__block h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .care-label__block p,
+  .care-label__block dl,
+  .care-label__block ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .care-label__mix div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .care-label__mix dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .care-label__care li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    align-items: center;
+    gap: 14px;
+    min-height: 42px;
+  }
+
+  .care-label__care svg {
+    width: 34px;
+    fill: none;
+    stroke: #1d1c1a;
+    stroke-width: 1.6;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+
+  .care-label__copy {
+    align-self: end;
+    padding: 0 0 56px;
+  }
+
+  .care-label__title {
+    margin: 0 0 18px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.2vw, 50px);
+    font-weight: 400;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .care-label__copy p {
+    margin: 0 0 24px;
+    max-width: 36ch;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .care-label__link {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    font-size: 16px;
+    text-underline-offset: 4px;
+  }
+
+  .care-label__link:focus-visible {
+    outline: 2px solid #1d1c1a;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 1100px) {
+    .care-label__side {
+      display: block;
+      padding-right: 32px;
+    }
+
+    .care-label__copy {
+      margin-left: 32px;
+    }
+
+    .care-label__ribbon {
+      margin-left: -90px;
+      margin-bottom: 40px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .care-label {
+      display: block;
+    }
+
+    .care-label__media {
+      min-height: 0;
+      aspect-ratio: 4 / 5;
+    }
+
+    .care-label__side {
+      padding: 0 20px;
+    }
+
+    .care-label__ribbon {
+      margin: -190px auto 40px;
+    }
+
+    .care-label__copy {
+      margin: 0;
+      padding-bottom: 48px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .care-label__ribbon {
+      transition: none;
+    }
+
+    .care-label__ribbon:hover {
+      transform: none;
+    }
+  }
+</style>
+
+<section class="care-label">
+  <div class="care-label__media">
+    <img src="../../media/portrait-2.jpg" alt="Woman in a long grey knitted dress holding a black bag">
+  </div>
+  <div class="care-label__side">
+    <div class="care-label__ribbon">
+      <p class="care-label__brand">Brand</p>
+      <div class="care-label__block care-label__mix">
+        <h3>Knitted dress</h3>
+        <dl>
+          <div><dt>Merino wool</dt><dd>72%</dd></div>
+          <div><dt>Recycled polyamide</dt><dd>23%</dd></div>
+          <div><dt>Elastane</dt><dd>5%</dd></div>
+        </dl>
+      </div>
+      <div class="care-label__block">
+        <h3>Origin</h3>
+        <p>Yarn spun in Biella, Italy.<br>Knitted and finished in Porto, Portugal.</p>
+      </div>
+      <div class="care-label__block care-label__care">
+        <h3>Care</h3>
+        <ul>
+          <li><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 6l4 18h22l4-18M2 8c3-3 5 2 8 0s5 2 8 0 5 2 8 0 4-1 6 0"/><path d="M13 21v-6m0 2c0-2 4-2 4 0v4m0-4c0-2 4-2 4 0v4"/></svg>Hand wash, cool water</li>
+          <li><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M17 3l14 22H3zM6 3l22 23M28 3L6 26"/></svg>Do not bleach</li>
+          <li><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M5 2h24v24H5zM9 14h16"/></svg>Dry flat, in shade</li>
+          <li><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M3 23h28L28 10H15C8 10 4 16 3 23zM12 10V6h14l2 4"/><circle cx="18" cy="17" r="1"/></svg>Low iron, inside out</li>
+        </ul>
+      </div>
+      <div class="care-label__block">
+        <h3>Size</h3>
+        <p>M / 38 / Tall</p>
+      </div>
+    </div>
+    <div class="care-label__copy">
+      <h2 class="care-label__title">Read the label first.</h2>
+      <p>What it is made of, where it was made and how to keep it for years. We print it large because it matters.</p>
+      <a class="care-label__link" href="#">Shop the knitted dress</a>
+    </div>
+  </div>
+</section>

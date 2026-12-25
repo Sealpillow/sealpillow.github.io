@@ -1,49 +1,82 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
 
-<div class="d-md-block d-none" style="width: 100%; padding: 100px 0px;">
-  <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; align-items: center;">
-    
-    <!-- Empty first column (if needed) -->
-    <div></div>
-    
-    <!-- Image in the second column -->
-    <div >
+<style>
+/* Three Col Empty */
+.three-col-empty {
+  align-items: center;
+  display: grid;
+  gap: 40px;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 100px 0;
+  width: 100%;
+}
+
+/* Three Col Empty > Img */
+.three-col-empty img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+/* Three Col Empty > Text > P */
+.three-col-empty .col-text p {
+  box-sizing: border-box;
+  color: #000;
+  font-size: 16px;
+  padding: 10%;
+  text-align: left;
+}
+
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Three Col Empty: one column, text first */
+  .three-col-empty {
+    grid-template-columns: 1fr;
+    padding: 40px;
+  }
+
+  /* Three Col Empty > Empty Column */
+  .three-col-empty .col-empty {
+    display: none;
+  }
+
+  /* Three Col Empty > Text */
+  .three-col-empty .col-text {
+    order: -1;
+  }
+
+  /* Three Col Empty > Text > P */
+  .three-col-empty .col-text p {
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+  }
+}
+</style>
+
+<div class="three-col-empty">
+
+    <!-- Empty first column (desktop only) -->
+    <div class="col-empty"></div>
+
+    <!-- Image: second column on desktop, below the text on mobile -->
+    <div class="col-image">
         <a class="js-shop-the-collection" data-pid="PM2-26320270_COGNAC,PM1-56600018_BLACK" href="$url('Product-Show', 'pid','PM2-26320270_COGNAC')$">
-            <img src="../../media/landscape-1.jpg" alt="Shoes on white background" style="width: 100%; height: 100%; object-fit: cover;">
-        </a>      
-     </div>
-    
-    <!-- Text in the third column -->
-    <div>
-        <p style="font-size: 16px; text-align: left; color: #000; padding:10%; box-sizing: border-box;">
+            <picture>
+                <source media="(min-width: 768px)" srcset="../../media/landscape-1.jpg">
+                <img src="../../media/landscape-2.jpg" alt="Shoes on white background">
+            </picture>
+        </a>
+    </div>
+
+    <!-- Text: third column on desktop, first on mobile -->
+    <div class="col-text">
+        <p>
             At the heart of the season is a refined approach to the
             silhouette. We return to indispensable pieces that shape
             the modern wardrobe, reimagined with a singular
             purpose: to be recognised, returned to, and lived in.
         </p>
     </div>
-  </div>
-</div>
-
-
-<div class="d-block d-md-none" style="display: flex; flex-direction: column; align-items: center; padding: 40px;">
-    
-    <!-- Text Section -->
-    <div style="text-align: left; margin-bottom: 40px;">
-        <p style="font-size: 14px; margin: 0; color: #000;">
-            At the heart of the season is a refined approach to the
-            silhouette. We return to indispensable pieces that shape
-            the modern wardrobe, reimagined with a singular
-            purpose: to be recognised, returned to, and lived in.
-        </p>
-    </div>
-
-    <!-- Image Section -->
-    <div>
-        <a class="js-shop-the-collection" data-pid="PM2-26320270_COGNAC,PM1-56600018_BLACK" href="$url('Product-Show', 'pid','PM2-26320270_COGNAC')$">
-            <img src="../../media/landscape-2.jpg" alt="Shoes on white background" style="width: 100%; height: 100%; object-fit: cover;">
-        </a>  
-    </div>
-
 </div>

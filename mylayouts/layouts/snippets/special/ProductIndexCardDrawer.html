@@ -1,0 +1,315 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Index cards standing in a drawer. The chosen card is pulled up in front, the
+     others wait behind it with their tabs showing. A card that is passed goes to the
+     back, so the drawer never runs out. The script only writes --d on each card:
+     how many places it stands behind the chosen one.
+     Without the script the cards are a plain grid. */
+  .card-drawer {
+    --card-w: min(560px, calc(100vw - 48px));
+    --card-h: 340px;
+    --lift: 20px;     /* how far the chosen card is pulled up */
+    --rise: 28px;     /* how much higher each card behind stands */
+    padding: 48px 0 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1c1b19;
+    background: #d8dcd2;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card-drawer *,
+  .card-drawer *::before,
+  .card-drawer *::after {
+    box-sizing: border-box;
+  }
+
+  .card-drawer__title {
+    margin: 0 0 32px;
+    padding: 0 24px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8vw, 56px);
+    font-weight: 400;
+    line-height: 1.1;
+    text-align: center;
+  }
+
+  .card-drawer__cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    gap: 48px 24px;
+    margin: 0;
+    padding: 0 24px 48px;
+    list-style: none;
+  }
+
+  .card-drawer__card {
+    position: relative;
+    height: var(--card-h);
+  }
+
+  .card-drawer__tab {
+    position: absolute;
+    bottom: calc(100% - 1px);
+    left: calc(var(--at, 0) * 33.3%);
+    width: 33.4%;
+    margin: 0;
+    padding: 9px 14px 7px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    background: var(--paper, #f7f2e4);
+    border-radius: 6px 6px 0 0;
+  }
+
+  .card-drawer__sheet {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    background:
+      linear-gradient(#c96a5c, #c96a5c) 50% 58px / 100% 1px no-repeat,
+      repeating-linear-gradient(transparent 0 27px, rgba(70, 110, 140, 0.24) 27px 28px) 0 59px,
+      var(--paper, #f7f2e4);
+    box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.7) inset, 0 -4px 14px rgba(40, 40, 30, 0.14);
+  }
+
+  .card-drawer__sheet:focus-visible {
+    outline: 2px solid #1c1b19;
+    outline-offset: -5px;
+  }
+
+  .card-drawer__photo {
+    align-self: center;
+    justify-self: center;
+    width: 82%;
+    aspect-ratio: 5 / 6;
+    margin-top: 6px;
+    padding: 10px;
+    background: #fff;
+    box-shadow: 0 1px 5px rgba(40, 40, 30, 0.3);
+    transform: rotate(-1.5deg);
+  }
+
+  .card-drawer__photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .card-drawer__text {
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px 14px 0;
+    font-size: 15px;
+    line-height: 28px;
+  }
+
+  .card-drawer__text strong {
+    height: 59px;
+    padding-top: 28px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .card-drawer__text u {
+    margin-top: auto;
+    text-underline-offset: 4px;
+  }
+
+  .card-drawer__front {
+    display: none;
+  }
+
+  /* With the script: the drawer */
+  .card-drawer.is-live .card-drawer__cards {
+    position: relative;
+    display: block;
+    height: calc(var(--card-h) + 306px);
+    padding: 0;
+    perspective: 1500px;
+    perspective-origin: 50% -30%;
+    transform-style: preserve-3d;
+    touch-action: pan-y;
+  }
+
+  .card-drawer.is-live .card-drawer__card {
+    position: absolute;
+    bottom: 0;
+    left: calc(50% - var(--card-w) / 2);
+    width: var(--card-w);
+    transform: translate3d(0, calc(var(--lift) * -1 - var(--d) * var(--rise)), calc(var(--d) * -60px));
+    transition: transform 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .card-drawer.is-live .card-drawer__card.is-up {
+    transform: translate3d(0, calc(var(--lift) * -1), 0);
+    transition-timing-function: cubic-bezier(0.3, 1.35, 0.5, 1);
+  }
+
+  .card-drawer.is-live .card-drawer__card:not(.is-up):hover .card-drawer__tab {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .card-drawer.is-live .card-drawer__front {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    width: min(calc(var(--card-w) + 120px), 100%);
+    height: 170px;
+    margin: calc(-8px - var(--lift)) auto 0;
+    color: #f3efe2;
+    background: linear-gradient(#4b5a4c, #3e4b40);
+    box-shadow: 0 -10px 24px -6px rgba(20, 25, 18, 0.45), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
+  }
+
+  .card-drawer__plate {
+    display: grid;
+    place-content: center;
+    width: 190px;
+    height: 64px;
+    font-size: 16px;
+    text-align: center;
+    color: #1c1b19;
+    background: #f7f2e4;
+    border: 5px solid #b9a36c;
+  }
+
+  .card-drawer__step {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .card-drawer__step svg {
+    display: block;
+    width: 24px;
+    margin: auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+
+  .card-drawer__step:focus-visible {
+    outline: 2px solid #f3efe2;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 767px) {
+    .card-drawer {
+      --card-h: 290px;
+      padding-top: 32px;
+    }
+
+    .card-drawer__title {
+      margin-bottom: 16px;
+    }
+
+    .card-drawer__tab {
+      padding-inline: 8px;
+      font-size: 13px;
+    }
+
+    .card-drawer__text {
+      padding-right: 12px;
+      font-size: 14px;
+    }
+
+    .card-drawer__text strong {
+      font-size: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-drawer.is-live .card-drawer__card {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="card-drawer">
+  <h2 class="card-drawer__title">From the archive drawer</h2>
+  <ul class="card-drawer__cards">
+    <li class="card-drawer__card" style="--at: 0"><h3 class="card-drawer__tab">Top handle</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag with a scarf"></span><span class="card-drawer__text"><strong>Red top-handle</strong><span>Filed: autumn</span><span>Scarf-tied handle</span><span>Turn lock, brushed</span><u>See the bag</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 1"><h3 class="card-drawer__tab">Bucket</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag"></span><span class="card-drawer__text"><strong>Studded bucket</strong><span>Filed: evening</span><span>Chain drawstring</span><span>Suede, set by hand</span><u>See the bag</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 2"><h3 class="card-drawer__tab">Slingback</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt="Black studded slingback heel"></span><span class="card-drawer__text"><strong>Studded slingback</strong><span>Filed: evening</span><span>65 mm heel</span><span>Pairs with bucket</span><u>See the shoe</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 0"><h3 class="card-drawer__tab">Bow bag</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/product-portrait-2.jpg" alt="Tan bag with a leather bow"></span><span class="card-drawer__text"><strong>Tan bow bag</strong><span>Filed: daytime</span><span>Knotted front</span><span>Soft grained calf</span><u>See the bag</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 1"><h3 class="card-drawer__tab">Sandal</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled thong sandal"></span><span class="card-drawer__text"><strong>Red sandal</strong><span>Filed: summer</span><span>45 mm block heel</span><span>Pairs with red bag</span><u>See the shoe</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 2"><h3 class="card-drawer__tab">Duffle</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag"></span><span class="card-drawer__text"><strong>Small duffle</strong><span>Filed: weekend</span><span>Webbing handles</span><span>Holds one night</span><u>See the bag</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 0"><h3 class="card-drawer__tab">Lace-up</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/g_keycapsule_pm_productimage_4.webp" alt="Black patent lace-up shoe"></span><span class="card-drawer__text"><strong>Patent lace-up</strong><span>Filed: formal</span><span>Leather sole</span><span>Polish monthly</span><u>See the shoe</u></span></a></li>
+    <li class="card-drawer__card" style="--at: 1"><h3 class="card-drawer__tab">Quilted</h3><a class="card-drawer__sheet" href="#"><span class="card-drawer__photo"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt="Black quilted chain bag"></span><span class="card-drawer__text"><strong>Quilted chain</strong><span>Filed: evening</span><span>Double chain strap</span><span>Worn two ways</span><u>See the bag</u></span></a></li>
+  </ul>
+  <div class="card-drawer__front">
+    <button class="card-drawer__step" type="button" data-step="-1" aria-label="Previous card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+    <div class="card-drawer__plate" aria-live="polite"></div>
+    <button class="card-drawer__step" type="button" data-step="1" aria-label="Next card"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.card-drawer').forEach((root) => {
+      const list = root.querySelector('.card-drawer__cards');
+      const cards = [...list.children];
+      const plate = root.querySelector('.card-drawer__plate');
+      const PULL = 46;                                 // px of dragging per card
+      const total = cards.length;
+      let at = 0;
+      let drag = null;
+      let dragged = false;
+
+      const go = (to) => {
+        at = ((to % total) + total) % total;
+        cards.forEach((card, i) => {
+          card.style.setProperty('--d', (i - at + total) % total);
+          card.classList.toggle('is-up', i === at);
+          card.querySelector('a').inert = i !== at;
+        });
+        plate.textContent = `${at + 1} of ${total}`;
+      };
+
+      root.classList.add('is-live');
+      go(0);
+
+      root.querySelectorAll('[data-step]').forEach((b) =>
+        b.addEventListener('click', () => go(at + Number(b.dataset.step))));
+
+      cards.forEach((card, i) => card.addEventListener('click', (e) => {
+        if (dragged) { e.preventDefault(); return; }
+        if (i !== at) { e.preventDefault(); go(i); }
+      }));
+
+      // Flick sideways through the drawer
+      list.addEventListener('dragstart', (e) => e.preventDefault());
+      list.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        drag = { x: e.clientX, from: at, to: at };
+        dragged = false;
+      });
+      addEventListener('pointermove', (e) => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x;
+        if (Math.abs(dx) > 8) dragged = true;
+        const to = drag.from - Math.round(dx / PULL);
+        if (dragged && to !== drag.to) { drag.to = to; go(to); }
+      });
+      ['pointerup', 'pointercancel'].forEach((t) => addEventListener(t, () => { drag = null; }));
+    });
+  })();
+</script>

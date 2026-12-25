@@ -1,31 +1,54 @@
 <style>
-.flexi-col-image2 {
+.small-large-reorder {
     display: grid;
     grid-template-columns: 1fr 2fr;
 }
-.flexi-col-image-right2 a,
-.flexi-col-image-left2 a {
+.small-large-reorder-right a,
+.small-large-reorder-left a {
     display: block;
     width: 100%;
 }
-.flexi-col-image-right2 {
+.small-large-reorder-right {
     width: 100%;
 }
+.small-large-reorder img {
+    display: block;
+}
 
-@media (max-width: 768px) {
-    .flexi-col-image2 {
-        display: grid;
-        grid-template-rows: 0.5fr 0.5fr;
+@media (max-width: 767px) {
+    .small-large-reorder {
         grid-template-columns: none;
     }
-    .flexi-col-image-left2 {
+    .small-large-reorder-left {
         order: 1;
         width: 60%;
         margin-left: auto;
     }
-    .flexi-col-image-right2 {
-        width: 100%;
+    .small-large-reorder-right {
         order: 2;
+    }
+}
+
+/* Modifier: large image on the left, small on the right (2:1) */
+@media (min-width: 768px) {
+    .small-large-reorder--reverse {
+        grid-template-columns: 2fr 1fr;
+    }
+    .small-large-reorder--reverse .small-large-reorder-left {
+        grid-column: 2;
+        grid-row: 1;
+    }
+    .small-large-reorder--reverse .small-large-reorder-right {
+        grid-column: 1;
+        grid-row: 1;
+    }
+}
+
+/* Modifier on mobile: small image aligned left */
+@media (max-width: 767px) {
+    .small-large-reorder--reverse .small-large-reorder-left {
+        margin-left: 0;
+        margin-right: auto;
     }
 }
 </style>
@@ -34,10 +57,12 @@
      larger image. In the source page this markup is wrapped in
      "d-md-none d-block" and paired with a single full-bleed image
      (see WebFullWidthShoppableImage.html, wrapped in "d-md-block d-none")
-     shown in its place on desktop. Swap data-pid/href and images. -->
-<div class="flexi-col-image2" style="width: 100%; margin-bottom: 50px;">
+     shown in its place on desktop. Swap data-pid/href and images.
+     Add small-large-reorder--reverse for the mirrored 2:1 version
+     (large image left, small image right; small image left-aligned on mobile). -->
+<div class="small-large-reorder" style="width: 100%; margin-bottom: 50px;">
     <!-- Left side: smaller image -->
-    <div class="flexi-col-image-left2">
+    <div class="small-large-reorder-left">
         <a class="js-shop-the-collection" data-pid="PW2-46390028-1_BLU.CA" href="$url('Product-Show','pid','PW2-46390028-1_BLU.CA')$">
             <picture>
                 <source srcset="../../media/portrait-1.jpg" media="(min-width: 768px)">
@@ -47,7 +72,7 @@
     </div>
 
     <!-- Right side: larger image -->
-    <div class="flexi-col-image-right2" style="display: grid; grid-template-columns: 1fr;">
+    <div class="small-large-reorder-right" style="display: grid; grid-template-columns: 1fr;">
         <a class="js-shop-the-collection" data-pid="PW2-46390028-1_BLU.CA" href="$url('Product-Show','pid','PW2-46390028-1_BLU.CA')$">
             <picture>
                 <source srcset="../../media/portrait-2.jpg" media="(min-width: 768px)">

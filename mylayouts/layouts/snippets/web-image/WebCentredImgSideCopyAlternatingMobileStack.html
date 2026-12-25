@@ -62,27 +62,31 @@
     padding: 0 52px 0 80px;
   }
 
-  /* Tablet */
-  @media (max-width: 1023px) {
-    .side-copy {
-      --sc-gutter: 28px;
-    }
-
+  /* Tablet: two columns, image on one half and its copy on the other.
+     --left copy moves before the image, so the rows still zig-zag. */
+  @media (min-width: 768px) and (max-width: 1023px) {
     .side-copy__row {
-      grid-template-columns: 1fr 40% 1fr;
+      display: flex;
+      align-items: center;
     }
 
-    .side-copy__text--right {
-      padding-left: 32px;
+    .side-copy__media {
+      flex: 0 0 50%;
+    }
+
+    .side-copy__text--right,
+    .side-copy__text--left {
+      flex: 1;
+      max-width: none;
+      padding: 0 32px;
     }
 
     .side-copy__text--left {
-      padding-right: 32px;
-      padding-left: var(--sc-gutter);
+      order: -1;
     }
   }
 
-  /* Mobile: each image, then its copy, at 90% width */
+  /* Mobile: each image, then its copy, with 5% on each side */
   @media (max-width: 767px) {
     .side-copy__row {
       grid-template-columns: 1fr;
@@ -103,10 +107,8 @@
 
     .side-copy__text--right,
     .side-copy__text--left {
-      width: 90%;
       max-width: none;
-      margin: 0 auto;
-      padding: 28px 0 0;
+      padding: 28px 5% 0;
     }
   }
 </style>
@@ -129,6 +131,25 @@
     <p class="side-copy__text side-copy__text--left">
       The next row puts its caption on the other side, so the copy zig-zags down the page around the centred
       images.
+    </p>
+  </div>
+
+  <div class="side-copy__row">
+    <div class="side-copy__media">
+      <img class="side-copy__img" src="../../media/portrait-3.jpg" alt="" loading="lazy">
+    </div>
+    <p class="side-copy__text side-copy__text--right">
+      Keep each caption to two or three lines, so it reads as a note beside the image rather than a block of
+      body copy.
+    </p>
+  </div>
+
+  <div class="side-copy__row">
+    <div class="side-copy__media">
+      <img class="side-copy__img" src="../../media/portrait-4.jpg" alt="" loading="lazy">
+    </div>
+    <p class="side-copy__text side-copy__text--left">
+      Alternate --right and --left on each row's copy to carry the rhythm on for as many rows as the story needs.
     </p>
   </div>
 </section>

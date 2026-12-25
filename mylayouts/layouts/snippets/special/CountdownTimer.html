@@ -12,7 +12,7 @@
 
 /* Countdown Eyebrow */
 .countdown-eyebrow {
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 11px;
   letter-spacing: 0.3em;
   margin-bottom: 32px;
@@ -36,7 +36,7 @@
 
 /* Countdown Number */
 .countdown-number {
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 48px;
   font-weight: 300;
   letter-spacing: -0.02em;
@@ -46,7 +46,7 @@
 /* Countdown Label */
 .countdown-label {
   color: #999;
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 9px;
   letter-spacing: 0.2em;
   margin-top: 10px;
@@ -56,10 +56,23 @@
 /* Countdown Sep */
 .countdown-sep {
   color: #ccc;
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 36px;
   font-weight: 300;
   margin-top: 6px;
+}
+
+/* Small phones — max-width: 479px */
+@media (max-width: 479px) {
+  /* Countdown Wrap */
+  .countdown-wrap {
+    padding: 60px 16px;
+  }
+
+  /* Countdown Timer */
+  .countdown-timer {
+    gap: 1.5vw;
+  }
 }
 </style>
 
@@ -90,7 +103,8 @@
 
 <script>
 (function() {
-  var target = new Date('2026-09-01T00:00:00');
+  // Launch date and time, in the visitor's local time
+  var target = new Date('2027-09-01T00:00:00');
   function pad(n) { return String(n).padStart(2, '0'); }
   function tick() {
     var diff = target - Date.now();

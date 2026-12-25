@@ -5,8 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Maxi vs Micro</title>
     <style>
-/* Body > H1 > H2 > P */
-body, h1, h2, p {
+/* Body */
+body {
+  margin: 0;
+}
+
+/* Overview Section > Bag Content */
+.overview-section,
+.bag-content {
+  font-family: Arial, sans-serif;
+}
+
+/* Overview Section > Bag Content > H1 > H2 > P */
+:where(.overview-section, .bag-content) :where(h1, h2, p) {
   font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
@@ -82,8 +93,8 @@ body, h1, h2, p {
 
     <div class="redirect-links">
         <!-- Normal Text Links -->
-        <a href="javascript:void(0);" onclick="toggleContent('maxi')">Discover Demi Maxi</a>
-        <a href="javascript:void(0);" onclick="toggleContent('micro')">Discover Demi Micro</a>
+        <a href="javascript:void(0);" onclick="toggleDemiContent('maxi')">Discover Demi Maxi</a>
+        <a href="javascript:void(0);" onclick="toggleDemiContent('micro')">Discover Demi Micro</a>
     </div>
 </section>
 
@@ -103,7 +114,8 @@ body, h1, h2, p {
 
 <!-- JavaScript -->
 <script>
-    function toggleContent(type) {
+    (() => { // keeps this snippet's names private, so it can share a page with other snippets
+    function toggleDemiContent(type) {
         // Hide both content sections initially
         document.getElementById('sectionmaxi').style.display = 'none';
         document.getElementById('sectionmicro').style.display = 'none';
@@ -114,7 +126,16 @@ body, h1, h2, p {
         } else if (type === 'micro') {
             document.getElementById('sectionmicro').style.display = 'block';
         }
+
+        // Scroll smoothly to the top of the section that is now shown
+        const target = document.getElementById(`section${type}`);
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (target) target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
     }
+
+    // Used by onclick handlers / other scripts, so keep these on window
+    Object.assign(window, { toggleDemiContent });
+    })();
 </script>
 
 </body>

@@ -16,10 +16,11 @@
     display: flex;
     text-align: center;
     color: #fff;
+    background: white;
 }
 
 .stack__section--1 { z-index: 1; }
-.stack__section--2 { background: white; z-index: 2; }
+.stack__section--2 { z-index: 2; }
 .stack__section--3 { z-index: 3; }
 .stack__section--4 { z-index: 4; }
 
@@ -48,7 +49,7 @@
   width: 100%;
   height: 100vh;
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .video-wrapper video {
     height: 90vh;
   }
@@ -73,7 +74,11 @@
   border: 0;
   cursor: pointer;
   padding: 0;
-  outline: none; /* removes the focus ring */
+}
+
+.controls button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
 }
 
 .controls button img {
@@ -90,26 +95,32 @@
 }
 
 /* ---- Optional play/pause button — add a <button class="play is-paused">
-   with .icon-play/.icon-pause <img>s inside .controls to enable ---- */
+  with .icon-play/.icon-pause <img>s inside .controls to enable ---- */
 .icon-play, .icon-pause {
   height: 24px;
   width: 36px;
 }
+
 .icon-pause { display: none; }
+
 .play.is-playing .icon-play { display: none; }
+
 .play.is-playing .icon-pause { display: inline; }
+
 .play.is-paused .icon-play { display: inline; }
+
 .play.is-paused .icon-pause { display: none; }
 
 /* ---- Optional seek/progress bar — add a .timeline containing
-   .progressBar > .progressFill and a .seek <input type="range"> inside
-   .controls to enable ---- */
+.progressBar > .progressFill and a .seek <input type="range"> inside
+.controls to enable ---- */
 .timeline {
   align-items: center;
   display: flex;
   flex: 1;
   position: relative;
 }
+
 .progressBar {
   background: rgba(255,255,255,0.3);
   border-radius: 2px;
@@ -144,7 +155,7 @@
   object-fit: cover;
   width: 100%;
 }
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .img-wrap img {
     height: 90vh;
   }
@@ -178,6 +189,10 @@
   line-height: 28px;
 }
 
+.img-wrap .caption .caption-action {
+  margin: 16px 0 0;
+}
+
 .img-wrap .caption .caption-cta {
   display: inline-block;
   position: relative;
@@ -206,17 +221,17 @@
   transform: scaleX(1);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 767px) {
   .img-wrap .caption {
     top: 47%;
     left: 6%;
   }
-  .img-wrap .caption .caption-label {
-    font-size: 12px;
-  }
   .img-wrap .caption .caption-title {
     font-size: 24px;
     margin-bottom: 18px;
+  }
+  .img-wrap .caption .caption-action {
+    margin-top: 0;
   }
 }
 </style>
@@ -237,20 +252,15 @@
   <div class="stack__content">
     <div class="video-wrapper">
       <div class="video-media-container">
-        <!-- Desktop -->
-        <video class="video d-md-block d-none" playsinline autoplay muted loop preload="none">
+        <video class="video" playsinline autoplay muted loop preload="none">
+          <source src="../../media/portrait_video-1.mp4" type="video/mp4" media="(max-width: 767px)">
           <source src="../../media/landscape_video-1.mp4" type="video/mp4">
-        </video>
-
-        <!-- Mobile -->
-        <video class="video d-block d-md-none" playsinline autoplay muted loop preload="none">
-          <source src="../../media/portrait_video-1.mp4" type="video/mp4">
         </video>
 
         <!-- Controls: mute-only by default. See CSS comments above to add
              play/pause and a seek bar. -->
         <div class="controls">
-          <button class="mute">
+          <button type="button" class="mute" aria-label="Unmute">
             <img class="icon-mute" src="../../media/mute.png" alt="">
             <img class="icon-unmute" src="../../media/unmute.png" alt="" style="display:none;">
           </button>
@@ -264,13 +274,13 @@
   <div class="stack__content">
     <div class="img-wrap js-vertical-slider">
       <picture>
-        <img class="d-md-block d-none" src="../../media/landscape-1.jpg" loading="lazy"/>
-        <img class="d-block d-md-none" src="../../media/portrait-1.jpg" loading="lazy"/>
+        <source media="(max-width: 767px)" srcset="../../media/portrait-1.jpg">
+        <img src="../../media/landscape-1.jpg" alt="" loading="lazy"/>
       </picture>
       <div class="caption">
         <p class="caption-label">Chapter I</p>
-        <p class="mb-0 caption-title">AXXIS</p>
-        <p class="mb-0">
+        <p class="caption-title">AXXIS</p>
+        <p class="caption-action">
           <a class="caption-cta" href="$url('Page-Show', 'cid','axxis-pattern-in-motion')$">Discover the collection</a>
         </p>
       </div>
@@ -282,13 +292,13 @@
   <div class="stack__content">
     <div class="img-wrap js-vertical-slider">
       <picture>
-        <img class="d-md-block d-none" src="../../media/landscape-2.jpg" loading="lazy"/>
-        <img class="d-block d-md-none" src="../../media/portrait-2.jpg" loading="lazy"/>
+        <source media="(max-width: 767px)" srcset="../../media/portrait-2.jpg">
+        <img src="../../media/landscape-2.jpg" alt="" loading="lazy"/>
       </picture>
       <div class="caption">
         <p class="caption-label">Chapter II</p>
-        <p class="mb-0 caption-title">[Collection name]</p>
-        <p class="mb-0">
+        <p class="caption-title">[Collection name]</p>
+        <p class="caption-action">
           <a class="caption-cta" href="$url('Page-Show', 'cid','chapter-two-cid')$">Discover the collection</a>
         </p>
       </div>
@@ -300,13 +310,13 @@
   <div class="stack__content">
     <div class="img-wrap js-vertical-slider">
       <picture>
-        <img class="d-md-block d-none" src="../../media/landscape-1.jpg" loading="lazy"/>
-        <img class="d-block d-md-none" src="../../media/portrait-1.jpg" loading="lazy"/>
+        <source media="(max-width: 767px)" srcset="../../media/portrait-1.jpg">
+        <img src="../../media/landscape-1.jpg" alt="" loading="lazy"/>
       </picture>
       <div class="caption">
         <p class="caption-label">Chapter III</p>
-        <p class="mb-0 caption-title">[Collection name]</p>
-        <p class="mb-0">
+        <p class="caption-title">[Collection name]</p>
+        <p class="caption-action">
           <a class="caption-cta" href="$url('Page-Show', 'cid','chapter-three-cid')$">Discover the collection</a>
         </p>
       </div>
@@ -317,13 +327,10 @@
 <div class="stack__end"></div>
 
 <script>
+(() => { // keeps this snippet's names private, so it can share a page with other snippets
 function initVideoControls(scope = document) {
   scope.querySelectorAll('.video-media-container').forEach(container => {
-    // Videos live directly inside .video-media-container (one per
-    // desktop/mobile breakpoint via d-none/d-block). Pick whichever
-    // one is actually visible.
-    const videos = container.querySelectorAll('video');
-    const video = Array.from(videos).find(v => v.offsetParent !== null) || videos[0];
+    const video = container.querySelector('video');
     if (!video) return;
 
     video.volume = 0.2;
@@ -361,6 +368,7 @@ function initVideoControls(scope = document) {
 
       freshMuteBtn.addEventListener('click', () => {
         video.muted = !video.muted;
+        freshMuteBtn.setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute');
         if (freshIconMute) freshIconMute.style.display = video.muted ? 'block' : 'none';
         if (freshIconUnmute) freshIconUnmute.style.display = video.muted ? 'none' : 'block';
       });
@@ -387,4 +395,14 @@ function initVideoControls(scope = document) {
 document.addEventListener('DOMContentLoaded', function () {
   initVideoControls();
 });
+
+// The browser picks the file from the <source media> list once per load,
+// so load again when the window crosses the breakpoint
+window.matchMedia('(max-width: 767px)').addEventListener('change', () => {
+  document.querySelectorAll('.video-media-container video').forEach(video => {
+    video.load();
+    video.play().catch(() => {});
+  });
+});
+})();
 </script>

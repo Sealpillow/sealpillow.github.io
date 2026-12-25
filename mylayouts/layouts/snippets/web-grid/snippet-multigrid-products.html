@@ -3,11 +3,10 @@
 <!--
   COMPONENT: Multigrid Product Grid
   SOURCE: unisex-landing-page-v1.html / unisex-landing-page-v2.html
-  PATTERN: JS-rendered product cards, separate desktop/mobile containers
-  - Desktop: 4 per row (d-md-block d-none)
-  - Mobile: 2 per row (d-block d-md-none)
-  - Each card: anchor > img, uses js-shop-the-collection + data-pid
-  - renderProducts(containerId, isMobile) renders into #productsContainerDesktop / Mobile
+  PATTERN: JS-rendered product cards in one container
+  - Desktop: 4 per row; Mobile: 2 per row (CSS media query on .item)
+  - Each card: anchor > picture (imageDesktop from 768px, imageMobile below), uses js-shop-the-collection + data-pid
+  - renderProducts(containerId) renders into #multigridProducts
 -->
 
 <style>
@@ -16,7 +15,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  justify-content: space-between;
+  margin: 0;
 }
 
 /* Multigrid > Item */
@@ -25,8 +24,8 @@
   width: calc(25% - 10px);
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Multigrid > Item */
   .multigrid .item {
     width: calc(50% - 10px);
@@ -47,31 +46,26 @@
 }
 </style>
 
-<!-- DESKTOP GRID (hidden on mobile) -->
-<div class="multigrid d-md-block d-none" style="width: 100%;">
-  <div class="row g-2 justify-content-center" id="productsContainerDesktop"></div>
-</div>
-
-<!-- MOBILE GRID (hidden on desktop) -->
-<div class="multigrid d-block d-md-none" style="width: 100%;">
-  <div class="row g-2 justify-content-center" id="productsContainerMobile"></div>
+<!-- One grid; each card picks its desktop or mobile image with <picture> -->
+<div class="multigrid" style="width: 100%;">
+  <div class="row justify-content-center" id="multigridProducts"></div>
 </div>
 
 <script>
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
   const products = [
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg' },
-    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-1.jpg', imageMobile: '../../media/product-portrait-1.jpg', alt: 'Product name' },
+    { link: "$url('Product-Show','pid','PW1-26480097_BLACK')$", productID: "PW2-75210163-16_L.YELL", imageDesktop: '../../media/landscape-2.jpg', imageMobile: '../../media/product-portrait-2.jpg', alt: 'Product name' },
   ];
 
 
-  function productCardTemplate(product, isMobile) {
-    const imageSrc = isMobile ? product.imageMobile : product.imageDesktop;
+  function productCardTemplate(product) {
     return `
       <div class="item px-0">
         <div class="d-flex justify-content-center">
@@ -79,19 +73,22 @@
              href="${product.link}"
              class="js-shop-the-collection"
              data-collection-popup-url="$url('Page-CollectionProductsPopup')$">
-            <img alt="${product.name}" class="w-100 img-fluid" src="${imageSrc}">
+            <picture>
+              <source media="(min-width: 768px)" srcset="${product.imageDesktop}">
+              <img alt="${product.alt}" class="w-100 img-fluid" src="${product.imageMobile}">
+            </picture>
           </a>
         </div>
       </div>
     `;
   }
 
-  function renderProducts(containerId, isMobile = false) {
+  function renderProducts(containerId) {
     const container = document.getElementById(containerId);
     if (!container) return;
-    container.innerHTML = products.map(p => productCardTemplate(p, isMobile)).join('');
+    container.innerHTML = products.map(productCardTemplate).join('');
   }
 
-  renderProducts('productsContainerDesktop', false);
-  renderProducts('productsContainerMobile', true);
+  renderProducts('multigridProducts');
+  })();
 </script>

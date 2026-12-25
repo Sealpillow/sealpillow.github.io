@@ -53,6 +53,7 @@
 /* Area Caption */
 .area-caption {
   grid-area: caption; margin: 0 auto; width: 60%;
+  max-width: 400px;   /* keeps lines a comfortable length on wide screens */
 }
 
 /* Nav */
@@ -63,9 +64,22 @@
 /* Nav Item */
 .nav-item {
   align-items: center;
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
   cursor: pointer;
   display: flex;
+  font: inherit;
   gap: 10px;
+  padding: 0;
+  text-align: left;
+}
+
+/* Nav Item > Focus Visible */
+.nav-item:focus-visible {
+  outline: 2px solid #1a1a1a;
+  outline-offset: 2px;
 }
 
 /* Nav Item > Bracket */
@@ -134,20 +148,11 @@
     margin: 50px auto;
   }
 
-  /* Area Caption */
-  .area-caption {
-    margin: 0 auto;
-  }
-
-  /* Area Imgtext */
-  .area-imgtext {
-    margin: 0 auto 100px auto; text-align: center;
-  }
 }
 </style>
 
-<!-- Cursive font for captions (load in page <head> if not already present) -->
-<!-- <link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap" rel="stylesheet"> -->
+<!-- Cursive font for captions -->
+<link href="https://fonts.googleapis.com/css2?family=Nothing+You+Could+Do&display=swap" rel="stylesheet">
 
 <div class="wrap" style="margin-bottom: 100px;">
 
@@ -165,26 +170,26 @@
     <div class="area-nav">
         <div class="nav">
 
-            <div class="nav-item active"
+            <button type="button" class="nav-item active" aria-pressed="true"
                 data-video="../../media/landscape_video-1.mp4"
                 data-caption="One of my favourite reminders in life to keep learning, keep growing, but stay flexible enough to let things unfold naturally. Just like water, we move with the currents, adapting, shifting, and finding our own rhythm. And just like a wave, every swell is shaped by flow. Trust it, ride it, grow with it.">
                 <span class="bracket">[01]</span>
                 <span class="label">Grow With The Flow</span>
-            </div>
+            </button>
 
-            <div class="nav-item"
+            <button type="button" class="nav-item" aria-pressed="false"
                 data-video="../../media/landscape_video-2.mp4"
                 data-caption="I'm a big believer in doing what you love. Life's short, and it doesn't always have to be about chasing the next thing. Sometimes it's just sitting on a park bench, watching the world go by, doodling, or penning down random thoughts instead of getting caught up in the rat race.">
                 <span class="bracket">[02]</span>
                 <span class="label">Do What You Love</span>
-            </div>
+            </button>
 
-            <div class="nav-item"
+            <button type="button" class="nav-item" aria-pressed="false"
                 data-video="../../media/landscape_video-1.mp4"
                 data-caption="I chose to illustrate a runner because fitness has always been a big part of my life. He's holding a packet of teh-C, my go-to hawker drink. Running past the shophouses, a nod not just to Singapore's heritage but also to mine.">
                 <span class="bracket">[03]</span>
                 <span class="label">Move At Your Own Pace</span>
-            </div>
+            </button>
 
         </div>
     </div>
@@ -219,8 +224,10 @@
 
     navItems.forEach(function (item) {
         item.addEventListener('click', function () {
-            navItems.forEach(function (n) { n.classList.remove('active'); });
-            item.classList.add('active');
+            navItems.forEach(function (n) {
+                n.classList.toggle('active', n === item);
+                n.setAttribute('aria-pressed', n === item);
+            });
 
             if (item.dataset.img) {
                 video.style.display   = 'none';

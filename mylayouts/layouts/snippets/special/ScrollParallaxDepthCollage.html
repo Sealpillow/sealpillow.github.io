@@ -1,0 +1,280 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Collage with depth: every piece scrolls at its own speed, so near pieces
+     overtake far ones and the overlaps keep changing.
+     Speed: --depth on each piece in the markup. 0 scrolls with the page, up to
+     1 is near and fast, down to -1 is far and slow.
+     Place: --x, --y and --w below, all in % of the collage width. --stage-h is
+     the collage height in the same unit. When a piece moves, keep its column
+     clear of its neighbours' captions: pieces only travel up and down, so a
+     caption with a column of its own can never be covered. */
+  .depth-collage {
+    padding: clamp(24px, 4vw, 64px) 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    overflow: hidden;
+    overflow: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .depth-collage,
+  .depth-collage *,
+  .depth-collage *::before,
+  .depth-collage *::after {
+    box-sizing: border-box;
+  }
+
+  .depth-collage__stage {
+    --stage-h: 122;
+    --reach: 16; /* furthest drift of a --depth: 1 piece, in % of the width */
+    container-type: inline-size;
+    position: relative;
+    max-width: 1440px;
+    margin: 0 auto;
+    aspect-ratio: 100 / var(--stage-h);
+  }
+
+  .depth-collage__piece {
+    position: absolute;
+    top: calc(var(--y) / var(--stage-h) * 100%);
+    left: calc(var(--x) * 1%);
+    width: calc(var(--w) * 1%);
+    margin: 0;
+    transform: translate3d(0, var(--drift, 0px), 0);
+  }
+
+  .depth-collage.is-active .depth-collage__piece {
+    will-change: transform;
+  }
+
+  .depth-collage__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--ratio, 4 / 5);
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  /* Desktop composition. Higher z-index = nearer. */
+  .depth-collage__piece--title { --x: 4;  --y: 8;  --w: 38; z-index: 4; }
+  .depth-collage__piece--a     { --x: 42; --y: 5;  --w: 54; --ratio: 3 / 2; z-index: 1; }
+  .depth-collage__piece--b     { --x: 30; --y: 34; --w: 22; z-index: 3; }
+  .depth-collage__piece--c     { --x: 58; --y: 57; --w: 34; --ratio: 3 / 2; z-index: 1; }
+  .depth-collage__piece--d     { --x: 84; --y: 70; --w: 14; --ratio: 1; z-index: 3; }
+  .depth-collage__piece--e     { --x: 6;  --y: 72; --w: 32; z-index: 1; }
+  .depth-collage__piece--f     { --x: 30; --y: 99; --w: 18; --ratio: 3 / 2; z-index: 3; }
+  .depth-collage__piece--copy  { --x: 58; --y: 98; --w: 36; z-index: 4; }
+
+  .depth-collage__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 5.6vw;
+    font-size: 5.6cqw;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+  }
+
+  /* Each caption uses only the part of its picture that no neighbour crosses */
+  .depth-collage__caption {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .depth-collage__piece--a .depth-collage__caption {
+    margin-left: 52%;
+    text-align: right;
+  }
+
+  .depth-collage__piece--b .depth-collage__caption {
+    margin-left: 48%;
+    text-align: right;
+  }
+
+  .depth-collage__piece--c .depth-collage__caption {
+    margin-right: 28%;
+  }
+
+  .depth-collage__piece--e .depth-collage__caption {
+    margin-right: 28%;
+  }
+
+  .depth-collage__text {
+    max-width: 380px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .depth-collage__link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .depth-collage__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  /* Mobile composition: same pieces, taller stage, larger pictures */
+  @media (max-width: 767px) {
+    .depth-collage__stage {
+      --stage-h: 430;
+      --reach: 24;
+    }
+
+    .depth-collage__piece--title { --x: 5;  --y: 6;   --w: 90; }
+    .depth-collage__piece--a     { --x: 18; --y: 46;  --w: 82; }
+    .depth-collage__piece--b     { --x: 5;  --y: 88;  --w: 42; }
+    .depth-collage__piece--c     { --x: 40; --y: 162; --w: 60; }
+    .depth-collage__piece--d     { --x: 12; --y: 192; --w: 36; }
+    .depth-collage__piece--e     { --x: 30; --y: 252; --w: 70; }
+    .depth-collage__piece--f     { --x: 5;  --y: 322; --w: 42; }
+    .depth-collage__piece--copy  { --x: 5;  --y: 370; --w: 85; }
+
+    .depth-collage__title {
+      font-size: 13vw;
+      font-size: 13cqw;
+    }
+
+    .depth-collage__piece--a .depth-collage__caption {
+      margin-right: 5%;
+      margin-left: 41%;
+    }
+
+    .depth-collage__piece--b .depth-collage__caption {
+      margin-right: 21%;
+      margin-left: 0;
+      text-align: left;
+    }
+
+    .depth-collage__piece--c .depth-collage__caption {
+      margin-right: 8%;
+      margin-left: 20%;
+      text-align: right;
+    }
+
+    .depth-collage__piece--e .depth-collage__caption {
+      margin-right: 7%;
+      margin-left: 29%;
+      text-align: right;
+    }
+  }
+</style>
+
+<section class="depth-collage">
+  <div class="depth-collage__stage">
+    <div class="depth-collage__piece depth-collage__piece--title" style="--depth: -0.15">
+      <h2 class="depth-collage__title">Near things<br>move first</h2>
+    </div>
+
+    <figure class="depth-collage__piece depth-collage__piece--a" style="--depth: -0.45">
+      <img class="depth-collage__img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water">
+      <figcaption class="depth-collage__caption">White cotton, open water</figcaption>
+    </figure>
+
+    <figure class="depth-collage__piece depth-collage__piece--b" style="--depth: 0.7">
+      <img class="depth-collage__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+      <figcaption class="depth-collage__caption">The long dress</figcaption>
+    </figure>
+
+    <figure class="depth-collage__piece depth-collage__piece--c" style="--depth: -0.3">
+      <img class="depth-collage__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      <figcaption class="depth-collage__caption">Threads set on the loom</figcaption>
+    </figure>
+
+    <figure class="depth-collage__piece depth-collage__piece--d" style="--depth: 0.6">
+      <img class="depth-collage__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag">
+    </figure>
+
+    <figure class="depth-collage__piece depth-collage__piece--e" style="--depth: -0.35">
+      <img class="depth-collage__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps">
+      <figcaption class="depth-collage__caption">Navy blazer, washed denim</figcaption>
+    </figure>
+
+    <figure class="depth-collage__piece depth-collage__piece--f" style="--depth: 1">
+      <img class="depth-collage__img" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer seen from the side">
+    </figure>
+
+    <!-- No --depth: running text scrolls with the page, so it is easy to read -->
+    <div class="depth-collage__piece depth-collage__piece--copy">
+      <p class="depth-collage__text">
+        Large pictures hang back while the small ones hurry past. Let one or two overlap, and leave the rest of the
+        page white.
+      </p>
+      <a class="depth-collage__link" href="#">See the collection</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.depth-collage').forEach((root) => {
+      const stage = root.querySelector('.depth-collage__stage');
+      const pieces = [...root.querySelectorAll('.depth-collage__piece')]
+        .map((el) => ({ el, depth: parseFloat(getComputedStyle(el).getPropertyValue('--depth')) || 0 }))
+        .filter((piece) => piece.depth);
+      let reach = 0; // furthest drift, in px
+      let near = false;
+      let queued = false;
+
+      // A piece sits exactly in its designed place as it crosses mid-screen, and
+      // drifts away from it by at most --reach towards the edges of the screen
+      const update = () => {
+        queued = false;
+        if (reduced.matches) return;
+        const middle = window.innerHeight / 2 - stage.getBoundingClientRect().top;
+        pieces.forEach(({ el, depth, centre, range }) => {
+          const t = clamp((centre - middle) / range, -1, 1);
+          el.style.setProperty('--drift', `${(t * depth * reach).toFixed(1)}px`);
+        });
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // offsetTop and offsetHeight ignore transforms, so these are the designed places
+      const measure = () => {
+        reach = (stage.offsetWidth * parseFloat(getComputedStyle(stage).getPropertyValue('--reach'))) / 100;
+        pieces.forEach((piece) => {
+          piece.centre = piece.el.offsetTop + piece.el.offsetHeight / 2;
+          piece.range = (window.innerHeight + piece.el.offsetHeight) / 2;
+        });
+        requestUpdate();
+      };
+
+      const setMode = () => {
+        root.classList.toggle('is-active', !reduced.matches);
+        if (reduced.matches) pieces.forEach(({ el }) => el.style.removeProperty('--drift'));
+        measure();
+      };
+
+      setMode();
+      update();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      reduced.addEventListener('change', setMode);
+
+      new ResizeObserver(measure).observe(stage);
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

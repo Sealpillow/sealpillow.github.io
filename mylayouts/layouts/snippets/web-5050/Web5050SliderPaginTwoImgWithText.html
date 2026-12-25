@@ -1,12 +1,7 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Responsive Image & Text Slider</title>
 <style>
-/* Body */
-body {
+/* Pagin Two Img */
+.pagin-two-img {
   font-family: Arial, sans-serif;
   margin: 0 auto;
   max-width: 1000px;
@@ -21,11 +16,6 @@ body {
 /* Image Container Pair > A */
 .image-container-pair a.active {
   display: block;
-}
-
-/* Folder_Post > Folder Container > Container */
-.folder_post .folder-container .container {
-  display: none !important;
 }
 
 /* Image Pair */
@@ -61,13 +51,8 @@ body {
   width: 50%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
-  /* Page > Parallax */
-  .page.parallax {
-    padding-top: 50px !important;
-  }
-
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Image Pair */
   .image-pair {
     flex-direction: column;
@@ -76,7 +61,6 @@ body {
 
   /* Image Container Pair */
   .image-container-pair {
-    height: auto;
     width: 100%;
   }
 
@@ -98,7 +82,7 @@ body {
   /* Text Content */
   .text-content {
     order: 3;
-    width: 100%;
+    width: auto;
   }
 
   /* Slider Controls */
@@ -116,13 +100,21 @@ body {
   left: 0;
   position: relative;
   top: 0;
-  transition: opacity 0.5s ease;
   width: 100%;
 }
 
 /* Image Container Pair > Img */
 .image-container-pair img:not(.active) {
   opacity: 0;
+}
+
+/* Image Container Pair > Img — the new pair fades in after a change (not on page load) */
+.pagin-two-img.has-changed .image-container-pair a.active img {
+  animation: pagin-two-img-fade 0.5s ease;
+}
+
+@keyframes pagin-two-img-fade {
+  from { opacity: 0; }
 }
 
 /* Text Slide */
@@ -147,10 +139,13 @@ body {
 
 /* Dot */
 .dot {
+  appearance: none;
   background-color: #ddd;
+  border: 0;
   border-radius: 50%;
   cursor: pointer;
   height: 14px;
+  padding: 0;
   transition: all 0.3s ease;
   width: 14px;
 }
@@ -165,9 +160,15 @@ body {
 .dot:hover:not(.active) {
   background-color: #aaa;
 }
+
+/* Dot > Focus Visible */
+.dot:focus-visible {
+  outline: 2px solid #333;
+  outline-offset: 3px;
+}
 </style>
-</head>
-<body>
+
+<div class="pagin-two-img">
     <!-- Top image pair -->
     <div class="image-pair" style="margin:18px;">
         <div class="image-container-pair" id="left-image">
@@ -198,29 +199,29 @@ body {
     <div class="content-area">
         <div class="text-content" style="margin:18px;">
             <div class="text-slide active" data-set="0" >
-                <h2 style="font-family:aktiv-grotesk-extended; font-size: 20px;font-weight:400;">01 Jatte Brown</h2>
-                <p style="font-family:proxima-nova; font-size: 14px; width:80%">Rendered in an earthy brown, the Jatte embodies effortless sophistication with subtle nods to heritage.
+                <h2 style="font-family:aktiv-grotesk-extended, Arial, sans-serif; font-size: 20px;font-weight:400;">01 Jatte Brown</h2>
+                <p style="font-family:proxima-nova, Arial, sans-serif; font-size: 14px; max-width:370px;">Rendered in an earthy brown, the Jatte embodies effortless sophistication with subtle nods to heritage.
                     Nuanced texture and soft sheen evoke natural tones, transforming classic allure into a contemporary vision.</p>
             </div>
             <div class="text-slide" data-set="1">
-                <h2 style="font-family:aktiv-grotesk-extended; font-size: 20px;font-weight:400;">02 Jatte Black</h2>
-                <p style="font-family:proxima-nova; font-size: 14px; width:80%">A sleek answer to a cultivated ease of living, where darkness becomes a design language of its own, bold yet understated.
+                <h2 style="font-family:aktiv-grotesk-extended, Arial, sans-serif; font-size: 20px;font-weight:400;">02 Jatte Black</h2>
+                <p style="font-family:proxima-nova, Arial, sans-serif; font-size: 14px; max-width:370px;">A sleek answer to a cultivated ease of living, where darkness becomes a design language of its own, bold yet understated.
                     The Jatte in black commands attention through its minimalist geometry and clean-lined silhouette.</p>
             </div>
         </div>
 
         <div class="slider-controls">
             <div class="dot-container">
-                <div class="dot active" data-set="0"></div>
-                <div class="dot" data-set="1"></div>
-                <!--<div class="dot" data-set="2"></div>-->
+                <button type="button" class="dot active" data-set="0" aria-label="Show set 1" aria-pressed="true"></button>
+                <button type="button" class="dot" data-set="1" aria-label="Show set 2" aria-pressed="false"></button>
+                <!--<button type="button" class="dot" data-set="2" aria-label="Show set 3" aria-pressed="false"></button>-->
             </div>
         </div>
     </div>
-</body>
-
+</div>
 
 <script>
+    (() => { // keeps this snippet's names private, so it can share a page with other snippets
     const dots = document.querySelectorAll('.dot');
     const leftImages = document.querySelectorAll('#left-image img');
     const rightImages = document.querySelectorAll('#right-image img');
@@ -230,11 +231,15 @@ body {
 
     dots.forEach(dot => {
         dot.addEventListener('click', function() {
+            if (this.classList.contains('active')) return;
             const setIndex = this.getAttribute('data-set');
             
             // Update active dot
-            dots.forEach(d => d.classList.remove('active'));
-            this.classList.add('active');
+            dots.forEach(d => {
+                d.classList.toggle('active', d === this);
+                d.setAttribute('aria-pressed', d === this);
+            });
+            this.closest('.pagin-two-img').classList.add('has-changed');
             
             // Update left image and anchor
             leftImages.forEach((img, index) => {
@@ -268,19 +273,5 @@ body {
 
     // Uncomment to enable auto-advance every 5 seconds
     // setInterval(autoAdvance, 5000);
-
+    })();
 </script>
-
-
-
-
-
-
-
-
-
-
-
-
-
-

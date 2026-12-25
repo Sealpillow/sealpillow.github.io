@@ -1,0 +1,160 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A very large word filled with a photo, with a small caption row beneath.
+     Per headline, set in the markup:
+       --pt-size  type size as a percentage of the section width (see .photo-type__word)
+       --pt-img   the photo; pick one that is mid to dark all over, or the letters fade into the white
+     Add --video to fill the letters with a video instead. */
+  .photo-type {
+    container-type: inline-size;
+    width: 100%;
+    margin: 0;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .photo-type,
+  .photo-type *,
+  .photo-type *::before,
+  .photo-type *::after {
+    box-sizing: border-box;
+  }
+
+  .photo-type__inner {
+    padding: clamp(40px, 6cqi, 112px) 3cqi;
+  }
+
+  /* --pt-size: change this for another word. Start from 150 / number of letters
+     and nudge it until the word fills the row (six letters: about 26).
+     Chinese, Japanese and Korean characters are wider: start from 90 / number of characters.
+     Accents, descenders and non-Latin scripts also need line-height 1.2, as the photo
+     only paints inside the line box. */
+  .photo-type__word {
+    margin: 0;
+    font-size: clamp(48px, calc(var(--pt-size, 26) * 1cqi), 640px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #12324a; /* shown where background-clip: text is not supported */
+  }
+
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .photo-type:not(.photo-type--video) .photo-type__word {
+      color: transparent;
+      background: #12324a var(--pt-img) var(--pt-position, 50% 0) / cover no-repeat;
+      -webkit-background-clip: text;
+      background-clip: text;
+    }
+  }
+
+  /* Video: a white panel with black letters sits over the video. Screen keeps
+     the white and lets the video through the black. */
+  .photo-type--video .photo-type__stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #12324a; /* letter colour until the video plays */
+  }
+
+  .photo-type--video .photo-type__word {
+    position: relative;
+    color: #000;
+    background: #fff;
+    mix-blend-mode: screen;
+  }
+
+  /* Held 1px inside the panel so no edge of the video shows around it */
+  .photo-type__video {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+    object-fit: cover;
+    object-position: var(--pt-position, 50% 50%);
+    filter: brightness(0.85);
+  }
+
+  .photo-type__caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 40px;
+    margin-top: clamp(20px, 2cqi, 36px);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .photo-type__note {
+    max-width: 420px;
+    margin: 0;
+  }
+
+  .photo-type__link {
+    flex: none;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .photo-type__link:hover {
+    text-decoration: none;
+  }
+
+  .photo-type__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .photo-type__caption {
+      flex-direction: column;
+      gap: 16px;
+      padding: 0 8px;
+    }
+  }
+
+  /* Without the video the letters fall back to the stage colour */
+  @media (prefers-reduced-motion: reduce) {
+    .photo-type__video {
+      display: none;
+    }
+  }
+</style>
+
+<!-- Photo -->
+<section class="photo-type" style="--pt-size: 26.5; --pt-img: url('../../media/landscape-1.jpg');">
+  <div class="photo-type__inner">
+    <div class="photo-type__stage">
+      <h2 class="photo-type__word">Adrift</h2>
+    </div>
+    <div class="photo-type__caption">
+      <p class="photo-type__note">
+        One word carries the picture. Keep the note beneath it small, so the headline does the talking.
+      </p>
+      <a class="photo-type__link" href="#">See the story</a>
+    </div>
+  </div>
+</section>
+
+<!-- Video -->
+<section class="photo-type photo-type--video" style="--pt-size: 27; --pt-position: 50% 62%;">
+  <div class="photo-type__inner">
+    <div class="photo-type__stage">
+      <video class="photo-type__video" src="../../media/portrait_video-1.mp4" autoplay muted loop playsinline aria-hidden="true"></video>
+      <h2 class="photo-type__word">Carry</h2>
+    </div>
+    <div class="photo-type__caption">
+      <p class="photo-type__note">
+        The same headline with a moving picture behind it. Close, dark footage reads best through the letters.
+      </p>
+      <a class="photo-type__link" href="#">Shop the bags</a>
+    </div>
+  </div>
+</section>

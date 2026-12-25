@@ -1,0 +1,511 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Folder stack: full-width sheets slide over each other like folders in a
+     drawer. Each one stops a little lower than the last, so the tabs of the
+     earlier sheets stay in view and work as an index.
+     Add, remove or reorder the <article> sheets freely (3 to 6 work well). Set each
+     sheet's colours with --sheet-bg and --sheet-ink in the markup.
+     --folder-top: height of a fixed header, if the page has one.
+     --folder-rest: extra scrolling for which a sheet stays fully in view.
+     The stack uses position: sticky, so it stops working when any parent has
+     overflow: hidden, auto or scroll. Use overflow: clip on that parent instead. */
+  .folder-tabs {
+    --folder-top: 0px;
+    --folder-tab-h: 48px;
+    --folder-tab-w: 25%;
+    --folder-rest: 30;
+    --folder-vh: 1vh;
+    --folder-gutter: clamp(32px, 4vw, 72px);
+    position: relative;
+    isolation: isolate;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .folder-tabs {
+      --folder-vh: 1svh;
+    }
+  }
+
+  .folder-tabs,
+  .folder-tabs *,
+  .folder-tabs *::before,
+  .folder-tabs *::after {
+    box-sizing: border-box;
+  }
+
+  .folder-tabs__sheet {
+    display: flex;
+    flex-direction: column;
+    color: var(--sheet-ink, #000);
+  }
+
+  /* Tabs step to the right from sheet to sheet; the script sets --folder-i and --folder-n */
+  .folder-tabs__tab {
+    flex: none;
+    width: var(--folder-tab-w);
+    height: var(--folder-tab-h);
+    margin: 0 0 0 calc((100% - var(--folder-tab-w)) * var(--folder-i, 0) / max(var(--folder-n, 1) - 1, 1));
+    font-size: 15px;
+    line-height: var(--folder-tab-h);
+    background: var(--sheet-bg, #efefef);
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 100%, 0 100%);
+  }
+
+  .folder-tabs__label {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0 28px 0 24px;
+    overflow: hidden;
+    border: 0;
+    border-radius: 0;
+    font: inherit;
+    line-height: inherit;
+    color: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    background: none;
+    appearance: none;
+  }
+
+  button.folder-tabs__label {
+    cursor: pointer;
+    text-underline-offset: 5px;
+  }
+
+  button.folder-tabs__label:hover,
+  button.folder-tabs__label[aria-current="true"] {
+    text-decoration: underline;
+  }
+
+  button.folder-tabs__label:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -6px;
+  }
+
+  /* The top padding is taller than a tab, so a covered sheet only shows flat colour
+     beside the next tab and never a slice of its picture */
+  .folder-tabs__body {
+    flex: 1 1 auto;
+    display: grid;
+    gap: var(--folder-gutter);
+    min-height: 0;
+    padding: calc(var(--folder-tab-h) + 16px) var(--folder-gutter) var(--folder-gutter);
+    background: var(--sheet-bg, #efefef);
+  }
+
+  .folder-tabs__figure {
+    position: relative;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 3 / 2;
+    background: rgba(0, 0, 0, 0.08);
+  }
+
+  .folder-tabs__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .folder-tabs__title {
+    max-width: 14em;
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(36px, 4.6vw, 76px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .folder-tabs__notes {
+    max-width: 380px;
+  }
+
+  .folder-tabs__text {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .folder-tabs__link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .folder-tabs__link:hover {
+    text-decoration: none;
+  }
+
+  .folder-tabs__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Four compositions, one per sheet. Any sheet can use any of them. */
+  @media (min-width: 768px) {
+    /* Copy left, tall picture running off the right and bottom edges */
+    .folder-tabs__body--bleed {
+      grid-template-columns: minmax(0, 1fr) 46%;
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+
+    .folder-tabs__body--bleed .folder-tabs__figure {
+      grid-area: 1 / 2;
+      aspect-ratio: 5 / 6;
+    }
+
+    .folder-tabs__body--bleed .folder-tabs__copy {
+      grid-area: 1 / 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 32px;
+      padding-bottom: var(--folder-gutter);
+    }
+
+    /* Large picture left, copy sitting low on the right */
+    .folder-tabs__body--side {
+      grid-template-columns: 60% minmax(0, 1fr);
+    }
+
+    .folder-tabs__body--side .folder-tabs__copy {
+      align-self: end;
+    }
+
+    .folder-tabs__body--side .folder-tabs__title {
+      margin-bottom: 24px;
+      font-size: clamp(32px, 3.6vw, 60px);
+    }
+
+    /* Two pictures over a line of copy */
+    .folder-tabs__body--pair {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      grid-template-rows: minmax(160px, 1fr) auto;
+      gap: 24px;
+    }
+
+    .folder-tabs__body--pair .folder-tabs__figure + .folder-tabs__figure {
+      aspect-ratio: auto;
+    }
+
+    .folder-tabs__body--pair .folder-tabs__copy {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 24px;
+      align-items: end;
+    }
+
+    /* Picture in the middle, title and notes in opposite corners */
+    .folder-tabs__body--centre {
+      grid-template-columns: minmax(0, 1fr) 34% minmax(0, 1fr);
+    }
+
+    .folder-tabs__body--centre .folder-tabs__figure {
+      grid-area: 1 / 2;
+      aspect-ratio: 4 / 5;
+    }
+
+    .folder-tabs__body--centre .folder-tabs__copy {
+      display: contents;
+    }
+
+    .folder-tabs__body--centre .folder-tabs__title {
+      grid-area: 1 / 1;
+      font-size: clamp(32px, 3.6vw, 60px);
+    }
+
+    .folder-tabs__body--centre .folder-tabs__notes {
+      grid-area: 1 / 3;
+      align-self: end;
+    }
+  }
+
+  /* Stacking, switched on by the script when every sheet fits the screen */
+  .folder-tabs.is-stacked .folder-tabs__sheet {
+    position: sticky;
+    top: calc(var(--folder-top) + var(--folder-tab-h) * var(--folder-i));
+    height: calc(var(--folder-vh) * 100 - var(--folder-top) - var(--folder-tab-h) * var(--folder-i));
+  }
+
+  /* The rest is a top margin on the next sheet: a bottom margin would make the
+     earlier sheets let go before the last one */
+  .folder-tabs.is-stacked .folder-tabs__sheet + .folder-tabs__sheet {
+    margin-top: calc(var(--folder-vh) * var(--folder-rest));
+  }
+
+  .folder-tabs.is-stacked::after {
+    content: "";
+    display: block;
+    height: calc(var(--folder-vh) * var(--folder-rest));
+  }
+
+  /* Stacked sheets have a set height, so the pictures fill what the copy leaves */
+  .folder-tabs.is-stacked .folder-tabs__figure {
+    aspect-ratio: auto;
+  }
+
+  /* Mobile: slimmer tabs, copy under the picture */
+  @media (max-width: 767px) {
+    .folder-tabs {
+      --folder-tab-h: 36px;
+      --folder-tab-w: 40%;
+      --folder-gutter: 24px;
+    }
+
+    .folder-tabs__tab {
+      font-size: 13px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 100%, 0 100%);
+    }
+
+    .folder-tabs__label {
+      padding: 0 18px 0 14px;
+    }
+
+    .folder-tabs__body {
+      grid-template-rows: minmax(150px, 1fr) auto;
+      gap: 20px;
+      padding-top: calc(var(--folder-tab-h) + 8px);
+    }
+
+    .folder-tabs__title {
+      margin-bottom: 12px;
+      font-size: 32px;
+    }
+
+    .folder-tabs__text {
+      font-size: 15px;
+    }
+
+    .folder-tabs__link {
+      margin-top: 4px;
+    }
+
+    .folder-tabs__body--bleed .folder-tabs__figure {
+      width: calc(100% + var(--folder-gutter));
+    }
+
+    .folder-tabs__body--side .folder-tabs__figure {
+      width: calc(100% + var(--folder-gutter));
+      margin-left: calc(var(--folder-gutter) * -1);
+    }
+
+    .folder-tabs__body--pair {
+      grid-template-rows: repeat(2, minmax(110px, 1fr)) auto;
+      row-gap: 8px;
+    }
+
+    .folder-tabs__body--pair .folder-tabs__copy {
+      margin-top: 12px;
+    }
+
+    .folder-tabs__body--centre .folder-tabs__figure {
+      width: 72%;
+      margin: 0 auto;
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>
+
+<section class="folder-tabs">
+  <article class="folder-tabs__sheet" style="--sheet-bg: #e9e5dd; --sheet-ink: #000;">
+    <div class="folder-tabs__tab"><span class="folder-tabs__label">Shape</span></div>
+    <div class="folder-tabs__body folder-tabs__body--bleed">
+      <figure class="folder-tabs__figure">
+        <img class="folder-tabs__img" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" style="object-position: 55% 40%;">
+      </figure>
+      <div class="folder-tabs__copy">
+        <h2 class="folder-tabs__title">A long line from shoulder to hem</h2>
+        <div class="folder-tabs__notes">
+          <p class="folder-tabs__text">
+            Start with the whole look. The next sheet will slide over this one and leave its tab in view, so readers
+            can always come back.
+          </p>
+          <a class="folder-tabs__link" href="#">See the dress</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="folder-tabs__sheet" style="--sheet-bg: #c9cdc6; --sheet-ink: #000;">
+    <div class="folder-tabs__tab"><span class="folder-tabs__label">Material</span></div>
+    <div class="folder-tabs__body folder-tabs__body--side">
+      <figure class="folder-tabs__figure">
+        <img class="folder-tabs__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      </figure>
+      <div class="folder-tabs__copy">
+        <h2 class="folder-tabs__title">Cotton, dyed before it is woven</h2>
+        <div class="folder-tabs__notes">
+          <p class="folder-tabs__text">
+            Use this sheet for process or fabric. One wide picture and a few lines are enough to carry it.
+          </p>
+          <a class="folder-tabs__link" href="#">About the fabric</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="folder-tabs__sheet" style="--sheet-bg: #d8c6b8; --sheet-ink: #000;">
+    <div class="folder-tabs__tab"><span class="folder-tabs__label">Pairings</span></div>
+    <div class="folder-tabs__body folder-tabs__body--pair">
+      <figure class="folder-tabs__figure">
+        <img class="folder-tabs__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+      </figure>
+      <figure class="folder-tabs__figure">
+        <img class="folder-tabs__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag">
+      </figure>
+      <div class="folder-tabs__copy">
+        <h2 class="folder-tabs__title">Two browns, one outfit</h2>
+        <div class="folder-tabs__notes">
+          <p class="folder-tabs__text">
+            Two products side by side, close in tone but not in texture.
+          </p>
+          <a class="folder-tabs__link" href="#">Shop the pair</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="folder-tabs__sheet" style="--sheet-bg: #2c2a28; --sheet-ink: #fff;">
+    <div class="folder-tabs__tab"><span class="folder-tabs__label">Worn</span></div>
+    <div class="folder-tabs__body folder-tabs__body--centre">
+      <figure class="folder-tabs__figure">
+        <img class="folder-tabs__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" style="object-position: 55% 30%;">
+      </figure>
+      <div class="folder-tabs__copy">
+        <h2 class="folder-tabs__title">Out of the drawer</h2>
+        <div class="folder-tabs__notes">
+          <p class="folder-tabs__text">
+            End on the darkest sheet. By now all four tabs are showing, and any of them leads back to its page.
+          </p>
+          <a class="folder-tabs__link" href="#">See every look</a>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script>
+  (() => {
+    // Without the script, with reduced motion or on very short screens the sheets simply follow each other
+    const canStack = window.matchMedia('(prefers-reduced-motion: no-preference) and (min-height: 480px)');
+
+    document.querySelectorAll('.folder-tabs').forEach((root) => {
+      const sheets = [...root.querySelectorAll('.folder-tabs__sheet')];
+      const bodies = sheets.map((sheet) => sheet.querySelector('.folder-tabs__body'));
+      let labels = sheets.map((sheet) => sheet.querySelector('.folder-tabs__label'));
+      let offsets = []; // scroll distance from the top of the section to each sheet in place
+      let rest = 0;
+      let stacked = false;
+      let near = false;
+      let current = -1;
+      let queued = false;
+
+      root.style.setProperty('--folder-n', sheets.length);
+      sheets.forEach((sheet, i) => sheet.style.setProperty('--folder-i', i));
+
+      const goTo = (i, behavior) => {
+        window.scrollTo({ top: root.getBoundingClientRect().top + window.scrollY + offsets[i], behavior });
+      };
+
+      // Tabs are only buttons while they are an index; otherwise they are plain labels
+      const setLabels = (tag) => {
+        if (labels[0].localName === tag) return;
+        labels = labels.map((label, i) => {
+          const next = document.createElement(tag);
+          next.className = label.className;
+          next.append(...label.childNodes);
+          if (tag === 'button') {
+            next.type = 'button';
+            next.addEventListener('click', () => goTo(i, 'smooth'));
+          }
+          label.replaceWith(next);
+          return next;
+        });
+        current = -1;
+      };
+
+      const update = () => {
+        queued = false;
+        if (!stacked) return;
+        const scrolled = -root.getBoundingClientRect().top;
+        const lead = window.innerHeight * 0.4; // a sheet counts as current once it covers most of the last one
+        let index = 0;
+        offsets.forEach((offset, i) => {
+          if (scrolled >= offset - lead) index = i;
+        });
+        if (index === current) return;
+        current = index;
+        labels.forEach((label, i) => {
+          if (i === index) label.setAttribute('aria-current', 'true');
+          else label.removeAttribute('aria-current');
+        });
+      };
+
+      const requestUpdate = () => {
+        if (queued || !near) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      const measure = () => {
+        root.classList.toggle('is-stacked', canStack.matches);
+        // A sheet that is taller than the screen would lose its last lines, so check first
+        stacked = canStack.matches && bodies.every((body) => body.scrollHeight <= body.clientHeight + 1);
+        root.classList.toggle('is-stacked', stacked);
+        setLabels(stacked ? 'button' : 'span');
+        if (!stacked) return;
+
+        let flow = 0;
+        offsets = sheets.map((sheet, i) => {
+          const style = getComputedStyle(sheet);
+          rest = parseFloat(style.marginTop) || rest;
+          if (i) flow += parseFloat(style.marginTop);
+          const offset = flow - parseFloat(style.top);
+          flow += sheet.offsetHeight;
+          return offset;
+        });
+        update();
+      };
+
+      // Tabbing to a link on a covered sheet, or one still on its way, brings that sheet into place
+      bodies.forEach((body, i) => {
+        body.addEventListener('focusin', (event) => {
+          if (!stacked || !event.target.matches(':focus-visible')) return;
+          const past = -root.getBoundingClientRect().top - offsets[i];
+          if (past < -2 || past > rest) goTo(i, 'auto');
+        });
+      });
+
+      measure();
+      new IntersectionObserver(([entry]) => {
+        near = entry.isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+
+      window.addEventListener('scroll', requestUpdate, { passive: true });
+      window.addEventListener('resize', measure);
+      canStack.addEventListener('change', measure);
+    });
+  })();
+</script>

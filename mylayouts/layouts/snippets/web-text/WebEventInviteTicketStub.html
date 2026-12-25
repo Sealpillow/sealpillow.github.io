@@ -1,0 +1,394 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* An invitation printed as a ticket, with a stub that tears off along a
+     perforated edge. The notches and the perforation are real holes cut with masks,
+     so any page colour or picture shows through: change --page, or set it to
+     transparent to use the background behind the section. */
+  .tear-ticket {
+    --page: #27352d;
+    --paper: #f5f1e7;
+    --notch: 14px; /* radius of the two half circles at the ends of the tear */
+    --hole: 3px;   /* radius of the perforation holes */
+    --pitch: 11px; /* distance between them */
+    box-sizing: border-box;
+    padding: 72px 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--page);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tear-ticket *,
+  .tear-ticket *::before,
+  .tear-ticket *::after {
+    box-sizing: border-box;
+  }
+
+  .tear-ticket__sheet {
+    display: flex;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  /* Each half of the sheet is its own piece of paper with half of every hole.
+     --cut has three layers: the sheet above and below the middle, each with a quarter
+     circle out of one corner, and the strip along the tear with half circles in it.
+     The strip is limited to the padding box; the transparent borders keep it out of
+     the notches. */
+  .tear-ticket__main,
+  .tear-ticket__stub {
+    background: var(--paper);
+    border: solid transparent;
+    border-width: var(--notch) 0;
+    -webkit-mask: var(--cut);
+    mask: var(--cut);
+  }
+
+  .tear-ticket__main {
+    --cut:
+      radial-gradient(circle var(--notch) at calc(100% + var(--hole)) 0, transparent calc(100% - 0.5px), #000) 0 0 / calc(100% - var(--hole)) 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(100% + var(--hole)) 100%, transparent calc(100% - 0.5px), #000) 0 100% / calc(100% - var(--hole)) 51% no-repeat,
+      radial-gradient(circle var(--hole) at 100% 50%, transparent calc(100% - 0.5px), #000) 100% 0 / calc(var(--hole) + 1px) var(--pitch) no-repeat round padding-box;
+    display: grid;
+    flex: 1 1 0;
+    grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+    min-width: 0;
+    min-height: 440px;
+    padding-left: var(--notch);
+  }
+
+  .tear-ticket__stub {
+    --cut:
+      radial-gradient(circle var(--notch) at calc(var(--hole) * -1) 0, transparent calc(100% - 0.5px), #000) 100% 0 / calc(100% - var(--hole)) 51% no-repeat,
+      radial-gradient(circle var(--notch) at calc(var(--hole) * -1) 100%, transparent calc(100% - 0.5px), #000) 100% 100% / calc(100% - var(--hole)) 51% no-repeat,
+      radial-gradient(circle var(--hole) at 0 50%, transparent calc(100% - 0.5px), #000) 0 0 / calc(var(--hole) + 1px) var(--pitch) no-repeat round padding-box;
+    display: flex;
+    flex: none;
+    justify-content: space-between;
+    gap: 16px;
+    width: 212px;
+    padding: 14px 26px 14px 30px;
+    transform-origin: 0 100%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .tear-ticket__pic {
+    position: relative;
+    background: #4a3a33;
+  }
+
+  .tear-ticket__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 35% 50%;
+  }
+
+  .tear-ticket__body {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    min-width: 0;
+    padding: 18px 44px 18px 36px;
+  }
+
+  .tear-ticket__kind {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .tear-ticket__title {
+    margin: 0 0 14px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(40px, 5.6vw, 76px);
+    font-weight: 400;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .tear-ticket__text {
+    max-width: 44ch;
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+
+  .tear-ticket__facts {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 16px 20px;
+    margin: 0;
+    padding: 14px 0 0;
+    font-size: 14px;
+    line-height: 1.4;
+    border-top: 1px solid #000;
+  }
+
+  .tear-ticket__label {
+    margin: 0 0 2px;
+    font-size: 12px;
+    color: #5f594d;
+  }
+
+  .tear-ticket__fact {
+    margin: 0;
+  }
+
+  .tear-ticket__reply {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .tear-ticket__link {
+    display: inline-block;
+    padding: 13px 32px;
+    font-size: 14px;
+    line-height: 18px;
+    color: #fff;
+    text-decoration: none;
+    background: #000;
+    border: 1px solid #000;
+  }
+
+  .tear-ticket__link:hover {
+    color: #000;
+    background: transparent;
+  }
+
+  .tear-ticket__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 3px;
+  }
+
+  /* Reads from bottom to top, like the end of a real ticket */
+  .tear-ticket__guest {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.2;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  .tear-ticket__number {
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 88px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Decoration only, not a code that scans */
+  .tear-ticket__bars {
+    --along: 180deg;
+    flex: none;
+    width: 46px;
+    background: repeating-linear-gradient(var(--along),
+      #000 0 3px, transparent 3px 5px, #000 5px 6px, transparent 6px 10px, #000 10px 14px, transparent 14px 16px,
+      #000 16px 18px, transparent 18px 19px, #000 19px 20px, transparent 20px 24px, #000 24px 26px, transparent 26px 29px,
+      #000 29px 34px, transparent 34px 36px, #000 36px 37px, transparent 37px 40px, #000 40px 42px, transparent 42px 46px,
+      #000 46px 47px, transparent 47px 49px, #000 49px 53px, transparent 53px 54px, #000 54px 55px, transparent 55px 59px);
+  }
+
+  /* Pointing at the ticket starts the tear */
+  .tear-ticket__sheet:focus-within .tear-ticket__stub {
+    transform: translateX(5px) rotate(2deg);
+  }
+
+  @media (hover: hover) {
+    .tear-ticket__sheet:hover .tear-ticket__stub {
+      transform: translateX(5px) rotate(2deg);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .tear-ticket {
+      padding: 56px 32px;
+    }
+
+    .tear-ticket__main {
+      grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
+    }
+
+    .tear-ticket__body {
+      padding: 14px 28px 14px 24px;
+    }
+
+    .tear-ticket__stub {
+      width: 152px;
+      gap: 10px;
+      padding: 14px 18px 14px 20px;
+    }
+
+    .tear-ticket__number {
+      font-size: 68px;
+    }
+
+    .tear-ticket__bars {
+      width: 32px;
+    }
+  }
+
+  /* Mobile: the same cut turned a quarter, so the stub tears off at the bottom */
+  @media (max-width: 767px) {
+    .tear-ticket {
+      padding: 32px 16px;
+    }
+
+    .tear-ticket__sheet {
+      flex-direction: column;
+    }
+
+    .tear-ticket__main,
+    .tear-ticket__stub {
+      border-width: 0 var(--notch);
+    }
+
+    .tear-ticket__main {
+      --cut:
+        radial-gradient(circle var(--notch) at 0 calc(100% + var(--hole)), transparent calc(100% - 0.5px), #000) 0 0 / 51% calc(100% - var(--hole)) no-repeat,
+        radial-gradient(circle var(--notch) at 100% calc(100% + var(--hole)), transparent calc(100% - 0.5px), #000) 100% 0 / 51% calc(100% - var(--hole)) no-repeat,
+        radial-gradient(circle var(--hole) at 50% 100%, transparent calc(100% - 0.5px), #000) 0 100% / var(--pitch) calc(var(--hole) + 1px) round no-repeat padding-box;
+      display: block;
+      flex: none;
+      min-height: 0;
+      padding: var(--notch) 0 0;
+    }
+
+    .tear-ticket__stub {
+      --cut:
+        radial-gradient(circle var(--notch) at 0 calc(var(--hole) * -1), transparent calc(100% - 0.5px), #000) 0 100% / 51% calc(100% - var(--hole)) no-repeat,
+        radial-gradient(circle var(--notch) at 100% calc(var(--hole) * -1), transparent calc(100% - 0.5px), #000) 100% 100% / 51% calc(100% - var(--hole)) no-repeat,
+        radial-gradient(circle var(--hole) at 50% 0, transparent calc(100% - 0.5px), #000) 0 0 / var(--pitch) calc(var(--hole) + 1px) round no-repeat padding-box;
+      align-items: center;
+      gap: 24px;
+      width: auto;
+      padding: 22px 8px 24px;
+    }
+
+    .tear-ticket__pic {
+      aspect-ratio: 3 / 2;
+    }
+
+    .tear-ticket__img {
+      object-position: 50% 50%;
+    }
+
+    .tear-ticket__body {
+      gap: 24px;
+      padding: 18px 8px 28px;
+    }
+
+    .tear-ticket__title {
+      font-size: clamp(44px, 14vw, 72px);
+    }
+
+    .tear-ticket__facts {
+      grid-template-columns: repeat(2, auto);
+    }
+
+    .tear-ticket__facts > :last-child {
+      grid-column: 1 / -1;
+    }
+
+    .tear-ticket__guest {
+      flex: none;
+      gap: 12px;
+      writing-mode: horizontal-tb;
+      transform: none;
+    }
+
+    .tear-ticket__number {
+      font-size: 60px;
+    }
+
+    .tear-ticket__bars {
+      --along: 90deg;
+      flex: 1 1 0;
+      width: auto;
+      height: 52px;
+    }
+
+    .tear-ticket__sheet:focus-within .tear-ticket__stub {
+      transform: translateY(4px) rotate(1.2deg);
+    }
+
+    @media (hover: hover) {
+      .tear-ticket__sheet:hover .tear-ticket__stub {
+        transform: translateY(4px) rotate(1.2deg);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tear-ticket__stub {
+      transition: none;
+    }
+
+    .tear-ticket__sheet:focus-within .tear-ticket__stub,
+    .tear-ticket__sheet:hover .tear-ticket__stub {
+      transform: none;
+    }
+  }
+</style>
+
+<section class="tear-ticket">
+  <div class="tear-ticket__sheet">
+    <div class="tear-ticket__main">
+      <div class="tear-ticket__pic">
+        <img class="tear-ticket__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom">
+      </div>
+
+      <div class="tear-ticket__body">
+        <p class="tear-ticket__kind"><span>Invitation</span> <span>Admits two</span></p>
+
+        <div>
+          <h2 class="tear-ticket__title">Loose Threads</h2>
+          <p class="tear-ticket__text">An evening at the loom, with the weavers at work and supper at one long table.</p>
+        </div>
+
+        <dl class="tear-ticket__facts">
+          <div>
+            <dt class="tear-ticket__label">Date</dt>
+            <dd class="tear-ticket__fact"><time datetime="2027-05-14">Friday 14 May</time></dd>
+          </div>
+          <div>
+            <dt class="tear-ticket__label">Time</dt>
+            <dd class="tear-ticket__fact"><time datetime="19:00">7 pm</time></dd>
+          </div>
+          <div>
+            <dt class="tear-ticket__label">Place</dt>
+            <dd class="tear-ticket__fact">The Weaving Room, 12 Mill Lane</dd>
+          </div>
+        </dl>
+
+        <p class="tear-ticket__reply">
+          <a class="tear-ticket__link" href="#">RSVP</a>
+          <span>Please reply by 30 April.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="tear-ticket__stub">
+      <p class="tear-ticket__guest"><span>Guest no.</span> <span class="tear-ticket__number">048</span></p>
+      <div class="tear-ticket__bars" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>

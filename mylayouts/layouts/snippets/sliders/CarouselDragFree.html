@@ -39,6 +39,7 @@
 .slide-text {
   bottom: 20px;
   left: 20px;
+  line-height: normal;
   position: absolute;
   z-index: 10;
 }
@@ -57,25 +58,30 @@
 }
 
 /* Splide__Arrows > Splide__Pagination */
-.splide__arrows,
-  .splide__pagination {
+#carouselDragFree .splide__arrows,
+#carouselDragFree .splide__pagination {
   display: none;
 }
 
+/* Splide__List — no blank space below on pages without a doctype */
+#carouselDragFree .splide__list {
+  height: auto;
+}
+
 /* Splide__Track */
-.splide__track {
+#carouselDragFree .splide__track {
   cursor: grab;
 }
 
 /* Splide__Track */
-.splide__track:active {
+#carouselDragFree .splide__track:active {
   cursor: grabbing;
 }
 </style>
 
 <!-- SLIDER HTML -->
 <div class="slider-container">
-  <div class="splide" id="carouselSlider1">
+  <div class="splide" id="carouselDragFree">
     <div class="splide__track">
       <ul class="splide__list"></ul>
     </div>
@@ -155,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ======== USAGE ======== */
   createSplideSliderCarousel({
-    sliderId: 'carouselSlider1',
+    sliderId: 'carouselDragFree',
     slides: [
       { type: 'video', src: '../../media/scrub-video-landscape.mp4', alt: 'Slide 1', url: '#', analytics: 'content-id-1' },
       { type: 'image', src: '../../media/landscape-1.jpg', alt: 'Slide 2', url: '#' },

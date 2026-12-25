@@ -1,0 +1,298 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Product photo with leader lines running from exact points to spec labels.
+     All positions are pixels in the original photo (2000 x 1363), so read them off
+     in any image editor. To move a point, change two places:
+       the dot:   style="--x: 790; --y: 395"
+       its line:  the last pair of numbers in the matching SVG path
+     The label height is --at on the list item, and the same number in the path.
+     For another photo, change --an-w, --an-h and the viewBox. Its background
+     should match --an-bg so the photo has no visible edge. */
+  .anatomy {
+    --an-w: 2000;
+    --an-h: 1363;
+    /* Extra room on each side of the photo for the labels, in photo pixels.
+       viewBox is "-side 0 (w + 2 * side) h" */
+    --an-side: 350;
+    --an-stage: calc(var(--an-w) + 2 * var(--an-side));
+    --an-bg: #f1f1f1;
+    padding: 72px 40px 80px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--an-bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .anatomy,
+  .anatomy *,
+  .anatomy *::before,
+  .anatomy *::after {
+    box-sizing: border-box;
+  }
+
+  .anatomy__title {
+    margin: 0 auto 32px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.15;
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  .anatomy__stage {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .anatomy__photo {
+    position: relative;
+    margin: 0;
+  }
+
+  .anatomy__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: var(--an-w) / var(--an-h);
+  }
+
+  .anatomy__dot {
+    position: absolute;
+    z-index: 1;
+    top: calc(var(--y) / var(--an-h) * 100%);
+    left: calc(var(--x) / var(--an-w) * 100%);
+    border-radius: 50%;
+    color: #fff;
+    background: #000;
+    transform: translate(-50%, -50%);
+  }
+
+  .anatomy__specs {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: anatomy;
+  }
+
+  .anatomy__spec {
+    counter-increment: anatomy;
+  }
+
+  .anatomy__name {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .anatomy__text {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #444;
+  }
+
+  /* Tablet and desktop: lines and side labels. The stage keeps the same ratio as
+     the SVG viewBox, so everything scales together. */
+  @media (min-width: 768px) {
+    .anatomy__stage {
+      aspect-ratio: var(--an-stage) / var(--an-h);
+    }
+
+    .anatomy__photo {
+      position: absolute;
+      top: 0;
+      left: calc(var(--an-side) / var(--an-stage) * 100%);
+      width: calc(var(--an-w) / var(--an-stage) * 100%);
+    }
+
+    .anatomy__lines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .anatomy__line {
+      fill: none;
+      stroke: #000;
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+    }
+
+    /* Small dot; the pale ring keeps it visible on dark leather */
+    .anatomy__dot {
+      z-index: 2;
+      width: 11px;
+      height: 11px;
+      border: 2px solid var(--an-bg);
+      font-size: 0;
+    }
+
+    /* 490 is the length of the flat part of each line in the SVG */
+    .anatomy__spec {
+      position: absolute;
+      top: calc(var(--at) / var(--an-h) * 100%);
+      width: calc(490 / var(--an-stage) * 100%);
+      padding-top: 10px;
+    }
+
+    .anatomy__spec--left {
+      left: 0;
+    }
+
+    .anatomy__spec--right {
+      right: 0;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .anatomy {
+      padding: 56px 32px 64px;
+    }
+
+    .anatomy__title {
+      font-size: 34px;
+    }
+
+    .anatomy__spec {
+      padding-top: 7px;
+    }
+
+    .anatomy__name {
+      margin-bottom: 2px;
+      font-size: 13px;
+    }
+
+    .anatomy__text {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+  }
+
+  /* Mobile: numbered dots, with the numbered specs listed below */
+  @media (max-width: 767px) {
+    .anatomy {
+      padding: 48px 0 56px;
+    }
+
+    .anatomy__title {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 8px;
+      padding: 0 20px;
+      font-size: 30px;
+    }
+
+    /* Trims the empty space above and below the shoe */
+    .anatomy__photo {
+      margin: -8% 0;
+    }
+
+    .anatomy__lines {
+      display: none;
+    }
+
+    .anatomy__dot,
+    .anatomy__spec::before {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 24px;
+      text-align: center;
+      color: #fff;
+      background: #000;
+    }
+
+    /* Ring for dots that land on dark leather */
+    .anatomy__dot {
+      box-shadow: 0 0 0 1.5px var(--an-bg);
+    }
+
+    .anatomy__specs {
+      position: relative;
+      z-index: 1;
+      padding: 8px 20px 0;
+    }
+
+    .anatomy__spec {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr);
+      column-gap: 14px;
+      padding: 14px 0;
+      border-top: 1px solid #cfcfcf;
+    }
+
+    .anatomy__spec::before {
+      content: counter(anatomy);
+      grid-row: 1 / span 2;
+    }
+
+    .anatomy__name {
+      margin: 2px 0;
+    }
+  }
+</style>
+
+<section class="anatomy">
+  <h2 class="anatomy__title">Anatomy of a court sneaker</h2>
+
+  <div class="anatomy__stage">
+    <figure class="anatomy__photo">
+      <img class="anatomy__img" src="../../media/product-landscape-3.jpg"
+        alt="Navy and white low-top sneaker with a cream sole, seen from the side">
+      <span class="anatomy__dot" style="--x: 790; --y: 395" aria-hidden="true">1</span>
+      <span class="anatomy__dot" style="--x: 370; --y: 470" aria-hidden="true">2</span>
+      <span class="anatomy__dot" style="--x: 330; --y: 880" aria-hidden="true">3</span>
+      <span class="anatomy__dot" style="--x: 1105; --y: 533" aria-hidden="true">4</span>
+      <span class="anatomy__dot" style="--x: 1460; --y: 690" aria-hidden="true">5</span>
+      <span class="anatomy__dot" style="--x: 1690; --y: 750" aria-hidden="true">6</span>
+    </figure>
+
+    <!-- One path per spec: outer edge and label height, end of the flat part, point on the photo -->
+    <svg class="anatomy__lines" viewBox="-350 0 2700 1363" aria-hidden="true" focusable="false">
+      <path class="anatomy__line" d="M-350 150 H140 L790 395" />
+      <path class="anatomy__line" d="M-350 530 H140 L370 470" />
+      <path class="anatomy__line" d="M-350 937 H140 L330 880" />
+      <path class="anatomy__line" d="M2350 150 H1860 L1105 533" />
+      <path class="anatomy__line" d="M2350 530 H1860 L1460 690" />
+      <path class="anatomy__line" d="M2350 937 H1860 L1690 750" />
+    </svg>
+
+    <!-- Keep each text to about 45 characters so it fits beside the photo on tablet -->
+    <ol class="anatomy__specs" role="list">
+      <li class="anatomy__spec anatomy__spec--left" style="--at: 150">
+        <h3 class="anatomy__name">Tongue loop</h3>
+        <p class="anatomy__text">Holds the tongue flat and centred.</p>
+      </li>
+      <li class="anatomy__spec anatomy__spec--left" style="--at: 530">
+        <h3 class="anatomy__name">Heel tab</h3>
+        <p class="anatomy__text">Smooth white leather, raised at the back.</p>
+      </li>
+      <li class="anatomy__spec anatomy__spec--left" style="--at: 937">
+        <h3 class="anatomy__name">Rubber sole</h3>
+        <p class="anatomy__text">Low cream cupsole with a grained edge.</p>
+      </li>
+      <li class="anatomy__spec anatomy__spec--right" style="--at: 150">
+        <h3 class="anatomy__name">Flat laces</h3>
+        <p class="anatomy__text">Woven cotton on a suede eyestay.</p>
+      </li>
+      <li class="anatomy__spec anatomy__spec--right" style="--at: 530">
+        <h3 class="anatomy__name">Smooth upper</h3>
+        <p class="anatomy__text">A light panel that bends with the foot.</p>
+      </li>
+      <li class="anatomy__spec anatomy__spec--right" style="--at: 937">
+        <h3 class="anatomy__name">Suede toe guard</h3>
+        <p class="anatomy__text">Double stitched where shoes wear first.</p>
+      </li>
+    </ol>
+  </div>
+</section>

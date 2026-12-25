@@ -3,9 +3,7 @@
     <style>
 /* Html > Body */
 html, body {
-  font-family: sans-serif;
   margin: 0;
-  overflow-x: hidden;
   padding: 0;
 }
 
@@ -28,6 +26,16 @@ html, body {
 /* Root */
 :root {
   --header-height: 0px;
+}
+
+/* Keep the image panels inside the snippet instead of scrolling the page sideways */
+.layout {
+  overflow-x: clip;
+}
+
+/* Layout */
+.layout {
+  font-family: sans-serif;
 }
 
 /* Layout */
@@ -114,8 +122,8 @@ html, body {
   transition: outline 0.3s;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Layout */
   .layout {
     flex-direction: column;
@@ -138,14 +146,8 @@ html, body {
 
   /* Image Container */
   .image-container {
-    align-items: center;
-    display: flex;
     height: auto;
-    justify-content: center;
-    margin: 0;
-    overflow: visible;
-    position: relative;
-    width: 100vw;
+    margin: 0 -20px;
   }
 }
 
@@ -159,7 +161,7 @@ html, body {
 </style>
 
 
-    <div class="layout">
+<div class="layout">
 
     <!-- Left: list of image names -->
     <div class="left-panel">
@@ -184,6 +186,7 @@ html, body {
     </div>
 
     <script>
+    (() => { // keeps this snippet's names private, so it can share a page with other snippets
     const items = document.querySelectorAll('.image-list li');
     const blocks = document.querySelectorAll('.image-container');
     const images = document.querySelectorAll('.image-container img');
@@ -239,5 +242,6 @@ html, body {
     window.addEventListener('resize', updateActiveStates);
 
     updateActiveStates();
-    </script>
+    })();
+</script>
 

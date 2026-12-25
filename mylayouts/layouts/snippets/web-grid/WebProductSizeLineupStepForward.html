@@ -1,0 +1,230 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Bags on one line, from small to large and to scale with each other. The chosen
+     one grows and the rest shuffle together to make room.
+     Per product:
+       --cm                 real width in centimetres
+       --r                  width / height of the product itself
+       --x0 --x1 --y0 --y1  where the product sits inside its photo, 0 to 1.
+                            This cuts away the empty space, so sizes are true.
+       --lift               brightness that turns a grey backdrop white */
+  .size-line {
+    --big: 1.9;
+    --small: 0.8;
+    padding: 48px 40px 56px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #ecebe6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .size-line *,
+  .size-line *::before,
+  .size-line *::after {
+    box-sizing: border-box;
+  }
+
+  .size-line__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 4vw, 60px);
+    font-weight: 400;
+    line-height: 1.08;
+    text-align: center;
+  }
+
+  .size-line__scroll {
+    position: relative;
+    container-type: inline-size;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .size-line__row {
+    --u: calc((max(100cqw, 640px) - 150px) / 162);     /* one centimetre */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 24px;
+    min-width: 640px;
+    min-height: calc(var(--u) * 54);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid #000;
+  }
+
+  .size-line__item {
+    flex: none;
+    width: calc(var(--u) * var(--cm) * var(--k, 1));
+    transition: width 0.6s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .size-line.is-live .size-line__item { --k: var(--small); }
+  .size-line.is-live .size-line__item.is-on { --k: var(--big); }
+
+  .size-line__pick {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    aspect-ratio: var(--r);
+    overflow: clip;                /* the photo's empty edges must not widen the row */
+    min-height: 44px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .size-line__pick:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 6px;
+  }
+
+  .size-line__pick img {
+    position: absolute;
+    left: calc(-100% * var(--x0) / (var(--x1) - var(--x0)));
+    bottom: calc(-100% * (1 - var(--y1)) / (var(--y1) - var(--y0)));
+    width: calc(100% / (var(--x1) - var(--x0)));
+    height: calc(100% / (var(--y1) - var(--y0)));
+    max-width: none;
+    filter: brightness(var(--lift, 1.01));
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+
+  .size-line__facts {
+    display: grid;
+    margin-top: 24px;
+    text-align: center;
+  }
+
+  .size-line__fact {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .size-line__fact strong {
+    display: block;
+    margin-bottom: 2px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .size-line__fact a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .size-line__fact a:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 2px;
+  }
+
+  .size-line.is-live .size-line__fact {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+
+  .size-line.is-live .size-line__fact.is-on {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .size-line {
+      padding: 32px 0 40px;
+    }
+
+    .size-line__title {
+      padding: 0 20px;
+    }
+
+    .size-line__row {
+      padding: 0 24px;
+      width: max-content;
+      min-width: 100%;
+      justify-content: flex-start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .size-line__item,
+    .size-line.is-live .size-line__fact {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="size-line">
+  <h2 class="size-line__title">From a card case to a weekend</h2>
+  <div class="size-line__scroll">
+    <ul class="size-line__row">
+      <li class="size-line__item" style="--cm: 20; --r: 1.68; --x0: .244; --x1: .752; --y0: .558; --y1: .785"><button class="size-line__pick" type="button" aria-label="Quilted chain bag"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt=""></button></li>
+      <li class="size-line__item" style="--cm: 22; --r: 1.04; --x0: .242; --x1: .754; --y0: .506; --y1: .876"><button class="size-line__pick" type="button" aria-label="Tan bow bag"><img src="../../media/product-portrait-2.jpg" alt=""></button></li>
+      <li class="size-line__item" style="--cm: 24; --r: 1.19; --x0: .178; --x1: .756; --y0: .431; --y1: .794"><button class="size-line__pick" type="button" aria-label="Studded bucket bag"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt=""></button></li>
+      <li class="size-line__item" style="--cm: 26; --r: 1.39; --x0: .228; --x1: .749; --y0: .509; --y1: .79"><button class="size-line__pick" type="button" aria-label="Zipped pouch"><img src="../../media/g_keycapsule_pm_productimage_2.webp" alt=""></button></li>
+      <li class="size-line__item" style="--cm: 28; --r: 1.01; --x0: .252; --x1: .744; --y0: .453; --y1: .792; --lift: 1.06"><button class="size-line__pick" type="button" aria-label="Red top-handle bag"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt=""></button></li>
+      <li class="size-line__item" style="--cm: 38; --r: 1.49; --x0: .237; --x1: .769; --y0: .546; --y1: .794; --lift: 1.06"><button class="size-line__pick" type="button" aria-label="Small duffle"><img src="../../media/c_newarrival_pm_productimage_3.webp" alt=""></button></li>
+    </ul>
+  </div>
+  <div class="size-line__facts" aria-live="polite">
+    <p class="size-line__fact"><strong>Quilted chain bag</strong>20 cm wide. Phone, keys, one lipstick.<br><a href="#">Shop, $89</a></p>
+    <p class="size-line__fact"><strong>Tan bow bag</strong>22 cm wide. Adds a wallet and sunglasses.<br><a href="#">Shop, $109</a></p>
+    <p class="size-line__fact"><strong>Studded bucket bag</strong>24 cm wide. Adds a paperback.<br><a href="#">Shop, $119</a></p>
+    <p class="size-line__fact"><strong>Zipped pouch</strong>26 cm wide. Flat, for a small tablet.<br><a href="#">Shop, $79</a></p>
+    <p class="size-line__fact"><strong>Red top-handle bag</strong>28 cm wide. A full day at work.<br><a href="#">Shop, $139</a></p>
+    <p class="size-line__fact"><strong>Small duffle</strong>38 cm wide. One night away.<br><a href="#">Shop, $159</a></p>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.size-line').forEach((root) => {
+      const scroll = root.querySelector('.size-line__scroll');
+      const items = [...root.querySelectorAll('.size-line__item')];
+      const facts = [...root.querySelectorAll('.size-line__fact')];
+      const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+      const centre = (item) => item.offsetLeft + item.offsetWidth / 2 - scroll.clientWidth / 2;
+
+      // On phones the row scrolls: stay with the chosen bag while the widths change
+      let raf = 0;
+      const follow = (item) => {
+        cancelAnimationFrame(raf);
+        if (calm.matches) { scroll.scrollLeft = centre(item); return; }
+        const start = performance.now();
+        let x = scroll.scrollLeft;
+        const step = (now) => {
+          x += (centre(item) - x) * 0.18;
+          scroll.scrollLeft = x;
+          if (now - start < 1000) raf = requestAnimationFrame(step);
+        };
+        raf = requestAnimationFrame(step);
+      };
+      scroll.addEventListener('pointerdown', () => cancelAnimationFrame(raf));
+
+      const choose = (n, move) => {
+        items.forEach((item, i) => {
+          item.classList.toggle('is-on', i === n);
+          item.firstElementChild.setAttribute('aria-pressed', i === n);
+          facts[i].classList.toggle('is-on', i === n);
+        });
+        if (move) follow(items[n]);
+      };
+
+      root.classList.add('is-live');
+      items.forEach((item, i) => item.firstElementChild.addEventListener('click', () => choose(i, true)));
+      choose(2, false);
+      scroll.scrollLeft = centre(items[2]);
+    });
+  })();
+</script>

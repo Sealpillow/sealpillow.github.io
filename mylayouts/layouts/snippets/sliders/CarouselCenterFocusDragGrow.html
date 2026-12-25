@@ -221,12 +221,13 @@
     });
 
     // Tabbing to a slide's link brings that slide to the centre,
-    // so Enter then follows the link
+    // so Enter then follows the link. A mouse press or tap also focuses
+    // the link, but is left to the click handler above
     track.addEventListener('focusin', function (e) {
       var slide = e.target.closest('.center-slider__slide');
       if (!slide) return;
       var i = slides.indexOf(slide);
-      if (i !== index) goTo(i);
+      if (i !== index && e.target.matches(':focus-visible')) goTo(i);
       slider.scrollLeft = 0;
     });
 

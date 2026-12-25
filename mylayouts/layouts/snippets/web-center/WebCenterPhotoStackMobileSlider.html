@@ -38,61 +38,48 @@
   margin-top: 8px;
 }
 
-/* Photo Slider */
-.photo-slider {
+/* Photo Slider Dots */
+.photo-slider-dots {
   display: none;
 }
 
 /* Mobile — max-width: 767px */
 @media (max-width: 767px) {
-  /* Photo Stack List */
-  .photo-stack-list {
-    display: none;
-  }
-
   /* Photo Slider */
   .photo-slider {
-    display: block;
-    margin-bottom: 100px;
+    margin-bottom: 94px;
     overflow: hidden;
     position: relative;
     width: 100%;
   }
 
-  /* Photo Slider Track */
-  .photo-slider-track {
+  /* Photo Stack List: the slider track */
+  .photo-stack-list {
+    align-items: stretch;
     cursor: grab;
-    display: flex;
+    flex-direction: row;
+    gap: 0;
+    touch-action: pan-y pinch-zoom;
     transition: transform 0.5s ease;
     will-change: transform;
   }
 
-  /* Photo Slider Track */
-  .photo-slider-track:active {
+  /* Photo Stack List */
+  .photo-stack-list:active {
     cursor: grabbing;
   }
 
-  /* Photo Slider Slide */
-  .photo-slider-slide {
+  /* Photo Stack Item: one slide */
+  .photo-stack-item {
     box-sizing: border-box;
+    max-width: none;
     min-width: 100%;
     padding: 0 20px;
   }
 
-  /* Photo Slider Slide > Img */
-  .photo-slider-slide img {
-    display: block;
-    height: auto;
-    width: 100%;
-  }
-
-  /* Photo Slider Caption */
-  .photo-slider-caption {
-    color: #555;
-    font-family: proxima-nova, sans-serif;
-    font-size: 11px;
+  /* Photo Stack Caption */
+  .photo-stack-caption {
     line-height: 1.5;
-    margin-top: 8px;
   }
 
   /* Photo Slider Dots */
@@ -101,6 +88,7 @@
     gap: 12px;
     justify-content: center;
     margin-top: 16px;
+    padding-bottom: 6px;   /* room for the focus outline, taken off the 100px below */
   }
 
   /* Photo Slider Dots > Button */
@@ -110,9 +98,14 @@
     border-radius: 50%;
     cursor: pointer;
     height: 6px;
-    outline: none;
     padding: 0;
     width: 6px;
+  }
+
+  /* Photo Slider Dots > Button > Focus */
+  .photo-slider-dots button:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 3px;
   }
 
   /* Photo Slider Dots > Button > Is Active */
@@ -125,60 +118,34 @@
 <!-- DESKTOP: vertical centered stack | MOBILE: drag slider with dots -->
 <section class="editorial-photo-stack">
 
-  <ul class="photo-stack-list">
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-1.jpg" alt="">
-      <p class="photo-stack-caption">Raw cotton in its primary state, gathered and prepared for the spindle.</p>
-    </li>
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-2.jpg" alt="">
-      <p class="photo-stack-caption">Fibre is spun into spools, establishing the consistent tension required for the loom.</p>
-    </li>
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-1.jpg" alt="">
-      <p class="photo-stack-caption">Washed hanks of cotton are hung to dry, allowing the atmosphere to set the material.</p>
-    </li>
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-2.jpg" alt="">
-      <p class="photo-stack-caption">The introduction of pigment through manual immersion, a process of gradual absorption.</p>
-    </li>
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-1.jpg" alt="">
-      <p class="photo-stack-caption">The winding of yarn, ensuring the thread is refined and ready for weaving.</p>
-    </li>
-    <li class="photo-stack-item">
-      <img src="../../media/landscape-2.jpg" alt="">
-      <p class="photo-stack-caption">Individual threads merge into a finished textile, defined by a dense and distinct grain.</p>
-    </li>
-  </ul>
-
   <div class="photo-slider" aria-label="Photo slideshow">
-    <div class="photo-slider-track">
-      <div class="photo-slider-slide">
+    <ul class="photo-stack-list">
+      <li class="photo-stack-item">
         <img src="../../media/landscape-1.jpg" alt="">
-        <p class="photo-slider-caption">Raw cotton in its primary state, gathered and prepared for the spindle.</p>
-      </div>
-      <div class="photo-slider-slide">
+        <p class="photo-stack-caption">Raw cotton in its primary state, gathered and prepared for the spindle.</p>
+      </li>
+      <li class="photo-stack-item">
         <img src="../../media/landscape-2.jpg" alt="">
-        <p class="photo-slider-caption">Fibre is spun into spools, establishing the consistent tension required for the loom.</p>
-      </div>
-      <div class="photo-slider-slide">
+        <p class="photo-stack-caption">Fibre is spun into spools, establishing the consistent tension required for the loom.</p>
+      </li>
+      <li class="photo-stack-item">
         <img src="../../media/landscape-1.jpg" alt="">
-        <p class="photo-slider-caption">Washed hanks of cotton are hung to dry, allowing the atmosphere to set the material.</p>
-      </div>
-      <div class="photo-slider-slide">
+        <p class="photo-stack-caption">Washed hanks of cotton are hung to dry, allowing the atmosphere to set the material.</p>
+      </li>
+      <li class="photo-stack-item">
         <img src="../../media/landscape-2.jpg" alt="">
-        <p class="photo-slider-caption">The introduction of pigment through manual immersion, a process of gradual absorption.</p>
-      </div>
-      <div class="photo-slider-slide">
+        <p class="photo-stack-caption">The introduction of pigment through manual immersion, a process of gradual absorption.</p>
+      </li>
+      <li class="photo-stack-item">
         <img src="../../media/landscape-1.jpg" alt="">
-        <p class="photo-slider-caption">The winding of yarn, ensuring the thread is refined and ready for weaving.</p>
-      </div>
-      <div class="photo-slider-slide">
+        <p class="photo-stack-caption">The winding of yarn, ensuring the thread is refined and ready for weaving.</p>
+      </li>
+      <li class="photo-stack-item">
         <img src="../../media/landscape-2.jpg" alt="">
-        <p class="photo-slider-caption">Individual threads merge into a finished textile, defined by a dense and distinct grain.</p>
-      </div>
-    </div>
+        <p class="photo-stack-caption">Individual threads merge into a finished textile, defined by a dense and distinct grain.</p>
+      </li>
+    </ul>
+
     <div class="photo-slider-dots"></div>
   </div>
 
@@ -189,15 +156,19 @@
   var slider = document.querySelector('.photo-slider');
   if (!slider) return;
 
-  var track = slider.querySelector('.photo-slider-track');
-  var slides = slider.querySelectorAll('.photo-slider-slide');
+  var track = slider.querySelector('.photo-stack-list');
+  var slides = slider.querySelectorAll('.photo-stack-item');
   var dotsContainer = slider.querySelector('.photo-slider-dots');
   var total = slides.length;
   var current = 0;
   var autoplayTimer;
+  var mobile = window.matchMedia('(max-width: 767px)');
+  var isHovering = false;
+  var isDragging = false;
 
   slides.forEach(function (_, i) {
     var btn = document.createElement('button');
+    btn.type = 'button';
     btn.setAttribute('aria-label', 'Go to slide ' + (i + 1));
     if (i === 0) btn.classList.add('is-active');
     btn.addEventListener('click', function () { goTo(i); resetAutoplay(); });
@@ -218,17 +189,23 @@
 
   function resetAutoplay() {
     clearInterval(autoplayTimer);
+    if (!mobile.matches || isHovering || isDragging) return;
     autoplayTimer = setInterval(next, 3500);
   }
 
-  var isDragging = false;
   var startX = 0;
+  var startY = 0;
   var dragOffset = 0;
+  var isSideways = false;
   var threshold = 40;
 
   function dragStart(e) {
+    if (!mobile.matches) return;
+    var point = e.touches ? e.touches[0] : e;
     isDragging = true;
-    startX = e.touches ? e.touches[0].clientX : e.clientX;
+    isSideways = !e.touches;
+    startX = point.clientX;
+    startY = point.clientY;
     dragOffset = 0;
     track.style.transition = 'none';
     clearInterval(autoplayTimer);
@@ -236,8 +213,16 @@
 
   function dragMove(e) {
     if (!isDragging) return;
-    var x = e.touches ? e.touches[0].clientX : e.clientX;
-    dragOffset = x - startX;
+    var point = e.touches ? e.touches[0] : e;
+    var x = point.clientX - startX;
+    var y = point.clientY - startY;
+    // Touch: wait for a clear direction, an up or down move scrolls the page
+    if (!isSideways) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < 6) return;
+      if (Math.abs(y) >= Math.abs(x)) { dragCancel(); return; }
+      isSideways = true;
+    }
+    dragOffset = x;
     var base = -(current * 100);
     var pct = (dragOffset / slider.offsetWidth) * 100;
     track.style.transform = 'translateX(' + (base + pct) + '%)';
@@ -253,18 +238,41 @@
     resetAutoplay();
   }
 
+  function dragCancel() {
+    dragOffset = 0;
+    dragEnd();
+  }
+
   track.addEventListener('mousedown', dragStart);
   window.addEventListener('mousemove', dragMove);
   window.addEventListener('mouseup', dragEnd);
   track.addEventListener('touchstart', dragStart, { passive: true });
   track.addEventListener('touchmove', dragMove, { passive: true });
   track.addEventListener('touchend', dragEnd);
+  track.addEventListener('touchcancel', dragCancel);
   track.querySelectorAll('img').forEach(function (img) {
     img.addEventListener('dragstart', function (e) { e.preventDefault(); });
   });
 
-  resetAutoplay();
-  slider.addEventListener('mouseenter', function () { clearInterval(autoplayTimer); });
-  slider.addEventListener('mouseleave', function () { resetAutoplay(); });
+  // Desktop shows a plain column: no offset on the list and no autoplay
+  function applyLayout() {
+    isDragging = false;
+    track.style.transition = '';
+    if (mobile.matches) goTo(current);
+    else track.style.transform = '';
+    resetAutoplay();
+  }
+
+  applyLayout();
+  mobile.addEventListener('change', applyLayout);
+  slider.addEventListener('pointerenter', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    isHovering = true;
+    clearInterval(autoplayTimer);
+  });
+  slider.addEventListener('pointerleave', function () {
+    isHovering = false;
+    resetAutoplay();
+  });
 })();
 </script>

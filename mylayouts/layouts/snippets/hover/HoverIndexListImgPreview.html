@@ -1,0 +1,364 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Full-width index of large linked names. With a mouse, each row's picture
+     floats beside the cursor; on touch (or without JS) it sits in the row as a
+     small thumbnail. It is the same <img> either way.
+     To add a row, copy one <li> and change its link, image, name and meta.
+     --hi-focus on an image sets which part of it stays in the 4:5 crop. */
+  .hover-index {
+    --hi-gutter: 40px;
+    --hi-x: 0px;
+    --hi-y: 0px;
+    position: relative;
+    box-sizing: border-box;
+    padding: 80px var(--hi-gutter);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hover-index *,
+  .hover-index *::before,
+  .hover-index *::after {
+    box-sizing: border-box;
+  }
+
+  .hover-index__title {
+    margin: 0 0 24px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+  }
+
+  .hover-index__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-bottom: 1px solid #d6d6d6;
+  }
+
+  .hover-index__item {
+    margin: 0;
+    border-top: 1px solid #d6d6d6;
+  }
+
+  .hover-index__row {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr) 140px 56px;
+    grid-template-areas: "thumb name category year";
+    column-gap: 24px;
+    align-items: center;
+    padding: 16px 0;
+    color: #000;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+
+  .hover-index__row:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .hover-index__thumb {
+    grid-area: thumb;
+    display: block;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: #efefef;
+  }
+
+  .hover-index__img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: var(--hi-focus, 50% 50%);
+  }
+
+  .hover-index__name {
+    grid-area: name;
+    justify-self: start;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 5.2vw, 92px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+  }
+
+  .hover-index__meta {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .hover-index__meta--category {
+    grid-area: category;
+  }
+
+  .hover-index__meta--year {
+    grid-area: year;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Floating mode: the script adds .is-floating for a mouse or trackpad.
+     The pictures leave the rows and all share one moving position. */
+  .hover-index.is-floating .hover-index__row {
+    grid-template-columns: minmax(0, 1fr) 140px 56px;
+    grid-template-areas: "name category year";
+  }
+
+  .hover-index.is-floating .hover-index__thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: clamp(180px, 22vw, 320px);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(var(--hi-x), var(--hi-y), 0);
+    /* The delay keeps the old picture solid while the next fades in over it */
+    transition: opacity 0.25s ease 0.15s;
+  }
+
+  .hover-index.is-floating .is-active .hover-index__thumb {
+    z-index: 2;
+    opacity: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  .hover-index.is-floating .has-active .hover-index__item:not(.is-active) .hover-index__row {
+    color: #b3b3b3;
+  }
+
+  /* Mobile: name on one line, category and year below it */
+  @media (max-width: 767px) {
+    .hover-index {
+      --hi-gutter: 20px;
+      padding-top: 56px;
+      padding-bottom: 56px;
+    }
+
+    .hover-index__row {
+      grid-template-columns: 72px auto minmax(0, 1fr);
+      grid-template-areas:
+        "thumb name name"
+        "thumb category year";
+      column-gap: 16px;
+      row-gap: 6px;
+      padding: 12px 0;
+    }
+
+    .hover-index.is-floating .hover-index__row {
+      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-areas:
+        "name name"
+        "category year";
+    }
+
+    .hover-index__name {
+      align-self: end;
+      font-size: 28px;
+    }
+
+    .hover-index__meta {
+      align-self: start;
+      font-size: 13px;
+    }
+
+    .hover-index__meta--year {
+      text-align: left;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hover-index__row,
+    .hover-index.is-floating .hover-index__thumb,
+    .hover-index.is-floating .is-active .hover-index__thumb {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="hover-index">
+  <h2 class="hover-index__title">Selected stories</h2>
+
+  <ul class="hover-index__list">
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/portrait-2.jpg" alt="" style="--hi-focus: 50% 20%">
+        </span>
+        <span class="hover-index__name">Long Columns</span>
+        <span class="hover-index__meta hover-index__meta--category">Womenswear</span>
+        <span class="hover-index__meta hover-index__meta--year">2026</span>
+      </a>
+    </li>
+
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/landscape-1.jpg" alt="" style="--hi-focus: 18% 50%">
+        </span>
+        <span class="hover-index__name">Open Water</span>
+        <span class="hover-index__meta hover-index__meta--category">Film</span>
+        <span class="hover-index__meta hover-index__meta--year">2026</span>
+      </a>
+    </li>
+
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/portrait-1.jpg" alt="">
+        </span>
+        <span class="hover-index__name">Stone Steps</span>
+        <span class="hover-index__meta hover-index__meta--category">Menswear</span>
+        <span class="hover-index__meta hover-index__meta--year">2025</span>
+      </a>
+    </li>
+
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/landscape-2.jpg" alt="" style="--hi-focus: 35% 50%">
+        </span>
+        <span class="hover-index__name">Warp and Weft</span>
+        <span class="hover-index__meta hover-index__meta--category">Craft</span>
+        <span class="hover-index__meta hover-index__meta--year">2025</span>
+      </a>
+    </li>
+
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/product-landscape-2.jpg" alt="">
+        </span>
+        <span class="hover-index__name">Soft Suede</span>
+        <span class="hover-index__meta hover-index__meta--category">Footwear</span>
+        <span class="hover-index__meta hover-index__meta--year">2024</span>
+      </a>
+    </li>
+
+    <li class="hover-index__item">
+      <a class="hover-index__row" href="#">
+        <span class="hover-index__thumb">
+          <img class="hover-index__img" src="../../media/portrait-4.jpg" alt="">
+        </span>
+        <span class="hover-index__name">Quiet Company</span>
+        <span class="hover-index__meta hover-index__meta--category">Portrait</span>
+        <span class="hover-index__meta hover-index__meta--year">2024</span>
+      </a>
+    </li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const GAP = 28;     // space between the cursor and the picture, in px
+    const EASE = 0.14;  // share of the remaining distance covered each frame
+    const EDGE = 16;    // smallest space to the top and bottom of the window
+
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.hover-index').forEach((root) => {
+      const list = root.querySelector('.hover-index__list');
+      const pos = { x: 0, y: 0 };
+      const target = { x: 0, y: 0 };
+      let active = null;
+      let frame = 0;
+
+      const paint = () => {
+        root.style.setProperty('--hi-x', `${pos.x.toFixed(1)}px`);
+        root.style.setProperty('--hi-y', `${pos.y.toFixed(1)}px`);
+      };
+
+      const step = () => {
+        const dx = target.x - pos.x;
+        const dy = target.y - pos.y;
+        const done = Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2;
+        pos.x = done ? target.x : pos.x + dx * EASE;
+        pos.y = done ? target.y : pos.y + dy * EASE;
+        paint();
+        frame = done ? 0 : requestAnimationFrame(step);
+      };
+
+      // Aim at a window point, kept inside the section and the window
+      const aim = (clientX, clientY, flip) => {
+        const box = root.getBoundingClientRect();
+        const thumb = active.querySelector('.hover-index__thumb');
+        const width = thumb.offsetWidth;
+        const height = thumb.offsetHeight;
+        const left = clientX - box.left;
+        let x = left + GAP;
+
+        if (flip && x + width > box.width) x = left - GAP - width;
+        target.x = Math.max(0, Math.min(x, box.width - width));
+
+        const top = Math.max(0, EDGE - box.top);
+        const bottom = Math.min(box.height, window.innerHeight - EDGE - box.top) - height;
+        target.y = Math.max(top, Math.min(clientY - box.top - height / 2, bottom));
+      };
+
+      const aimBesideName = () => {
+        const name = active.querySelector('.hover-index__name').getBoundingClientRect();
+        aim(name.right, name.top + name.height / 2, false);
+      };
+
+      const move = (jump) => {
+        if (jump || calm.matches) {
+          cancelAnimationFrame(frame);
+          frame = 0;
+          pos.x = target.x;
+          pos.y = target.y;
+          paint();
+        } else if (!frame) {
+          frame = requestAnimationFrame(step);
+        }
+      };
+
+      const activate = (item) => {
+        if (active) active.classList.remove('is-active');
+        active = item;
+        list.classList.toggle('has-active', Boolean(item));
+        if (item) item.classList.add('is-active');
+      };
+
+      const setMode = () => {
+        activate(null);
+        root.classList.toggle('is-floating', mouse.matches);
+      };
+
+      list.addEventListener('pointermove', (event) => {
+        const item = event.target.closest('.hover-index__item');
+        if (!mouse.matches || event.pointerType === 'touch' || !item) return;
+
+        const first = !active;
+        const changed = item !== active;
+        if (changed) activate(item);
+
+        // With reduced motion the picture holds still beside the name
+        if (!calm.matches) aim(event.clientX, event.clientY, true);
+        else if (changed) aimBesideName();
+        move(first);
+      }, { passive: true });
+
+      list.addEventListener('pointerleave', () => activate(null));
+
+      list.addEventListener('focusin', (event) => {
+        if (!mouse.matches || !event.target.matches(':focus-visible')) return;
+        const first = !active;
+        activate(event.target.closest('.hover-index__item'));
+        aimBesideName();
+        move(first);
+      });
+
+      list.addEventListener('focusout', (event) => {
+        if (!list.contains(event.relatedTarget)) activate(null);
+      });
+
+      mouse.addEventListener('change', setMode);
+      setMode();
+    });
+  })();
+</script>

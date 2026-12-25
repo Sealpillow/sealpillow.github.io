@@ -1,0 +1,395 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A sample book of materials. Every square chip is a tight crop of an ordinary
+     photo; hover, a tap or the Enter key pulls back to show the whole picture on a white card.
+     Per chip:
+       --x, --y  the point of the photo to show, in % from its left and top
+       --zoom    how far to go in. Keep the crop inside the photo, and use a
+                 large file for a large chip or it turns soft.
+       --tone    average colour of the crop, seen until the photo has loaded
+     --pinked cuts a chip with pinking shears, for cloth. --large takes 2 x 2 cells. */
+  .cloth-wall {
+    box-sizing: border-box;
+    padding: 48px max(40px, calc((100% - 1600px) / 2)) 56px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #e2dfd8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cloth-wall *,
+  .cloth-wall *::before,
+  .cloth-wall *::after {
+    box-sizing: border-box;
+  }
+
+  .cloth-wall__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 32px;
+    margin: 0 0 32px;
+  }
+
+  .cloth-wall__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.6vw, 60px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .cloth-wall__text {
+    max-width: 36ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Two large and ten small chips fill 6 x 3 cells, 3 x 6 on tablet */
+  .cloth-wall__grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 28px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cloth-wall__item {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .cloth-wall__item--large {
+    grid-row: span 2;
+    grid-column: span 2;
+  }
+
+  /* The second large chip sits at the right edge, one row down */
+  .cloth-wall__item--large:nth-child(n + 2) {
+    grid-row: 2 / span 2;
+    grid-column: 5 / span 2;
+  }
+
+  .cloth-wall__chip {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    cursor: zoom-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cloth-wall__chip:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .cloth-wall__card {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: var(--tone, #888);
+    transition: background-color 0.3s;
+  }
+
+  /* 19 teeth a side, drawn in % so they stay crisp at any size */
+  .cloth-wall__chip--pinked .cloth-wall__card {
+    clip-path: polygon(
+      2.5% 2.5%, 5% 0, 7.5% 2.5%, 10% 0, 12.5% 2.5%, 15% 0, 17.5% 2.5%, 20% 0, 22.5% 2.5%, 25% 0,
+      27.5% 2.5%, 30% 0, 32.5% 2.5%, 35% 0, 37.5% 2.5%, 40% 0, 42.5% 2.5%, 45% 0, 47.5% 2.5%, 50% 0,
+      52.5% 2.5%, 55% 0, 57.5% 2.5%, 60% 0, 62.5% 2.5%, 65% 0, 67.5% 2.5%, 70% 0, 72.5% 2.5%, 75% 0,
+      77.5% 2.5%, 80% 0, 82.5% 2.5%, 85% 0, 87.5% 2.5%, 90% 0, 92.5% 2.5%, 95% 0, 97.5% 2.5%, 100% 5%,
+      97.5% 7.5%, 100% 10%, 97.5% 12.5%, 100% 15%, 97.5% 17.5%, 100% 20%, 97.5% 22.5%, 100% 25%, 97.5% 27.5%, 100% 30%,
+      97.5% 32.5%, 100% 35%, 97.5% 37.5%, 100% 40%, 97.5% 42.5%, 100% 45%, 97.5% 47.5%, 100% 50%, 97.5% 52.5%, 100% 55%,
+      97.5% 57.5%, 100% 60%, 97.5% 62.5%, 100% 65%, 97.5% 67.5%, 100% 70%, 97.5% 72.5%, 100% 75%, 97.5% 77.5%, 100% 80%,
+      97.5% 82.5%, 100% 85%, 97.5% 87.5%, 100% 90%, 97.5% 92.5%, 100% 95%, 97.5% 97.5%, 95% 100%, 92.5% 97.5%, 90% 100%,
+      87.5% 97.5%, 85% 100%, 82.5% 97.5%, 80% 100%, 77.5% 97.5%, 75% 100%, 72.5% 97.5%, 70% 100%, 67.5% 97.5%, 65% 100%,
+      62.5% 97.5%, 60% 100%, 57.5% 97.5%, 55% 100%, 52.5% 97.5%, 50% 100%, 47.5% 97.5%, 45% 100%, 42.5% 97.5%, 40% 100%,
+      37.5% 97.5%, 35% 100%, 32.5% 97.5%, 30% 100%, 27.5% 97.5%, 25% 100%, 22.5% 97.5%, 20% 100%, 17.5% 97.5%, 15% 100%,
+      12.5% 97.5%, 10% 100%, 7.5% 97.5%, 5% 100%, 2.5% 97.5%, 0 95%, 2.5% 92.5%, 0 90%, 2.5% 87.5%, 0 85%,
+      2.5% 82.5%, 0 80%, 2.5% 77.5%, 0 75%, 2.5% 72.5%, 0 70%, 2.5% 67.5%, 0 65%, 2.5% 62.5%, 0 60%,
+      2.5% 57.5%, 0 55%, 2.5% 52.5%, 0 50%, 2.5% 47.5%, 0 45%, 2.5% 42.5%, 0 40%, 2.5% 37.5%, 0 35%,
+      2.5% 32.5%, 0 30%, 2.5% 27.5%, 0 25%, 2.5% 22.5%, 0 20%, 2.5% 17.5%, 0 15%, 2.5% 12.5%, 0 10%,
+      2.5% 7.5%, 0 5%
+    );
+  }
+
+  /* Laid out as the whole picture, centred on the card, then enlarged so that the
+     point --x --y lands in the middle */
+  .cloth-wall__img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    width: auto;
+    max-width: 90%;
+    height: auto;
+    max-height: 90%;
+    margin: auto;
+    transform: scale(var(--zoom, 5)) translate(calc(50% - var(--x, 50%)), calc(50% - var(--y, 50%)));
+    transition: transform 0.7s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .cloth-wall__chip[aria-pressed="true"] .cloth-wall__card {
+    background: #fff;
+  }
+
+  .cloth-wall__chip[aria-pressed="true"] .cloth-wall__img {
+    transform: scale(1) translate(0%, 0%);
+  }
+
+  @media (hover: hover) {
+    .cloth-wall__chip:hover .cloth-wall__card {
+      background: #fff;
+    }
+
+    .cloth-wall__chip:hover .cloth-wall__img {
+      transform: scale(1) translate(0%, 0%);
+    }
+  }
+
+  .cloth-wall__code {
+    margin: 10px 0 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #55514a;
+  }
+
+  .cloth-wall__name {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .cloth-wall__note {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .cloth-wall__item--large .cloth-wall__name {
+    margin: 2px 0 4px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  .cloth-wall__item--large .cloth-wall__note {
+    font-size: 14px;
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cloth-wall {
+      padding: 40px 32px 48px;
+    }
+
+    .cloth-wall__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .cloth-wall__item--large:nth-child(n + 2) {
+      grid-row: 4 / span 2;
+      grid-column: 2 / span 2;
+    }
+  }
+
+  /* Mobile: two columns, with each large chip across both */
+  @media (max-width: 767px) {
+    .cloth-wall {
+      padding: 32px 16px 40px;
+    }
+
+    .cloth-wall__head {
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .cloth-wall__text {
+      margin-top: 10px;
+    }
+
+    .cloth-wall__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px 12px;
+    }
+
+    .cloth-wall__item--large,
+    .cloth-wall__item--large:nth-child(n + 2) {
+      grid-row: auto;
+      grid-column: span 2;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloth-wall__card,
+    .cloth-wall__img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="cloth-wall">
+  <div class="cloth-wall__head">
+    <h2 class="cloth-wall__title">Material library</h2>
+    <p class="cloth-wall__text">Twelve samples, each cut from a photograph. Choose one to see the picture it came from.</p>
+  </div>
+
+  <ul class="cloth-wall__grid">
+    <li class="cloth-wall__item cloth-wall__item--large">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Cocoa suede: show the whole picture, a pair of suede loafers" style="--x: 42.7%; --y: 70%; --zoom: 12.1; --tone: #3e2318">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/product-landscape-2.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">L-01</p>
+      <h3 class="cloth-wall__name">Cocoa suede</h3>
+      <p class="cloth-wall__note">Short nap that darkens when brushed.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip cloth-wall__chip--pinked" type="button" aria-pressed="false"
+        aria-label="Washed indigo: show the whole picture, a man in jeans on stone steps" style="--x: 41%; --y: 63%; --zoom: 7.4; --tone: #143140">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/portrait-1.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">C-04</p>
+      <h3 class="cloth-wall__name">Washed indigo</h3>
+      <p class="cloth-wall__note">Mid-weight denim, softened by wear.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Cast concrete: show the whole picture, a woman standing between concrete columns" style="--x: 14%; --y: 30%; --zoom: 6.2; --tone: #7d7d73">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/portrait-2.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">S-02</p>
+      <h3 class="cloth-wall__name">Cast concrete</h3>
+      <p class="cloth-wall__note">Board marks left as they came.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Honey calf: show the whole picture, a tan leather bag with a tied front" style="--x: 52%; --y: 74.8%; --zoom: 6.5; --tone: #b3844b">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/product-portrait-2.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">L-03</p>
+      <h3 class="cloth-wall__name">Honey calf</h3>
+      <p class="cloth-wall__note">Firm hide, stitched in cream.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Midnight suede: show the whole picture, a navy and white trainer" style="--x: 19%; --y: 53%; --zoom: 12.3; --tone: #131525">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/product-landscape-3.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">L-05</p>
+      <h3 class="cloth-wall__name">Midnight suede</h3>
+      <p class="cloth-wall__note">Fine pile with a double seam.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Smoke fur: show the whole picture, a grey and white cat sitting" style="--x: 55%; --y: 59%; --zoom: 4.8; --tone: #918582">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/portrait-4.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">N-01</p>
+      <h3 class="cloth-wall__name">Smoke fur</h3>
+      <p class="cloth-wall__note">Long guard hairs. Not for sale.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip cloth-wall__chip--pinked" type="button" aria-pressed="false"
+        aria-label="Ink nylon: show the whole picture, a navy and white trainer" style="--x: 54.5%; --y: 56%; --zoom: 17; --tone: #282738">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/product-landscape-3.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">C-07</p>
+      <h3 class="cloth-wall__name">Ink nylon</h3>
+      <p class="cloth-wall__note">Dense weave that keeps off rain.</p>
+    </li>
+
+    <li class="cloth-wall__item cloth-wall__item--large">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Striped warp: show the whole picture, threads stretched over a wooden loom" style="--x: 24%; --y: 49%; --zoom: 4.6; --tone: #836e68">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/landscape-2.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">T-02</p>
+      <h3 class="cloth-wall__name">Striped warp</h3>
+      <p class="cloth-wall__note">White cotton with red and green ends, under tension.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Open water: show the whole picture, a person floating on their back in dark water" style="--x: 22%; --y: 16%; --zoom: 6; --tone: #0c4156">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/landscape-1.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">N-03</p>
+      <h3 class="cloth-wall__name">Open water</h3>
+      <p class="cloth-wall__note">Colour changes with the hour.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip cloth-wall__chip--pinked" type="button" aria-pressed="false"
+        aria-label="Umber jersey: show the whole picture, a woman in a long brown dress" style="--x: 53%; --y: 77%; --zoom: 11; --tone: #413f40">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/portrait-2.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">C-09</p>
+      <h3 class="cloth-wall__name">Umber jersey</h3>
+      <p class="cloth-wall__note">Matt face with a steady drape.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Weathered stone: show the whole picture, a man sitting on stone steps" style="--x: 70%; --y: 92%; --zoom: 7.7; --tone: #72684e">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/portrait-1.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">S-05</p>
+      <h3 class="cloth-wall__name">Weathered stone</h3>
+      <p class="cloth-wall__note">Smooth tread, rough riser.</p>
+    </li>
+
+    <li class="cloth-wall__item">
+      <button class="cloth-wall__chip" type="button" aria-pressed="false"
+        aria-label="Bitter calf: show the whole picture, a dark brown leather tote" style="--x: 36%; --y: 86%; --zoom: 7.3; --tone: #3b2d29">
+        <span class="cloth-wall__card"><img class="cloth-wall__img" src="../../media/product-landscape-1.jpg" alt=""></span>
+      </button>
+      <p class="cloth-wall__code">L-08</p>
+      <h3 class="cloth-wall__name">Bitter calf</h3>
+      <p class="cloth-wall__note">Even grain, almost black.</p>
+    </li>
+  </ul>
+</section>
+
+<script>
+  /* A tap, click, Enter or Space keeps a chip open until it is pressed again,
+     another one is pressed, or Escape. Hover works without this script. */
+  (() => {
+    document.querySelectorAll('.cloth-wall').forEach((root) => {
+      const chips = [...root.querySelectorAll('.cloth-wall__chip')];
+
+      const open = (target) => {
+        chips.forEach((chip) => chip.setAttribute('aria-pressed', String(chip === target)));
+      };
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          open(chip.getAttribute('aria-pressed') === 'true' ? null : chip);
+        });
+      });
+
+      root.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') open(null);
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,328 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Before / after comparison with a draggable divider. A real range input lies
+     over the pictures, so mouse, touch, arrow keys and screen readers all work.
+     Both pictures must share the same size and framing. Set --ba-ratio to their
+     ratio, and add --vertical for a divider that moves up and down. */
+  .ba-slider {
+    --ba-ratio: 3 / 2;
+    --ba-pos: 50; /* divider position in %, from the left or the top */
+    --ba-grip: 44px;
+    max-width: 1200px;
+    margin: 0 auto 80px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ba-slider,
+  .ba-slider *,
+  .ba-slider *::before,
+  .ba-slider *::after {
+    box-sizing: border-box;
+  }
+
+  .ba-slider--vertical {
+    --ba-ratio: 4 / 5;
+    max-width: 560px;
+  }
+
+  .ba-slider__frame {
+    position: relative;
+    aspect-ratio: var(--ba-ratio);
+    overflow: hidden;
+    overflow: clip;
+    background: #efefef;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .ba-slider__img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ba-slider__img--before {
+    clip-path: inset(0 calc(100% - var(--ba-pos) * 1%) 0 0);
+  }
+
+  .ba-slider--vertical .ba-slider__img--before {
+    clip-path: inset(0 0 calc(100% - var(--ba-pos) * 1%) 0);
+  }
+
+  /* Demo only: fakes a "before" from the same picture. Delete with real pairs. */
+  .ba-slider__img--demo {
+    filter: grayscale(1) contrast(0.85) brightness(1.1);
+  }
+
+  .ba-slider__label {
+    position: absolute;
+    bottom: 16px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1;
+    background: #fff;
+    transition: opacity 0.25s ease;
+  }
+
+  .ba-slider__label--before {
+    left: 16px;
+  }
+
+  .ba-slider__label--after {
+    right: 16px;
+  }
+
+  .ba-slider--vertical .ba-slider__label--before {
+    top: 16px;
+    bottom: auto;
+  }
+
+  .ba-slider--vertical .ba-slider__label--after {
+    right: auto;
+    left: 16px;
+  }
+
+  .ba-slider__label.is-covered {
+    opacity: 0;
+  }
+
+  /* The input is invisible but takes all the dragging. It reaches half a thumb
+     past each edge, which puts the thumb's centre exactly on the divider. */
+  .ba-slider__range {
+    -webkit-appearance: none;
+    appearance: none;
+    position: absolute;
+    top: 0;
+    left: calc(var(--ba-grip) / -2);
+    width: calc(100% + var(--ba-grip));
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    opacity: 0;
+    direction: ltr;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .ba-slider__range::-webkit-slider-runnable-track {
+    width: 100%;
+    height: 100%;
+  }
+
+  .ba-slider__range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--ba-grip);
+    height: 100%;
+    min-height: var(--ba-grip);
+    margin: 0;
+    border: 0;
+  }
+
+  .ba-slider__range::-moz-range-thumb {
+    width: var(--ba-grip);
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Vertical range inputs need a browser from 2024 or later. rtl puts the high
+     end at the top, so the up arrow key moves the divider up. */
+  .ba-slider--vertical .ba-slider__range {
+    top: calc(var(--ba-grip) / -2);
+    left: 0;
+    width: 100%;
+    height: calc(100% + var(--ba-grip));
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+    touch-action: pan-x;
+  }
+
+  .ba-slider--vertical .ba-slider__range::-webkit-slider-thumb {
+    width: 100%;
+    height: var(--ba-grip);
+  }
+
+  .ba-slider--vertical .ba-slider__range::-moz-range-thumb {
+    width: 100%;
+    height: var(--ba-grip);
+  }
+
+  /* Touch: only the divider itself drags in the vertical version, so a swipe
+     anywhere else on the picture still scrolls the page */
+  @media (pointer: coarse) {
+    .ba-slider--vertical .ba-slider__range {
+      pointer-events: none;
+    }
+
+    .ba-slider--vertical .ba-slider__range::-webkit-slider-thumb {
+      pointer-events: auto;
+    }
+
+    .ba-slider--vertical .ba-slider__range::-moz-range-thumb {
+      pointer-events: auto;
+    }
+  }
+
+  .ba-slider__divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--ba-pos) * 1%);
+    width: 2px;
+    margin-left: -1px;
+    background: #fff;
+    pointer-events: none;
+  }
+
+  .ba-slider--vertical .ba-slider__divider {
+    top: calc(var(--ba-pos) * 1%);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: auto;
+    height: 2px;
+    margin: -1px 0 0;
+  }
+
+  .ba-slider__handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .ba-slider--vertical .ba-slider__handle {
+    transform: rotate(90deg);
+  }
+
+  .ba-slider__icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: #000;
+    stroke-width: 1.5;
+  }
+
+  /* Black ring inside a white one, visible on any picture */
+  .ba-slider__range:focus-visible ~ .ba-slider__divider .ba-slider__handle {
+    outline: 3px solid #fff;
+    outline-offset: 0;
+    box-shadow: inset 0 0 0 3px #000;
+  }
+
+  .ba-slider__caption {
+    max-width: 560px;
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 767px) {
+    .ba-slider {
+      --ba-ratio: 4 / 5;
+      margin-bottom: 56px;
+    }
+
+    .ba-slider__label {
+      bottom: 12px;
+    }
+
+    .ba-slider__caption {
+      padding: 0 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ba-slider__label {
+      transition: none;
+    }
+  }
+</style>
+
+<figure class="ba-slider">
+  <div class="ba-slider__frame">
+    <img class="ba-slider__img" src="../../media/landscape-1.jpg" alt="After: person in a white shirt floating on deep blue water, in full colour" style="object-position: 22% 50%">
+    <img class="ba-slider__img ba-slider__img--before ba-slider__img--demo" src="../../media/landscape-1.jpg" alt="Before: the same picture in flat black and white" style="object-position: 22% 50%">
+    <span class="ba-slider__label ba-slider__label--before" aria-hidden="true">Before</span>
+    <span class="ba-slider__label ba-slider__label--after" aria-hidden="true">After</span>
+    <input class="ba-slider__range" type="range" min="0" max="100" value="50" step="any" autocomplete="off" aria-label="Move the divider between before and after">
+    <span class="ba-slider__divider" aria-hidden="true">
+      <span class="ba-slider__handle">
+        <svg class="ba-slider__icon" viewBox="0 0 22 22" focusable="false"><path d="M8 6 3 11l5 5M14 6l5 5-5 5"/></svg>
+      </span>
+    </span>
+  </div>
+  <figcaption class="ba-slider__caption">
+    Drag the divider to compare the two pictures. Use the caption to say what changed between them.
+  </figcaption>
+</figure>
+
+<!-- Vertical version: the divider moves up and down. Remove it if you only need the one above. -->
+<figure class="ba-slider ba-slider--vertical">
+  <div class="ba-slider__frame">
+    <img class="ba-slider__img" src="../../media/portrait-2.jpg" alt="After: woman in a long brown dress holding a black leather bag, in full colour" loading="lazy">
+    <img class="ba-slider__img ba-slider__img--before ba-slider__img--demo" src="../../media/portrait-2.jpg" alt="Before: the same picture in flat black and white" loading="lazy">
+    <span class="ba-slider__label ba-slider__label--before" aria-hidden="true">Before</span>
+    <span class="ba-slider__label ba-slider__label--after" aria-hidden="true">After</span>
+    <input class="ba-slider__range" type="range" min="0" max="100" value="50" step="any" autocomplete="off" aria-orientation="vertical" aria-label="Move the divider between before and after">
+    <span class="ba-slider__divider" aria-hidden="true">
+      <span class="ba-slider__handle">
+        <svg class="ba-slider__icon" viewBox="0 0 22 22" focusable="false"><path d="M8 6 3 11l5 5M14 6l5 5-5 5"/></svg>
+      </span>
+    </span>
+  </div>
+  <figcaption class="ba-slider__caption">
+    A top and bottom split suits tall pictures, or a change that happens at one height.
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    document.querySelectorAll('.ba-slider').forEach((root) => {
+      const frame = root.querySelector('.ba-slider__frame');
+      const range = root.querySelector('.ba-slider__range');
+      const before = root.querySelector('.ba-slider__label--before');
+      const after = root.querySelector('.ba-slider__label--after');
+      const vertical = root.classList.contains('ba-slider--vertical');
+
+      const update = () => {
+        const value = Number(range.value);
+        const pos = vertical ? 100 - value : value; // the vertical input counts up from the bottom
+        root.style.setProperty('--ba-pos', pos);
+        range.setAttribute('aria-valuetext', `${Math.round(pos)}% before, ${100 - Math.round(pos)}% after`);
+
+        // A label fades once the divider touches it
+        const line = (vertical ? frame.clientHeight : frame.clientWidth) * pos / 100;
+        const beforeEnd = vertical
+          ? before.offsetTop + before.offsetHeight
+          : before.offsetLeft + before.offsetWidth;
+        const afterStart = vertical ? after.offsetTop : after.offsetLeft;
+        before.classList.toggle('is-covered', line < beforeEnd);
+        after.classList.toggle('is-covered', line > afterStart);
+      };
+
+      range.addEventListener('input', update);
+      new ResizeObserver(update).observe(frame);
+      update();
+    });
+  })();
+</script>

@@ -1,0 +1,278 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Press and hold: a ring fills, then the small round picture opens to the whole
+     screen. Letting go early runs the ring back. HOLD in the script sets the time.
+     The picture is opened with a growing circle, so nothing has to be resized.
+     Without the script the picture is simply open. */
+  .press-hold {
+    --at-y: 52%;                                        /* centre of the circle */
+    --spot: 104px;                                      /* its radius */
+    position: relative;
+    max-width: 480px;
+    height: 100svh;
+    min-height: 580px;
+    max-height: 940px;
+    margin: 0 auto;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #211d17;
+    background: #dfe5cf;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .press-hold *,
+  .press-hold *::before,
+  .press-hold *::after {
+    box-sizing: border-box;
+  }
+
+  .press-hold__intro {
+    position: absolute;
+    inset: 0 0 auto;
+    padding: 36px 24px 0;
+    text-align: center;
+    transition: opacity 0.3s;
+  }
+
+  .press-hold__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 42px;
+    font-weight: 400;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+
+  .press-hold__look {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    clip-path: circle(var(--r, 150%) at 50% var(--at-y));
+  }
+
+  .press-hold.is-live .press-hold__look {
+    --r: calc(var(--spot) * (1 + var(--p, 0) * 0.12));
+  }
+
+  .press-hold.is-open .press-hold__look {
+    --r: 150%;
+    transition: clip-path 0.75s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+
+  .press-hold.is-closing .press-hold__look {
+    transition: clip-path 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .press-hold__look img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .press-hold__caption {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 120px 20px 24px;
+    color: #fff;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  }
+
+  .press-hold.is-live .press-hold__caption {
+    visibility: hidden;
+    opacity: 0;
+    transition: opacity 0.35s 0.45s, visibility 0s 0.45s;
+  }
+
+  .press-hold.is-open .press-hold__caption {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .press-hold__name {
+    margin: 0 0 2px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 30px;
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .press-hold__caption a,
+  .press-hold__close {
+    display: inline-block;
+    min-height: 44px;
+    padding: 11px 0;
+    font: inherit;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .press-hold__button {
+    position: absolute;
+    top: var(--at-y);
+    left: 50%;
+    display: none;
+    width: calc(var(--spot) * 2 + 60px);
+    height: calc(var(--spot) * 2 + 60px);
+    margin: calc(var(--spot) * -1 - 30px) 0 0 calc(var(--spot) * -1 - 30px);
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .press-hold.is-live:not(.is-open) .press-hold__button {
+    display: block;
+  }
+
+  .press-hold__button svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 2.4;
+    transform: rotate(-90deg);
+  }
+
+  .press-hold__button circle:first-child {
+    stroke: rgba(33, 29, 23, 0.22);
+  }
+
+  .press-hold__button circle:last-child {
+    stroke: #211d17;
+    stroke-dasharray: 100;
+    stroke-dashoffset: calc(100 - var(--p, 0) * 100);
+  }
+
+  .press-hold__hint {
+    position: absolute;
+    top: calc(var(--at-y) + var(--spot) + 52px);
+    left: 0;
+    right: 0;
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .press-hold:not(.is-live) .press-hold__hint,
+  .press-hold:not(.is-live) .press-hold__close,
+  .press-hold:not(.is-live) .press-hold__intro {
+    display: none;
+  }
+
+  .press-hold :is(a, button):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .press-hold.is-live .press-hold__look,
+    .press-hold.is-live .press-hold__caption {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="press-hold">
+  <div class="press-hold__intro"><h2 class="press-hold__title">Stay a second longer</h2></div>
+  <figure class="press-hold__look">
+    <img src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps in an old town">
+    <figcaption class="press-hold__caption">
+      <div>
+        <h3 class="press-hold__name">The Sunday look</h3>
+        <a href="#">Shop four pieces</a>
+      </div>
+      <button class="press-hold__close" type="button">Close</button>
+    </figcaption>
+  </figure>
+  <button class="press-hold__button" type="button" aria-label="Open the picture">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" pathLength="100"/><circle cx="50" cy="50" r="46" pathLength="100"/></svg>
+  </button>
+  <p class="press-hold__hint">Press and hold</p>
+</section>
+
+<script>
+  (() => {
+    const HOLD = 1100;                                 // ms until the picture opens
+    const BACK = 350;                                  // ms for the ring to run back
+
+    document.querySelectorAll('.press-hold').forEach((root) => {
+      const button = root.querySelector('.press-hold__button');
+      const close = root.querySelector('.press-hold__close');
+      const hint = root.querySelector('.press-hold__hint');
+      const words = hint.textContent;
+      let p = 0;
+      let held = false;
+      let last = 0;
+      let raf = 0;
+      let opened = 0;
+
+      const paint = () => root.style.setProperty('--p', p.toFixed(4));
+
+      const open = () => {
+        held = false;
+        opened = performance.now();
+        root.classList.add('is-open');
+        if (navigator.vibrate) navigator.vibrate(12);
+        close.focus({ preventScroll: true });
+      };
+
+      const tick = (now) => {
+        p += held ? (now - last) / HOLD : -(now - last) / BACK;
+        last = now;
+        p = Math.max(0, Math.min(1, p));
+        paint();
+        if (p === 1) { raf = 0; open(); return; }
+        raf = held || p > 0 ? requestAnimationFrame(tick) : 0;
+      };
+      const run = (on) => {
+        if (held === on) return;
+        held = on;
+        hint.textContent = on ? 'Keep holding' : words;
+        if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+      };
+
+      root.classList.add('is-live');
+      paint();
+
+      button.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        button.setPointerCapture(e.pointerId);
+        run(true);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((t) => button.addEventListener(t, () => run(false)));
+      button.addEventListener('contextmenu', (e) => e.preventDefault());
+      // Keyboard and screen readers send a click without a pointer: open at once
+      button.addEventListener('click', (e) => { if (e.detail === 0 && !raf) { p = 1; paint(); open(); } });
+
+      close.addEventListener('click', () => {
+        if (performance.now() - opened < 400) return;  // the finger that held may still come up here
+        p = 0;
+        paint();
+        hint.textContent = words;
+        root.classList.add('is-closing');
+        root.classList.remove('is-open');
+        button.focus({ preventScroll: true });
+        setTimeout(() => root.classList.remove('is-closing'), 500);
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,591 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Release calendar: a month where release days hold a picture and a name, and
+     choosing one shows its details beside the grid.
+     On the section, set:
+       data-month       the month to draw, as YYYY-MM
+       data-today       today as YYYY-MM-DD; remove it to use the visitor's own date
+       data-week-start  1 for Monday, 0 for Sunday
+     Then edit the list of releases, one per day. The script reads each date from
+     <time datetime> and builds the table, so weekdays are always right.
+     Without the script the releases show as a dated list. */
+  .drop-cal {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 56px 32px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .drop-cal,
+  .drop-cal *,
+  .drop-cal *::before,
+  .drop-cal *::after {
+    box-sizing: border-box;
+  }
+
+  .drop-cal__title {
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.3;
+  }
+
+  /* Table. Font and colour are repeated because pages without a doctype reset them here. */
+  .drop-cal__table {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
+  }
+
+  .drop-cal__caption {
+    padding: 0 0 20px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(38px, 4.6vw, 68px);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    text-align: left;
+    caption-side: top;
+  }
+
+  /* Weekdays without any release get a narrow column; the rest share what is left */
+  .drop-cal__col--plain {
+    width: 11%;
+  }
+
+  .drop-cal__weekday {
+    padding: 0 0 8px 8px;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .drop-cal__weekday abbr {
+    text-decoration: none;
+  }
+
+  .drop-cal__day {
+    height: 88px;
+    padding: 0;
+    vertical-align: top;
+    border: 1px solid #d6d6d6;
+  }
+
+  /* No border of its own, so the days beside and below it keep theirs */
+  .drop-cal__day--blank {
+    border-style: none;
+  }
+
+  .drop-cal__day.is-past {
+    color: #6f6f6f;
+  }
+
+  .drop-cal__day.is-past .drop-cal__thumb {
+    opacity: 0.4;
+  }
+
+  .drop-cal__day.is-selected {
+    box-shadow: inset 0 0 0 2px #000;
+  }
+
+  .drop-cal__plain,
+  .drop-cal__button {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 8px;
+  }
+
+  .drop-cal__button {
+    font: inherit;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  .drop-cal__button:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+  }
+
+  .drop-cal__button:hover .drop-cal__name {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .drop-cal__top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2px 4px;
+    min-height: 24px;
+    font-size: 13px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .drop-cal__day.is-today .drop-cal__number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    color: #fff;
+    background: #000;
+    border-radius: 50%;
+  }
+
+  .drop-cal__tag {
+    padding: 3px 6px;
+    font-size: 12px;
+    line-height: 1.2;
+    color: #fff;
+    background: #000;
+  }
+
+  .drop-cal__thumb {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 6px;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    background: #efefef;
+  }
+
+  .drop-cal__name {
+    display: block;
+    margin-top: 6px;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  /* Releases: a list on its own, the details panel once the script runs */
+  .drop-cal__releases {
+    display: grid;
+    gap: 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .drop-cal__release {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 24px;
+    align-items: start;
+    margin: 0;
+  }
+
+  .drop-cal__release[hidden] {
+    display: none;
+  }
+
+  .drop-cal__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+    background: #efefef;
+  }
+
+  .drop-cal__date {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .drop-cal__heading {
+    margin: 12px 0 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .drop-cal__text {
+    max-width: 460px;
+    margin: 12px 0 0;
+  }
+
+  .drop-cal__link {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 10px 0;
+    font-size: 14px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .drop-cal__link:hover {
+    text-decoration: none;
+  }
+
+  .drop-cal__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 4px;
+  }
+
+  .drop-cal__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .drop-cal.is-ready .drop-cal__releases {
+    margin-top: 32px;
+    scroll-margin: 24px;
+  }
+
+  /* Desktop: the panel stands beside the grid and stays in view next to a long month */
+  @media (min-width: 1024px) {
+    .drop-cal.is-ready .drop-cal__layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(260px, 25vw, 340px);
+      gap: clamp(32px, 4vw, 64px);
+      align-items: start;
+    }
+
+    .drop-cal.is-ready .drop-cal__releases {
+      position: sticky;
+      top: 24px;
+      margin-top: 0;
+    }
+
+    .drop-cal.is-ready .drop-cal__release {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+    }
+  }
+
+  /* Mobile: plain weekdays shrink to a number, so the pictures get the width */
+  @media (max-width: 767px) {
+    .drop-cal {
+      padding: 40px 16px;
+    }
+
+    .drop-cal__col--plain {
+      width: 32px;
+    }
+
+    .drop-cal__weekday {
+      padding: 0 0 6px 4px;
+      font-size: 11px;
+    }
+
+    .drop-cal__day {
+      height: 44px;
+    }
+
+    .drop-cal__plain,
+    .drop-cal__button {
+      padding: 4px;
+    }
+
+    .drop-cal__tag {
+      padding: 3px 4px;
+      font-size: 11px;
+    }
+
+    .drop-cal__thumb {
+      margin-top: 4px;
+      aspect-ratio: 1;
+    }
+
+    .drop-cal__name {
+      margin-top: 4px;
+      font-size: 12px;
+    }
+
+    .drop-cal__release {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .drop-cal__heading {
+      margin-top: 8px;
+      font-size: 28px;
+    }
+  }
+</style>
+
+<section class="drop-cal" data-month="2027-04" data-today="2027-04-13" data-week-start="1">
+  <h2 class="drop-cal__title">Release calendar</h2>
+
+  <div class="drop-cal__layout">
+    <!-- The script adds the month table here, before the list.
+         --focus is the part of a picture to keep when it is cropped. -->
+    <ul class="drop-cal__releases">
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-01">1 April</time></p>
+          <h3 class="drop-cal__heading">Suede loafer</h3>
+          <p class="drop-cal__text">An unlined slip-on in brown suede, made to soften and mark with wear.</p>
+          <a class="drop-cal__link" href="#">View the loafer</a>
+        </div>
+      </li>
+
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" style="--focus: 50% 100%" src="../../media/product-portrait-1.jpg" alt="Black leather loafer with a gathered front">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-08">8 April</time></p>
+          <h3 class="drop-cal__heading">Black loafer</h3>
+          <p class="drop-cal__text">Gathered leather on a low heel, for days that start early and finish late.</p>
+          <a class="drop-cal__link" href="#">View the loafer</a>
+        </div>
+      </li>
+
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" src="../../media/product-landscape-1.jpg" alt="Brown leather tote with rounded handles">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-15">15 April</time></p>
+          <h3 class="drop-cal__heading">Soft tote</h3>
+          <p class="drop-cal__text">One large panel of leather with a cut-out handle. Use this space for what makes the piece worth waiting for.</p>
+          <a class="drop-cal__link" href="#">Remind me</a>
+        </div>
+      </li>
+
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" src="../../media/product-landscape-3.jpg" alt="Navy and white low-top trainer">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-17">17 April</time></p>
+          <h3 class="drop-cal__heading">Court trainer</h3>
+          <p class="drop-cal__text">A low profile in navy and white, with suede at the toe and heel.</p>
+          <a class="drop-cal__link" href="#">Remind me</a>
+        </div>
+      </li>
+
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" style="--focus: 50% 100%" src="../../media/product-portrait-2.jpg" alt="Small tan leather bag with a knotted front">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-22">22 April</time></p>
+          <h3 class="drop-cal__heading">Knot bag</h3>
+          <p class="drop-cal__text">A small tan bag tied at the front, with a top handle and room for the essentials.</p>
+          <a class="drop-cal__link" href="#">Remind me</a>
+        </div>
+      </li>
+
+      <li class="drop-cal__release">
+        <img class="drop-cal__img" style="--focus: 50% 12%" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag">
+        <div>
+          <p class="drop-cal__date"><time datetime="2027-04-27">27 April</time></p>
+          <h3 class="drop-cal__heading">Long dress</h3>
+          <p class="drop-cal__text">A fitted waist and a straight fall to the ankle, shown here with a structured bag.</p>
+          <a class="drop-cal__link" href="#">Remind me</a>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const beside = window.matchMedia('(min-width: 1024px)'); // panel next to the grid
+
+    const make = (tag, className, text) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (text !== undefined) element.textContent = text;
+      return element;
+    };
+    const pad = (n) => String(n).padStart(2, '0');
+
+    document.querySelectorAll('.drop-cal').forEach((root) => {
+      const list = root.querySelector('.drop-cal__releases');
+      const [year, month] = (root.dataset.month || '').split('-').map(Number);
+      if (!list || !year || !month) return;
+
+      const now = new Date();
+      const today = root.dataset.today || `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      const weekStart = Number(root.dataset.weekStart ?? 1);
+      const locale = root.closest('[lang]')?.lang || 'en';
+      const isoOf = (day) => `${year}-${pad(month)}-${pad(day)}`;
+      const format = (day, options) =>
+        new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, day)));
+
+      const dayCount = new Date(Date.UTC(year, month, 0)).getUTCDate();
+      const offset = (new Date(Date.UTC(year, month - 1, 1)).getUTCDay() - weekStart + 7) % 7;
+
+      const releases = [...list.querySelectorAll('.drop-cal__release')]
+        .map((item) => ({ item, date: item.querySelector('time').dateTime }))
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .filter(({ item, date }) => {
+          const inMonth = date.startsWith(isoOf(1).slice(0, 8));
+          if (!inMonth) item.hidden = true;
+          return inMonth;
+        });
+      if (!releases.length) return;
+
+      // ISO dates compare correctly as text
+      const upcoming = releases.find(({ date }) => date >= today);
+
+      const table = make('table', 'drop-cal__table');
+      const caption = make('caption', 'drop-cal__caption', format(1, { month: 'long', year: 'numeric' }));
+      caption.append(make('span', 'drop-cal__sr', '. Use the arrow keys to move between release days.'));
+      const cols = make('colgroup');
+      const head = make('tr');
+      const body = make('tbody');
+
+      for (let i = 0; i < 7; i += 1) {
+        // Day of the month that falls on column i, in the first full week
+        const sample = ((i - offset + 7) % 7) + 1;
+        const hasRelease = releases.some(({ date }) => (Number(date.slice(8, 10)) - 1 + offset) % 7 === i);
+        cols.append(make('col', hasRelease ? '' : 'drop-cal__col--plain'));
+        const cell = make('th', 'drop-cal__weekday');
+        const name = make('abbr', '', format(sample, { weekday: 'short' }));
+        name.title = format(sample, { weekday: 'long' });
+        cell.scope = 'col';
+        cell.append(name);
+        head.append(cell);
+      }
+
+      const makeDay = (day) => {
+        const date = isoOf(day);
+        const release = releases.find((entry) => entry.date === date);
+        const cell = make('td', 'drop-cal__day');
+        const top = make('span', 'drop-cal__top');
+        const number = make('time', 'drop-cal__number', day);
+        number.dateTime = date;
+        top.append(number);
+        cell.classList.toggle('is-past', date < today);
+        if (date === today) {
+          cell.classList.add('is-today');
+          cell.setAttribute('aria-current', 'date');
+        }
+
+        if (!release) {
+          const plain = make('div', 'drop-cal__plain');
+          plain.append(top);
+          cell.append(plain);
+          return cell;
+        }
+
+        const isNext = release === upcoming;
+        const button = make('button', 'drop-cal__button');
+        const thumb = release.item.querySelector('.drop-cal__img').cloneNode();
+        thumb.className = 'drop-cal__thumb';
+        thumb.alt = '';
+        button.type = 'button';
+        button.tabIndex = -1;
+        if (isNext) top.append(make('span', 'drop-cal__tag', 'Next'));
+        button.append(top, thumb, make('span', 'drop-cal__name', release.item.querySelector('.drop-cal__heading').textContent));
+        cell.append(button);
+
+        release.cell = cell;
+        release.button = button;
+        release.item.querySelector('.drop-cal__date').append(
+          make('span', '', isNext ? 'Next release' : date < today ? 'Released' : 'Coming up')
+        );
+        return cell;
+      };
+
+      const cellCount = Math.ceil((offset + dayCount) / 7) * 7;
+      let row;
+      for (let i = 0; i < cellCount; i += 1) {
+        if (i % 7 === 0) {
+          row = make('tr');
+          body.append(row);
+        }
+        const day = i - offset + 1;
+        row.append(day < 1 || day > dayCount ? make('td', 'drop-cal__day drop-cal__day--blank') : makeDay(day));
+      }
+
+      const thead = make('thead');
+      thead.append(head);
+      table.append(caption, cols, thead, body);
+
+      const status = make('p', 'drop-cal__sr');
+      status.setAttribute('role', 'status');
+
+      const days = releases.filter(({ button }) => button); // one release per day
+      releases.forEach((release) => {
+        if (!release.button) release.item.hidden = true;
+      });
+
+      // One release day is in the tab order; the arrow keys reach the others
+      const setTabStop = (release) => {
+        days.forEach((other) => { other.button.tabIndex = other === release ? 0 : -1; });
+      };
+
+      const select = (release) => {
+        days.forEach((other) => {
+          const on = other === release;
+          other.item.hidden = !on;
+          other.cell.classList.toggle('is-selected', on);
+          other.button.setAttribute('aria-pressed', String(on));
+        });
+        setTabStop(release);
+      };
+
+      // Nearest release in the closest week above or below, by weekday distance
+      const findInWeek = (from, step) => {
+        const rowOf = ({ cell }) => cell.parentElement.rowIndex;
+        const distance = (entry) =>
+          Math.abs(rowOf(entry) - rowOf(from)) * 7 + Math.abs(entry.cell.cellIndex - from.cell.cellIndex);
+        return days
+          .filter((entry) => (rowOf(entry) - rowOf(from)) * step > 0)
+          .sort((a, b) => distance(a) - distance(b))[0];
+      };
+
+      days.forEach((release, i) => {
+        release.button.addEventListener('click', () => {
+          select(release);
+          status.textContent = `Showing ${release.item.querySelector('.drop-cal__heading').textContent}`;
+          if (!beside.matches) {
+            list.scrollIntoView({ block: 'nearest', behavior: reduced.matches ? 'auto' : 'smooth' });
+          }
+        });
+
+        release.button.addEventListener('keydown', (event) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return;
+          const moves = {
+            ArrowLeft: () => days[i - 1],
+            ArrowRight: () => days[i + 1],
+            ArrowUp: () => findInWeek(release, -1),
+            ArrowDown: () => findInWeek(release, 1),
+            Home: () => days[0],
+            End: () => days[days.length - 1]
+          };
+          if (!moves[event.key]) return;
+          event.preventDefault();
+          const goal = moves[event.key]();
+          if (!goal) return;
+          setTabStop(goal);
+          goal.button.focus();
+        });
+      });
+
+      list.before(table);
+      root.append(status);
+      select(days.includes(upcoming) ? upcoming : days[days.length - 1]);
+      root.classList.add('is-ready');
+    });
+  })();
+</script>

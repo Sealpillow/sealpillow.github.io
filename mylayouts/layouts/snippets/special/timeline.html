@@ -62,44 +62,9 @@ body::-webkit-scrollbar-thumb {
   display: flex;
   height: 100vh;
   justify-content: center;
-  min-width: 100vw;
-  padding: 0 100px;
+  padding: 0 clamp(24px, calc((100vw - 600px) / 2), 100px);
   position: relative;
-}
-
-/* Timeline Section > Nth Child > 1 */
-.timeline-section:nth-child(1) {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-/* Timeline Section > Nth Child > 2 */
-.timeline-section:nth-child(2) {
-  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-}
-
-/* Timeline Section > Nth Child > 3 */
-.timeline-section:nth-child(3) {
-  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-}
-
-/* Timeline Section > Nth Child > 4 */
-.timeline-section:nth-child(4) {
-  background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
-}
-
-/* Timeline Section > Nth Child > 5 */
-.timeline-section:nth-child(5) {
-  background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
-}
-
-/* Timeline Section > Nth Child > 6 */
-.timeline-section:nth-child(6) {
-  background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);
-}
-
-/* Timeline Section > Nth Child > 7 */
-.timeline-section:nth-child(7) {
-  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+  width: 100vw;
 }
 
 /* Content Box */
@@ -109,6 +74,7 @@ body::-webkit-scrollbar-thumb {
   border-radius: 20px;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   max-width: 600px;
+  min-width: 0;
   padding: 60px;
   position: relative;
   z-index: 2;
@@ -124,6 +90,7 @@ body::-webkit-scrollbar-thumb {
   font-weight: bold;
   line-height: 1;
   margin-bottom: 20px;
+  min-width: max-content;
 }
 
 /* Date */
@@ -205,6 +172,34 @@ body::-webkit-scrollbar-thumb {
   top: 30px;
   z-index: 1;
 }
+
+/* Mobile — max-width: 767px: smaller, so the card fits a small phone */
+@media (max-width: 767px) {
+  .content-box {
+    padding: 24px;
+  }
+
+  .year {
+    font-size: 56px;
+    margin-bottom: 12px;
+  }
+
+  .date {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  .title {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .description {
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+}
 </style>
 </head>
 <body>
@@ -216,6 +211,7 @@ body::-webkit-scrollbar-thumb {
     </div>
 
     <script>
+        (() => { // keeps this snippet's names private, so it can share a page with other snippets
         // Timeline data array (you can replace this with data from a backend or JSON)
         const timelineData = [
             {
@@ -316,6 +312,7 @@ body::-webkit-scrollbar-thumb {
                 scrollContainer.scrollLeft += e.deltaY;
             }
         }, { passive: false });
-    </script>
+        })();
+</script>
 </body>
 </html>

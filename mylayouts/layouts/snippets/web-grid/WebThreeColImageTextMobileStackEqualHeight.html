@@ -23,7 +23,8 @@
   flex-direction: column;
   flex-grow: 0;
   justify-content: flex-start;
-  margin-bottom: 0;
+  margin: 20px 0;
+  padding: 24px 0 0 16px;
 }
 
 /* Para Spacing > Last Child */
@@ -31,15 +32,37 @@
   margin-bottom: auto;
 }
 
+/* Para Spacing > P */
+.para-spacing p {
+  max-width: 400px;
+}
+
 /* Equal Height Container > Img */
 .equal-height-container img {
   height: auto;
-  max-width: 100%;
+  width: 100%;
 }
 
-/* Para Spacing */
-.para-spacing {
-  margin: 20px auto;
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
+  /* Equal Height Container */
+  .equal-height-container {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  /* Equal Height Column */
+  .equal-height-column {
+    flex: none;
+  }
+
+  /* Para Spacing */
+  .para-spacing {
+    align-items: center;
+    margin: 100px 0;
+    padding: 0 16px;
+    text-align: center;
+  }
 }
 </style>
 
@@ -48,91 +71,57 @@
     Our Craftsmanship
 </p>
 
-  <!--  DESKTOP VIEW -->
-  <div class="d-none d-md-block w-100">
-      <div class="equal-height-container">
-          
-          <!-- IMAGE COLUMN -->
-          <div class="equal-height-column">
-              <div class="media-wrapper">
-                  <img src="../../media/portrait-1.jpg" alt="Jatte Vibe">
-              </div>
-              <div class="para-spacing pt-4 pl-3">
-                  <p style="font-size: 20px;">Curated In Color</p>
-                  <p style="font-size: 14px;">
-                    Each tone is developed to complement the leather’s natural<br>
-                    depth, offering a palette that feels grounded yet contemporary.
-                  </p>
-              </div>
-          </div>
+  <!-- Three columns; below 768px they stack and the text is centred -->
+  <div class="equal-height-container">
 
-          <!-- IMAGE COLUMN -->
-          <div class="equal-height-column">
-              <div class="media-wrapper">
+      <!-- IMAGE COLUMN -->
+      <div class="equal-height-column">
+          <div class="media-wrapper">
+              <picture>
+                  <source media="(max-width: 767px)" srcset="../../media/portrait-2.jpg">
+                  <img src="../../media/portrait-1.jpg" alt="Jatte Vibe">
+              </picture>
+          </div>
+          <div class="para-spacing">
+              <p style="font-size: 20px;">Curated In Color</p>
+              <p style="font-size: 14px;">
+                Each tone is developed to complement the leather’s natural
+                depth, offering a palette that feels grounded yet contemporary.
+              </p>
+          </div>
+      </div>
+
+      <!-- IMAGE COLUMN -->
+      <div class="equal-height-column">
+          <div class="media-wrapper">
+              <picture>
+                  <source media="(max-width: 767px)" srcset="../../media/portrait-1.jpg">
                   <img src="../../media/portrait-2.jpg" alt="Jatte Vibe">
-              </div>
-              <div class="para-spacing pt-4  pl-3">
-                  <p style="font-size: 20px;">Made To Last</p>
-                  <p style="font-size: 14px;">
-                    Made with care, our leather is treated through a slow, considered<br>
-                    process that enhances both durability and feel.
-                  </p>
-              </div>
+              </picture>
           </div>
+          <div class="para-spacing">
+              <p style="font-size: 20px;">Made To Last</p>
+              <p style="font-size: 14px;">
+                Made with care, our leather is treated through a slow, considered
+                process that enhances both durability and feel.
+              </p>
+          </div>
+      </div>
 
-          <!-- IMAGE COLUMN -->
-          <div class="equal-height-column">
-              <div class="media-wrapper">
+      <!-- IMAGE COLUMN -->
+      <div class="equal-height-column">
+          <div class="media-wrapper">
+              <picture>
+                  <source media="(max-width: 767px)" srcset="../../media/portrait-2.jpg">
                   <img src="../../media/portrait-1.jpg" alt="Jatte Vibe">
-              </div>
-              <div class="para-spacing pt-4  pl-3">
-                  <p style="font-size: 20px;">Ages With Character</p>
-                  <p style="font-size: 14px;">
-                    Like a companion that grows with you, Grano matures over time,<br>
-                    deepening in tone and becoming uniquely yours.
-                  </p>
-              </div>
+              </picture>
           </div>
-
-      </div>
-  </div>
-
-  <!--  MOBILE VIEW -->
-  <div class="d-block d-md-none w-100">
-
-      <!-- IMAGE SECTION -->
-      <div class="mb-4">
-          <img src="../../media/portrait-2.jpg" alt="Jatte Vibe" class="img-fluid w-100">
-          <div class="para-spacing text-center" style="margin: 100px auto">
-            <p style="font-size: 20px;">Curated In Color</p>
-            <p style="font-size: 14px;">
-              Each tone is developed to complement the<br>
-              leather’s natural depth, offering a palette that<br>
-              feels grounded yet contemporary.
-            </p>
-          </div>
-      </div>
-
-      <!-- IMAGE SECTION -->
-      <div class="mb-4">
-          <img src="../../media/portrait-1.jpg" alt="Jatte Vibe" class="img-fluid w-100">
-          <div class="para-spacing text-center" style="margin: 100px auto">
-            <p style="font-size: 20px;">Made To Last</p>
-            <p style="font-size: 14px;">
-              Made with care, our leather is treated through a slow,<br>
-              considered process that enhances both durability and feel.
-            </p>
-          </div>
-      </div>
-
-      <div class="mb-4">
-          <img src="../../media/portrait-2.jpg" alt="Jatte Vibe" class="img-fluid w-100">
-          <div class="para-spacing text-center" style="margin: 100px auto">
-            <p style="font-size: 20px;">Ages With Character</p>
-            <p style="font-size: 14px;">
-              Like a companion that grows with you, Grano matures over<br>
-              time, deepening in tone and becoming uniquely yours.
-            </p>
+          <div class="para-spacing">
+              <p style="font-size: 20px;">Ages With Character</p>
+              <p style="font-size: 14px;">
+                Like a companion that grows with you, Grano matures over time,
+                deepening in tone and becoming uniquely yours.
+              </p>
           </div>
       </div>
 

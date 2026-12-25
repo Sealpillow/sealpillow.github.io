@@ -1,0 +1,372 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A word search in which every word found uncovers its picture.
+     The letters are plain text in .word-hunt__source, one row per line. The words come
+     from data-word on the pictures; the script looks up where they are, in any of the
+     eight directions, so changing the letters or words needs no coordinates.
+     Drag across a word, or click its first and last letter. Clicking a covered picture
+     shows its word. Without the script all pictures are open. */
+  .word-hunt {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px 56px;
+    padding: 44px 40px 48px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #2a1320;
+    background: #f3c9d3;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .word-hunt *,
+  .word-hunt *::before,
+  .word-hunt *::after {
+    box-sizing: border-box;
+  }
+
+  .word-hunt__head {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px 40px;
+  }
+
+  .word-hunt__title {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 60px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .word-hunt__status {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+
+  .word-hunt__source {
+    margin: 0;
+    font-family: inherit;
+    font-size: 28px;
+    line-height: 1.5;
+    letter-spacing: 0.6em;
+  }
+
+  .word-hunt__board {
+    position: relative;
+    display: grid;
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 600px);
+    aspect-ratio: 1;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+  }
+
+  .word-hunt__letter {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-content: center;
+    font-size: clamp(19px, 2.3vw, 32px);
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .word-hunt__board svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 0.74;
+    stroke-linecap: round;
+  }
+
+  .word-hunt__mark {
+    stroke: #ff8fa8;
+  }
+
+  .word-hunt__mark--now {
+    stroke: #fff;
+  }
+
+  .word-hunt__tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .word-hunt__tile {
+    position: relative;
+    min-height: 0;
+    aspect-ratio: 3 / 4.3;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .word-hunt__tile a {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .word-hunt__tile img {
+    display: block;
+    width: 100%;
+    height: calc(100% - 42px);
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .word-hunt__tile a > span {
+    display: block;
+    overflow: hidden;
+    padding: 0 12px;
+    font-size: 16px;
+    line-height: 42px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .word-hunt__cover {
+    position: absolute;
+    inset: 0;
+    padding: 14px;
+    font: inherit;
+    font-size: clamp(15px, 1.5vw, 20px);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: left;
+    color: #fff;
+    background: #8c1c43;
+    border: 0;
+    cursor: pointer;
+    transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1), visibility 0.7s;
+  }
+
+  .word-hunt__cover small {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .word-hunt__tile.is-found .word-hunt__cover {
+    visibility: hidden;
+    transform: translateY(-100%);
+  }
+
+  .word-hunt :is(a, button):focus-visible {
+    outline: 3px solid #2a1320;
+    outline-offset: -5px;
+  }
+
+  .word-hunt .word-hunt__cover:focus-visible {
+    outline-color: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .word-hunt {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      padding: 32px 16px 40px;
+    }
+
+    .word-hunt__tiles {
+      gap: 8px;
+    }
+
+    .word-hunt__tile img {
+      height: calc(100% - 34px);
+    }
+
+    .word-hunt__tile a > span {
+      padding: 0 8px;
+      font-size: 13px;
+      line-height: 34px;
+    }
+
+    .word-hunt__cover {
+      padding: 10px;
+    }
+
+    .word-hunt__cover small {
+      left: 10px;
+      bottom: 9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .word-hunt__cover {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="word-hunt">
+  <header class="word-hunt__head">
+    <h2 class="word-hunt__title">Six words, six pictures</h2>
+    <p class="word-hunt__status" role="status">Every word you find opens a picture.</p>
+  </header>
+  <pre class="word-hunt__source">
+KKMCLMAPEF
+NIEABRSOGU
+IHRTHFPCYO
+TELOOMOEPH
+AKSVLAHAGO
+WYVTEBMNFH
+RKAWUIMLOC
+CCHVNDYIAW
+NNWERFSVSV
+FODSANDALG
+</pre>
+  <ul class="word-hunt__tiles">
+    <li class="word-hunt__tile" data-word="Loom" data-hint="Where cloth begins"><a href="#"><img src="../../media/landscape-2.jpg" alt="White and red threads on a wooden loom"><span>Inside the mill</span></a></li>
+    <li class="word-hunt__tile" data-word="Ocean" data-hint="Cold and blue"><a href="#"><img src="../../media/landscape-1.jpg" alt="Man floating on his back in dark blue water" style="--focus: 40% 50%"><span>The last swim</span></a></li>
+    <li class="word-hunt__tile" data-word="Studs" data-hint="Small, metal, many"><a href="#"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt="Black studded bucket bag" style="--focus: 50% 100%"><span>Bucket bag</span></a></li>
+    <li class="word-hunt__tile" data-word="Denim" data-hint="Better when worn"><a href="#"><img src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans on stone steps"><span>The Sunday look</span></a></li>
+    <li class="word-hunt__tile" data-word="Knit" data-hint="Made of loops"><a href="#"><img src="../../media/portrait-2.jpg" alt="Woman in a long grey knitted dress"><span>The long knit</span></a></li>
+    <li class="word-hunt__tile" data-word="Sandal" data-hint="For open toes"><a href="#"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red heeled sandal" style="--focus: 50% 100%"><span>Red sandal</span></a></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.word-hunt').forEach((root) => {
+      const source = root.querySelector('.word-hunt__source');
+      const status = root.querySelector('.word-hunt__status');
+      const tiles = [...root.querySelectorAll('.word-hunt__tile')];
+      const rows = source.textContent.trim().split('\n').map((r) => r.trim());
+      const cols = rows[0].length;
+      const NS = 'http://www.w3.org/2000/svg';
+      const steps = [[0, 1], [1, 0], [1, 1], [1, -1], [0, -1], [-1, 0], [-1, -1], [-1, 1]];
+
+      // Board: letters in a grid, marks in an SVG where one unit is one cell
+      const board = document.createElement('div');
+      board.className = 'word-hunt__board';
+      board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      board.setAttribute('role', 'img');
+      board.setAttribute('aria-label', 'Letter grid. The words can also be opened with the buttons on the pictures.');
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', `0 0 ${cols} ${rows.length}`);
+      board.append(svg);
+      rows.forEach((row) => [...row].forEach((letter) => {
+        const s = document.createElement('span');
+        s.className = 'word-hunt__letter';
+        s.textContent = letter;
+        board.append(s);
+      }));
+      source.replaceWith(board);
+
+      const line = (a, b, now) => {
+        const l = document.createElementNS(NS, 'line');
+        l.setAttribute('class', 'word-hunt__mark' + (now ? ' word-hunt__mark--now' : ''));
+        [['x1', a[1]], ['y1', a[0]], ['x2', b[1]], ['y2', b[0]]].forEach(([k, v]) => l.setAttribute(k, v + 0.5));
+        // A round cap needs some length to be drawn
+        if (a[0] === b[0] && a[1] === b[1]) l.setAttribute('x2', b[1] + 0.501);
+        svg.append(l);
+        return l;
+      };
+
+      const find = (word) => {
+        for (let r = 0; r < rows.length; r++) {
+          for (let c = 0; c < cols; c++) {
+            const s = steps.find(([dr, dc]) => [...word].every((ch, k) => (rows[r + dr * k] || '')[c + dc * k] === ch));
+            if (s) return [[r, c], [r + s[0] * (word.length - 1), c + s[1] * (word.length - 1)]];
+          }
+        }
+        return null;
+      };
+
+      const words = tiles.map((tile) => {
+        const ends = find(tile.dataset.word.toUpperCase());
+        const link = tile.querySelector('a');
+        const cover = document.createElement('button');
+        cover.type = 'button';
+        cover.className = 'word-hunt__cover';
+        cover.innerHTML = '<span></span><small>Show me</small>';
+        cover.firstElementChild.textContent = tile.dataset.hint;
+        tile.append(cover);
+        link.inert = true;
+        const word = { tile, link, cover, ends, found: false };
+        cover.addEventListener('click', () => { open(word); link.focus({ preventScroll: true }); });
+        return word;
+      });
+
+      function open(word) {
+        if (word.found) return;
+        word.found = true;
+        word.link.inert = false;
+        word.tile.classList.add('is-found');
+        if (word.ends) line(...word.ends);
+        const left = words.filter((w) => !w.found).length;
+        status.textContent = left ? `${word.tile.dataset.word} found, ${left} to go.` : 'All six found.';
+      }
+
+      // Selecting: straight lines only, snapped to the nearest of eight directions
+      let from = null;
+      let to = null;
+      let now = null;
+      let waiting = false;                             // first letter clicked, second one to come
+
+      const cell = (e) => {
+        const r = board.getBoundingClientRect();
+        const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n)));
+        return [clamp((e.clientY - r.top) / r.height, rows.length), clamp((e.clientX - r.left) / r.width, cols)];
+      };
+      const snap = (a, b) => {
+        const dr = b[0] - a[0];
+        const dc = b[1] - a[1];
+        const angle = Math.round(Math.atan2(dr, dc) / (Math.PI / 4)) * (Math.PI / 4);
+        const sr = Math.round(Math.sin(angle));
+        const sc = Math.round(Math.cos(angle));
+        let n = Math.max(Math.abs(dr), Math.abs(dc));
+        while (n && !(rows[a[0] + sr * n] || '')[a[1] + sc * n]) n--;
+        return [a[0] + sr * n, a[1] + sc * n];
+      };
+      const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+      const redraw = () => { if (now) now.remove(); now = from ? line(from, to, true) : null; };
+      const check = () => {
+        const hit = words.find(({ ends }) => ends && ((same(ends[0], from) && same(ends[1], to)) || (same(ends[1], from) && same(ends[0], to))));
+        if (hit) open(hit);
+        from = null;
+        waiting = false;
+        redraw();
+      };
+
+      board.addEventListener('pointerdown', (e) => {
+        if (e.button) return;
+        board.setPointerCapture(e.pointerId);
+        const at = cell(e);
+        if (waiting && !same(at, from)) { to = snap(from, at); check(); return; }
+        from = to = at;
+        waiting = false;
+        redraw();
+      });
+      board.addEventListener('pointermove', (e) => {
+        if (!from || waiting || !board.hasPointerCapture(e.pointerId)) return;
+        to = snap(from, cell(e));
+        redraw();
+      });
+      board.addEventListener('pointerup', () => {
+        if (!from) return;
+        if (same(from, to)) waiting = true; else check();
+      });
+      board.addEventListener('pointercancel', () => { from = null; waiting = false; redraw(); });
+    });
+  })();
+</script>

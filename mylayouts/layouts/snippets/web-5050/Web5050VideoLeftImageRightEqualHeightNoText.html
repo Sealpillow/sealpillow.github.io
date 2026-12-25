@@ -18,63 +18,79 @@
     flex: 1;
   }
 
+  /* Equal Height Wrapper > Video Box: 1:1 */
+  .equal-height-wrapper .video-box {
+    padding: 100% 0 0 0;
+    position: relative;
+    width: 100%;
+  }
+
+  /* Equal Height Wrapper > A */
+  .equal-height-wrapper a {
+    display: block;
+    position: relative;
+    width: 100%;
+  }
+
   /* Equal Height Wrapper > Video > Img */
   .equal-height-wrapper video,
   .equal-height-wrapper img {
     height: 100%;
+    left: 0;
     object-fit: cover;
+    position: absolute;
+    top: 0;
     width: 100%;
+  }
+
+  /* Mobile — max-width: 767px */
+  @media (max-width: 767px) {
+    /* Equal Height Container */
+    .equal-height-container {
+      flex-direction: column;
+    }
+
+    /* Equal Height Column */
+    .equal-height-column {
+      flex: none;
+    }
+
+    /* Equal Height Wrapper > Img: natural ratio */
+    .equal-height-wrapper img {
+      display: block;
+      height: auto;
+      position: static;
+    }
   }
 </style>
 
-<!-- DESKTOP VIEW -->
-<div class="d-none d-md-block w-100">
-  <div class="equal-height-container">
+<div class="equal-height-container">
 
-    <!-- VIDEO COLUMN -->
-    <div class="equal-height-column">
-      <div class="equal-height-wrapper">
-        <div class="w-100 d-none d-md-block" style="padding: 100% 0 0 0; position: relative;">
-          <video playsinline autoplay loop muted
-              style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
-            <source src="../../media/landscape_video-1.mp4" type="video/mp4">
-            Your browser does not support the video tag.
-          </video>
-        </div>
+  <!-- VIDEO COLUMN -->
+  <div class="equal-height-column">
+    <div class="equal-height-wrapper">
+      <div class="video-box">
+        <video playsinline autoplay loop muted>
+          <!-- Mobile video -->
+          <source src="../../media/portrait_video-1.mp4" media="(max-width: 767px)" type="video/mp4">
+          <!-- Desktop video -->
+          <source src="../../media/landscape_video-1.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
       </div>
     </div>
+  </div>
 
-    <!-- IMAGE COLUMN -->
-    <div class="equal-height-column">
-      <div class="equal-height-wrapper">
-        <a href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+  <!-- IMAGE COLUMN -->
+  <div class="equal-height-column">
+    <div class="equal-height-wrapper">
+      <a href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <picture>
+          <source srcset="../../media/product-portrait-1.jpg" media="(max-width: 767px)">
           <img src="../../media/product-landscape-1.jpg" alt="">
-        </a>
-      </div>
+        </picture>
+      </a>
     </div>
-
-  </div>
-</div>
-
-<!-- MOBILE VIEW -->
-<div class="d-block d-md-none w-100">
-
-  <!-- VIDEO SECTION -->
-  <div>
-    <div style="padding-bottom: 100%; position: relative;">
-      <video playsinline autoplay loop muted
-          style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;">
-        <source src="../../media/portrait_video-1.mp4" type="video/mp4">
-        Your browser does not support the video tag.
-      </video>
-    </div>
-  </div>
-
-  <!-- IMAGE SECTION -->
-  <div>
-    <a href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
-      <img src="../../media/product-portrait-1.jpg" alt="" class="img-fluid w-100">
-    </a>
   </div>
 
 </div>

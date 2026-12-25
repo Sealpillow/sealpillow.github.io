@@ -2,35 +2,35 @@
 <style>
 /* Body */
 body {
-  background-color: #fff;
-  color: #333;
-  font-family: Arial, sans-serif;
   margin: 0;
 }
 
 /* Wrapper */
 .wrapper {
   align-items: center;
+  background-color: #fff;
+  color: #333;
   display: flex;
   flex-direction: column;
+  font-family: Arial, sans-serif;
   min-height: 100vh;
   text-align: left;
 }
 
 /* Content */
 .content {
-  max-width: 50%;
+  max-width: 720px;
   padding: 20px;
 }
 
-/* H1 */
-h1 {
+/* Wrapper > H1 */
+:where(.wrapper) h1 {
   font-size: 2.5rem;
   margin-bottom: 20px;
 }
 
-/* P */
-p {
+/* Wrapper > P */
+:where(.wrapper) p {
   margin-bottom: 20px;
 }
 
@@ -87,6 +87,32 @@ p {
 .hover-box:hover img,
     .hover-box:hover video {
   display: block;
+}
+
+/* Mobile: there is no room beside the words, so every pop-up opens below its line,
+   from the left edge of the text */
+@media (max-width: 767px) {
+  .content {
+    position: relative;
+  }
+
+  .hover-box {
+    position: static;
+  }
+
+  .hover-box img,
+  .hover-box video,
+  .hover-box.bottom img,
+  .hover-box.bottom video,
+  .hover-box.left img,
+  .hover-box.left video,
+  .hover-box.right img,
+  .hover-box.right video {
+    left: 20px;
+    right: auto;
+    top: auto;
+    width: 200px;
+  }
 }
 
 /* Footer */

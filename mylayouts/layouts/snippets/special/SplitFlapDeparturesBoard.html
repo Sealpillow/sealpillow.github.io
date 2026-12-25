@@ -1,0 +1,341 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A station board for launches, store openings or events. The content is a plain
+     table per tab; the script reads the tables and draws the flaps from them.
+     Column widths, counted in flaps, are set in COLS in the script.
+     Without the script the tables themselves are shown. */
+  .flap-board {
+    --flap: min(2.05vw, 27px);
+    padding: 48px 40px 56px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f4f1e6;
+    background: #17191a;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .flap-board *,
+  .flap-board *::before,
+  .flap-board *::after {
+    box-sizing: border-box;
+  }
+
+  .flap-board__inner {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  .flap-board__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px 40px;
+    margin-bottom: 28px;
+  }
+
+  .flap-board__title {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 52px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .flap-board__tabs {
+    display: flex;
+    gap: 24px;
+  }
+
+  .flap-board__tabs[hidden] {
+    display: none;
+  }
+
+  .flap-board__tab {
+    min-height: 44px;
+    padding: 0;
+    font: inherit;
+    font-size: 17px;
+    color: #a9aca8;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .flap-board__tab[aria-pressed="true"] {
+    color: #ffd23f;
+    border-color: #ffd23f;
+  }
+
+  .flap-board__tab:focus-visible {
+    outline: 2px solid #ffd23f;
+    outline-offset: 3px;
+  }
+
+  .flap-board table {
+    width: 100%;
+    font-size: 17px;
+    text-align: left;
+    color: inherit;
+    border-collapse: collapse;
+  }
+
+  .flap-board caption {
+    padding: 16px 0 8px;
+    text-align: left;
+    color: #ffd23f;
+  }
+
+  .flap-board :is(th, td) {
+    padding: 8px 16px 8px 0;
+    font-weight: 400;
+    border-bottom: 1px solid #3a3d3e;
+  }
+
+  /* Once the flaps are drawn, the tables stay for screen readers only */
+  .flap-board.is-live .flap-board__tables {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .flap-board__row {
+    display: flex;
+    gap: calc(var(--flap) * 0.8);
+    padding: 5px 0;
+  }
+
+  .flap-board__word {
+    display: flex;
+    gap: 2px;
+  }
+
+  .flap-board__cell {
+    position: relative;
+    width: var(--flap);
+    height: calc(var(--flap) * 1.55);
+    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-size: calc(var(--flap) * 1.05);
+    font-weight: 700;
+    text-align: center;
+    perspective: 200px;
+  }
+
+  .flap-board__word--accent {
+    color: #ffd23f;
+  }
+
+  /* Four half letters: top shows the next one, bottom the old one, and the flap
+     carries the old top down and the new bottom into place. */
+  .flap-board__cell::before,
+  .flap-board__cell::after,
+  .flap-board__cell i::before,
+  .flap-board__cell i::after {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: calc(50% - 0.5px);
+    font-style: normal;
+    line-height: calc(var(--flap) * 1.55);
+    background: #2a2d2e;
+    border-radius: 2px;
+    overflow: hidden;
+    backface-visibility: hidden;
+  }
+
+  .flap-board__cell::before,
+  .flap-board__cell i::before {
+    top: 0;
+    transform-origin: 50% 100%;
+  }
+
+  .flap-board__cell::after,
+  .flap-board__cell i::after {
+    bottom: 0;
+    line-height: 0;
+    background: #242728;
+    transform-origin: 50% 0;
+  }
+
+  .flap-board__cell::before { content: attr(data-next); }
+  .flap-board__cell::after { content: attr(data-old); }
+  .flap-board__cell i::before { content: attr(data-old); }
+  .flap-board__cell i::after { content: attr(data-next); transform: rotateX(90deg); }
+
+  .flap-board__cell.is-flipping i::before { animation: flap-board-down var(--beat) ease-in both; }
+  .flap-board__cell.is-flipping i::after { animation: flap-board-land var(--beat) ease-out both; }
+  .flap-board__cell:not(.is-flipping) i::before { content: attr(data-next); }
+  .flap-board__cell:not(.is-flipping) i::after { transform: none; }
+
+  @keyframes flap-board-down {
+    50%, 100% { transform: rotateX(-90deg); }
+  }
+
+  @keyframes flap-board-land {
+    0%, 50% { transform: rotateX(90deg); }
+    100% { transform: none; }
+  }
+
+  @media (max-width: 767px) {
+    .flap-board {
+      --flap: min(calc((100cqw - 47px) / 18), 26px);  /* 6 + 12 flaps and their gaps */
+      padding: 32px 16px 40px;
+    }
+
+    .flap-board__inner {
+      width: 100%;
+      container-type: inline-size;
+    }
+
+    .flap-board__row {
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      padding: 12px 0;
+      border-top: 1px solid #3a3d3e;
+    }
+  }
+</style>
+
+<section class="flap-board">
+  <div class="flap-board__inner">
+    <div class="flap-board__head">
+      <h2 class="flap-board__title">Now arriving</h2>
+      <div class="flap-board__tabs" role="group" aria-label="Choose a board" hidden></div>
+    </div>
+    <div class="flap-board__tables" aria-live="polite">
+      <table data-tab="Launches">
+        <caption>Launches</caption>
+        <tr><td>04 Sep</td><th scope="row">Studded edit</th><td>Bags and flats</td><td>Online</td></tr>
+        <tr><td>12 Sep</td><th scope="row">Red capsule</th><td>Six pieces</td><td>Online</td></tr>
+        <tr><td>19 Sep</td><th scope="row">Lace-ups</th><td>Men</td><td>Soon</td></tr>
+        <tr><td>03 Oct</td><th scope="row">Quilted</th><td>Chain bags</td><td>Soon</td></tr>
+        <tr><td>10 Oct</td><th scope="row">Knitwear</th><td>Women</td><td>Waitlist</td></tr>
+      </table>
+      <table data-tab="Stores">
+        <caption>Stores</caption>
+        <tr><td>06 Sep</td><th scope="row">Zurich</th><td>Bahnhofstrasse</td><td>Open</td></tr>
+        <tr><td>14 Sep</td><th scope="row">Seoul</th><td>Seongsu</td><td>Open</td></tr>
+        <tr><td>27 Sep</td><th scope="row">Taipei</th><td>Xinyi</td><td>Soon</td></tr>
+        <tr><td>11 Oct</td><th scope="row">Bangkok</th><td>Siam</td><td>Soon</td></tr>
+        <tr><td>25 Oct</td><th scope="row">Manila</th><td>Makati</td><td>Delayed</td></tr>
+      </table>
+      <table data-tab="Events">
+        <caption>Events</caption>
+        <tr><td>05 Sep</td><th scope="row">Shoe repair</th><td>Singapore</td><td>Free</td></tr>
+        <tr><td>13 Sep</td><th scope="row">Styling hour</th><td>Seoul</td><td>Booked</td></tr>
+        <tr><td>20 Sep</td><th scope="row">Night market</th><td>Taipei</td><td>Free</td></tr>
+        <tr><td>04 Oct</td><th scope="row">Loom talk</th><td>Zurich</td><td>Seats</td></tr>
+        <tr><td>18 Oct</td><th scope="row">Sample sale</th><td>Bangkok</td><td>Free</td></tr>
+      </table>
+    </div>
+    <div class="flap-board__flaps" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const COLS = [6, 12, 14, 8];                       // flaps per column
+    const BEAT = 85;                                   // ms per flip
+    const LETTERS = ' ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.flap-board').forEach((root) => {
+      const tables = [...root.querySelectorAll('table[data-tab]')];
+      const tabs = root.querySelector('.flap-board__tabs');
+      const flaps = root.querySelector('.flap-board__flaps');
+      const rows = Math.max(...tables.map((t) => t.rows.length));
+      const cells = [];
+      root.style.setProperty('--beat', BEAT + 'ms');
+
+      for (let r = 0; r < rows; r++) {
+        const row = flaps.appendChild(document.createElement('div'));
+        row.className = 'flap-board__row';
+        COLS.forEach((n, c) => {
+          const word = row.appendChild(document.createElement('span'));
+          word.className = 'flap-board__word' + (c === COLS.length - 1 ? ' flap-board__word--accent' : '');
+          for (let i = 0; i < n; i++) {
+            const el = word.appendChild(document.createElement('span'));
+            el.className = 'flap-board__cell';
+            const flap = el.appendChild(document.createElement('i'));
+            const cell = { el, flap, r, c, i, now: ' ', path: [] };
+            show(cell, ' ', ' ');
+            cells.push(cell);
+          }
+        });
+      }
+
+      function show(cell, old, next) {
+        [cell.el, cell.flap].forEach((n) => { n.dataset.old = old; n.dataset.next = next; });
+      }
+
+      // Every flap passes a few letters before its own; later columns start later
+      function turnTo(table) {
+        cells.forEach((cell) => {
+          const td = table.rows[cell.r] && table.rows[cell.r].cells[cell.c];
+          const goal = ((td ? td.textContent.trim().toUpperCase() : '')[cell.i]) || ' ';
+          cell.path = [];
+          if (calm.matches) { cell.now = goal; show(cell, goal, goal); return; }
+          if (goal === cell.now) return;
+          const passes = 3 + Math.floor(Math.random() * 5);
+          const at = LETTERS.indexOf(goal);
+          for (let k = passes; k > 0; k--) cell.path.push(LETTERS[(at - k + LETTERS.length) % LETTERS.length]);
+          cell.path.push(goal);
+          cell.wait = cell.r * 2 + Math.floor((cell.c * 6 + cell.i) / 3);
+        });
+        if (!timer && !calm.matches) { last = 0; timer = requestAnimationFrame(tick); }
+      }
+
+      let timer = 0;
+      let last = 0;
+      function tick(time) {
+        timer = requestAnimationFrame(tick);
+        if (time - last < BEAT) return;
+        last = time;
+        let busy = false;
+        cells.forEach((cell) => {
+          cell.el.classList.remove('is-flipping');
+          if (!cell.path.length) { show(cell, cell.now, cell.now); return; }
+          busy = true;
+          if (cell.wait-- > 0) return;
+          const next = cell.path.shift();
+          show(cell, cell.now, next);
+          cell.now = next;
+          cell.flip = true;
+        });
+        void flaps.offsetWidth;                        // restarts the flap animation
+        cells.forEach((cell) => { if (cell.flip) { cell.el.classList.add('is-flipping'); cell.flip = false; } });
+        if (!busy) { cancelAnimationFrame(timer); timer = 0; }
+      }
+
+      const choose = (table, button) => {
+        tables.forEach((t) => { t.hidden = t !== table; });
+        [...tabs.children].forEach((b) => b.setAttribute('aria-pressed', b === button));
+        turnTo(table);
+      };
+
+      tables.forEach((table) => {
+        const button = tabs.appendChild(document.createElement('button'));
+        button.type = 'button';
+        button.className = 'flap-board__tab';
+        button.textContent = table.dataset.tab;
+        button.setAttribute('aria-pressed', 'false');
+        button.addEventListener('click', () => choose(table, button));
+      });
+      tabs.hidden = false;
+      tables.forEach((t, i) => { t.hidden = i > 0; });
+      tabs.firstElementChild.setAttribute('aria-pressed', 'true');
+      root.classList.add('is-live');
+
+      const seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        seen.disconnect();
+        choose(tables[0], tabs.firstElementChild);
+      }, { threshold: 0.25 });
+      seen.observe(flaps);
+    });
+  })();
+</script>

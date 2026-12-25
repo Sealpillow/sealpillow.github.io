@@ -8,43 +8,49 @@
 
 /* Editorial Info Bar__Inner */
 .editorial-info-bar__inner {
-  display: flex;
+  display: grid;
+  grid-template-areas:
+    "title subtitle season"
+    "text  text     .";
+  grid-template-columns: 1fr auto 50%;
 }
 
-/* Editorial Info Bar__Left > Editorial Info Bar__Right */
-.editorial-info-bar__left,
-.editorial-info-bar__right {
-  width: 50%;
-}
-
-/* Editorial Info Bar__Right */
-.editorial-info-bar__right {
+/* Info Title > Info Subtitle > Info Season */
+.info-title,
+.info-subtitle,
+.info-season {
   font-size: 13px;
   letter-spacing: 0.04em;
+}
+
+/* Info Title */
+.info-title {
+  grid-area: title;
+}
+
+/* Info Title > Br (mobile only) */
+.info-title br {
+  display: none;
+}
+
+/* Info Subtitle */
+.info-subtitle {
+  grid-area: subtitle;
+}
+
+/* Info Season */
+.info-season {
+  grid-area: season;
   text-align: right;
-}
-
-/* Info Top Row */
-.info-top-row {
-  display: flex;
-  font-size: 13px;
-  justify-content: space-between;
-  letter-spacing: 0.04em;
-  margin-bottom: 28px;
 }
 
 /* Info Body Text */
 .info-body-text {
   font-size: 11.5px;
+  grid-area: text;
   line-height: 1.65;
-  max-width: 100%;
-}
-
-/* Info Mobile Header > Info Mobile Title > Info Mobile Subtitle */
-.info-mobile-header,
-.info-mobile-title,
-.info-mobile-subtitle {
-  display: none;
+  margin-top: 28px;
+  max-width: 420px;   /* keeps lines a comfortable length on wide screens */
 }
 
 /* Mobile — max-width: 767px */
@@ -56,46 +62,42 @@
 
   /* Editorial Info Bar__Inner */
   .editorial-info-bar__inner {
-    flex-direction: column;
+    grid-template-areas:
+      "title    season"
+      "subtitle subtitle"
+      "text     text";
+    grid-template-columns: 1fr auto;
   }
 
-  /* Editorial Info Bar__Left */
-  .editorial-info-bar__left {
-    width: 100%;
-  }
-
-  /* Editorial Info Bar__Right > Info Top Row */
-  .editorial-info-bar__right,
-    .info-top-row {
-    display: none;
-  }
-
-  /* Info Mobile Header */
-  .info-mobile-header {
-    align-items: flex-start;
-    display: flex;
+  /* Info Title > Info Season */
+  .info-title,
+  .info-season {
     font-size: 12.5px;
-    justify-content: space-between;
-    margin-bottom: 22px;
+    letter-spacing: normal;
   }
 
-  /* Info Mobile Title */
-  .info-mobile-title {
-    display: block;
+  /* Info Title */
+  .info-title {
     line-height: 1.4;
   }
 
-  /* Info Mobile Subtitle */
-  .info-mobile-subtitle {
-    display: block;
+  /* Info Title > Br */
+  .info-title br {
+    display: inline;
+  }
+
+  /* Info Subtitle */
+  .info-subtitle {
     font-size: 14px;
-    margin-bottom: 14px;
+    letter-spacing: normal;
+    margin-top: 22px;
   }
 
   /* Info Body Text */
   .info-body-text {
     font-size: 11px;
     line-height: 1.7;
+    margin-top: 14px;
   }
 }
 </style>
@@ -103,40 +105,16 @@
 <div class="editorial-info-bar">
     <div class="editorial-info-bar__inner">
 
-        <div class="editorial-info-bar__left">
+        <!-- Desktop: title, subtitle and season in one row | Mobile: title + season, then subtitle -->
+        <div class="info-title">Collection <br>Title</div>
+        <div class="info-subtitle">Product / Subtitle</div>
+        <div class="info-season">Season'YY</div>
 
-            <!-- Desktop: title + subtitle in one row -->
-            <div class="info-top-row">
-                <span>Collection Title</span>
-                <span>Product / Subtitle</span>
-            </div>
-
-            <!-- Mobile: large title left + season right -->
-            <div class="info-mobile-header">
-                <div class="info-mobile-title">
-                    Collection<br>Title
-                </div>
-                <span>Season'YY</span>
-            </div>
-
-            <!-- Mobile: subtitle as its own block -->
-            <div class="info-mobile-subtitle">
-                Product / Subtitle
-            </div>
-
-            <!-- Body text (both breakpoints) -->
-            <p class="info-body-text">
-                Editorial description text goes here. Describe the collection concept,
-                inspiration, or narrative. Sits below the title row on desktop,
-                and below the subtitle on mobile.
-            </p>
-
-        </div>
-
-        <!-- Desktop only: season/date label right-aligned -->
-        <div class="editorial-info-bar__right">
-            Season'YY
-        </div>
+        <p class="info-body-text">
+            Editorial description text goes here. Describe the collection concept,
+            inspiration, or narrative. Sits below the title row on desktop,
+            and below the subtitle on mobile.
+        </p>
 
     </div>
 </div>

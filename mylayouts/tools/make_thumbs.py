@@ -8,7 +8,7 @@ images; the drawer still loads the live snippet.
 Usage (from anywhere):
     python mylayouts/tools/make_thumbs.py            # only snippets without a thumbnail
     python mylayouts/tools/make_thumbs.py --force    # regenerate everything
-    python mylayouts/tools/make_thumbs.py web-5050/Web5050VideoMobileStackNoLink.html
+    python mylayouts/tools/make_thumbs.py web-5050/Web5050VideoMobileStackWithLink.html
 
 Needs: Python 3.9+, Playwright and Pillow (pip install playwright pillow), and
 Microsoft Edge installed. Pass --channel chrome to use Google Chrome instead.
@@ -35,6 +35,39 @@ MOBILE_OUT_W = 300
 SETTLE_MS = 1500                            # let sliders initialise and entrance animations finish
 JPEG_QUALITY = 72
 
+# Snippets that only show their idea after a scroll or a hover: what to do before the screenshot
+POSES = {
+    'special/ScrollSplitCurtainReveal.html': {'scroll': 640},
+    'hover/HoverIndexListImgPreview.html': {'hover': (520, 190)},
+    'special/CursorGIFTrail.html': {'hover': (640, 400)},
+    'hover/HoverMosaicRowColGrow.html': {'hover': (640, 360)},
+    'special/ScrollParallaxDepthCollage.html': {'scroll': 240},
+    'special/ScrollHeroIntoGrid.html': {'scroll': 730},
+    'special/ScrollSlicedImgAssemble.html': {'scroll': 620},
+    'special/ScrollOppositeColumns.html': {'scroll': 480},
+    'special/ScrollShapeRevealImgs.html': {'scroll': 1368},
+    'special/ScrollHeroShrinksToSpread.html': {'scroll': 616},
+    'special/ScrollUnderneathFooterReveal.html': {'scroll': 593},
+    'special/ScrollArcWheelGallery.html': {'scroll': 1403},
+    'special/ScrollFolderTabsStack.html': {'scroll': 3280},
+    'special/ScrollPathDrawnTimeline.html': {'scroll': 600},
+    'special/ScrollColourChapters.html': {'scroll': 1330},
+    'special/ScrollCameraDetailTour.html': {'scroll': 1190},
+    'special/ScrollWordByWordHighlight.html': {'scroll': 760},
+    'special/ScrollTypeRowsOpposite.html': {'scroll': 300},
+    'special/ScrollWordDrum.html': {'scroll': 898},
+    'special/ScrollSubtitledFilmStills.html': {'scroll': 530},
+    'special/SplitFlapDeparturesBoard.html': {'wait': 3600},
+    'special/ProductReceiptPrintOut.html': {'wait': 3200},
+    'special/FoldOutLeafletPanels.html': {'click': '.fold-out__toggle', 'wait': 2200},
+    'special/WordSearchImgReveal.html': {'click': '.word-hunt__cover'},
+    'web-image/WebPostcardFlipNote.html': {'click': '.postcards__flip'},
+    'web-grid/WebProductLineupBaseline.html': {'hover': (430, 330)},
+    'web-grid/WebMaterialSwatchWall.html': {'hover': (538, 500)},
+    'web-text/WebEventInviteTicketStub.html': {'hover': (640, 300)},
+}
+POSE_MS = 900                               # let the posed state finish animating
+
 
 def read_registry():
     """Return [(file, platform)] from the layouts array in index.html."""
@@ -56,7 +89,20 @@ async def render(page, rel, out_w):
     except Exception:
         note = ' (load timed out, captured as rendered)'   # e.g. a stalled video; the page is usually drawn already
     await page.wait_for_timeout(SETTLE_MS)
+    pose = POSES.get(rel, {})
+    if 'scroll' in pose:
+        await page.evaluate('y => window.scrollTo(0, y)', pose['scroll'])
+    if 'hover' in pose:
+        x, y = pose['hover']
+        await page.mouse.move(x - 40, y)
+        await page.mouse.move(x, y, steps=5)
+    if 'click' in pose:
+        await page.locator(pose['click']).first.click()
+    if pose:
+        await page.wait_for_timeout(pose.get('wait', POSE_MS))
     png = await page.screenshot(type='png')
+    if 'hover' in pose:
+        await page.mouse.move(0, 0)         # the page is reused, so leave no hover behind
     img = Image.open(io.BytesIO(png)).convert('RGB')
     img = img.resize((out_w, round(img.height * out_w / img.width)), Image.LANCZOS)
     out = thumb_path(rel)

@@ -9,6 +9,12 @@
   width: 100%;
 }
 
+/* Pair Container > Picture */
+.pair-container picture {
+  flex: 1;
+  min-width: 0;
+}
+
 /* Pair Container */
 .pair-container {
   display: flex;
@@ -17,51 +23,49 @@
   width: 80%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Pair Container */
   .pair-container {
-    display: flex;
     flex-direction: column;
-    margin: 0 auto;
-    width: 80%;
   }
 
-  /* Pair Container > Img */
-  .pair-container img {
-    margin-bottom: 15px;
-    width: 100%;
-  }
-
-  /* Pair Container > Img > Last Child */
-  .pair-container img:last-child {
-    margin-bottom: 0;
-  }
-
-  /* Pair Container > Img > First Child */
-  .pair-container img:first-child {
+  /* Pair Container > Picture > First Child */
+  .pair-container picture:first-child {
     order: 2;
   }
 
-  /* Pair Container > Img > Last Child */
-  .pair-container img:last-child {
+  /* Pair Container > Picture > Last Child */
+  .pair-container picture:last-child {
     order: 1;
+  }
+
+  /* Modifier: keep the pair side by side on mobile */
+  .pair-container--mobile-5050 {
+    flex-direction: row;
+  }
+
+  /* Modifier: keep the original order too */
+  .pair-container--mobile-5050 picture:first-child,
+  .pair-container--mobile-5050 picture:last-child {
+    order: 0;
   }
 }
 </style>
 
 
 
+<!-- Add pair-container--mobile-5050 to keep the two images side by side on mobile -->
 <div class="pair-container d-md-flex">
   <picture>
     <!-- Mobile version (smaller image) -->
-    <source srcset="../../media/portrait-1.jpg" media="(max-width: 768px)">
+    <source srcset="../../media/portrait-1.jpg" media="(max-width: 767px)">
     <!-- Web version (larger image) -->
     <img src="../../media/portrait-1.jpg" alt="Bag">
   </picture>
   <picture>
     <!-- Mobile version (smaller image) -->
-    <source srcset="../../media/portrait-2.jpg" media="(max-width: 768px)">
+    <source srcset="../../media/portrait-2.jpg" media="(max-width: 767px)">
     <!-- Web version (larger image) -->
     <img src="../../media/portrait-2.jpg" alt="Bag">
   </picture>

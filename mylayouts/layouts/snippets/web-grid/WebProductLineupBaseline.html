@@ -1,0 +1,326 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Products side by side on one shelf line, all at the same scale, so their
+     heights can be compared. Names stand on a second line underneath.
+     Per product:
+       --cm                real height. It sets the size on screen and the height mark.
+       --cx --cy --cw --ch  the part of the photo that holds the product: left, top,
+                           width and height as fractions of the file. End the crop
+                           exactly at the soles or base, so the product stands on the line.
+       --ratio             width / height of that crop in pixels
+       --lift              brightness that turns the photo's background pure white
+                           (255 / its grey value). Multiply then removes it.
+     The blend only works while no element between the photo and the section has a
+     transform, opacity, filter or z-index of its own. */
+  .shelf-line {
+    --bg: #efefef;
+    container-type: inline-size;
+    padding: 48px 0 40px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shelf-line,
+  .shelf-line *,
+  .shelf-line *::before,
+  .shelf-line *::after {
+    box-sizing: border-box;
+  }
+
+  .shelf-line__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 32px;
+    padding: 0 2.4cqi;
+  }
+
+  .shelf-line__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8cqi, 68px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .shelf-line__text {
+    max-width: 34ch;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* The items fill the row without gaps, so their borders join into full-width lines */
+  .shelf-line__list {
+    --unit: 0.55cqi; /* 1 cm on screen */
+    --side: 1.6cqi;
+    --info: 84px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin: 0;
+    padding: 56px 0 0;
+    list-style: none;
+  }
+
+  .shelf-line__item {
+    flex: 1 1 calc(var(--cm) * var(--ratio) * var(--unit) + var(--side) * 2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .shelf-line__link {
+    display: block;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .shelf-line__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -5px;
+  }
+
+  .shelf-line__product {
+    position: relative;
+    display: block;
+    width: calc(var(--cm) * var(--ratio) * var(--unit));
+    height: calc(var(--cm) * var(--unit));
+    margin: 0 auto;
+  }
+
+  .shelf-line__crop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .shelf-line__img {
+    position: absolute;
+    top: calc(-100% * var(--cy) / var(--ch));
+    left: calc(-100% * var(--cx) / var(--cw));
+    display: block;
+    width: calc(100% / var(--cw));
+    max-width: none;
+    height: calc(100% / var(--ch));
+    filter: brightness(var(--lift, 1));
+    mix-blend-mode: multiply;
+  }
+
+  /* Height mark: a thin rule beside the product, with a tick at its top */
+  .shelf-line__mark {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--side) * -0.6);
+    display: block;
+    width: 7px;
+    height: 100%;
+    border: solid #767676;
+    border-width: 1px 0 0 1px;
+  }
+
+  .shelf-line__cm {
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    padding-bottom: 5px;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    color: #555;
+  }
+
+  /* Shelf line above, second line below. The height is fixed so that a longer name
+     never lifts its product off the shelf; raise --info if names need more lines. */
+  .shelf-line__info {
+    display: block;
+    height: var(--info);
+    padding: 16px 6px 0;
+    font-size: 14px;
+    line-height: 20px;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #b5b5b5;
+  }
+
+  .shelf-line__name,
+  .shelf-line__price {
+    display: block;
+  }
+
+  .shelf-line__price {
+    margin-top: 4px;
+  }
+
+  .shelf-line__view {
+    margin-left: 6px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* With a mouse the name waits near the second line, then rises to make room for the price */
+  @media (hover: hover) and (min-width: 768px) {
+    .shelf-line__name {
+      transform: translateY(30px);
+      transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .shelf-line__price {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .shelf-line__link:hover .shelf-line__name,
+    .shelf-line__link:focus-visible .shelf-line__name {
+      transform: none;
+    }
+
+    .shelf-line__link:hover .shelf-line__price,
+    .shelf-line__link:focus-visible .shelf-line__price {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .shelf-line__info {
+      font-size: 13px;
+    }
+  }
+
+  /* Mobile: twice the scale, which breaks the row after the second product and
+     gives two shelf lines */
+  @media (max-width: 767px) {
+    .shelf-line {
+      padding: 32px 0 24px;
+    }
+
+    .shelf-line__head {
+      display: block;
+      padding: 0 20px;
+    }
+
+    .shelf-line__text {
+      margin-top: 10px;
+    }
+
+    .shelf-line__list {
+      --unit: 1.1cqi;
+      --side: 3cqi;
+      --info: 92px;
+      row-gap: 44px;
+      padding-top: 44px;
+    }
+
+    .shelf-line__info {
+      padding-top: 12px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shelf-line__name,
+    .shelf-line__price {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="shelf-line">
+  <div class="shelf-line__head">
+    <h2 class="shelf-line__title">The line-up</h2>
+    <p class="shelf-line__text">Five pieces on one shelf, drawn to the same scale so you can compare their heights.</p>
+  </div>
+
+  <ul class="shelf-line__list">
+    <li class="shelf-line__item"
+      style="--cm: 12; --ratio: 2.4914; --cx: 0.115; --cy: 0.27; --cw: 0.77; --ch: 0.4535; --lift: 1.06">
+      <a class="shelf-line__link" href="#">
+        <span class="shelf-line__product">
+          <span class="shelf-line__crop">
+            <img class="shelf-line__img" src="../../media/product-landscape-3.jpg" alt="Navy and white trainer seen from the side">
+          </span>
+          <span class="shelf-line__mark"><span class="shelf-line__cm">12 cm</span></span>
+        </span>
+        <span class="shelf-line__info">
+          <span class="shelf-line__name">Court trainer</span>
+          <span class="shelf-line__price">$120 <span class="shelf-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+
+    <li class="shelf-line__item"
+      style="--cm: 38; --ratio: 0.9548; --cx: 0.2; --cy: 0.03; --cw: 0.6; --ch: 0.97; --lift: 1.06">
+      <a class="shelf-line__link" href="#">
+        <span class="shelf-line__product">
+          <span class="shelf-line__crop">
+            <img class="shelf-line__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote with an arched handle">
+          </span>
+          <span class="shelf-line__mark"><span class="shelf-line__cm">38 cm</span></span>
+        </span>
+        <span class="shelf-line__info">
+          <span class="shelf-line__name">Tall tote</span>
+          <span class="shelf-line__price">$260 <span class="shelf-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+
+    <li class="shelf-line__item"
+      style="--cm: 29; --ratio: 0.7388; --cx: 0.345; --cy: 0.085; --cw: 0.315; --ch: 0.8215; --lift: 1.28">
+      <a class="shelf-line__link" href="#">
+        <span class="shelf-line__product">
+          <span class="shelf-line__crop">
+            <img class="shelf-line__img" src="../../media/product-landscape-2.jpg" alt="Pair of brown suede loafers seen from above">
+          </span>
+          <span class="shelf-line__mark"><span class="shelf-line__cm">29 cm</span></span>
+        </span>
+        <span class="shelf-line__info">
+          <span class="shelf-line__name">Suede loafers</span>
+          <span class="shelf-line__price">$180 <span class="shelf-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+
+    <li class="shelf-line__item"
+      style="--cm: 24; --ratio: 1.0277; --cx: 0.235; --cy: 0.495; --cw: 0.525; --ch: 0.382">
+      <a class="shelf-line__link" href="#">
+        <span class="shelf-line__product">
+          <span class="shelf-line__crop">
+            <img class="shelf-line__img" src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a tied front">
+          </span>
+          <span class="shelf-line__mark"><span class="shelf-line__cm">24 cm</span></span>
+        </span>
+        <span class="shelf-line__info">
+          <span class="shelf-line__name">Tied bag</span>
+          <span class="shelf-line__price">$210 <span class="shelf-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+
+    <li class="shelf-line__item"
+      style="--cm: 10; --ratio: 2.7207; --cx: 0.11; --cy: 0.575; --cw: 0.775; --ch: 0.213">
+      <a class="shelf-line__link" href="#">
+        <span class="shelf-line__product">
+          <span class="shelf-line__crop">
+            <img class="shelf-line__img" src="../../media/product-portrait-1.jpg" alt="Black leather loafer seen from the side">
+          </span>
+          <span class="shelf-line__mark"><span class="shelf-line__cm">10 cm</span></span>
+        </span>
+        <span class="shelf-line__info">
+          <span class="shelf-line__name">Gathered loafer</span>
+          <span class="shelf-line__price">$160 <span class="shelf-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</section>

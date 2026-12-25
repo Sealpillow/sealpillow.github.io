@@ -1,0 +1,381 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* The white section lifts away like a sheet of paper and uncovers a closing panel
+     that waits underneath. Works at the end of a page or between two other sections.
+     Change: anything inside the sheet, then the links, picture and large line of the panel.
+     The reveal itself is one CSS rule: position: sticky with bottom: 0 on the panel.
+     The script only adds the shade, the drift and keyboard support.
+     Two things to know:
+     - A parent with overflow: hidden, auto or scroll stops sticky from working, and the
+       panel then simply follows the sheet. Use overflow: clip on that parent instead.
+     - The panel has to fit on one screen. If it does not, the script lets it scroll normally. */
+  .lift-sheet {
+    --lift-vh: 1vh;
+    --lift-p: 1; /* 0 covered, 1 fully uncovered; set by the script */
+    --lift-rest: calc(1 - var(--lift-p));
+    --lift-gutter: clamp(20px, 3.4vw, 64px);
+    position: relative;
+    isolation: isolate;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #111;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @supports (height: 1svh) {
+    .lift-sheet {
+      --lift-vh: 1svh;
+    }
+  }
+
+  .lift-sheet,
+  .lift-sheet *,
+  .lift-sheet *::before,
+  .lift-sheet *::after {
+    box-sizing: border-box;
+  }
+
+  /* The sheet. It needs a solid background, since the panel sits behind it. */
+  .lift-sheet__sheet {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-content: center;
+    align-items: end;
+    gap: clamp(32px, 7vw, 120px);
+    min-height: calc(var(--lift-vh) * 115);
+    padding: clamp(64px, 9vw, 140px) var(--lift-gutter);
+    background: #fff;
+  }
+
+  /* Soft shadow the paper drops on the panel while it lifts, kept to its lower edge */
+  .lift-sheet__sheet::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    box-shadow: 0 8px 48px rgba(0, 0, 0, 0.35);
+    clip-path: inset(0 0 -80px 0);
+    opacity: var(--lift-rest);
+    pointer-events: none;
+  }
+
+  .lift-sheet__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: #efefef;
+  }
+
+  .lift-sheet__title {
+    max-width: 9em;
+    margin: 0 0 28px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(36px, 4.6vw, 76px);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .lift-sheet__text {
+    max-width: 460px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .lift-sheet__text + .lift-sheet__text {
+    margin-top: 16px;
+  }
+
+  /* The panel underneath */
+  .lift-sheet__panel {
+    position: relative;
+    z-index: 1;
+    min-height: calc(var(--lift-vh) * 100);
+    overflow: hidden;
+    overflow: clip;
+    background: #dcd7cc;
+  }
+
+  @media (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+    .lift-sheet__panel {
+      position: sticky;
+      bottom: 0;
+    }
+
+    /* Set by the script when the panel is taller than the screen */
+    .lift-sheet.is-free .lift-sheet__panel {
+      position: relative;
+      bottom: auto;
+    }
+  }
+
+  .lift-sheet__panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: #000;
+    opacity: calc(var(--lift-rest) * 0.4);
+    pointer-events: none;
+  }
+
+  /* Links on the left, picture on the right, one large line along the bottom.
+     Multiplying the rest by itself makes the content slow down as it settles. */
+  .lift-sheet__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 7vw, 120px);
+    row-gap: clamp(20px, 2.6vw, 44px);
+    min-height: calc(var(--lift-vh) * 100);
+    padding: var(--lift-gutter);
+    transform: translateY(calc(var(--lift-rest) * var(--lift-rest) * var(--lift-vh) * 16));
+  }
+
+  .lift-sheet__info {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .lift-sheet__nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .lift-sheet__label {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .lift-sheet__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lift-sheet__link {
+    display: inline-block;
+    padding: 8px 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: inherit;
+    text-decoration: none;
+    text-underline-offset: 4px;
+  }
+
+  .lift-sheet__link:hover {
+    text-decoration: underline;
+  }
+
+  .lift-sheet__link:focus-visible {
+    outline: 2px solid #111;
+    outline-offset: 2px;
+  }
+
+  .lift-sheet__frame {
+    position: relative;
+    min-height: 200px;
+    overflow: hidden;
+    overflow: clip;
+    background: #123047; /* close to the picture, so its edges never show a light line */
+  }
+
+  /* A little taller than its frame, so it can drift against the rest of the panel */
+  .lift-sheet__frame-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 114%;
+    object-fit: cover;
+    object-position: 22% 50%;
+    transform: translateY(calc(-6% - var(--lift-rest) * 6%));
+  }
+
+  /* Sized to fill the width with this wording. For a longer line, lower the first number. */
+  .lift-sheet__big {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: min(13.6vw, calc(var(--lift-vh) * 30));
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  /* Mobile: picture, links, then the large line on two rows */
+  @media (max-width: 767px) {
+    .lift-sheet__sheet {
+      display: block;
+      min-height: 0;
+      padding: 56px var(--lift-gutter) 72px;
+    }
+
+    .lift-sheet__body {
+      margin-top: 32px;
+    }
+
+    .lift-sheet__title {
+      margin-bottom: 20px;
+    }
+
+    .lift-sheet__inner {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto auto;
+      row-gap: 24px;
+    }
+
+    .lift-sheet__frame {
+      grid-row: 1;
+      min-height: 130px;
+    }
+
+    .lift-sheet__info {
+      gap: 20px;
+    }
+
+    .lift-sheet__link {
+      padding: 7px 0;
+    }
+
+    .lift-sheet__big {
+      font-size: min(20vw, calc(var(--lift-vh) * 13));
+      white-space: normal;
+    }
+
+    .lift-sheet__big-row {
+      display: block;
+    }
+  }
+</style>
+
+<section class="lift-sheet">
+  <div class="lift-sheet__sheet">
+    <img class="lift-sheet__img" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps">
+    <div class="lift-sheet__body">
+      <h2 class="lift-sheet__title">The last page lifts away</h2>
+      <p class="lift-sheet__text">
+        This is the end of the main story. Put any section here: a picture and a few lines, a product grid or a full
+        article.
+      </p>
+      <p class="lift-sheet__text">
+        As the reader keeps scrolling, it slides up like a sheet of paper and uncovers what was lying beneath it.
+      </p>
+    </div>
+  </div>
+
+  <footer class="lift-sheet__panel">
+    <div class="lift-sheet__inner">
+      <div class="lift-sheet__info">
+        <p class="lift-sheet__text">
+          Leave the reader with somewhere to go next: another story, a visit, or a simple way to get in touch.
+        </p>
+        <nav class="lift-sheet__nav" aria-label="Where to go next">
+          <div>
+            <h3 class="lift-sheet__label">Read</h3>
+            <ul class="lift-sheet__list">
+              <li><a class="lift-sheet__link" href="#">The journal</a></li>
+              <li><a class="lift-sheet__link" href="#">Care guide</a></li>
+              <li><a class="lift-sheet__link" href="#">Size guide</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="lift-sheet__label">Visit</h3>
+            <ul class="lift-sheet__list">
+              <li><a class="lift-sheet__link" href="#">Our stores</a></li>
+              <li><a class="lift-sheet__link" href="#">Appointments</a></li>
+              <li><a class="lift-sheet__link" href="#">Contact us</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="lift-sheet__frame">
+        <img class="lift-sheet__frame-img" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water">
+      </div>
+
+      <h2 class="lift-sheet__big">
+        <span class="lift-sheet__big-row">Until</span>
+        <span class="lift-sheet__big-row">next time</span>
+      </h2>
+    </div>
+  </footer>
+</section>
+
+<script>
+  (() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    document.querySelectorAll('.lift-sheet').forEach((root) => {
+      const sheet = root.querySelector('.lift-sheet__sheet');
+      const panel = root.querySelector('.lift-sheet__panel');
+      let sticky = false; // whether the panel really waits underneath
+      let panelHeight = 1;
+      let near = false;
+      let queued = false;
+
+      const update = () => {
+        queued = false;
+        let progress = 1;
+        if (sticky) {
+          const uncovered = window.innerHeight - sheet.getBoundingClientRect().bottom;
+          progress = Math.min(Math.max(uncovered / panelHeight, 0), 1);
+        }
+        root.style.setProperty('--lift-p', progress.toFixed(4));
+      };
+
+      const requestUpdate = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      // A panel taller than the screen would hide its own top, so it is set free instead
+      const measure = () => {
+        panelHeight = panel.offsetHeight || 1;
+        root.classList.toggle('is-free', panelHeight > window.innerHeight + 1);
+        sticky = getComputedStyle(panel).position === 'sticky';
+        requestUpdate();
+      };
+
+      // Tabbing to a link that the sheet still covers scrolls until the panel is clear
+      panel.addEventListener('focusin', (event) => {
+        if (!sticky || !event.target.matches(':focus-visible')) return;
+        const covered = sheet.getBoundingClientRect().bottom - (window.innerHeight - panelHeight);
+        if (covered > 0) window.scrollTo(window.scrollX, window.scrollY + covered);
+      });
+
+      measure();
+      update();
+      window.addEventListener('scroll', () => near && requestUpdate(), { passive: true });
+      window.addEventListener('resize', measure);
+      reduced.addEventListener('change', measure);
+      new ResizeObserver(measure).observe(panel);
+
+      // Only follow the scroll while the section is near the screen
+      new IntersectionObserver((entries) => {
+        near = entries[entries.length - 1].isIntersecting;
+        requestUpdate();
+      }, { rootMargin: '25% 0px' }).observe(root);
+    });
+  })();
+</script>

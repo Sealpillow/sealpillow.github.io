@@ -4,7 +4,7 @@
   COMPONENT: Section Header + View Toggle Tabs
   SOURCE: unisex-landing-page-v1.html / unisex-landing-page-v2.html
   PATTERN: title + body + "View: 2 | 4" tab links
-  - toggleContent() shows/hides #sectionview2 / #sectionview4
+  - toggleViewContent() shows/hides #sectionview2 / #sectionview4
   - Hash-based deep linking: #tab=view2 or #tab=view4
   - Active link style: black, inactive: #999
 -->
@@ -39,17 +39,14 @@
     Section Title
   </p>
   <br>
-  <p class="mb-0 col-md-12 d-none d-lg-block" style="font-family:proxima-nova; font-size:14px; width:80%; margin:0 auto; text-align:center; font-weight:400; line-height:normal;">
-    Desktop body copy goes here.
-  </p>
-  <p class="mb-0 col-md-12 d-block d-lg-none" style="font-family:proxima-nova; font-size:14px; width:80%; margin:0 auto; text-align:center; font-weight:400; line-height:normal;">
-    Mobile body copy goes here.
+  <p class="mb-0" style="font-family:proxima-nova; font-size:14px; box-sizing:content-box; max-width:1122px; margin:0 auto; padding:0 calc(10% + 15px); text-align:center; font-weight:400; line-height:normal;">
+    Body copy goes here.
   </p>
   <br><br>
   <div class="section-links">
     View:
-    <a href="javascript:void(0);" class="link active" onclick="toggleContent('view2', this)">2</a>
-    <a href="javascript:void(0);" class="link" onclick="toggleContent('view4', this)">4</a>
+    <a href="javascript:void(0);" class="link active" onclick="toggleViewContent('view2', this)">2</a>
+    <a href="javascript:void(0);" class="link" onclick="toggleViewContent('view4', this)">4</a>
   </div>
 </section>
 
@@ -64,11 +61,12 @@
 </div>
 
 <script>
-  function toggleContent(type, element) {
+  (() => { // keeps this snippet's names private, so it can share a page with other snippets
+  function toggleViewContent(type, element) {
     document.getElementById('sectionview2').style.display = 'none';
     document.getElementById('sectionview4').style.display = 'none';
 
-    const allLinks = document.querySelectorAll('.section-links .link');
+    const allLinks = element.closest('.section-links').querySelectorAll('.link');
     allLinks.forEach(link => link.classList.remove('active'));
 
     if (type === 'view2') {
@@ -94,7 +92,11 @@
     const tab = params.get('tab');
     if (tab) {
       const link = document.querySelector(`.section-links .link[onclick*="${tab}"]`);
-      if (link) toggleContent(tab, link);
+      if (link) toggleViewContent(tab, link);
     }
   });
+
+  // Used by onclick handlers / other scripts, so keep these on window
+  Object.assign(window, { toggleViewContent });
+  })();
 </script>

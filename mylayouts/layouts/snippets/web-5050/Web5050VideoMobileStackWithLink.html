@@ -8,6 +8,12 @@
   width: 80%;
 }
 
+/* Video Container > Item: each video (or the link around it) takes an equal share */
+.video-container > * {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
 /* Video Container > Video */
 .video-container video {
   display: block;
@@ -15,21 +21,33 @@
   width: 100%;
 }
 
-/* Mobile — max-width: 768px */
-@media (max-width: 768px) {
+/* Mobile — max-width: 767px */
+@media (max-width: 767px) {
   /* Video Container */
   .video-container {
     flex-direction: column;
     width: 100%;
   }
 
-  /* Video Container > Video */
-  .video-container video {
-    width: 100%;
+  /* Video Container > Item */
+  .video-container > * {
+    flex-basis: auto;
+  }
+
+  /* Modifier: keep the videos side by side on mobile */
+  .video-container--mobile-5050 {
+    flex-direction: row;
+  }
+
+  /* Modifier > Item */
+  .video-container--mobile-5050 > * {
+    flex-basis: 0%;
   }
 }
 </style>
 
+<!-- Add video-container--mobile-5050 to keep the videos side by side on mobile.
+     No link? Remove the <a> around each video; the layout stays the same. -->
 <div class="video-container">
   <!-- First Video with link -->
   <a href="$url('Product-Show', 'pid', 'PW2-75210182_BROWN')$">

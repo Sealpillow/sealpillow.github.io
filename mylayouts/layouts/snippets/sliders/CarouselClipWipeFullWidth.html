@@ -1,0 +1,664 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Full-width slideshow: the next picture wipes over the current one, both
+     drift sideways a little, and the title changes one line at a time.
+     To change a slide, edit its picture, --focus (the part of the picture to keep),
+     title lines and link. Slides and index buttons must match in number and order.
+     The whole change is driven by one value, --wipe-p (0 to 1), so dragging can
+     move it back and forth. It does not play by itself. */
+  .wipe-show {
+    --wipe-p: 0;
+    --wipe-gutter: clamp(20px, 3.4vw, 64px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wipe-show,
+  .wipe-show *,
+  .wipe-show *::before,
+  .wipe-show *::after {
+    box-sizing: border-box;
+  }
+
+  /* Without the script this is a plain swipeable row */
+  .wipe-show__stage {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    width: 100%;
+    height: 82vh;
+    height: 82svh;
+    min-height: 460px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    background: #1c1c1c;
+  }
+
+  .wipe-show__slide {
+    position: relative;
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+  }
+
+  .wipe-show__media {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    overflow: hidden;
+    background: #1c1c1c;
+  }
+
+  /* Flat shade that keeps the title readable over any picture */
+  .wipe-show__media::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, 0.42);
+  }
+
+  /* Wider than the frame, which leaves room for the sideways drift */
+  .wipe-show__img {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: -8%;
+    width: 116%;
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .wipe-show__copy {
+    position: absolute;
+    right: var(--wipe-gutter);
+    bottom: clamp(28px, 5vh, 56px);
+    left: var(--wipe-gutter);
+    z-index: 3;
+    color: #fff;
+  }
+
+  .wipe-show__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(50px, min(8.6vw, 15vh), 150px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  /* Each line is a window that its text slides through. The padding keeps
+     descenders inside the window. */
+  .wipe-show__line {
+    display: block;
+    margin-bottom: -0.18em;
+    padding-bottom: 0.18em;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .wipe-show__line:nth-child(2) {
+    --line: 1;
+  }
+
+  .wipe-show__line:nth-child(3) {
+    --line: 2;
+  }
+
+  .wipe-show__line-text {
+    display: block;
+  }
+
+  .wipe-show__link {
+    display: inline-block;
+    margin-top: 32px;
+    padding: 14px 24px;
+    font-size: 14px;
+    line-height: 1.2;
+    color: #000;
+    text-decoration: none;
+    background: #fff;
+  }
+
+  .wipe-show__link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .wipe-show__link:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* Index and buttons sit under the picture, so their small text stays readable */
+  .wipe-show__bar {
+    display: none;
+    align-items: center;
+    gap: 24px;
+    padding: 0 var(--wipe-gutter);
+  }
+
+  .wipe-show.is-ready .wipe-show__bar {
+    display: flex;
+  }
+
+  .wipe-show__nav {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .wipe-show__progress {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: #dcdcdc;
+  }
+
+  .wipe-show__progress-bar {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  .wipe-show__index {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wipe-show__index-item {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+  }
+
+  .wipe-show__index-button {
+    display: block;
+    width: 100%;
+    min-height: 72px;
+    margin: 0;
+    padding: 4px 8px 0 0;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    color: #6b6b6b;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .wipe-show__index-button:hover,
+  .wipe-show__index-button[aria-current="true"] {
+    color: #000;
+  }
+
+  .wipe-show__index-label {
+    margin-left: 6px;
+  }
+
+  .wipe-show__arrows {
+    display: flex;
+    flex: none;
+  }
+
+  .wipe-show__arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    color: #000;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .wipe-show__arrow:hover {
+    background: #efefef;
+  }
+
+  .wipe-show__index-button:focus-visible,
+  .wipe-show__arrow:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -2px;
+  }
+
+  .wipe-show__status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Script running: slides share one place. They have no z-index of their own, so
+     pictures stack among pictures and both titles stay above all of them. */
+  .wipe-show.is-ready .wipe-show__stage {
+    display: block;
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .wipe-show.is-ready .wipe-show__stage.is-dragging {
+    cursor: grabbing;
+  }
+
+  .wipe-show.is-ready .wipe-show__slide {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    visibility: hidden;
+  }
+
+  .wipe-show.is-ready .wipe-show__slide.is-current,
+  .wipe-show.is-ready .wipe-show__slide.is-incoming {
+    visibility: visible;
+  }
+
+  /* --wipe-dir is 1 when moving on (edge travels right to left) and -1 when going back */
+  .wipe-show.is-ready .is-incoming .wipe-show__media {
+    z-index: 2;
+    clip-path: inset(0 0 0 calc((1 - var(--wipe-p)) * 100%));
+  }
+
+  .wipe-show.is-ready.is-reverse .is-incoming .wipe-show__media {
+    clip-path: inset(0 calc((1 - var(--wipe-p)) * 100%) 0 0);
+  }
+
+  .wipe-show.is-ready .is-incoming .wipe-show__img {
+    transform: translateX(calc((1 - var(--wipe-p)) * var(--wipe-dir, 1) * 6.5%));
+  }
+
+  .wipe-show.is-ready .is-current .wipe-show__img {
+    transform: translateX(calc(var(--wipe-p) * var(--wipe-dir, 1) * -6.5%));
+  }
+
+  /* Old lines leave in the first half and new ones arrive in the second, each a
+     little after the line above it */
+  .wipe-show.is-ready .is-current .wipe-show__line-text {
+    transform: translateY(calc(clamp(0, (var(--wipe-p) - var(--line, 0) * 0.08) / 0.36, 1) * -120%));
+  }
+
+  .wipe-show.is-ready .is-incoming .wipe-show__line-text {
+    transform: translateY(calc((1 - clamp(0, (var(--wipe-p) - 0.4 - var(--line, 0) * 0.1) / 0.4, 1)) * 120%));
+  }
+
+  .wipe-show.is-ready .is-current .wipe-show__link {
+    opacity: calc(1 - var(--wipe-p) * 4);
+  }
+
+  .wipe-show.is-ready .is-incoming .wipe-show__link {
+    opacity: calc((var(--wipe-p) - 0.75) * 4);
+  }
+
+  @media (max-width: 767px) {
+    .wipe-show__stage {
+      height: 76vh;
+      height: 76svh;
+    }
+
+    .wipe-show__link {
+      margin-top: 28px;
+    }
+
+    .wipe-show__bar {
+      gap: 12px;
+      padding-right: 8px;
+    }
+
+    .wipe-show__index-button {
+      min-height: 60px;
+    }
+
+    /* Numbers only; the names stay available to screen readers */
+    .wipe-show__index-label {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .wipe-show__index-button {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="wipe-show" aria-roledescription="carousel" aria-label="Stories of the season">
+  <div class="wipe-show__stage" tabindex="0">
+    <article class="wipe-show__slide">
+      <div class="wipe-show__media">
+        <img class="wipe-show__img" style="--focus: 10% 100%" src="../../media/landscape-1.jpg" alt="Person in a white shirt floating on dark blue water" draggable="false">
+      </div>
+      <div class="wipe-show__copy">
+        <h2 class="wipe-show__title">
+          <span class="wipe-show__line"><span class="wipe-show__line-text">Out on</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">open water</span></span>
+        </h2>
+        <a class="wipe-show__link" href="#" draggable="false">See the shirts</a>
+      </div>
+    </article>
+
+    <article class="wipe-show__slide">
+      <div class="wipe-show__media">
+        <img class="wipe-show__img" style="--focus: 50% 24%" src="../../media/portrait-1.jpg" alt="Man in a navy blazer and wide jeans sitting on stone steps" draggable="false">
+      </div>
+      <div class="wipe-show__copy">
+        <h2 class="wipe-show__title">
+          <span class="wipe-show__line"><span class="wipe-show__line-text">An hour</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">on the</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">steps</span></span>
+        </h2>
+        <a class="wipe-show__link" href="#" draggable="false">See the tailoring</a>
+      </div>
+    </article>
+
+    <article class="wipe-show__slide">
+      <div class="wipe-show__media">
+        <img class="wipe-show__img" src="../../media/landscape-2.jpg" alt="Red and white threads stretched over a wooden loom" draggable="false">
+      </div>
+      <div class="wipe-show__copy">
+        <h2 class="wipe-show__title">
+          <span class="wipe-show__line"><span class="wipe-show__line-text">Thread</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">after</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">thread</span></span>
+        </h2>
+        <a class="wipe-show__link" href="#" draggable="false">Visit the workshop</a>
+      </div>
+    </article>
+
+    <article class="wipe-show__slide">
+      <div class="wipe-show__media">
+        <img class="wipe-show__img" style="--focus: 50% 12%" src="../../media/portrait-2.jpg" alt="Woman in a long brown dress holding a black leather bag" draggable="false">
+      </div>
+      <div class="wipe-show__copy">
+        <h2 class="wipe-show__title">
+          <span class="wipe-show__line"><span class="wipe-show__line-text">One bag,</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">all the</span></span>
+          <span class="wipe-show__line"><span class="wipe-show__line-text">way home</span></span>
+        </h2>
+        <a class="wipe-show__link" href="#" draggable="false">See the bags</a>
+      </div>
+    </article>
+  </div>
+
+  <div class="wipe-show__bar">
+    <div class="wipe-show__nav">
+      <div class="wipe-show__progress" aria-hidden="true"><span class="wipe-show__progress-bar"></span></div>
+      <ol class="wipe-show__index">
+        <li class="wipe-show__index-item">
+          <button class="wipe-show__index-button" type="button">01 <span class="wipe-show__index-label">Water</span></button>
+        </li>
+        <li class="wipe-show__index-item">
+          <button class="wipe-show__index-button" type="button">02 <span class="wipe-show__index-label">Steps</span></button>
+        </li>
+        <li class="wipe-show__index-item">
+          <button class="wipe-show__index-button" type="button">03 <span class="wipe-show__index-label">Loom</span></button>
+        </li>
+        <li class="wipe-show__index-item">
+          <button class="wipe-show__index-button" type="button">04 <span class="wipe-show__index-label">City</span></button>
+        </li>
+      </ol>
+    </div>
+    <div class="wipe-show__arrows">
+      <button class="wipe-show__arrow wipe-show__arrow--prev" type="button" aria-label="Previous slide">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6" /></svg>
+      </button>
+      <button class="wipe-show__arrow wipe-show__arrow--next" type="button" aria-label="Next slide">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <p class="wipe-show__status" role="status"></p>
+</section>
+
+<script>
+  (() => {
+    const DURATION = 1100; // one full wipe, in ms
+    const HURRY = 180; // time left to a wipe that is interrupted by another click
+    const DRAG_START = 6; // px before a press counts as a drag
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+    const easeOut = (t) => 1 - (1 - t) ** 3;
+
+    document.querySelectorAll('.wipe-show').forEach((root) => {
+      const stage = root.querySelector('.wipe-show__stage');
+      const slides = [...root.querySelectorAll('.wipe-show__slide')];
+      const buttons = [...root.querySelectorAll('.wipe-show__index-button')];
+      const bar = root.querySelector('.wipe-show__progress-bar');
+      const status = root.querySelector('.wipe-show__status');
+      const count = slides.length;
+      if (count < 2) return;
+
+      let current = 0; // slide underneath
+      let incoming = 0; // slide wiping in; same as current when nothing moves
+      let dir = 1;
+      let p = 0; // 0 shows current, 1 shows incoming
+      let goal = 0; // where the running animation is heading
+      let frame = 0; // id of the running animation, 0 when still
+      let queued = null; // latest request made during a wipe
+      let drag = null;
+      let dragged = false;
+
+      const wrap = (i) => (i + count) % count;
+      const titleOf = (i) => slides[i].querySelector('.wipe-show__title').textContent.replace(/\s+/g, ' ').trim();
+
+      const render = () => {
+        root.style.setProperty('--wipe-p', p.toFixed(4));
+        bar.style.transform = `scaleX(${(current + (incoming - current) * p + 1) / count})`;
+      };
+
+      // Chooses which slide wipes in, and from which side
+      const setPair = (index, direction) => {
+        incoming = index;
+        dir = direction;
+        slides.forEach((slide, i) => slide.classList.toggle('is-incoming', i === index && i !== current));
+        root.classList.toggle('is-reverse', dir < 0);
+        root.style.setProperty('--wipe-dir', dir);
+      };
+
+      const mark = (index) => {
+        buttons.forEach((button, i) => button.setAttribute('aria-current', String(i === index)));
+      };
+
+      // The wipe has ended: the slide on show becomes the current one
+      const settle = () => {
+        const last = current;
+        frame = 0;
+        if (goal === 1) current = incoming;
+        p = 0;
+        const hadFocus = slides[last].contains(document.activeElement);
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('is-current', i === current);
+          slide.inert = i !== current;
+        });
+        setPair(current, 1);
+        render();
+        if (current !== last) {
+          if (hadFocus) slides[current].querySelector('a')?.focus({ preventScroll: true });
+          status.textContent = `Slide ${current + 1} of ${count}: ${titleOf(current)}`;
+        }
+
+        const request = queued;
+        queued = null;
+        if (request && request.index !== current) {
+          setPair(request.index, request.dir);
+          run(1, DURATION);
+        }
+      };
+
+      const run = (to, duration) => {
+        const from = p;
+        const ease = from === 0 ? easeInOut : easeOut;
+        let start = null;
+        goal = to;
+        cancelAnimationFrame(frame);
+        if (reduced.matches || from === to) {
+          settle();
+          return;
+        }
+        const tick = (now) => {
+          if (start === null) start = now;
+          const t = Math.min((now - start) / duration, 1);
+          p = from + (to - from) * ease(t);
+          render();
+          if (t < 1) frame = requestAnimationFrame(tick);
+          else settle();
+        };
+        frame = requestAnimationFrame(tick);
+      };
+
+      // The slide that will be showing once everything asked for so far is done
+      const target = () => {
+        if (queued) return queued.index;
+        return frame && goal === 1 ? incoming : current;
+      };
+
+      // A request during a wipe hurries that wipe to its end, then starts the new one.
+      // Only the latest request is kept, so fast clicking never leaves a half-drawn slide.
+      const goTo = (index, direction) => {
+        if (index === target() || drag?.live) return;
+        mark(index);
+        if (frame) {
+          queued = { index, dir: direction };
+          run(goal, HURRY);
+        } else {
+          setPair(index, direction);
+          run(1, DURATION);
+        }
+      };
+
+      const next = () => goTo(wrap(target() + 1), 1);
+      const prev = () => goTo(wrap(target() - 1), -1);
+
+      buttons.forEach((button, i) => {
+        button.addEventListener('click', () => goTo(i, i > target() ? 1 : -1));
+      });
+      root.querySelector('.wipe-show__arrow--next').addEventListener('click', next);
+      root.querySelector('.wipe-show__arrow--prev').addEventListener('click', prev);
+
+      root.addEventListener('keydown', (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        if (event.key === 'ArrowRight') next();
+        else if (event.key === 'ArrowLeft') prev();
+        else return;
+        event.preventDefault();
+      });
+
+      stage.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || drag?.live) return;
+        dragged = false;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, live: false };
+      });
+
+      stage.addEventListener('pointermove', (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+
+        if (!drag.live) {
+          if (event.buttons === 0) {
+            drag = null; // the button was let go outside the stage
+            return;
+          }
+          const dx = Math.abs(event.clientX - drag.x);
+          const dy = Math.abs(event.clientY - drag.y);
+          if (Math.max(dx, dy) < DRAG_START) return;
+          if (dy > dx) {
+            drag = null; // vertical, so it is a page scroll
+            return;
+          }
+          // Take over from here, including from a wipe that is still running
+          cancelAnimationFrame(frame);
+          frame = 0;
+          queued = null;
+          dragged = true;
+          drag.live = true;
+          drag.x = event.clientX;
+          drag.from = p * dir;
+          drag.near = { 1: wrap(current + 1), [-1]: wrap(current - 1) };
+          if (p > 0) drag.near[dir] = incoming;
+          drag.lastX = event.clientX;
+          drag.lastTime = event.timeStamp;
+          drag.speed = 0;
+          stage.setPointerCapture(event.pointerId);
+          stage.classList.add('is-dragging');
+        }
+
+        // Signed progress: above 0 uncovers the next slide, below 0 the previous one
+        const travel = drag.from - (event.clientX - drag.x) / (stage.clientWidth * 0.8);
+        const side = travel < 0 ? -1 : 1;
+        if (side !== dir || incoming !== drag.near[side]) setPair(drag.near[side], side);
+        p = Math.min(Math.abs(travel), 1);
+        render();
+
+        const elapsed = event.timeStamp - drag.lastTime;
+        if (elapsed > 0) {
+          drag.speed = (drag.lastX - event.clientX) / elapsed; // px per ms, above 0 means onwards
+          drag.lastX = event.clientX;
+          drag.lastTime = event.timeStamp;
+        }
+      });
+
+      const release = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const { live, lastTime, speed } = drag;
+        drag = null;
+        if (!live) return;
+        stage.classList.remove('is-dragging');
+        const flick = event.timeStamp - lastTime < 80 ? speed * dir : 0;
+        const finish = event.type === 'pointerup' && (flick > 0.35 || (p > 0.3 && flick > -0.35));
+        mark(finish ? incoming : current);
+        run(finish ? 1 : 0, 250 + 450 * (finish ? 1 - p : p));
+        setTimeout(() => { dragged = false; }); // after the click that may follow
+      };
+      stage.addEventListener('pointerup', release);
+      stage.addEventListener('pointercancel', release);
+      stage.addEventListener('lostpointercapture', release);
+
+      stage.addEventListener('dragstart', (event) => event.preventDefault());
+
+      // The end of a drag is not a click on the link under the pointer
+      stage.addEventListener('click', (event) => {
+        if (dragged) event.preventDefault();
+      }, true);
+
+      stage.scrollLeft = 0;
+      stage.removeAttribute('tabindex');
+      root.classList.add('is-ready');
+      mark(0);
+      settle();
+    });
+  })();
+</script>

@@ -29,7 +29,7 @@
 
 /* Accordion Question */
 .accordion-question {
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 14px;
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -63,7 +63,7 @@
 /* Accordion Body > P */
 .accordion-body p {
   color: #555;
-  font-family: proxima-nova;
+  font-family: proxima-nova, sans-serif;
   font-size: 13px;
   line-height: 1.85;
 }
@@ -114,12 +114,16 @@
 </div>
 
 <script>
-document.querySelectorAll('.accordion-header').forEach(function(btn) {
-  btn.addEventListener('click', function() {
-    var item = btn.closest('.accordion-item');
-    var isOpen = item.classList.contains('open');
-    document.querySelectorAll('.accordion-item').forEach(function(i) { i.classList.remove('open'); });
-    if (!isOpen) item.classList.add('open');
+document.querySelectorAll('.accordion').forEach(function(accordion) {
+  if (accordion.dataset.ready) return; // already set up by another copy of this snippet
+  accordion.dataset.ready = 'true';
+  accordion.querySelectorAll('.accordion-header').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var item = btn.closest('.accordion-item');
+      var isOpen = item.classList.contains('open');
+      accordion.querySelectorAll('.accordion-item').forEach(function(i) { i.classList.remove('open'); });
+      if (!isOpen) item.classList.add('open');
+    });
   });
 });
 </script>

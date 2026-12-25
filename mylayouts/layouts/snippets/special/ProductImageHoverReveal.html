@@ -24,8 +24,10 @@
   }
 
   .hotspot-dot {
+    box-sizing: content-box;
     width: 32px;
     height: 32px;
+    padding: 0;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.85);
     border: 1.5px solid rgba(255, 255, 255, 0.6);
@@ -35,6 +37,11 @@
     justify-content: center;
     transition: background 0.2s ease, transform 0.2s ease;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  }
+
+  .hotspot-dot:focus-visible {
+    outline: 2px solid #1a1a1a;
+    outline-offset: 3px;
   }
 
   .hotspot-dot::before,
@@ -247,9 +254,10 @@
 
   /* ============================================
      MOBILE positioning — data-tip-mobile
-     Overrides desktop rules below this breakpoint
+     Overrides desktop rules below this breakpoint. It is 992px, as the
+     desktop sides need free page space next to the 720px image
      ============================================ */
-  @media (max-width: 768px) {
+  @media (max-width: 991px) {
 
     /* reset any desktop positioning first */
     .hotspot[data-tip-mobile] .hotspot-tooltip {
@@ -258,39 +266,8 @@
       left: auto;
       right: auto;
     }
-
-    /* smaller dot + tooltip on mobile */
-    .hotspot-dot {
-      width: 24px;
-      height: 24px;
-    }
-
-    .hotspot-dot::before {
-      height: 8px;
-    }
-
-    .hotspot-dot::after {
-      width: 8px;
-    }
-
-    .hotspot-ring {
-      inset: -4px;
-    }
-
-    .hotspot-tooltip {
-      min-width: 140px;
-      max-width: 160px;
-      padding: 10px 12px;
-    }
-
-    .hotspot-label {
-      font-size: 10px;
-      margin: 0 0 3px;
-    }
-
-    .hotspot-desc {
-      font-size: 11px;
-      line-height: 1.5;
+    .hotspot[data-tip-mobile] .hotspot-tooltip::after {
+      border-color: transparent;
     }
 
     /* left */
@@ -412,16 +389,53 @@
       transform: translateX(0) translateY(0);
     }
   }
+
+  @media (max-width: 767px) {
+
+    /* smaller dot + tooltip on mobile */
+    .hotspot-dot {
+      width: 24px;
+      height: 24px;
+    }
+
+    .hotspot-dot::before {
+      height: 8px;
+    }
+
+    .hotspot-dot::after {
+      width: 8px;
+    }
+
+    .hotspot-ring {
+      inset: -4px;
+    }
+
+    .hotspot-tooltip {
+      min-width: 140px;
+      max-width: 160px;
+      padding: 10px 12px;
+    }
+
+    .hotspot-label {
+      font-size: 10px;
+      margin: 0 0 3px;
+    }
+
+    .hotspot-desc {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+  }
 </style>
 
 <div class="hotspot-wrap">
   <img src="../../media/product-landscape-3.jpg" alt="Product image">
 
-  <!-- Hotspot 1: left on desktop, below on mobile (avoids clipping near left edge) -->
+  <!-- Hotspot 1: left on desktop, right on mobile (avoids clipping near left edge) -->
   <div class="hotspot" data-tip-desktop="left" data-tip-mobile="right" style="top: 55%; left: 17%;">
-    <div class="hotspot-dot">
-      <div class="hotspot-ring"></div>
-    </div>
+    <button type="button" class="hotspot-dot" aria-label="Detail" aria-expanded="false">
+      <span class="hotspot-ring"></span>
+    </button>
     <div class="hotspot-tooltip">
       <p class="hotspot-label">Detail</p>
       <p class="hotspot-desc">Adjustable gold-tone buckle with engraved brand logo.</p>
@@ -430,20 +444,20 @@
 
   <!-- Hotspot 2: above on both -->
   <div class="hotspot" data-tip-desktop="above" data-tip-mobile="above" style="top: 40%; left: 40%;">
-    <div class="hotspot-dot">
-      <div class="hotspot-ring"></div>
-    </div>
+    <button type="button" class="hotspot-dot" aria-label="Material" aria-expanded="false">
+      <span class="hotspot-ring"></span>
+    </button>
     <div class="hotspot-tooltip">
       <p class="hotspot-label">Material</p>
       <p class="hotspot-desc">Crafted from full-grain leather with a soft suede lining.</p>
     </div>
   </div>
 
-  <!-- Hotspot 3: right on desktop, below on mobile (avoids clipping near right edge) -->
+  <!-- Hotspot 3: right on desktop, left on mobile (avoids clipping near right edge) -->
   <div class="hotspot" data-tip-desktop="right" data-tip-mobile="left" style="top: 67%; left: 70%;">
-    <div class="hotspot-dot">
-      <div class="hotspot-ring"></div>
-    </div>
+    <button type="button" class="hotspot-dot" aria-label="Sole" aria-expanded="false">
+      <span class="hotspot-ring"></span>
+    </button>
     <div class="hotspot-tooltip">
       <p class="hotspot-label">Sole</p>
       <p class="hotspot-desc">Slip-resistant rubber outsole with 4cm block heel.</p>
@@ -452,17 +466,22 @@
 </div>
 
 <script>
-  // Touch support — tap to toggle on mobile
-  document.querySelectorAll('.hotspot').forEach(function(h) {
-    h.addEventListener('click', function(e) {
-      var isActive = h.classList.contains('active');
-      document.querySelectorAll('.hotspot').forEach(function(x) { x.classList.remove('active'); });
-      if (!isActive) h.classList.add('active');
-      e.stopPropagation();
-    });
-  });
+  // Keeps the button's state in step with the .active class
+  function setHotspot(h, on) {
+    h.classList.toggle('active', on);
+    h.querySelector('.hotspot-dot').setAttribute('aria-expanded', on);
+  }
 
-  document.addEventListener('click', function() {
-    document.querySelectorAll('.hotspot').forEach(function(h) { h.classList.remove('active'); });
-  });
+  // Touch and keyboard support — tap, Enter or Space to toggle; a click
+  // anywhere else closes. One listener for the page, also when it holds
+  // more than one copy of this snippet.
+  if (!window.hotspotsReady) {
+    window.hotspotsReady = true;
+    document.addEventListener('click', function(e) {
+      var clicked = e.target.closest('.hotspot');
+      document.querySelectorAll('.hotspot').forEach(function(h) {
+        setHotspot(h, h === clicked && !h.classList.contains('active'));
+      });
+    });
+  }
 </script>

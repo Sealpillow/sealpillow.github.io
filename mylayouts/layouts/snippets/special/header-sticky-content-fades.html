@@ -22,7 +22,7 @@
 
      DEMO ONLY — everything else: the year-range generation, the
        year nav's drag-to-scroll wiring, and the scrollspy
-       (setActiveYear/sectionObserver) are all built specifically
+       (setActiveYear/updateActiveYear) are all built specifically
        around "years 2000–2026" and are tightly wired to this demo's
        own ids/classes — swap in your real content and nav/scrollspy
        logic rather than extracting these as-is.
@@ -63,7 +63,7 @@
 <!-- CSS                           -->
 <!-- ============================= -->
 <style>
-  :root {
+:root {
     --header-height: 64px;
     --accent-color: #1a1a2e;
     --accent-highlight: #e94560;
@@ -73,7 +73,7 @@
     --muted-color: #9a9a9a;
   }
 
-  * {
+  .timeline-page, .timeline-page * {
     box-sizing: border-box;
   }
 
@@ -158,15 +158,6 @@
     scroll-behavior: auto;
   }
 
-  .year-carousel::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  .year-carousel::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.3);
-    border-radius: 2px;
-  }
-
   .year-list {
     display: flex;
     list-style: none;
@@ -219,7 +210,8 @@
     margin-bottom: 24px;
     min-height: 260px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-    scroll-margin-top: calc(var(--header-height) + 16px);
+    /* locked bar (top: 9% of the viewport) + its height + 16px */
+    scroll-margin-top: calc(9vh + var(--header-height) + 16px);
 
     /* ★ EXTRACT 2 — fade-in-on-scroll (CSS): just these 3 properties
        + the .is-visible rule below. Everything else on .year-section
@@ -256,7 +248,7 @@
 <script>
   (function () {
     // DEMO ONLY from here — year range generation + scrollspy
-    // (setActiveYear/sectionObserver), both specific to this demo's
+    // (setActiveYear/updateActiveYear), both specific to this demo's
     // year ids. The two ★ EXTRACT mechanics are further down.
     const START_YEAR = 2000;
     const END_YEAR = 2026;
@@ -270,6 +262,14 @@
 
     const years = [];
     for (let y = START_YEAR; y <= END_YEAR; y++) years.push(y);
+
+    let activeYear = null;
+    let clickedYear = null; // stays active until the visitor scrolls again
+
+    // Card top in the viewport, without the 24px fade offset
+    function sectionTop(section) {
+      return contentEl.getBoundingClientRect().top + section.offsetTop - contentEl.offsetTop;
+    }
 
     // Build carousel items and content sections
     const buttons = {};
@@ -287,7 +287,12 @@
         if (carousel.dataset.wasDragged === 'true') return; // ignore click after drag
         const section = document.getElementById(`section-${year}`);
         if (section) {
-          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          clickedYear = year;
+          setActiveYear(year);
+          window.scrollTo({
+            top: window.scrollY + sectionTop(section) - parseFloat(getComputedStyle(section).scrollMarginTop),
+            behavior: 'smooth'
+          });
         }
       });
 
@@ -313,43 +318,46 @@
     });
 
     function setActiveYear(year) {
+      if (year === activeYear) return;
+      activeYear = year;
       Object.keys(buttons).forEach((y) => {
         buttons[y].classList.toggle('active', Number(y) === Number(year));
       });
 
       const activeBtn = buttons[year];
       if (activeBtn && carousel.dataset.dragging !== 'true') {
-        activeBtn.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-          inline: 'center'
+        // Scroll the bar only; scrollIntoView could also move the page
+        const bar = carousel.getBoundingClientRect();
+        const button = activeBtn.getBoundingClientRect();
+        carousel.scrollTo({
+          left: carousel.scrollLeft + button.left - bar.left - (bar.width - button.width) / 2,
+          behavior: 'smooth'
         });
       }
     }
 
-    // Scrollspy via IntersectionObserver
+    // Scrollspy: the last card whose top has passed a line 30% down the
+    // viewport. Near the end of the page the line moves down to the bottom
+    // edge, so the last years become active too.
     const sections = document.querySelectorAll('.year-section');
 
-    function getHeaderHeight() {
-      return carousel.offsetHeight;
+    function updateActiveYear() {
+      if (clickedYear !== null) return;
+      const vh = window.innerHeight;
+      const remaining = document.documentElement.scrollHeight - vh - window.scrollY;
+      const line = Math.max(vh * 0.3, vh - remaining);
+      let current = START_YEAR;
+      sections.forEach((section) => {
+        if (sectionTop(section) <= line) current = Number(section.dataset.year);
+      });
+      setActiveYear(current);
     }
 
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveYear(entry.target.dataset.year);
-          }
-        });
-      },
-      {
-        root: null,
-        rootMargin: `-${getHeaderHeight()}px 0px -70% 0px`,
-        threshold: 0
-      }
-    );
-
-    sections.forEach((section) => sectionObserver.observe(section));
+    window.addEventListener('scroll', updateActiveYear, { passive: true });
+    window.addEventListener('resize', updateActiveYear);
+    ['wheel', 'touchmove', 'mousedown', 'keydown'].forEach((type) => {
+      window.addEventListener(type, () => { clickedYear = null; }, { passive: true });
+    });
 
     // ★ EXTRACT 2 — fade-in-on-scroll (JS). Works on any NodeList of
     // elements with a .is-visible CSS rule defined; nothing here is

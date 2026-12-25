@@ -54,13 +54,11 @@
 </section>
 
 <style>
-
-  body,
+body,
     html {
   color: black;
   height:auto;
   margin: 0;
-  overflow-x: hidden;
   padding: 0;
 }
 
@@ -110,6 +108,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 24px 32px;
+    color: #fff; /* it lies over the picture */
     opacity: var(--nav-opacity, 0);
     transform: translateY(calc((1 - var(--nav-opacity, 0)) * -12px));
   }
@@ -140,6 +139,12 @@
       translate(-50%, -50%)
       translateY(var(--title-shift, 0px))
       scale(var(--title-scale, 1));
+  }
+
+  /* set by JS while the text sits below a short picture, on the light scene */
+  .scroll-zoom-hero__title.is-below-image,
+  .scroll-zoom-hero__copy.is-below-image {
+    color: black;
   }
 
   .scroll-zoom-hero__intro {
@@ -227,6 +232,7 @@
     var title = wrapper.querySelector('.scroll-zoom-hero__title');
     var intro = wrapper.querySelector('.scroll-zoom-hero__intro');
     var img = wrapper.querySelector('.scroll-zoom-hero__image');
+    var copy = wrapper.querySelector('.scroll-zoom-hero__copy');
     var ticking = false;
 
     // tweakable: how much scroll distance the "grow" phase takes, in vh units
@@ -316,9 +322,13 @@
         : 0;
       var imagePan = -panProgress * panDistance;
 
-      // nav + copy overlay both fade in as the pan phase begins
-      var navOpacity = clamp(growProgress >= 1 ? panProgress / 0.3 : 0, 0, 1);
-      var copyOpacity = clamp(growProgress >= 1 ? (panProgress - 0.15) / 0.35 : 0, 0, 1);
+      // nav + copy overlay both fade in as the pan phase begins. A picture
+      // too short to pan fades them in over the last 15% of the grow phase.
+      var fadeProgress = panDistance > 0
+        ? panProgress
+        : clamp((growProgress - 0.85) / 0.15, 0, 1);
+      var navOpacity = clamp(fadeProgress / 0.3, 0, 1);
+      var copyOpacity = clamp((fadeProgress - 0.15) / 0.35, 0, 1);
 
       pin.style.setProperty('--image-scale', imageScale.toFixed(4));
       pin.style.setProperty('--image-pan', imagePan.toFixed(1) + 'px');
@@ -327,6 +337,17 @@
       wrapper.style.setProperty('--intro-opacity', introOpacity.toFixed(3));
       pin.style.setProperty('--nav-opacity', navOpacity.toFixed(3));
       pin.style.setProperty('--copy-opacity', copyOpacity.toFixed(3));
+
+      title.classList.toggle('is-below-image', isBelowImage(title));
+      copy.classList.toggle('is-below-image', isBelowImage(copy));
+    }
+
+    // true while the middle of the element is over the scene but lower than
+    // the picture's bottom edge, where white text would not be readable
+    function isBelowImage(el) {
+      var box = el.getBoundingClientRect();
+      var middle = box.top + box.height / 2;
+      return middle > img.getBoundingClientRect().bottom && middle < pin.getBoundingClientRect().bottom;
     }
 
     function onScroll() {
