@@ -1,0 +1,343 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A photo made of tens of thousands of grains. The cursor blows them aside and they settle
+     back. Next picture: the whole photo lifts off as dust and lands as the next one.
+     At rest it is the sharp, full photo. The photos must be on the same domain as the page,
+     or be sent with CORS headers. If they are not, or without the script, they show as a
+     normal row of pictures. */
+  .dust {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr 1fr;
+    align-items: center;
+    gap: 10px clamp(24px, 6vw, 100px);
+    min-height: min(820px, 100vh);
+    padding: 40px clamp(20px, 7vw, 110px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f4f1ec;
+    background: #24232e;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dust,
+  .dust *,
+  .dust *::before {
+    box-sizing: border-box;
+  }
+
+  .dust__words {
+    display: grid;
+    align-self: end;
+    position: relative;
+    z-index: 1;
+  }
+
+  .dust__words > div {
+    grid-area: 1 / 1;
+    transition: opacity 0.6s, visibility 0.6s;
+  }
+
+  .dust h2 {
+    max-width: 10ch;
+    margin: 0 0 16px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(42px, 6.6vw, 104px);
+    font-weight: 400;
+    line-height: 0.96;
+  }
+
+  .dust p {
+    max-width: 34ch;
+    margin: 0 0 8px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .dust :is(a, button) {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 0;
+    font: inherit;
+    font-size: 18px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .dust :is(a, button):focus-visible {
+    outline: 3px solid #f4f1ec;
+    outline-offset: 4px;
+  }
+
+  .dust__next {
+    position: relative;
+    z-index: 1;
+    grid-column: 1;
+    align-self: start;
+    justify-self: start;
+  }
+
+  .dust__photos {
+    display: flex;
+    gap: 16px;
+    grid-column: 2;
+    grid-row: 1 / 3;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dust__photos img {
+    display: block;
+    width: calc(min(660px, 100vh - 110px) * 0.8);
+    aspect-ratio: 0.8;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .dust canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .dust:not(.is-live) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .dust:not(.is-live) .dust__photos { grid-column: 1; grid-row: auto; overflow-x: auto; }
+
+  .dust.is-live .dust__photos { display: grid; cursor: pointer; }
+  .dust.is-live .dust__photos li { grid-area: 1 / 1; opacity: 0; }
+  .dust.is-live .dust__words > div:not(.is-now) { opacity: 0; visibility: hidden; }
+  .dust:not(.is-live) .dust__words > div + div { display: none; }
+
+  @media (max-width: 767px) {
+    .dust {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
+      align-content: center;
+      gap: 18px;
+      padding: 28px 20px;
+    }
+
+    .dust__photos {
+      grid-column: 1;
+      grid-row: 1;
+      overflow-x: auto;
+    }
+
+    .dust.is-live .dust__photos {
+      overflow: visible;
+    }
+
+    .dust__photos img {
+      width: min(320px, 100vw - 40px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dust__words > div {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="dust">
+  <div class="dust__words">
+    <div class="is-now"><h2>Soft as it looks</h2><p>Brushed mohair and long-haired wool, in the greys of a winter coat.</p><a href="#">Shop the knitwear</a></div>
+    <div><h2>Made for concrete</h2><p>A long line, a flat shoe and one bag that carries the day.</p><a href="#">Shop the city edit</a></div>
+    <div><h2>Sit a while</h2><p>Unstructured tailoring over denim that has been worn in already.</p><a href="#">Shop men's tailoring</a></div>
+  </div>
+  <ul class="dust__photos">
+    <li><img src="../../media/portrait-4.jpg" alt="A long-haired grey cat looking to the side"></li>
+    <li><img src="../../media/portrait-2.jpg" alt="A woman in a brown knitted dress with a black bag"></li>
+    <li><img src="../../media/portrait-1.jpg" alt="A man in a navy blazer and jeans on stone steps"></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const GRAIN = 3;             // size of one grain in pixels
+    const TIME = 2600;           // one picture to the next, in ms
+    const TRAIL = 6;             // points in the wake behind the cursor
+
+    const VERT = `
+      precision highp float;
+      attribute vec3 g;                                  // place in the photo (0 to 1) and a random number
+      uniform vec4 frame;                                // photo: left, top, width, height
+      uniform vec2 size; uniform float dpr, grain, t, time, fly;
+      uniform vec3 push[${TRAIL}];
+      varying vec2 uv; varying float loose, turn;
+      vec2 swirl(vec2 p) {
+        return vec2(sin(p.y * 5.1 + time * .7) + sin(p.y * 11.3 - p.x * 4. + time * 1.1) * .5,
+                    cos(p.x * 4.7 - time * .6) + cos(p.x * 9.7 + p.y * 6. + time * .9) * .5);
+      }
+      void main() {
+        uv = g.xy;
+        vec2 home = frame.xy + g.xy * frame.zw;
+        // Every grain leaves at its own moment, from the lower left to the upper right
+        float late = (g.x * .5 + (1. - g.y) * .3 + g.z * .2) * .5;
+        float k = clamp((t - late) / .5, 0., 1.);
+        float lift = sin(k * 3.14159);
+        lift *= lift;
+        turn = smoothstep(.42, .58, k);
+        vec2 p = g.xy * vec2(1., 1.25);
+        vec2 away = swirl(p + g.z * .7) * 95. + vec2(150., -130.) * (g.z - .15);
+        vec2 off = away * lift * fly * (.55 + g.z);
+        for (int i = 0; i < ${TRAIL}; i++) {
+          vec2 d = home - push[i].xy;
+          float f = push[i].z * exp(-dot(d, d) / 5200.);
+          off += (normalize(d + .01) * 74. + swirl(p * 2. + g.z) * 26.) * f * .42 * (.45 + g.z * .8);
+        }
+        loose = smoothstep(.5, 9., length(off));
+        vec2 at = (home + off) / size * 2. - 1.;
+        gl_Position = vec4(at.x, -at.y, 0., 1.);
+        gl_PointSize = dpr * mix(grain + .5, grain * (.55 + g.z * .8), loose);
+      }`;
+    const FRAG = `
+      precision highp float;
+      varying vec2 uv; varying float loose, turn;
+      uniform sampler2D a, b; uniform vec2 cell;
+      void main() {
+        vec2 c = gl_PointCoord - .5;
+        if (loose > .3 && dot(c, c) > .25) discard;
+        vec2 at = uv + c * cell * (1. - loose);
+        gl_FragColor = vec4(mix(texture2D(a, at).rgb, texture2D(b, at).rgb, turn), 1.);
+      }`;
+
+    document.querySelectorAll('.dust').forEach((root) => {
+      const photos = [...root.querySelectorAll('.dust__photos img')];
+      const words = [...root.querySelectorAll('.dust__words > div')];
+      const list = root.querySelector('.dust__photos');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl', { antialias: false });
+      if (!gl) return;
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      const at = (name) => gl.getUniformLocation(program, name);
+      const u = Object.fromEntries(['frame', 'size', 'dpr', 'grain', 't', 'time', 'fly', 'push', 'a', 'b', 'cell'].map((k) => [k, at(k)]));
+      const grains = gl.createBuffer();
+      let W, H, dpr, box, count = 0, now = 0, next = 0, start = 0, frame = 0, textures;
+
+      const load = (img) => {                            // crop each photo to the shape it has on the page
+        const c = document.createElement('canvas');
+        const w = c.width = Math.min(1400, Math.round(img.clientWidth * Math.min(2, window.devicePixelRatio || 1)));
+        const h = c.height = Math.round(w * img.clientHeight / img.clientWidth);
+        const k = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+        c.getContext('2d').drawImage(img, (w - img.naturalWidth * k) / 2, (h - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+        [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((p) => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+        return tex;
+      };
+
+      const measure = () => {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        const r = root.getBoundingClientRect(), p = photos[0].getBoundingClientRect();
+        W = r.width; H = r.height;
+        box = [p.left - r.left, p.top - r.top, p.width, p.height];
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        const cols = Math.ceil(p.width / GRAIN), rows = Math.ceil(p.height / GRAIN);
+        const data = new Float32Array(cols * rows * 3);
+        for (let j = 0, n = 0; j < rows; j++) for (let i = 0; i < cols; i++) { data[n++] = (i + 0.5) / cols; data[n++] = (j + 0.5) / rows; data[n++] = Math.random(); }
+        count = cols * rows;
+        gl.bindBuffer(gl.ARRAY_BUFFER, grains);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+        const loc = gl.getAttribLocation(program, 'g');
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0);
+        gl.uniform4fv(u.frame, box);
+        gl.uniform2f(u.size, W, H);
+        gl.uniform2f(u.cell, 1 / cols, 1 / rows);
+        gl.uniform1f(u.dpr, dpr);
+        gl.uniform1f(u.grain, Math.max(p.width / cols, p.height / rows));
+        gl.uniform1f(u.fly, Math.min(1.5, Math.max(0.75, W / 900)));
+        gl.uniform1i(u.a, 0);
+        gl.uniform1i(u.b, 1);
+      };
+
+      const hand = [0, 0];
+      let gust = 0;
+      const trail = Array.from({ length: TRAIL }, () => [0, 0, 0]);
+      const draw = (time) => {
+        const t = start ? Math.min(1, Math.max(0, (time - start) / TIME)) : 0;
+        if (start && t === 1) { now = next; start = 0; }
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, textures[now]);
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, textures[next]);
+        gl.uniform1f(u.t, start ? t : 0);
+        gl.uniform1f(u.time, time / 1000 % 1000);
+        gl.uniform3fv(u.push, trail.flat());
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.POINTS, 0, count);
+      };
+      const loop = (time) => {
+        frame = 0;
+        gust *= 0.94;
+        trail.forEach((p, i) => {                        // each point runs after the one in front
+          const lead = i ? trail[i - 1] : hand;
+          p[0] += (lead[0] - p[0]) * 0.42;
+          p[1] += (lead[1] - p[1]) * 0.42;
+          p[2] += (gust * (1 - i * 0.1) - p[2]) * 0.16;
+          if (gust < 0.004 && p[2] < 0.004) p[2] = 0;
+        });
+        draw(time);
+        if (start || trail.some((p) => p[2])) wake();    // at rest nothing is drawn
+      };
+      const wake = () => { if (!frame) frame = requestAnimationFrame(loop); };
+
+      const change = () => {
+        if (start) return;
+        next = (now + 1) % photos.length;
+        words.forEach((w, i) => w.classList.toggle('is-now', i === next));
+        if (still) { now = next; draw(0); return; }
+        start = performance.now();
+        wake();
+      };
+
+      Promise.all(photos.map((img) => img.decode ? img.decode().catch(() => {}) : null)).then(() => {
+        try { textures = photos.map(load); } catch (error) { return; }   // photos from another domain: keep the plain row
+        root.classList.add('is-live');
+        list.before(canvas);
+        const button = Object.assign(document.createElement('button'), { type: 'button', className: 'dust__next', textContent: 'Next picture' });
+        root.querySelector('.dust__words').after(button);
+        measure();
+        draw(0);
+        button.addEventListener('click', change);
+        list.addEventListener('click', change);
+        if (!still) root.addEventListener('pointermove', (e) => {
+          const r = root.getBoundingClientRect();
+          const x = e.clientX - r.left, y = e.clientY - r.top;
+          if (gust < 0.01) trail.forEach((p) => { p[0] = x; p[1] = y; });
+          gust = Math.min(1, gust + Math.hypot(x - hand[0], y - hand[1]) / 90);
+          hand[0] = x;
+          hand[1] = y;
+          wake();
+        });
+        new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) { measure(); draw(0); } }).observe(root);
+      });
+    });
+  })();
+</script>

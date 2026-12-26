@@ -1,0 +1,337 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A misted window. Move the cursor or a finger over the glass to wipe it: water gathers
+     at the edge and runs down, and the mist slowly comes back. A word is written on the
+     glass to start with; change it in data-word.
+     Without the script the window is simply clear. */
+  .fog {
+    display: grid;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(28px, 5vw, 80px);
+    min-height: min(820px, 100vh);
+    padding: 36px clamp(20px, 5vw, 76px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #f6ece1;
+    background: #6a3226;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .fog,
+  .fog *,
+  .fog *::before {
+    box-sizing: border-box;
+  }
+
+  .fog h2 {
+    max-width: 9ch;
+    margin: 0 0 18px;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(42px, 5.6vw, 88px);
+    font-weight: 400;
+    line-height: 0.98;
+  }
+
+  .fog p {
+    max-width: 32ch;
+    margin: 0 0 10px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .fog :is(a, button) {
+    display: inline-block;
+    min-height: 44px;
+    margin-right: 24px;
+    padding: 10px 0;
+    font: inherit;
+    font-size: 18px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .fog :is(a, button):focus-visible {
+    outline: 3px solid #f6ece1;
+    outline-offset: 4px;
+  }
+
+  .fog__window {
+    position: relative;
+    height: min(720px, 100vh - 90px);
+    margin: 0 0 18px;
+    border: 16px solid #efe4d6;
+    box-shadow: 0 0 0 2px rgba(60, 20, 10, 0.4), inset 0 0 0 2px rgba(60, 20, 10, 0.35), 0 22px 40px rgba(40, 10, 5, 0.35);
+    touch-action: pan-y;
+    cursor: crosshair;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* The sill */
+  .fog__window::before {
+    content: "";
+    position: absolute;
+    left: -38px;
+    right: -38px;
+    bottom: -38px;
+    z-index: 1;
+    height: 24px;
+    background: linear-gradient(#fbf3e8, #d8c9b7);
+    box-shadow: 0 8px 12px rgba(40, 10, 5, 0.3);
+  }
+
+  .fog__window img,
+  .fog__window canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fog__window img {
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .fog__window canvas {
+    pointer-events: none;
+  }
+
+  /* The bars across the glass */
+  .fog__bars {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent calc(50% - 7px), #efe4d6 calc(50% - 7px) calc(50% + 7px), transparent calc(50% + 7px)), linear-gradient(transparent calc(38% - 7px), #efe4d6 calc(38% - 7px) calc(38% + 7px), transparent calc(38% + 7px));
+    filter: drop-shadow(0 2px 2px rgba(40, 10, 5, 0.4));
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .fog {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 34px;
+      min-height: 0;
+      padding: 24px 24px 32px;
+    }
+
+    .fog__window {
+      order: -1;
+      height: 62vh;
+      border-width: 12px;
+    }
+
+    .fog__window::before {
+      left: -24px;
+      right: -24px;
+      bottom: -30px;
+      height: 20px;
+    }
+
+    .fog h2 {
+      max-width: none;
+    }
+  }
+</style>
+
+<section class="fog">
+  <div class="fog__copy">
+    <h2>Warm in, cold out</h2>
+    <p>Heavy knits and lined coats, for the days when the windows steam up.</p>
+    <a href="#">Shop the winter edit</a>
+  </div>
+  <figure class="fog__window" data-word="hello">
+    <img src="../../media/portrait-1.jpg" alt="Through the window: a man in a navy blazer sits on stone steps in front of a church">
+    <div class="fog__bars"></div>
+  </figure>
+</section>
+
+<script>
+  (() => {
+    const WIPE = 34;             // width of the wiped stroke, in pixels
+    const RETURN = 14;           // seconds until a wiped line is half misted over
+
+    document.querySelectorAll('.fog').forEach((root) => {
+      const pane = root.querySelector('.fog__window');
+      const photo = pane.querySelector('img');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const layer = () => { const c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); return c; };
+      const mistCanvas = layer(), dropCanvas = layer(), breath = document.createElement('canvas'), wiped = document.createElement('canvas');
+      const mist = mistCanvas.getContext('2d'), wet = dropCanvas.getContext('2d'), clear = wiped.getContext('2d');
+      let W, H, dpr, drops = [], frame = 0, last = 0, wait = 0, writing = null;
+
+      // The mist: the photo blown up from a tiny copy, which blurs it, under a pale veil with fine droplets
+      const brew = () => {
+        const small = document.createElement('canvas');
+        small.width = 26; small.height = Math.round(26 * H / W);
+        const cover = (c, w, h) => {
+          const k = Math.max(w / photo.naturalWidth, h / photo.naturalHeight);
+          c.drawImage(photo, (w - photo.naturalWidth * k) * 0.5, (h - photo.naturalHeight * k) * 0.3, photo.naturalWidth * k, photo.naturalHeight * k);
+        };
+        const sc = small.getContext('2d');
+        sc.imageSmoothingQuality = 'high';
+        cover(sc, small.width, small.height);
+        breath.width = mistCanvas.width; breath.height = mistCanvas.height;
+        const b = breath.getContext('2d');
+        b.imageSmoothingQuality = 'high';
+        b.drawImage(small, 0, 0, breath.width, breath.height);
+        const veil = b.createLinearGradient(0, 0, 0, breath.height);
+        veil.addColorStop(0, 'rgba(214,222,226,.5)');
+        veil.addColorStop(1, 'rgba(226,232,234,.68)');
+        b.fillStyle = veil;
+        b.fillRect(0, 0, breath.width, breath.height);
+        for (let i = 0; i < W * H / 60; i++) {
+          b.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.2)' : 'rgba(70,90,100,.1)';
+          b.beginPath();
+          b.arc(Math.random() * breath.width, Math.random() * breath.height, (0.4 + Math.random() * 1.1) * dpr, 0, 7);
+          b.fill();
+        }
+      };
+
+      const measure = () => {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = pane.clientWidth; H = pane.clientHeight;
+        [mistCanvas, dropCanvas, wiped].forEach((c) => { c.width = W * dpr; c.height = H * dpr; });
+        brew();
+        steam();
+      };
+
+      const steam = () => {                              // a full pane of mist, with the word on it
+        drops = [];
+        clear.setTransform(1, 0, 0, 1, 0, 0);
+        clear.clearRect(0, 0, wiped.width, wiped.height);
+        show();
+        writing = { from: performance.now() + 500, done: 0 };
+        if (still) { write(1); writing = null; show(); }
+      };
+
+      const show = () => {                               // the mist, minus everything that has been wiped
+        mist.globalCompositeOperation = 'copy';
+        mist.drawImage(breath, 0, 0);
+        mist.globalCompositeOperation = 'destination-out';
+        mist.drawImage(wiped, 0, 0);
+      };
+
+      const write = (k) => {                             // the word appears from left to right, as if by a finger
+        const word = pane.dataset.word;
+        if (!word) return;
+        clear.save();
+        clear.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const size = Math.min(H * 0.24, W * 0.95 / word.length * 1.5);
+        clear.font = `400 ${size}px "Segoe Print", "Bradley Hand", "Chalkboard SE", "Comic Sans MS", cursive`;
+        const wide = clear.measureText(word).width;
+        const x = (W - wide) / 2, y = H * 0.7;
+        clear.beginPath();
+        clear.rect(0, 0, x + wide * k, H);
+        clear.clip();
+        clear.lineWidth = size * 0.05;
+        clear.lineJoin = 'round';
+        clear.strokeText(word, x, y);
+        clear.fillText(word, x, y);
+        clear.restore();
+        if (!still && Math.random() < 0.12) bead(x + wide * k, y, 2 + Math.random() * 1.5);
+      };
+
+      const bead = (x, y, r) => { if (drops.length < 46) drops.push({ x, y, r, v: 0, hold: 300 + Math.random() * 1600, sway: Math.random() * 6 }); };
+
+      const wipe = (x0, y0, x1, y1) => {
+        clear.setTransform(dpr, 0, 0, dpr, 0, 0);
+        clear.lineCap = 'round';
+        [[WIPE, 0.4], [WIPE * 0.8, 1]].forEach(([w, a]) => {
+          clear.strokeStyle = `rgba(0,0,0,${a})`;
+          clear.lineWidth = w;
+          clear.beginPath();
+          clear.moveTo(x0, y0);
+          clear.lineTo(x1, y1);
+          clear.stroke();
+        });
+        if (!still && Math.random() < Math.hypot(x1 - x0, y1 - y0) / 220) bead(x1 + (Math.random() - 0.5) * WIPE * 0.7, y1 + WIPE * 0.42, 1.8 + Math.random() * 2.4);
+      };
+
+      const loop = (t) => {
+        frame = requestAnimationFrame(loop);
+        const dt = Math.min(40, t - (last || t));
+        last = t;
+        if (writing && t > writing.from) {
+          const k = Math.min(1, (t - writing.from) / 1300);
+          write(k);
+          if (k === 1) writing = null;
+        }
+        wait += dt;
+        if (wait > 1000) {                                // the mist creeps back
+          clear.setTransform(1, 0, 0, 1, 0, 0);
+          clear.globalCompositeOperation = 'destination-out';
+          clear.fillStyle = `rgba(0,0,0,${1 - Math.pow(0.5, wait / 1000 / RETURN)})`;
+          clear.fillRect(0, 0, wiped.width, wiped.height);
+          clear.globalCompositeOperation = 'source-over';
+          wait = 0;
+        }
+        wet.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wet.clearRect(0, 0, W, H);
+        clear.setTransform(dpr, 0, 0, dpr, 0, 0);
+        clear.strokeStyle = 'rgba(0,0,0,.8)';
+        clear.lineCap = 'round';
+        drops = drops.filter((d) => {
+          d.hold -= dt;
+          if (d.hold < 0) {                              // runs in fits and starts, and gathers water as it goes
+            d.v += (0.012 * d.r - d.v * 0.02) * dt / 16 * (Math.sin(t / 260 + d.sway) > -0.35 ? 1 : -0.6);
+            d.v = Math.max(0.05, Math.min(3.4, d.v));
+            const y = d.y, x = d.x;
+            d.y += d.v * dt / 16;
+            d.x += Math.sin(d.y / 17 + d.sway) * 0.18 * d.v;
+            clear.lineWidth = d.r * 1.5;
+            clear.beginPath();
+            clear.moveTo(x, y);
+            clear.lineTo(d.x, d.y);
+            clear.stroke();
+            d.r = Math.min(5.5, d.r + d.v * 0.0035);
+          }
+          const long = d.r * (1.15 + Math.min(0.9, d.v * 0.35));
+          const g = wet.createLinearGradient(0, d.y - long, 0, d.y + long);   // a drop shows the view upside down: dark above, light below
+          g.addColorStop(0, 'rgba(30,45,55,.62)');
+          g.addColorStop(0.6, 'rgba(160,185,195,.4)');
+          g.addColorStop(1, 'rgba(250,253,255,.9)');
+          wet.fillStyle = g;
+          wet.beginPath();
+          wet.ellipse(d.x, d.y, d.r, long, 0, 0, 7);
+          wet.fill();
+          wet.fillStyle = 'rgba(255,255,255,.95)';
+          wet.beginPath();
+          wet.arc(d.x - d.r * 0.32, d.y - long * 0.4, Math.max(0.6, d.r * 0.2), 0, 7);
+          wet.fill();
+          return d.y < H + 10;
+        });
+        show();
+      };
+
+      let from = null;
+      const place = (e) => { const r = pane.getBoundingClientRect(); return [e.clientX - r.left - pane.clientLeft, e.clientY - r.top - pane.clientTop]; };
+      pane.addEventListener('pointerdown', (e) => { from = place(e); wipe(...from, from[0] + 0.1, from[1]); });
+      pane.addEventListener('pointermove', (e) => { const p = place(e); if (from) wipe(...from, ...p); from = p; if (still) show(); });
+      ['pointerleave', 'pointercancel'].forEach((k) => pane.addEventListener(k, () => { from = null; }));
+      photo.addEventListener('dragstart', (e) => e.preventDefault());
+
+      const start = () => {
+        photo.after(mistCanvas, dropCanvas);
+        const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Breathe on it' });
+        root.querySelector('.fog__copy').append(button);
+        button.addEventListener('click', steam);
+        measure();
+        new ResizeObserver(() => { if (Math.abs(pane.clientWidth - W) > 1 || Math.abs(pane.clientHeight - H) > 1) measure(); }).observe(pane);
+        if (still) return;
+        new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(frame);
+          last = 0;
+          if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+        }).observe(pane);
+      };
+      if (photo.complete && photo.naturalWidth) start();
+      else photo.addEventListener('load', start, { once: true });
+    });
+  })();
+</script>

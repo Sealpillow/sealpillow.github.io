@@ -1,0 +1,538 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A ghost made of the cotton bag your shoes came in. He floats over the page.
+     Click him and he says boo. Pull his string and the bag opens: a shoe looks out, with a
+     link to it. Rush at him and he hides behind his hands. Drag him, throw him, and his cloth
+     trails behind. Point at a product and he comes over to talk about it. Left alone, he sinks
+     to the floor and falls asleep.
+
+     To use him, copy the "ghost" element, the .ghost styles and the script. Then mark the page:
+     data-ghost="..."        he floats over and says this when the element is pointed at
+     data-ghost-cheer="..."  he twirls and says this when it is clicked
+     His words are the first list at the end of the ghost, the shoes in the bag the second. */
+  .ghost {
+    --string: #c8452f;
+    --ink: #232a44;
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    width: 170px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ghost,
+  .ghost * {
+    box-sizing: border-box;
+  }
+
+  /* Before the script starts he floats in the bottom right corner */
+  .ghost:not(.is-live) {
+    left: auto;
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .ghost > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .ghost .fold { fill: none; stroke: #c3b59d; stroke-width: 2.2; stroke-linecap: round; }
+  .ghost .rim { stroke: #cdbfa8; stroke-width: 1.5; stroke-linejoin: round; }
+  .ghost .cord { fill: none; stroke: var(--string); stroke-width: 4; stroke-linecap: round; }
+  .ghost .lids { display: none; }
+  .ghost:is(.is-asleep, .is-happy) .lids { display: inline; }
+  .ghost:is(.is-asleep, .is-happy) .eyes { display: none; }
+  .ghost:not(.is-live) :is(.hands, .shoe) { display: none; }
+  .ghost .cheeks { opacity: 0.6; transition: opacity 0.3s; }
+  .ghost.is-happy .cheeks { opacity: 1; }
+
+  .ghost button {
+    position: absolute;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ghost button:focus-visible,
+  .ghost__says a:focus-visible {
+    outline: 3px solid #e5745f;
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+
+  .ghost__self {
+    left: 24%;
+    top: 14%;
+    width: 52%;
+    height: 74%;
+  }
+
+  .ghost .ghost__self {
+    cursor: grab;
+  }
+
+  .ghost__string {
+    left: 53%;
+    top: 26%;
+    width: 44px;
+    height: 44px;
+  }
+
+  .ghost .ghost__hide {
+    left: 76%;
+    top: 12%;
+    width: 32px;
+    height: 32px;
+    font: 18px/1 Arial, sans-serif;
+    color: var(--ink);
+    background: #fffaf0;
+    border: 1.5px solid #cdbfa8;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .ghost:hover .ghost__hide,
+  .ghost:focus-within .ghost__hide {
+    opacity: 1;
+  }
+
+  .ghost__says {
+    position: absolute;
+    left: 50%;
+    bottom: 92%;
+    z-index: 1;
+    width: max-content;
+    max-width: 230px;
+    padding: 12px 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: var(--ink);
+    background: #fffaf0;
+    border: 1.5px solid #cdbfa8;
+    border-radius: 14px;
+    transform: translate(calc(-50% + var(--lean, 0px)), calc(var(--lift, 0px) + var(--drop, 0px)));
+    transition: opacity 0.18s, visibility 0.18s;
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .ghost__says a {
+    display: inline-block;
+    padding: 6px 0 2px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .ghost.is-live:not(.is-talking) .ghost__says {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .ghost ul {
+    display: none;
+  }
+
+  .ghost.is-away :is(.ghost__says, .ghost__string, .ghost__hide) {
+    display: none;
+  }
+
+  .ghost__bit {
+    position: absolute;
+    left: 18%;
+    top: 26%;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1;
+    color: #fffaf0;
+    text-shadow: 0 0 3px var(--ink), 0 0 3px var(--ink);
+    animation: ghost-float 2s ease-out forwards;
+  }
+
+  @keyframes ghost-float { from { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), -62px) rotate(12deg); } }
+
+  @media (max-width: 767px) {
+    .ghost {
+      width: 136px;
+    }
+
+    .ghost .ghost__hide {
+      opacity: 1;
+    }
+  }
+
+  /* ---- The example page he haunts. Not needed on your own page. ---- */
+  .after {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 56px clamp(20px, 7vw, 110px) 230px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    color: #f3ecdf;
+    background: #2b3350;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .after h2 {
+    margin: 0 0 16px;
+    font-size: clamp(46px, 7vw, 112px);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  .after > p {
+    max-width: 40ch;
+    margin: 0 0 40px;
+  }
+
+  .after ul {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(20px, 5vw, 84px);
+    max-width: 1000px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .after a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .after a:hover span,
+  .after a:focus-visible span {
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .after a:focus-visible {
+    outline: 3px solid #f3ecdf;
+    outline-offset: 6px;
+  }
+
+  .after img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin: 0 0 12px;
+    object-fit: cover;
+    object-position: 50% 92%;
+    background: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .after {
+      padding: 32px 20px 220px;
+    }
+
+    .after ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>
+
+<!-- Example page -->
+<section class="after">
+  <h2>After hours</h2>
+  <p>The lights are off and the doors are locked. Everything is still here, and so is he.</p>
+  <ul>
+    <li><a href="#" data-ghost="That one creaks at night. Beautifully."><img src="../../media/product-portrait-1.jpg" alt=""><span>Ruched loafer, $119</span></a></li>
+    <li><a href="#" data-ghost="Big enough for a sandwich. I checked."><img src="../../media/product-portrait-2.jpg" alt=""><span>Bow bag, $109</span></a></li>
+    <li><a href="#" data-ghost="I came with a pair like these."><img src="../../media/g_keycapsule_pw_productimage_3.webp" alt=""><span>Studded flat, $119</span></a></li>
+  </ul>
+</section>
+
+<!-- The ghost -->
+<aside class="ghost" aria-label="The dust bag ghost">
+  <svg viewBox="0 0 240 240" aria-hidden="true">
+    <defs><linearGradient id="ghost-cloth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9cdb9"/><stop offset=".35" stop-color="#f6efe2"/><stop offset=".75" stop-color="#ebe1d0"/><stop offset="1" stop-color="#c9bba4"/></linearGradient></defs>
+    <ellipse class="floor" cx="120" cy="226" rx="54" ry="5" fill="rgba(0,0,0,.32)"/>
+    <g class="body">
+      <path class="neck-back" d="M100 78C92 62 84 54 84 44Q120 58 156 44C156 54 148 62 140 78Z" fill="#a89a82"/>
+      <g class="shoe"><path d="M2 -9C0 -26 2 -44 6 -54C12 -50 18 -46 26 -45C40 -43 52 -48 58 -52C64 -44 74 -38 90 -34C112 -29 122 -20 122 -9Z" fill="#6d2326"/><path d="M56 -46C72 -46 92 -34 100 -30C92 -22 70 -24 53 -30Z" fill="#54171a"/><path d="M54 -34Q66 -44 82 -39L80 -31Q66 -36 55 -26Z" fill="#dcb15a"/><path d="M0 -10H123Q126 -3 117 -2H52Q44 -2 42 -5H36L34 0H3Q-1 -4 0 -10Z" fill="#1b0f0d"/></g>
+      <g class="neck"><path class="rim" d="M102 74C92 60 80 52 82 36C96 44 106 36 120 42C134 36 144 44 158 36C160 52 148 60 138 74Z" fill="url(#ghost-cloth)"/><path class="fold" d="M96 46L108 72M120 44V72M144 46L132 72"/></g>
+      <g class="arm-left"><path class="rim" d="M72 132C54 132 44 144 46 156C58 160 70 156 78 148Z" fill="#e2d6c2"/></g>
+      <g class="arm-right"><path class="rim" d="M168 132C186 132 196 144 194 156C182 160 170 156 162 148Z" fill="#d5c8b2"/></g>
+      <path class="sheet rim" fill="url(#ghost-cloth)" d="M102 72C64 86 58 140 62 200Q69 214 76.500 204T91 200Q98 214 105.500 204T120 200Q127 214 134.500 204T149 200Q156 214 163.500 204T178 200C182 140 176 86 138 72Z"/>
+      <path class="fold" d="M92 92C82 110 78 130 78 150M148 92C158 110 162 130 162 150M112 86C108 93 107 99 107 105"/>
+      <g class="face">
+        <g class="cheeks" fill="#e9a79a"><ellipse cx="86" cy="142" rx="8" ry="5"/><ellipse cx="154" cy="142" rx="8" ry="5"/></g>
+        <g class="eyes" fill="var(--ink)"><ellipse cx="100" cy="126" rx="7" ry="10"/><ellipse cx="140" cy="126" rx="7" ry="10"/></g>
+        <path class="lids" d="M91 128q9 8 18 0M131 128q9 8 18 0" fill="none" stroke="var(--ink)" stroke-width="3.500" stroke-linecap="round"/>
+        <ellipse class="mouth" cx="120" cy="148" rx="6" ry="4" fill="var(--ink)"/>
+      </g>
+      <g class="hands"><ellipse class="rim" cx="99" cy="130" rx="18" ry="15" fill="#efe6d6"/><ellipse class="rim" cx="141" cy="130" rx="18" ry="15" fill="#e6dcc9"/><path class="fold" d="M92 124v9M100 122v10M134 122v10M142 124v9"/></g>
+      <path class="cord tie" stroke-width="6" d="M100 73Q120 82 140 73"/>
+      <g class="ends"><path class="cord" d="M136 75C146 84 146 96 142 106M138 75C152 80 160 90 160 100"/><circle cx="142" cy="108" r="5" fill="var(--string)"/><circle cx="160" cy="102" r="5" fill="var(--string)"/></g>
+    </g>
+  </svg >
+  <button class="ghost__self" type="button" aria-label="Talk to the dust bag ghost"></button>
+  <button class="ghost__string" type="button" aria-label="Pull the string and see what is in the bag"></button>
+  <button class="ghost__hide" type="button" aria-label="Hide the ghost">&times;</button>
+  <div class="ghost__says" role="status">Boo. Sorry. Habit.</div>
+  <ul class="ghost__lines">
+    <li>Boo. Sorry. Habit.</li>
+    <li>Pull my string. Go on.</li>
+    <li>I used to be a dust bag. I still am, really.</li>
+    <li>Orders before noon leave today. I stay. <a href="#">Delivery times</a></li>
+    <li>You can throw me. I weigh nothing.</li>
+  </ul>
+  <ul class="ghost__inside">
+    <li>Bar loafer, $139. <a href="#">See the loafer</a></li>
+    <li>Still the loafer. They come in twos. <a href="#">See the pair</a></li>
+  </ul>
+</aside>
+
+<script>
+  (() => {
+    const NAP = 16000;           // ms without attention before he falls asleep
+
+    const ghost = document.querySelector('.ghost');
+    if (!ghost || ghost.classList.contains('is-live')) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s) => ghost.querySelector(s);
+    const self = $('.ghost__self'), string = $('.ghost__string'), says = $('.ghost__says');
+    const p = Object.fromEntries(['floor', 'body', 'neck', 'neck-back', 'shoe', 'arm-left', 'arm-right', 'sheet', 'face', 'eyes', 'mouth', 'hands', 'tie', 'ends'].map((k) => [k, $(`svg .${k}`)]));
+    const list = (s) => [...ghost.querySelectorAll(`${s} li`)].map((li) => li.innerHTML);
+    const lines = list('.ghost__lines'), inside = list('.ghost__inside');
+    const is = (name, on) => ghost.classList.toggle(`is-${name}`, on);
+    const has = (name) => ghost.classList.contains(`is-${name}`);
+    const put = (el, t) => el.setAttribute('transform', t);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+    const hold = (a, up, stay, down) => (a < 0 ? 0 : ease(a / up) * (1 - ease((a - up - stay) / down)));   // there, wait, back
+
+    // x and y are the middle of the ghost, in the window
+    let x = innerWidth + 120, y = innerHeight * 0.5, vx = 0, vy = 0, home = null, visit = null, lag = [0, 0], tilt = 0;
+    let cursor = null, held = null, rub = null, stroke = 0, look = [0, 0], shy = 0, flat = 0;
+    let boo = -9, open = -99, twirl = -9, hiding = -9, line = 0, item = 0, away = false, quiet = 0, happy = 0, leave = 0;
+    let seen = performance.now(), blink = 2, zed = 0, last = 0, scroll = scrollY;
+
+    const W = () => document.documentElement.clientWidth, H = () => innerHeight, size = () => ghost.offsetWidth;
+    const inView = ([a, b]) => { const s = size() / 2; return [clamp(a, s * 0.62, W() - s * 0.62), clamp(b, s * 0.8, H() - s * 0.86)]; };
+    const corner = () => [W() - size() * 0.62, H() - size() * 0.62];
+
+    const place = () => {
+      const s = size();
+      ghost.style.transform = `translate(${x - s / 2}px, ${y - s / 2}px)`;
+      if (!has('talking')) return;                       // keep what he says on the screen
+      const half = says.offsetWidth / 2;
+      says.style.setProperty('--lean', `${Math.max(12 + half - x, Math.min(W() - 12 - half - x, 0))}px`);
+      says.style.setProperty('--drop', `${Math.max(0, 8 - (y - s * 0.42 - says.offsetHeight))}px`);
+    };
+    const say = (html, time = 5000) => {
+      if (away) return;
+      says.innerHTML = html;
+      is('talking', true);
+      place();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { if (says.matches(':hover, :focus-within')) say(html, 2500); else is('talking', false); }, time);
+    };
+    const bit = (text) => {
+      if (still) return;
+      const el = document.createElement('span');
+      el.className = 'ghost__bit';
+      el.textContent = text;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('--dx', `${10 + Math.random() * 30}px`);
+      el.addEventListener('animationend', () => el.remove());
+      ghost.append(el);
+    };
+    const smile = (ms) => { is('happy', true); clearTimeout(happy); happy = setTimeout(() => is('happy', false), ms); };
+    const now = () => performance.now() / 1000;
+    const wake = () => { seen = performance.now(); const was = has('asleep'); is('asleep', false); return was; };
+
+    /* ---- Every frame ---- */
+    const draw = (t, dt) => {
+      const asleep = has('asleep'), s = size() / 240, opened = hold(t - open, 0.35, 3.2, 0.5), scare = hold(t - boo, 0.14, 0.5, 0.45);
+      // Where to float: in the hand, next to something, or home
+      let to = visit || home || corner();
+      if (away) to = [to[0], H() + size() * 0.14];
+      else if (asleep) to = inView([to[0], H()]);
+      else if (!held) to = inView(to);
+      const ox = x, oy = y;
+      if (held && held.up) { x += (held.x - x) * Math.min(1, 18 * dt); y += (held.y - y) * Math.min(1, 18 * dt); vx = (x - ox) / (dt || 1); vy = (y - oy) / (dt || 1); }
+      else {
+        vx += ((to[0] - x) * 16 - vx * 5.6) * dt; vy += ((to[1] - y) * 16 - vy * 5.6) * dt;
+        x += vx * dt; y += vy * dt;
+      }
+      place();
+      lag[0] += (clamp(-vx * 0.05, -46, 46) - lag[0]) * Math.min(1, 7 * dt);
+      lag[1] += (clamp(vy * 0.03, -20, 26) - lag[1]) * Math.min(1, 7 * dt);
+      tilt += (clamp(vx * 0.022, -20, 20) - tilt) * Math.min(1, 8 * dt);
+      flat += ((asleep ? 1 : 0) - flat) * Math.min(1, 2.2 * dt);
+
+      let tx = Math.sin(t * 0.6) * 0.4, ty = 0;
+      if (cursor && t * 1000 - cursor.t < 7000) { const dx = cursor.x - x, dy = cursor.y - y, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 150); tx = dx / d * k; ty = dy / d * k; }
+      if (opened > 0.3) { tx = 0; ty = -1; }
+      look[0] += (tx - look[0]) * Math.min(1, 9 * dt); look[1] += (ty - look[1]) * Math.min(1, 9 * dt);
+      const hide = hold(t - hiding, 0.12, 1.1, 0.35);
+      shy += (hide - shy) * Math.min(1, 18 * dt);
+
+      const bob = Math.sin(t * 1.7) * 6 * (1 - flat), breath = Math.sin(t * 1.3) * 0.015 * flat;
+      const turn = t - twirl < 0.9 ? Math.cos(ease((t - twirl) / 0.9) * Math.PI * 4) : 1;
+      put(p.body, `translate(120 ${198 + bob + flat * 24}) rotate(${tilt + look[0] * 3}) scale(${(1 + scare * 0.16 + flat * 0.12 - breath) * (Math.abs(turn) < 0.08 ? 0.08 : turn)} ${1 + scare * 0.16 - flat * 0.26 + breath + clamp(-lag[1], -10, 16) * 0.004}) translate(-120 -198)`);
+      p.body.style.opacity = 1 - shy * 0.45;
+      // The hem waves, and trails behind when he moves
+      const wind = 5 + Math.min(9, Math.hypot(vx, vy) * 0.012), L = lag[0], D = lag[1];
+      let d = `M102 72C64 86 ${58 + L * 0.3} 140 ${62 + L} ${200 - D}`;
+      for (let i = 0; i < 4; i++) {
+        const a = 62 + L + i * 29, w = Math.sin(t * 3 + i * 1.4) * wind * (1 - flat * 0.8);
+        d += `Q${a + 7} ${214 + w - D} ${a + 14.5} ${204 + w * 0.5 - D}T${a + 29} ${200 + (i === 3 ? 0 : w * 0.4) - D}`;
+      }
+      p.sheet.setAttribute('d', `${d}C${182 + L * 0.3} 140 176 86 138 72Z`);
+
+      put(p.face, `translate(${look[0] * 9 + L * 0.1} ${look[1] * 7})`);
+      if (t > blink) blink = t + 2.2 + Math.random() * 3.5;
+      put(p.eyes, `translate(120 126) scale(${1 + scare * 0.14} ${(blink - t < 0.13 ? 0.1 : 1) * (1 + scare * 0.25)}) translate(-120 -126)`);
+      put(p.mouth, `translate(120 148) scale(${1 + scare * 1.1 + opened * 0.3} ${1 + scare * 3 + opened * 0.8}) translate(-120 -148)`);
+      put(p.hands, `translate(${look[0] * 9 * shy} ${(1 - shy) * 44}) translate(120 130) scale(${0.4 + shy * 0.6}) translate(-120 -130)`);
+      p.hands.style.opacity = clamp(shy * 2.4, 0, 1);
+      const wave = Math.sin(t * 1.7) * 6, raise = Math.max(scare * 75, opened * 58, held && held.up ? 66 : 0);
+      put(p['arm-left'], `rotate(${raise + wave - flat * 30} 76 142)`);
+      put(p['arm-right'], `rotate(${-raise - wave + flat * 30} 164 142)`);
+      p['arm-left'].style.opacity = p['arm-right'].style.opacity = 1 - clamp(shy * 2, 0, 1);
+
+      // The bag: the string loosens, the top opens and a shoe looks out
+      const peek = ease((opened - 0.35) / 0.65), wobble = Math.sin(t * 5) * 3 * peek;
+      put(p.neck, `translate(120 74) scale(${1 + opened * 0.34} ${1 - opened * 0.36}) translate(-120 -74)`);
+      put(p['neck-back'], `translate(120 74) scale(${1 + opened * 0.34} ${1 - opened * 0.1}) translate(-120 -74)`);
+      p['neck-back'].style.opacity = opened > 0.02 ? 1 : 0;
+      put(p.shoe, `translate(${94 + peek * 2} ${mix(142, 70, peek)}) rotate(${-50 + wobble}) scale(${0.45 + peek * 0.27})`);
+      p.shoe.style.opacity = peek > 0.01 ? 1 : 0;
+      p.tie.setAttribute('d', `M${100 - opened * 9} 73Q120 ${82 + opened * 9} ${140 + opened * 9} 73`);
+      put(p.ends, `translate(${opened * 9} ${opened * 8}) rotate(${Math.sin(t * 1.7 - 0.8) * 9 + clamp(lag[0], -30, 30)} 138 75)`);
+      says.style.setProperty('--lift', `${-(peek * 58 + scare * 26) * s}px`);
+
+      put(p.floor, `translate(120 ${226 - bob * 0}) scale(${1 - bob * 0.02 + flat * 0.35}) translate(-120 -226)`);
+      p.floor.style.opacity = away || (held && held.up) ? 0 : clamp(1 - Math.hypot(vx, vy) / 260, 0, 1) * (1 - shy * 0.5);
+      if (asleep && t > zed) { bit('z'); zed = t + 1.7; }
+    };
+    const mix = (a, b, k) => a + (b - a) * k;
+
+    const loop = (ms) => {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.03, (ms - (last || ms)) / 1000);
+      last = ms;
+      if (document.hidden) return;
+      draw(ms / 1000, dt);
+      stroke *= Math.exp(-1.6 * dt);
+      if (!away && !held && !visit && !has('talking') && !has('asleep') && ms - seen > NAP) { is('asleep', true); is('happy', false); }
+    };
+
+    /* ---- What people do to him ---- */
+    addEventListener('pointermove', (e) => {
+      const t = performance.now(), d = Math.hypot(e.clientX - x, e.clientY - y);
+      const v = cursor ? Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y) / Math.max(8, t - cursor.t) : 0;
+      const nearer = cursor && d < Math.hypot(cursor.x - x, cursor.y - y);
+      cursor = { x: e.clientX, y: e.clientY, t };
+      if (away || held || d > 200) return;
+      if (has('asleep') && d < 120) wake();
+      seen = t;
+      if (nearer && v > 1.9 && !visit && t / 1000 - hiding > 4 && t / 1000 - open > 4) hiding = t / 1000;      // too fast: he gets shy
+    }, { passive: true });
+    addEventListener('scroll', () => {                   // the page pulls at his cloth
+      if (!still && !held && !away) vy += clamp((scroll - scrollY) * 5, -260, 260);
+      scroll = scrollY;
+    }, { passive: true });
+
+    self.addEventListener('pointerdown', (e) => {
+      if (e.button || away) return;
+      held = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, dx: x - e.clientX, dy: y - e.clientY, up: false };
+      self.setPointerCapture(e.pointerId);
+    });
+    self.addEventListener('pointermove', (e) => {
+      if (away) return;
+      if (held) {
+        if (!held.up && !still && Math.hypot(e.clientX - held.x0, e.clientY - held.y0) > 40) { held.up = true; visit = null; is('happy', false); is('talking', false); }
+        held.x = e.clientX + held.dx; held.y = e.clientY + held.dy;
+      }
+      if (rub && !(held && held.up)) stroke += Math.abs(e.clientX - rub[0]) + Math.abs(e.clientY - rub[1]) * 0.6;
+      rub = [e.clientX, e.clientY];
+      if (stroke > 230) { if (!has('happy')) bit('hee'); smile(1100); hiding = -9; stroke = 150; }
+    });
+    self.addEventListener('pointerleave', () => { rub = null; });
+    const letGo = () => {
+      if (!held) return;
+      if (held.up) {
+        home = inView([x + vx * 0.28, y + vy * 0.28]);   // he drifts on a little, and stays there
+        vx = clamp(vx, -1800, 1800); vy = clamp(vy, -1800, 1800);
+        const fast = Math.hypot(vx, vy) > 700;
+        self.dataset.moved = '1';
+        setTimeout(() => { delete self.dataset.moved; say(fast ? 'Whoooo!' : 'Nice and dark here. Thank you.', 2400); }, 300);
+      }
+      held = null;
+      seen = performance.now();
+    };
+    self.addEventListener('pointerup', letGo);
+    self.addEventListener('pointercancel', letGo);
+    self.addEventListener('click', () => {
+      if (away) { away = false; is('away', false); self.setAttribute('aria-label', 'Talk to the dust bag ghost'); wake(); say('Back from the dead.', 3000); if (still) rest(); return; }
+      if (self.dataset.moved) return;
+      if (wake()) { say('Hm? I was only floating with my eyes closed.', 3600); return; }
+      hiding = -9;
+      if (!still) boo = now();
+      say(lines[line]);
+      line = (line + 1) % lines.length;
+    });
+    string.addEventListener('click', () => {
+      if (now() - open < 4.1) return;
+      wake();
+      hiding = -9;
+      open = now();
+      say(inside[item], 5200);
+      item = (item + 1) % inside.length;
+      if (still) { draw(open + 1, 0); setTimeout(rest, 5200); }
+    });
+    $('.ghost__hide').addEventListener('click', () => {
+      away = true;
+      visit = null;
+      is('talking', false); is('asleep', false); is('happy', false); is('away', true);
+      self.setAttribute('aria-label', 'Bring the ghost back');
+      self.focus({ preventScroll: true });
+      if (still) rest();
+    });
+
+    /* ---- The page can talk through him ---- */
+    document.querySelectorAll('[data-ghost]').forEach((el) => {
+      const come = () => {
+        if (away || (held && held.up)) return;
+        wake();
+        clearTimeout(leave);
+        const r = el.getBoundingClientRect(), s = size() * 0.4, right = r.right + s + size() * 0.36 < W();
+        // Beside it if there is room, otherwise he stays where he is
+        if (!still && (right || r.left - s - size() * 0.36 > 0)) visit = [right ? r.right + s : r.left - s, r.top + r.height * 0.36];
+        say(el.dataset.ghost, 3600);
+      };
+      const go = () => { clearTimeout(leave); leave = setTimeout(() => { visit = null; }, 1600); };
+      ['pointerenter', 'focus'].forEach((k) => el.addEventListener(k, come));
+      ['pointerleave', 'blur'].forEach((k) => el.addEventListener(k, go));
+    });
+    document.querySelectorAll('[data-ghost-cheer]').forEach((el) => el.addEventListener('click', () => { if (!away) { wake(); if (!still) twirl = now(); smile(1500); say(el.dataset.ghostCheer, 4200); } }));
+
+    /* ---- Start ---- */
+    is('live', true);
+    is('talking', false);
+    const rest = () => { [x, y] = away ? [corner()[0], H() + size() * 0.14] : inView(corner()); vx = vy = 0; draw(100, 0); };
+    if (still) { rest(); addEventListener('resize', rest); } else requestAnimationFrame(loop);
+    setTimeout(() => say(lines[line++]), still ? 0 : 1500);
+  })();
+</script>

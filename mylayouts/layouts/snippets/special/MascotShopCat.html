@@ -1,0 +1,530 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A black cat that sits on the edges of your page.
+     She watches the cursor, her tail hangs over the edge, and she pushes the perfume off it.
+     Stroke her and she purrs. Tease her with a quick cursor and she swipes at it. Scroll, and
+     she ducks behind one edge and comes up on the next. Leave her alone and she falls asleep.
+
+     To use her, copy the "cat" element, the .cat styles and the script. Then mark the page:
+     data-cat-seat="70"    she may sit on top of this element, 70% along its edge
+     data-cat="..."        she says this when the element is pointed at
+     data-cat-cheer="..."  she says this when it is clicked
+     What she says when clicked is the list at the end of the cat.
+     She is black, so seat her on light or bright pictures: her tail is lost on dark ones.
+     --fur and --eyes change her. */
+  .cat {
+    --fur: #17151a;
+    --inner: #46363c;
+    --eyes: #d7e36a;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 40;
+    width: 210px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cat,
+  .cat * {
+    box-sizing: border-box;
+  }
+
+  /* Before the script starts she sits on the bottom edge of the window */
+  .cat:not(.is-live) {
+    position: fixed;
+    left: auto;
+    top: auto;
+    right: 20px;
+    bottom: -54px;
+  }
+
+  .cat > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .cat .fur { fill: var(--fur); }
+  .cat .line { fill: none; stroke: var(--fur); stroke-linecap: round; }
+  .cat .shut { display: none; }
+  .cat:is(.is-asleep, .is-happy) .shut { display: inline; }
+  .cat:is(.is-asleep, .is-happy) .eyes { display: none; }
+
+  .cat button {
+    position: absolute;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cat button:focus-visible,
+  .cat__says a:focus-visible {
+    outline: 3px solid #17151a;
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
+  .cat__self {
+    left: 23%;
+    top: 8%;
+    width: 42%;
+    height: 63%;
+  }
+
+  .cat__bottle {
+    left: 71%;
+    top: 52%;
+    width: 44px;
+    height: 44px;
+  }
+
+  .cat .cat__hide {
+    left: 66%;
+    top: 4%;
+    width: 32px;
+    height: 32px;
+    font: 18px/1 Arial, sans-serif;
+    color: #fff;
+    background: #17151a;
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .cat:hover .cat__hide,
+  .cat:focus-within .cat__hide {
+    opacity: 1;
+  }
+
+  .cat__says {
+    position: absolute;
+    left: 43%;
+    bottom: 94%;
+    z-index: 1;
+    width: max-content;
+    max-width: 230px;
+    padding: 12px 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #fff6e2;
+    background: #17151a;
+    border-radius: 14px;
+    transform: translate(calc(-50% + var(--lean, 0px)), var(--drop, 0px));
+    transition: opacity 0.18s, visibility 0.18s;
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .cat__says::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - var(--lean, 0px));
+    bottom: -7px;
+    border: solid transparent;
+    border-width: 8px 7px 0;
+    border-top-color: #17151a;
+    transform: translateX(-50%);
+  }
+
+  .cat__says a {
+    display: inline-block;
+    padding: 6px 0 2px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .cat .cat__says a:focus-visible {
+    outline-color: #fff6e2;
+  }
+
+  .cat.is-live:not(.is-talking) .cat__says,
+  .cat.is-moving .cat__says {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .cat__lines {
+    display: none;
+  }
+
+  .cat.is-away :is(.cat__says, .cat__bottle, .cat__hide) {
+    display: none;
+  }
+
+  .cat.is-away .cat__self {
+    top: 52%;
+    height: 22%;
+  }
+
+  .cat__bit {
+    position: absolute;
+    left: 66%;
+    top: 32%;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--fur);
+    animation: cat-float 1.9s ease-out forwards;
+  }
+
+  @keyframes cat-float { from { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), -58px) rotate(12deg); } }
+
+  @media (max-width: 767px) {
+    .cat {
+      width: 172px;
+    }
+
+    .cat .cat__hide {
+      opacity: 1;
+    }
+  }
+
+  /* ---- The example page she sits on. Not needed on your own page. ---- */
+  .shelf {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    align-items: end;
+    gap: clamp(28px, 6vw, 100px);
+    box-sizing: border-box;
+    min-height: min(860px, 100vh);
+    padding: 48px clamp(20px, 7vw, 110px) 72px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    color: #17151a;
+    background: #eab94d;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shelf + .shelf {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: end;
+    padding-top: 230px;
+    background: #f1ede4;
+  }
+
+  .shelf h2 {
+    margin: 0 0 18px;
+    font-size: clamp(46px, 7vw, 112px);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+
+  .shelf p {
+    max-width: 34ch;
+    margin: 0 0 22px;
+  }
+
+  .shelf__buy {
+    min-height: 52px;
+    padding: 0 26px;
+    font: inherit;
+    color: #fff;
+    background: #17151a;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .shelf__buy:focus-visible {
+    outline: 3px solid #17151a;
+    outline-offset: 4px;
+  }
+
+  .shelf img {
+    display: block;
+    width: 100%;
+    object-fit: cover;
+  }
+
+  .shelf__card img {
+    aspect-ratio: 1 / 0.96;
+    object-position: 50% 88%;
+  }
+
+  .shelf__wide img {
+    height: min(52vh, 480px);
+    object-position: 50% 62%;
+  }
+
+  @media (max-width: 767px) {
+    .shelf {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 190px;
+      padding: 32px 20px 48px;
+    }
+  }
+</style>
+
+<!-- Example page -->
+<section class="shelf">
+  <div>
+    <h2>New on the shelf</h2>
+    <p>One red bag, one good handle, and somebody who got here first.</p>
+    <button class="shelf__buy" type="button" data-cat="Go on, then." data-cat-cheer="Good taste. I was sitting on it anyway.">Add to bag, $79</button>
+  </div>
+  <div class="shelf__card" data-cat-seat="42" data-cat="I have slept in that one. Very roomy."><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red top-handle bag"></div>
+</section>
+<section class="shelf">
+  <div class="shelf__wide" data-cat-seat="74" data-cat="Laces. I could spend all day on laces."><img src="../../media/product-landscape-3.jpg" alt="Navy suede sneaker on a pale grey background"></div>
+</section>
+
+<!-- The cat -->
+<aside class="cat" aria-label="The shop cat">
+  <svg viewBox="0 0 240 230" aria-hidden="true">
+    <defs><clipPath id="cat-edge"><rect x="-60" y="-120" width="360" height="288"/></clipPath></defs>
+    <g clip-path="url(#cat-edge)">
+      <g class="sit">
+        <path class="fur torso" d="M62 172C54 128 74 98 104 98C136 98 154 128 148 172Z"/>
+        <g class="head">
+          <path class="fur ear-left" d="M66 64L65 21L99 44Z"/><path class="fur ear-right" d="M142 64L143 21L109 44Z"/>
+          <path d="M71 50L71 32L86 43ZM137 50L137 32L122 43Z" fill="var(--inner)"/>
+          <ellipse class="fur" cx="104" cy="74" rx="43" ry="36"/>
+          <g class="eyes"><ellipse cx="85" cy="72" rx="11.500" ry="11" fill="var(--eyes)"/><ellipse cx="123" cy="72" rx="11.500" ry="11" fill="var(--eyes)"/><g class="slits"><ellipse class="slit-left fur" cx="85" cy="72" rx="4" ry="9"/><ellipse class="slit-right fur" cx="123" cy="72" rx="4" ry="9"/></g></g>
+          <path class="shut" d="M75 71q10 8 20 0M113 71q10 8 20 0" fill="none" stroke="var(--eyes)" stroke-width="3.500" stroke-linecap="round"/>
+          <path d="M100 86h8l-4 5z" fill="#d98a86"/>
+          <path class="line" d="M62 82L42 78M62 88L43 91M146 82L166 78M146 88L165 91" stroke-width="1.800"/>
+        </g>
+      </g>
+    </g>
+    <g class="bottle"><rect x="186" y="124" width="12" height="10" rx="2" fill="#17151a"/><rect x="176" y="133" width="32" height="35" rx="5" fill="#fff8ea"/><path d="M176 147H208V163Q208 168 203 168H181Q176 168 176 163Z" fill="#e78f7d"/></g>
+    <path class="line paw" stroke-width="16"/>
+    <path class="line tail" stroke-width="13"/>
+  </svg >
+  <button class="cat__self" type="button" aria-label="Talk to the shop cat"></button>
+  <button class="cat__bottle" type="button" aria-label="The perfume next to the cat"></button>
+  <button class="cat__hide" type="button" aria-label="Hide the cat">&times;</button>
+  <div class="cat__says" role="status">You may look around.</div>
+  <ul class="cat__lines">
+    <li>You may look around.</li>
+    <li>The new bags are in. I checked them for comfort. <a href="#">See them</a></li>
+    <li>I don't work here. I'm in charge.</li>
+    <li>Free delivery over $80. Not my idea. <a href="#">Delivery and returns</a></li>
+    <li>Behind the ears, please.</li>
+  </ul>
+</aside>
+
+<script>
+  (() => {
+    const EDGE = 168;            // where the edge she sits on runs through the drawing
+    const NAP = 16000;           // ms without attention before she falls asleep
+    const BORED = 9000;          // ms before she pushes the perfume without being asked
+
+    const cat = document.querySelector('.cat');
+    if (!cat || cat.classList.contains('is-live')) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s) => cat.querySelector(s);
+    const self = $('.cat__self'), says = $('.cat__says'), bottleButton = $('.cat__bottle');
+    const p = Object.fromEntries(['sit', 'head', 'torso', 'ear-left', 'ear-right', 'eyes', 'slits', 'slit-left', 'slit-right', 'bottle', 'paw', 'tail'].map((k) => [k, $(`svg .${k}`)]));
+    const lines = [...cat.querySelectorAll('.cat__lines li')].map((li) => li.innerHTML);
+    const seats = [...document.querySelectorAll('[data-cat-seat]')];
+    const is = (name, on) => cat.classList.toggle(`is-${name}`, on);
+    const has = (name) => cat.classList.contains(`is-${name}`);
+    const put = (el, t) => el.setAttribute('transform', t);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+
+    let seat = seats[0] || document.body, origin = [0, 0], up = still ? 1 : 0, speed = 0, away = false, next = null;
+    let cursor = null, look = [0, 0], sink = 0, wide = 1, paw = [134, 160], swipe = -9, pushed = -99, purr = 0, rub = null;
+    let line = 0, quiet = 0, happy = 0, scale = 1, last = 0, seen = performance.now(), touched = seen, blink = 2, flick = 5, zed = 0, checked = 0;
+
+    /* ---- Where she sits ---- */
+    const measure = () => {
+      const t = cat.style.transform;
+      cat.style.transform = 'none';
+      const r = cat.getBoundingClientRect();
+      origin = [r.left + scrollX, r.top + scrollY];
+      cat.style.transform = t;
+      scale = cat.offsetWidth / 240;
+    };
+    const place = () => {
+      const r = seat.getBoundingClientRect(), W = document.documentElement.clientWidth, w = cat.offsetWidth;
+      const x = clamp(r.left + r.width * (parseFloat(seat.dataset.catSeat) || 50) / 100 - w * 0.43, -w * 0.1, W - w * 0.9), y = r.top - EDGE * scale;
+      cat.style.transform = `translate(${x + scrollX - origin[0]}px, ${y + scrollY - origin[1]}px)`;
+      if (has('talking')) {                              // keep what she says on the screen
+        const half = says.offsetWidth / 2, mid = x + w * 0.43;
+        says.style.setProperty('--lean', `${Math.max(12 + half - mid, Math.min(W - 12 - half - mid, 0))}px`);
+        says.style.setProperty('--drop', `${Math.max(0, 8 - (y + cat.offsetHeight * 0.06 - says.offsetHeight))}px`);
+      }
+      return [x, y];
+    };
+    const fits = (el) => { const t = el.getBoundingClientRect().top; return t > 110 && t < innerHeight - 24; };
+    const choose = () => {
+      if (fits(seat)) { next = null; return; }
+      next = seats.find((s) => s !== seat && fits(s)) || null;
+    };
+
+    /* ---- What she does ---- */
+    const say = (html, time = 5000) => {
+      if (away) return;
+      says.innerHTML = html;
+      is('talking', true);
+      place();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { if (says.matches(':hover, :focus-within')) say(html, 2500); else is('talking', false); }, time);
+    };
+    const bit = (text) => {
+      if (still) return;
+      const el = document.createElement('span');
+      el.className = 'cat__bit';
+      el.textContent = text;
+      el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('--dx', `${10 + Math.random() * 30}px`);
+      el.addEventListener('animationend', () => el.remove());
+      cat.append(el);
+    };
+    const smile = (ms) => { is('happy', true); clearTimeout(happy); happy = setTimeout(() => is('happy', false), ms); };
+    const wake = () => { seen = touched = performance.now(); const was = has('asleep'); is('asleep', false); return was; };
+    const push = (words) => {
+      const t = performance.now() / 1000;
+      if (still) { say(words); return; }
+      if (t - pushed < 4.6 || away) return;
+      pushed = t;
+      setTimeout(() => say(words, 2600), 900);
+    };
+
+    /* ---- Every frame ---- */
+    const draw = (t, dt) => {
+      const [x, y] = place();
+      const s = scale, asleep = has('asleep'), since = t - pushed, pushing = since < 1.5;
+      // Rising from behind the edge, or ducking down
+      const goal = next ? 0 : away ? 0.15 : 1;
+      speed += ((goal - up) * 190 - speed * 17) * dt;
+      up += speed * dt;
+      if (next && up < 0.03) { seat = next; next = null; up = 0; speed = 0; }
+      const low = (1 - up) * 152;
+      is('moving', !away && up < 0.6);
+
+      // Looking: at the cursor, or at what she is about to do
+      let tx = Math.sin(t * 0.5) * 0.5, ty = 0.1;
+      if (cursor && t * 1000 - cursor.t < 7000) { const dx = cursor.x - x - 104 * s, dy = cursor.y - y - 74 * s, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 150); tx = dx / d * k; ty = dy / d * k; }
+      if (pushing) { tx = 1; ty = since > 0.55 ? 1 : 0.5; }
+      if (asleep) { tx = 0; ty = 0; }
+      look[0] += (tx - look[0]) * Math.min(1, 9 * dt); look[1] += (ty - look[1]) * Math.min(1, 9 * dt);
+      sink += ((asleep ? 1 : 0) - sink) * Math.min(1, 3 * dt);
+      wide += ((cursor && cursor.near ? 1.9 : 1) - wide) * Math.min(1, 7 * dt);
+      const shake = has('happy') ? Math.sin(t * 70) * 0.7 : 0, breath = Math.sin(t * (asleep ? 1.4 : 2.2));
+      put(p.sit, `translate(${shake} ${low})`);
+      put(p.torso, `translate(104 172) scale(${1 + breath * 0.008} ${1 + breath * 0.012}) translate(-104 -172)`);
+      put(p.head, `translate(${look[0] * 5} ${look[1] * 4 + sink * 24}) rotate(${look[0] * 5 + sink * 9} 104 104)`);
+      put(p.slits, `translate(${look[0] * 5} ${look[1] * 2.5})`);
+      put(p['slit-left'], `translate(85 72) scale(${wide} 1) translate(-85 -72)`);
+      put(p['slit-right'], `translate(123 72) scale(${wide} 1) translate(-123 -72)`);
+      if (t > blink) blink = t + 2.2 + Math.random() * 3.5;
+      put(p.eyes, `translate(0 72) scale(1 ${blink - t < 0.13 ? 0.08 : 1}) translate(0 -72)`);
+      if (t > flick) flick = t + 3 + Math.random() * 5;
+      put(p['ear-left'], `rotate(${flick - t < 0.16 ? -11 : 0} 82 54)`);
+      put(p['ear-right'], `rotate(${has('talking') && Math.sin(t * 9) > 0.92 ? 8 : 0} 126 54)`);
+
+      // The paw: resting, pushing the bottle, or swiping at the cursor
+      let to = [160, 160], quick = 12;
+      const hit = t - swipe;
+      if (since > 0.25 && since < 0.95) { to = [since < 0.42 ? 166 : 200, 154]; quick = 16; }
+      else if (hit < 0.34 && cursor) {
+        const a = Math.atan2(cursor.y - y - 146 * s, cursor.x - x - 136 * s), far = Math.min(74, Math.hypot(cursor.y - y - 146 * s, cursor.x - x - 136 * s) / s);
+        to = [136 + Math.cos(a) * far, 146 + Math.sin(a) * far]; quick = 26;
+      }
+      paw[0] += (to[0] - paw[0]) * Math.min(1, quick * dt); paw[1] += (to[1] - paw[1]) * Math.min(1, quick * dt);
+      p.paw.setAttribute('d', `M132 158Q${(132 + paw[0]) / 2} ${(158 + paw[1]) / 2 - 5} ${paw[0]} ${paw[1]}`);
+      p.paw.style.opacity = up > 0.86 ? 1 : 0;
+
+      // The bottle: standing, falling, and coming back up behind the edge
+      const fall = since - 0.42;
+      bottleButton.disabled = since < 4.4;
+      if (fall > 0 && fall < 2) {
+        put(p.bottle, `translate(${Math.min(46, fall * 170)} ${Math.max(0, fall - 0.16) ** 2 * 950}) rotate(${Math.max(0, fall - 0.08) * 260} 192 150)`);
+        p.bottle.style.opacity = 1;
+      } else {
+        const back = fall >= 2 ? ease((since - 3.8) / 0.4) : 1;
+        put(p.bottle, `translate(0 ${-14 * (1 - back)})`);
+        p.bottle.style.opacity = back * (up > 0.9 && !away ? 1 : 0);
+      }
+
+      // The tail hangs in front of the edge and swings. Awake and annoyed: faster
+      const beat = pushing ? 5 : 1.5, w = Math.sin(t * beat), w2 = Math.sin(t * beat - 0.9), len = clamp((up - 0.5) * 2, 0, 1);
+      p.tail.setAttribute('d', `M80 ${mix(172, 163, len)}C${mix(76, 54, len)} ${168} ${mix(76, 50, len)} ${mix(170, 188, len)} ${mix(76, 57 + w * 6, len)} ${mix(171, 202, len)}S${mix(76, 62 + w2 * 18, len)} ${mix(172, 226, len)} ${mix(76, 76 + w2 * 24, len)} ${mix(172, 220 - Math.abs(w2) * 5, len)}`);
+      p.tail.style.opacity = len > 0.04 ? 1 : 0;
+
+      if (asleep && t > zed) { bit('z'); zed = t + 1.7; }
+      if (has('happy') && t > zed) { bit('prr'); zed = t + 0.7; }
+    };
+    const mix = (a, b, k) => a + (b - a) * k;
+
+    const loop = (ms) => {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.03, (ms - (last || ms)) / 1000);
+      last = ms;
+      if (document.hidden) return;
+      if (ms - checked > 160) { checked = ms; choose(); }
+      const top = seat.getBoundingClientRect().top;
+      if (!next && (top < -900 || top > innerHeight + 260)) return;           // nobody can see her
+      draw(ms / 1000, dt);
+      purr *= Math.exp(-1.6 * dt);
+      if (away || has('talking')) return;
+      if (!has('asleep') && ms - touched > BORED && ms - touched < BORED + 400) { push('It was like that when I got here.'); touched -= 1000; }
+      if (ms - seen > NAP) { is('asleep', true); is('happy', false); }
+    };
+
+    /* ---- What people do to her ---- */
+    addEventListener('pointermove', (e) => {
+      const r = self.getBoundingClientRect(), now = performance.now();
+      const d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+      const v = cursor ? Math.hypot(e.clientX - cursor.x, e.clientY - cursor.y) / Math.max(8, now - cursor.t) : 0;
+      const over = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom;
+      cursor = { x: e.clientX, y: e.clientY, near: d < 230, t: now };
+      if (d < 230 && !away) {
+        if (has('asleep') && d < 130) wake();
+        seen = now;
+        if (!over && v > 1.3 && d < 190 && now / 1000 - swipe > 0.7 && !has('asleep')) swipe = now / 1000;   // too quick to resist
+      }
+    }, { passive: true });
+    self.addEventListener('pointermove', (e) => {
+      if (rub) purr += Math.abs(e.clientX - rub[0]) + Math.abs(e.clientY - rub[1]) * 0.6;
+      rub = [e.clientX, e.clientY];
+      if (purr > 210 && !away) { smile(1100); touched = performance.now(); purr = 140; }
+    });
+    self.addEventListener('pointerleave', () => { rub = null; });
+    self.addEventListener('click', () => {
+      if (away) { away = false; is('away', false); self.setAttribute('aria-label', 'Talk to the shop cat'); wake(); say('Fine. One more chance.', 3000); if (still) draw(0, 0); return; }
+      if (wake()) { say('What.', 2200); return; }
+      flick = performance.now() / 1000 + 0.16;
+      say(lines[line]);
+      line = (line + 1) % lines.length;
+    });
+    bottleButton.addEventListener('click', () => { wake(); push('Oops.'); });
+    $('.cat__hide').addEventListener('click', () => {
+      away = true;
+      is('talking', false); is('asleep', false); is('happy', false); is('away', true);
+      self.setAttribute('aria-label', 'Bring the shop cat back');
+      self.focus({ preventScroll: true });
+      if (still) { up = 0.15; draw(0, 0); }
+    });
+
+    /* ---- The page can talk through her ---- */
+    document.querySelectorAll('[data-cat]').forEach((el) => ['pointerenter', 'focus'].forEach((k) => el.addEventListener(k, () => { if (!away) { wake(); say(el.dataset.cat, 3400); } })));
+    document.querySelectorAll('[data-cat-cheer]').forEach((el) => el.addEventListener('click', () => { if (!away) { wake(); smile(1500); say(el.dataset.catCheer, 4200); } }));
+
+    /* ---- Start ---- */
+    is('live', true);
+    is('talking', false);
+    measure();
+    addEventListener('resize', () => { measure(); place(); });
+    if (still) {
+      const settle = () => { choose(); if (next) { seat = next; next = null; } up = away ? 0.15 : 1; draw(0, 0); };
+      settle();
+      addEventListener('scroll', settle, { passive: true });
+      addEventListener('load', settle);
+    } else requestAnimationFrame(loop);
+    setTimeout(() => say(lines[line++]), still ? 0 : 1100);
+  })();
+</script>

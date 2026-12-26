@@ -33,9 +33,25 @@ I have a snippet library at `mylayouts/index.html`. It contains a JS array calle
 
 **Content type:** `image` `video` `text` `product` `editorial` `slider` `banner` `embed` `overlay`
 
-**Interaction:** `hover` `scroll` `sticky` `interactive` `link` `tabs` `navigation`
+**Interaction:** `hover` `scroll` `sticky` `interactive` `drag` `link` `tabs` `navigation`
+
+**Purpose:** `effects` `promo` `parts`
 
 **Misc:** `quiz` `table` `timeline`
+
+### When to add the filter tags
+These drive the "Contains" buttons, so check each one for every new snippet. Put purpose tags first: the card shows the first two tags.
+
+| Tag | Button | Add it when |
+|---|---|---|
+| `scroll` / `sticky` | Scroll | Something changes or stays pinned as the page scrolls |
+| `interactive` | Interactive | The visitor does something: clicks, types, chooses. Not for plain links or timers |
+| `drag` | Drag / Swipe | Something is pulled, thrown, turned or swiped, including carousels. Also shows under Interactive |
+| `effects` | Effects | It is built around a special visual effect: 3D, particles, realistic movement. Often heavy, so one per page |
+| `promo` | Promo | It is made for a sale, launch, offer or event |
+| `parts` | Page Parts | It is a small piece added to any page: header, FAQ, tabs, sticky bar, ticker |
+
+Use the existing tags above. Do not add a new one for a single snippet.
 
 ### When to add `"image"`
 Add `"image"` to any snippet that primarily features images (not pure video or text-only). Omit it from:

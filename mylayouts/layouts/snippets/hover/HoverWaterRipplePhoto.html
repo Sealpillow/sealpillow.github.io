@@ -1,0 +1,262 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A photo that behaves like the surface of water. Moving the cursor or a finger draws a
+     wake, a click makes a splash, and the headline bends with the picture because it is
+     painted under the water. The photo must be on the same domain as the page, or be sent
+     with CORS headers. If it is not, or without the script, the photo and headline stay still. */
+  .water {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(820px, 100vh);
+    padding: clamp(24px, 4vw, 56px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #06283d;
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: pan-y;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .water,
+  .water *,
+  .water *::before {
+    box-sizing: border-box;
+  }
+
+  .water__photo,
+  .water__surface {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .water__photo {
+    object-fit: cover;
+  }
+
+  .water__copy {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px 40px;
+  }
+
+  .water__copy h2 {
+    margin: 0;
+    font-size: clamp(54px, 12.5vw, 190px);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.045em;
+  }
+
+  .water__copy h2 span {
+    display: block;
+    width: max-content;
+  }
+
+  /* Once the headline is painted under the water, the real one is only there to be read out */
+  .water.is-live h2 {
+    opacity: 0;
+  }
+
+  .water__copy a {
+    padding: 12px 0;
+    font-size: 19px;
+    color: inherit;
+    text-underline-offset: 6px;
+  }
+
+  .water a:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .water {
+      min-height: 88vh;
+    }
+  }
+</style>
+
+<section class="water">
+  <img class="water__photo" src="../../media/landscape-1.jpg" alt="A woman in a white shirt floating on dark blue water">
+  <div class="water__copy">
+    <h2><span>Come on</span><span>in</span></h2>
+    <a href="#">See the swim collection</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const BEND = 0.055;      // how strongly the waves bend the picture
+    const CALM = 0.984;      // nearer 1: ripples travel further
+    const CELL = 5;          // size of one water cell in pixels
+
+    const VERT = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
+    const FRAG = `
+      precision highp float;
+      varying vec2 v;
+      uniform sampler2D scene, wave;
+      uniform float bend, time;
+      void main() {
+        vec2 n = (texture2D(wave, v).xy - .50196) * 2.;
+        n += .012 * vec2(sin(v.y * 34. + time * 1.1) + sin(v.x * 21. - time * .8), cos(v.x * 27. + time * .9));
+        vec3 c = texture2D(scene, v + n * bend).rgb;
+        float light = dot(n, vec2(-.55, -.83));
+        c += pow(max(light, 0.), 1.6) * vec3(.7, .86, .95) * .62;
+        c *= 1. - min(.45, max(-light, 0.) * .6);
+        gl_FragColor = vec4(c, 1.);
+      }`;
+
+    document.querySelectorAll('.water').forEach((root) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const photo = root.querySelector('.water__photo');
+      const canvas = Object.assign(document.createElement('canvas'), { className: 'water__surface' });
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl', { alpha: false });
+      if (!gl) return;
+
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      const at = (name) => gl.getUniformLocation(program, name);
+      const texture = (unit) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+        [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+        [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      };
+      texture(0);
+      texture(1);
+      gl.uniform1i(at('scene'), 0);
+      gl.uniform1i(at('wave'), 1);
+      gl.uniform1f(at('bend'), BEND);
+      const timeAt = at('time');
+
+      let W = 0, H = 0, cols = 0, rows = 0, now, before, slopes;
+
+      // The still picture under the water: the photo, cropped like object-fit: cover, and the headline
+      const paint = () => {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const box = root.getBoundingClientRect();
+        W = box.width;
+        H = box.height;
+        const scene = document.createElement('canvas');
+        scene.width = canvas.width = Math.round(W * dpr);
+        scene.height = canvas.height = Math.round(H * dpr);
+        const c = scene.getContext('2d');
+        c.scale(dpr, dpr);
+        const k = Math.max(W / photo.naturalWidth, H / photo.naturalHeight);
+        c.drawImage(photo, (W - photo.naturalWidth * k) / 2, (H - photo.naturalHeight * k) / 2, photo.naturalWidth * k, photo.naturalHeight * k);
+        root.querySelectorAll('h2 span').forEach((line) => {
+          const style = getComputedStyle(line);
+          const r = line.getBoundingClientRect();
+          c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          c.fillStyle = style.color;
+          const m = c.measureText(line.textContent);
+          c.fillText(line.textContent, r.left - box.left, r.top - box.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        });
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, scene);   // throws if the photo came from another domain
+        cols = Math.ceil(W / CELL) + 2;
+        rows = Math.ceil(H / CELL) + 2;
+        now = new Float32Array(cols * rows);
+        before = new Float32Array(cols * rows);
+        slopes = new Uint8Array(cols * rows * 4).fill(128);
+      };
+
+      const drop = (x, y, radius, depth) => {
+        const cx = x / CELL + 1, cy = y / CELL + 1;
+        for (let j = Math.max(1, Math.floor(cy - radius)); j <= Math.min(rows - 2, cy + radius); j++) {
+          for (let i = Math.max(1, Math.floor(cx - radius)); i <= Math.min(cols - 2, cx + radius); i++) {
+            const d = Math.hypot(i - cx, j - cy) / radius;
+            if (d < 1) now[j * cols + i] -= depth * (0.5 + 0.5 * Math.cos(d * Math.PI));
+          }
+        }
+      };
+
+      const step = () => {
+        for (let j = 1; j < rows - 1; j++) {
+          for (let i = 1, n = j * cols + 1; i < cols - 1; i++, n++) {
+            before[n] = ((now[n - 1] + now[n + 1] + now[n - cols] + now[n + cols]) / 2 - before[n]) * CALM;
+          }
+        }
+        [now, before] = [before, now];
+      };
+
+      const draw = (t) => {
+        for (let j = 1; j < rows - 1; j++) {
+          for (let i = 1, n = j * cols + 1; i < cols - 1; i++, n++) {
+            slopes[n * 4] = 128 + Math.max(-127, Math.min(127, (now[n - 1] - now[n + 1]) * 127));
+            slopes[n * 4 + 1] = 128 + Math.max(-127, Math.min(127, (now[n - cols] - now[n + cols]) * 127));
+          }
+        }
+        gl.activeTexture(gl.TEXTURE1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, slopes);
+        gl.uniform1f(timeAt, t / 1000);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      let frame = 0, last = 0, owed = 0, nextDrop = 0;
+      const loop = (t) => {
+        frame = requestAnimationFrame(loop);
+        owed = Math.min(50, owed + t - (last || t));
+        last = t;
+        if (t > nextDrop) {              // now and then a drop falls by itself
+          drop(W * (0.12 + Math.random() * 0.76), H * (0.1 + Math.random() * 0.8), 5, 0.9);
+          nextDrop = t + 1400 + Math.random() * 1800;
+        }
+        while (owed >= 11) { step(); owed -= 11; }
+        draw(t);
+      };
+      let from = null;
+      const place = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      root.addEventListener('pointermove', (e) => {
+        const [x, y] = place(e);
+        if (from) {
+          const far = Math.hypot(x - from[0], y - from[1]);
+          const n = Math.min(24, Math.ceil(far / 8));
+          for (let i = 1; i <= n; i++) drop(from[0] + (x - from[0]) * i / n, from[1] + (y - from[1]) * i / n, 4.5, Math.min(0.32, 0.08 + far / 160));
+        }
+        from = [x, y];
+      });
+      root.addEventListener('pointerleave', () => { from = null; });
+      root.addEventListener('pointerdown', (e) => { from = place(e); drop(...from, 10, 1.7); });
+
+      const start = () => {
+        try { paint(); } catch (error) { return; }       // a photo from another domain: leave the still version
+        photo.after(canvas);
+        root.classList.add('is-live');
+        new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) paint(); }).observe(root);
+        if (document.fonts) document.fonts.ready.then(paint);
+        new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(frame);
+          last = 0;
+          if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+        }).observe(root);
+      };
+      if (photo.complete && photo.naturalWidth) start();
+      else photo.addEventListener('load', start, { once: true });
+    });
+  })();
+</script>

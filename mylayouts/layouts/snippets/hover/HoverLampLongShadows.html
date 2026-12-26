@@ -1,0 +1,247 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A dark room with a headline standing in it. The cursor carries a lamp: the letters
+     light up and throw long shadows away from it. A click changes the bulb. On a phone the
+     lamp follows the finger. Before anyone moves, the lamp swings by itself.
+     --bulbs lists the light colours. Without the script the headline is plain and readable. */
+  .lamp {
+    --bulbs: #ffc56e, #ff7a4d, #a9c8ff;
+    position: relative;
+    display: grid;
+    align-content: center;
+    min-height: min(820px, 100vh);
+    padding: clamp(24px, 5vw, 72px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fbf0dd;
+    background: #17100d;
+    overflow: hidden;
+    cursor: none;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lamp,
+  .lamp *,
+  .lamp *::before {
+    box-sizing: border-box;
+  }
+
+  .lamp canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .lamp h2 {
+    margin: 0;
+    font-size: clamp(74px, 19vw, 290px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.035em;
+    text-align: center;
+  }
+
+  .lamp h2 span {
+    display: block;
+    width: max-content;
+    margin: 0 auto;
+  }
+
+  .lamp__foot {
+    position: absolute;
+    left: clamp(24px, 5vw, 72px);
+    right: clamp(24px, 5vw, 72px);
+    bottom: 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 30px;
+    font-size: 18px;
+  }
+
+  .lamp__foot p {
+    margin: 0;
+  }
+
+  .lamp a {
+    padding: 12px 0;
+    color: inherit;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .lamp a:focus-visible {
+    outline: 3px solid #fbf0dd;
+    outline-offset: 4px;
+  }
+
+  /* The canvas draws the lit letters; the real ones stay for screen readers */
+  .lamp.is-live h2 {
+    opacity: 0;
+  }
+
+  @media (max-width: 767px) {
+    .lamp {
+      min-height: 84vh;
+    }
+
+    .lamp h2 {
+      font-size: 33vw;
+    }
+  }
+</style>
+
+<section class="lamp">
+  <h2><span>After</span><span>dark</span></h2>
+  <div class="lamp__foot"><p>Evening pieces, best seen in low light.</p><a href="#">Shop the evening edit</a></div>
+</section>
+
+<script>
+  (() => {
+    const LONG = 1.5;            // how far the shadows reach
+    const LAYERS = 96;           // copies that make up one shadow
+
+    document.querySelectorAll('.lamp').forEach((root) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      const ctx = canvas.getContext('2d');
+      const words = document.createElement('canvas');    // the headline as a solid shape
+      const shade = document.createElement('canvas');    // the shadow, built at half size
+      const face = document.createElement('canvas');     // the front of the letters
+      const [w, s, f] = [words, shade, face].map((c) => c.getContext('2d'));
+      const probe = document.createElement('i');
+      root.append(probe);
+      const bulbs = getComputedStyle(root).getPropertyValue('--bulbs').split(/,(?![^(]*\))/).map((c) => {
+        probe.style.color = c.trim();
+        return getComputedStyle(probe).color.match(/[\d.]+/g).slice(0, 3).map(Number);
+      });
+      probe.remove();
+
+      let W, H, dpr, bulb = 0, tint = [...bulbs[0]], power = 1;
+      const at = { x: 0, y: 0 }, to = { x: 0, y: 0 };
+      let held = false, frame = 0;
+
+      const measure = () => {
+        dpr = Math.min(1.5, window.devicePixelRatio || 1);
+        const box = root.getBoundingClientRect();
+        W = box.width; H = box.height;
+        [canvas, words, face].forEach((c) => { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
+        shade.width = Math.round(W * dpr / 2); shade.height = Math.round(H * dpr / 2);
+        w.setTransform(dpr, 0, 0, dpr, 0, 0);
+        w.clearRect(0, 0, W, H);
+        root.querySelectorAll('h2 span').forEach((line) => {
+          const style = getComputedStyle(line), r = line.getBoundingClientRect();
+          w.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in w) w.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          const m = w.measureText(line.textContent);
+          w.fillText(line.textContent, r.left - box.left, r.top - box.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        });
+      };
+
+      const glow = (c, stops, x, y, r) => {               // each stop: place, strength, how far towards white
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        stops.forEach(([k, a, white = 0]) => g.addColorStop(k, `rgba(${tint.map((v) => (v + (255 - v) * white) | 0)},${a * power})`));
+        return g;
+      };
+
+      const draw = () => {
+        const { x, y } = at;
+        const reach = Math.hypot(W, H) * 0.72;
+        // The wall
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#17100d';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = glow(ctx, [[0, 1], [0.1, 0.82], [0.35, 0.42], [0.7, 0.12], [1, 0]], x, y, reach);
+        ctx.fillRect(0, 0, W, H);
+        // The shadow: the same letters again and again, each a little larger as seen from the lamp
+        const k = dpr / 2;
+        s.setTransform(1, 0, 0, 1, 0, 0);
+        s.globalCompositeOperation = 'source-over';
+        s.clearRect(0, 0, shade.width, shade.height);
+        for (let i = 0; i < LAYERS; i++) {
+          const size = 1 + LONG * Math.pow(i / LAYERS, 1.25);
+          s.setTransform(size * k, 0, 0, size * k, x * k * (1 - size), y * k * (1 - size));
+          s.drawImage(words, 0, 0, W, H);
+        }
+        s.setTransform(k, 0, 0, k, 0, 0);
+        s.globalCompositeOperation = 'source-in';
+        const dark = s.createRadialGradient(x, y, 0, x, y, reach);
+        dark.addColorStop(0, 'rgba(18,9,6,.96)');
+        dark.addColorStop(0.45, 'rgba(20,12,9,.82)');
+        dark.addColorStop(1, 'rgba(23,16,13,.35)');
+        s.fillStyle = dark;
+        s.fillRect(0, 0, W, H);
+        ctx.drawImage(shade, 0, 0, W, H);
+        // The letters
+        f.setTransform(1, 0, 0, 1, 0, 0);
+        f.globalCompositeOperation = 'source-over';
+        f.clearRect(0, 0, face.width, face.height);
+        f.drawImage(words, 0, 0);
+        f.setTransform(dpr, 0, 0, dpr, 0, 0);
+        f.globalCompositeOperation = 'source-in';
+        f.fillStyle = '#3a2a22';
+        f.fillRect(0, 0, W, H);
+        f.globalCompositeOperation = 'source-atop';
+        f.fillStyle = glow(f, [[0, 1, 0.75], [0.18, 1, 0.42], [0.5, 0.78, 0.08], [1, 0.12]], x, y, reach);
+        f.fillRect(0, 0, W, H);
+        ctx.drawImage(face, 0, 0, W, H);
+        // The bulb
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = glow(ctx, [[0, 0.8, 0.5], [0.12, 0.34], [0.45, 0.1], [1, 0]], x, y, 110);
+        ctx.fillRect(x - 110, y - 110, 220, 220);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = `rgba(255,253,246,${0.25 + 0.75 * power})`;
+        ctx.beginPath();
+        ctx.arc(x, y, 9, 0, 7);
+        ctx.fill();
+      };
+
+      const loop = (t) => {
+        frame = requestAnimationFrame(loop);
+        if (!held) {                                     // nobody there: the lamp swings on its own
+          to.x = W * (0.5 + 0.36 * Math.sin(t / 2300));
+          to.y = H * (0.42 + 0.26 * Math.sin(t / 1500 + 1));
+        }
+        const pace = held ? 0.2 : 0.05;
+        at.x += (to.x - at.x) * pace;
+        at.y += (to.y - at.y) * pace;
+        tint = tint.map((v, i) => v + (bulbs[bulb][i] - v) * 0.09);
+        power += (1 - power) * 0.07;
+        draw();
+      };
+
+      const place = (e) => { const r = root.getBoundingClientRect(); to.x = e.clientX - r.left; to.y = e.clientY - r.top; held = true; if (still) { Object.assign(at, to); draw(); } };
+      root.addEventListener('pointermove', place);
+      root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') held = false; });
+      root.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        place(e);
+        bulb = (bulb + 1) % bulbs.length;
+        if (still) { tint = [...bulbs[bulb]]; draw(); } else power = 0.08;   // it dips, then the new bulb warms up
+      });
+
+      const start = () => {
+        measure();
+        Object.assign(at, { x: W * 0.3, y: H * 0.3 });
+        draw();
+        root.prepend(canvas);
+        root.classList.add('is-live');
+        root.querySelector('.lamp__foot').style.zIndex = 1;
+        new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) { measure(); draw(); } }).observe(root);
+        if (still) return;
+        new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(frame);
+          if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+        }).observe(root);
+      };
+      if (document.fonts) document.fonts.ready.then(start);
+      else start();
+    });
+  })();
+</script>

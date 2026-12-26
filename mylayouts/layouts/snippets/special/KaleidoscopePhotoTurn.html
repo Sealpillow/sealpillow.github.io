@@ -1,0 +1,282 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A look down a kaleidoscope. Drag the round view to turn it, or push it to keep it
+     spinning, and one photo folds into endless patterns. The small pictures change what is
+     inside; data-cut picks a part of a picture (left, top, width, height, from 0 to 1).
+     Without the script the first photo is shown in the round view. */
+  .kaleido {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 40px;
+    min-height: min(840px, 100vh);
+    padding: 36px clamp(20px, 5vw, 72px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #0b0b0d;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .kaleido,
+  .kaleido *,
+  .kaleido *::before {
+    box-sizing: border-box;
+  }
+
+  .kaleido__copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .kaleido h2 {
+    max-width: 8ch;
+    margin: 0 0 16px;
+    font-size: clamp(46px, 7.2vw, 112px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+  }
+
+  .kaleido p {
+    max-width: 30ch;
+    margin: 0 0 20px;
+    font-size: 19px;
+    line-height: 1.5;
+  }
+
+  .kaleido a {
+    display: inline-block;
+    padding: 12px 0;
+    font-size: 18px;
+    color: inherit;
+    text-underline-offset: 6px;
+  }
+
+  .kaleido__fill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .kaleido__fill li {
+    flex: none;
+    width: 64px;
+    height: 64px;
+  }
+
+  .kaleido__fill button {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .kaleido__fill img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 80%;
+    border-radius: 50%;
+  }
+
+  .kaleido__fill button[aria-pressed="true"] {
+    box-shadow: 0 0 0 3px #0b0b0d, 0 0 0 5px #fff;
+  }
+
+  .kaleido :is(a, button, .kaleido__view):focus-visible {
+    outline: 3px solid #8fc1ff;
+    outline-offset: 6px;
+  }
+
+  /* Larger than its column on purpose: it runs off the edge of the section */
+  .kaleido__view {
+    position: relative;
+    justify-self: start;
+    width: clamp(620px, 66vw, 1080px);
+    aspect-ratio: 1;
+    margin: -120px 0;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .kaleido__view:active {
+    cursor: grabbing;
+  }
+
+  .kaleido__view :is(img, canvas) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .kaleido__view::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    box-shadow: inset 0 0 90px 20px #0b0b0d;
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    .kaleido {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      min-height: 0;
+      padding: 0 20px 32px;
+    }
+
+    .kaleido__view {
+      order: -1;
+      justify-self: center;
+      width: 122vw;
+      margin: -14vw -20vw 0;
+    }
+  }
+</style>
+
+<section class="kaleido">
+  <div class="kaleido__copy">
+    <h2>Turn it again</h2>
+    <p>Four prints for spring, each one folded from a single piece.</p>
+    <ul class="kaleido__fill">
+      <li><img src="../../media/landscape-2.jpg" alt="Loom threads" data-cut="0.02 0.02 0.96 0.96"></li>
+      <li><img src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red bag" data-cut="0.2 0.5 0.6 0.4"></li>
+      <li><img src="../../media/product-landscape-3.jpg" alt="Navy sneaker" data-cut="0.12 0.27 0.78 0.46"></li>
+      <li><img src="../../media/product-portrait-2.jpg" alt="Tan bow bag" data-cut="0.18 0.56 0.62 0.3"></li>
+    </ul>
+    <a href="#">Shop printed scarves</a>
+  </div>
+  <div class="kaleido__view"><img src="../../media/landscape-2.jpg" alt=""></div>
+</section>
+
+<script>
+  (() => {
+    const MIRRORS = 7;           // points in the star; each has two mirrored halves
+    const ZOOM = 0.62;           // size of the photo inside: larger shows less of it
+
+    document.querySelectorAll('.kaleido').forEach((root) => {
+      const view = root.querySelector('.kaleido__view');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const wedge = Math.PI / MIRRORS;
+      let size, fills = [], now = 0, before = 0, fade = 1, turn = 0.3, speed = 0, frame = 0;
+
+      // Four mirrored copies of the photo make a tile that repeats without a seam
+      const tile = (img) => {
+        const [x0, y0, cw, ch] = (img.dataset.cut || '0 0 1 1').split(' ').map((v, i) => v * (i % 2 ? img.naturalHeight : img.naturalWidth));
+        const w = 700, h = Math.round(w * ch / cw);
+        const c = document.createElement('canvas');
+        c.width = w * 2; c.height = h * 2;
+        const t = c.getContext('2d');
+        [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([x, y]) => {
+          t.setTransform(x, 0, 0, y, x < 0 ? w * 2 : 0, y < 0 ? h * 2 : 0);
+          t.drawImage(img, x0, y0, cw, ch, 0, 0, w + 1, h + 1);   // one pixel over, so the copies join up
+        });
+        return { fill: ctx.createPattern(c, 'repeat'), w, h };
+      };
+
+      const star = ({ fill, w, h }, alpha) => {
+        const r = size / 2;
+        const zoom = size / w * ZOOM;
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = fill;
+        for (let i = 0; i < MIRRORS * 2; i++) {
+          ctx.setTransform(1, 0, 0, 1, r, r);
+          ctx.rotate(i * wedge + turn * 0.12);
+          if (i % 2) ctx.transform(Math.cos(wedge), Math.sin(wedge), Math.sin(wedge), -Math.cos(wedge), 0, 0);
+          ctx.beginPath();                               // one slice, a hair too wide so no line shows between two
+          ctx.moveTo(-1, -1);
+          ctx.lineTo(r * 1.08 * Math.cos(-0.004), r * 1.08 * Math.sin(-0.004));
+          ctx.lineTo(r * 1.08 * Math.cos(wedge + 0.004), r * 1.08 * Math.sin(wedge + 0.004));
+          ctx.closePath();
+          // The photo slides and turns behind the slice; the slice itself stays
+          ctx.translate(Math.cos(turn * 0.5) * r * 0.42, Math.sin(turn * 0.37) * r * 0.42);
+          ctx.rotate(turn * 0.8);
+          ctx.scale(zoom * (1 + 0.16 * Math.sin(turn * 0.6)), zoom * (1 + 0.16 * Math.sin(turn * 0.6)));
+          ctx.translate(-w * 0.5, -h * 0.5);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      };
+
+      const draw = () => {
+        if (fade < 1) star(fills[before], 1);
+        star(fills[now], fade);
+      };
+      const loop = () => {
+        frame = requestAnimationFrame(loop);
+        if (!grip) { speed += ((still ? 0 : 0.0022) - speed) * 0.018; turn += speed; }
+        fade = Math.min(1, fade + 0.03);
+        draw();
+      };
+
+      let grip = null;
+      const angle = (e) => { const r = view.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
+      view.addEventListener('pointerdown', (e) => { if (e.button) return; grip = { a: angle(e), t: performance.now() }; speed = 0; view.setPointerCapture(e.pointerId); });
+      view.addEventListener('pointermove', (e) => {
+        if (!grip) return;
+        const a = angle(e);
+        let d = a - grip.a;
+        if (d > Math.PI) d -= Math.PI * 2;
+        if (d < -Math.PI) d += Math.PI * 2;
+        turn += d * 1.4;
+        speed = speed * 0.6 + d * 0.5;
+        grip.a = a;
+        grip.t = performance.now();
+      });
+      ['pointerup', 'pointercancel'].forEach((k) => view.addEventListener(k, () => { if (grip && performance.now() - grip.t > 90) speed = 0; if (still) speed = 0; speed = Math.max(-0.12, Math.min(0.12, speed)); grip = null; }));
+      view.addEventListener('keydown', (e) => {
+        const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+        if (!d) return;
+        e.preventDefault();
+        if (still) turn += d * 0.12; else speed = Math.max(-0.1, Math.min(0.1, speed + d * 0.02));
+      });
+
+      const pictures = [...root.querySelectorAll('.kaleido__fill img')];
+      Promise.all(pictures.map((img) => img.decode ? img.decode().catch(() => {}) : null)).then(() => {
+        size = canvas.width = canvas.height = Math.min(1400, Math.round(view.clientWidth * Math.min(1.5, window.devicePixelRatio || 1)));
+        fills = pictures.map(tile);
+        const buttons = pictures.map((img, i) => {
+          const b = Object.assign(document.createElement('button'), { type: 'button' });
+          img.replaceWith(b);
+          b.append(img);
+          b.setAttribute('aria-pressed', i === 0);
+          b.addEventListener('click', () => {
+            if (i === now) return;
+            before = now; now = i; fade = still ? 1 : 0;
+            if (!still) speed += 0.05;                   // the change gives it a nudge
+            buttons.forEach((o, j) => o.setAttribute('aria-pressed', i === j));
+          });
+          return b;
+        });
+        view.replaceChildren(canvas);
+        view.tabIndex = 0;
+        view.setAttribute('role', 'img');
+        view.setAttribute('aria-label', 'Kaleidoscope. Drag, or use the arrow keys, to turn it.');
+        draw();
+        new IntersectionObserver(([entry]) => {
+          cancelAnimationFrame(frame);
+          if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+        }).observe(view);
+      });
+    });
+  })();
+</script>

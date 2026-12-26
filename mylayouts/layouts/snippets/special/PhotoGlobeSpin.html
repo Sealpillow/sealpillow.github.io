@@ -1,0 +1,333 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A globe tiled with products. Drag to spin it in any direction and let go to keep it
+     rolling. Choose a tile and the globe turns to bring it to the front, with its name and
+     price. The products repeat until the globe is full.
+     Without the script they show as a grid. */
+  .globe {
+    position: relative;
+    display: grid;
+    min-height: min(860px, 100vh);
+    padding: 32px clamp(20px, 4vw, 60px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #1d3fc4;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .globe,
+  .globe *,
+  .globe *::before {
+    box-sizing: border-box;
+  }
+
+  .globe h2 {
+    position: relative;
+    z-index: 2;
+    max-width: 7ch;
+    margin: 0;
+    font-size: clamp(44px, 7vw, 108px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    pointer-events: none;
+  }
+
+  .globe ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin: 24px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .globe li a {
+    display: block;
+    color: inherit;
+  }
+
+  .globe li img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 84%;
+    background: #fff;
+  }
+
+  .globe__ball {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    perspective: 1300px;
+    perspective-origin: var(--centre, 57%) 50%;
+  }
+
+  .globe__ball:active {
+    cursor: grabbing;
+  }
+
+  .globe__ball > div {
+    position: absolute;
+    left: var(--centre, 57%);
+    top: 50%;
+    transform-style: preserve-3d;
+  }
+
+  .globe__tile {
+    position: absolute;
+    width: var(--tile);
+    height: var(--tile);
+    margin: calc(var(--tile) / -2);
+    padding: 0;
+    background: #fff;
+    border: 0;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: inherit;
+    will-change: transform;
+  }
+
+  .globe__tile img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 84%;
+    pointer-events: none;
+  }
+
+  /* Tiles further back sink into the colour of the section */
+  .globe__tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #1d3fc4;
+    opacity: var(--deep, 0);
+  }
+
+  .globe__card {
+    position: absolute;
+    right: clamp(20px, 4vw, 60px);
+    bottom: 32px;
+    z-index: 2;
+    display: grid;
+    justify-items: end;
+    text-align: right;
+  }
+
+  .globe__card strong {
+    font-size: clamp(24px, 2.6vw, 38px);
+    line-height: 1.1;
+  }
+
+  .globe__card a,
+  .globe__turn button {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 0;
+    font: inherit;
+    font-size: 18px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .globe__turn {
+    position: absolute;
+    left: clamp(20px, 4vw, 60px);
+    bottom: 32px;
+    z-index: 2;
+    display: flex;
+    gap: 24px;
+  }
+
+  .globe :is(a, button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+
+  .globe.is-live ul {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .globe {
+      --centre: 50%;
+      min-height: 88vh;
+    }
+
+    .globe__card,
+    .globe__turn {
+      bottom: 18px;
+    }
+
+    .globe__turn {
+      gap: 16px;
+    }
+  }
+</style>
+
+<section class="globe">
+  <h2>All of it, all round</h2>
+  <ul>
+    <li><a href="#"><img src="../../media/product-portrait-2.jpg" alt=""><span>Bow bag, $109</span></a></li>
+    <li><a href="#"><img src="../../media/product-portrait-1.jpg" alt=""><span>Ruched loafer, $119</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pw_productimage_1.webp" alt=""><span>Studded bucket bag, $99</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pm_productimage_1.webp" alt=""><span>Belt bag, $129</span></a></li>
+    <li><a href="#"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt=""><span>Heeled sandal, $89</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pw_productimage_2.webp" alt=""><span>Quilted chain bag, $109</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pm_productimage_3.webp" alt=""><span>Bar loafer, $139</span></a></li>
+    <li><a href="#"><img src="../../media/c_newarrival_pw_productimage_3.webp" alt=""><span>Red top-handle bag, $79</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pw_productimage_3.webp" alt=""><span>Studded flat, $119</span></a></li>
+    <li><a href="#"><img src="../../media/c_newarrival_pm_productimage_3.webp" alt=""><span>Small duffle, $149</span></a></li>
+    <li><a href="#"><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt=""><span>Studded slingback, $99</span></a></li>
+    <li><a href="#"><img src="../../media/c_newarrival_pm_productimage_4.webp" alt=""><span>Driving shoe, $129</span></a></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const TILES = 60;            // tiles on the globe
+
+    document.querySelectorAll('.globe').forEach((root) => {
+      const goods = [...root.querySelectorAll('li a')].map((a) => ({ href: a.getAttribute('href'), src: a.querySelector('img').src, name: a.textContent.trim() }));
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ball = Object.assign(document.createElement('div'), { className: 'globe__ball' });
+      const core = document.createElement('div');
+      ball.append(core);
+      const card = Object.assign(document.createElement('div'), { className: 'globe__card' });
+      card.innerHTML = '<strong aria-live="polite"></strong><a></a>';
+      const turns = Object.assign(document.createElement('div'), { className: 'globe__turn' });
+      turns.innerHTML = '<button type="button">Previous</button><button type="button">Next</button>';
+
+      // Even spread over a sphere: each tile a golden angle on from the last
+      const tiles = Array.from({ length: TILES }, (_, i) => {
+        const y = 1 - (i + 0.5) / TILES * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+        const item = goods[(i * 5) % goods.length];
+        const el = document.createElement('div');
+        el.className = 'globe__tile';
+        el.innerHTML = `<img src="${item.src}" alt="" draggable="false">`;
+        core.append(el);
+        return { el, item, at: [Math.cos(a) * r, y, Math.sin(a) * r], born: Math.random() };
+      });
+
+      let R, m = [1, 0, 0, 0, 1, 0, 0, 0, 1], vx = 0, vy = 0, grip = null, goal = null, front = null, frame = 0, open = still ? 1 : 0;
+      const times = (a, b) => a.map((_, i) => { const r = Math.floor(i / 3) * 3, c = i % 3; return a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]; });
+      const about = (x, y, z, t) => {                    // turn by t around an axis
+        const c = Math.cos(t), s = Math.sin(t), k = 1 - c;
+        return [c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k];
+      };
+      const spin = (dx, dy) => { const t = Math.hypot(dx, dy); if (t > 1e-6) m = times(about(-dy / t, dx / t, 0, t), m); };
+      const see = ([x, y, z]) => [m[0] * x + m[1] * y + m[2] * z, m[3] * x + m[4] * y + m[5] * z, m[6] * x + m[7] * y + m[8] * z];
+
+      const measure = () => {
+        const W = root.clientWidth, H = root.clientHeight;
+        R = Math.min(H * 0.4, W * 0.42, 370);
+        root.style.setProperty('--tile', `${R * 0.63}px`);
+      };
+      const draw = () => {
+        const up = [m[1], m[4], m[7]];                   // the globe's own north, so tiles lean with it
+        tiles.forEach((t) => {
+          const n = see(t.at);
+          const grow = Math.max(0, Math.min(1, open * 1.8 - t.born * 0.8));
+          const e = 1 - Math.pow(1 - grow, 3);
+          const r = R * (3.2 - 2.2 * e);
+          let sx = up[1] * n[2] - up[2] * n[1], sy = up[2] * n[0] - up[0] * n[2], sz = up[0] * n[1] - up[1] * n[0];
+          const d = Math.hypot(sx, sy, sz) || 1;
+          sx /= d; sy /= d; sz /= d;
+          const ux = n[1] * sz - n[2] * sy, uy = n[2] * sx - n[0] * sz, uz = n[0] * sy - n[1] * sx;
+          const chosen = 0.57 * (t === front ? 1 + 0.75 * Math.max(0, n[2] - 0.82) / 0.18 : 1);   // tiles are laid out large and shown smaller, so the chosen one stays sharp
+          t.el.style.transform = `matrix3d(${sx * chosen},${sy * chosen},${sz * chosen},0,${ux * chosen},${uy * chosen},${uz * chosen},0,${n[0]},${n[1]},${n[2]},0,${n[0] * r},${n[1] * r},${n[2] * r + (chosen - 0.57) * 105},1)`;
+          t.el.style.opacity = e;
+          t.el.style.setProperty('--deep', Math.max(0, Math.min(0.82, 0.42 - n[2] * 0.5)).toFixed(3));
+        });
+      };
+      const choose = (tile) => {
+        front = goal = tile;
+        vx = vy = 0;
+        const [name, link] = card.children;
+        name.textContent = tile.item.name;
+        link.href = tile.item.href;
+        link.textContent = 'Shop this piece';
+        if (still) { for (let i = 0; i < 200; i++) home(1); draw(); }
+      };
+      const home = (k) => {                              // turn the chosen tile towards the viewer
+        const n = see(goal.at);
+        const t = Math.acos(Math.max(-1, Math.min(1, n[2])));
+        const side = Math.hypot(n[0], n[1]) || 1;
+        const go = t * 0.085 * k;
+        m = times(about(n[1] / side, -n[0] / side, 0, go), m);
+        m = times(about(0, 0, 1, Math.atan2(m[1], m[4]) * 0.085 * k), m);   // and stand it upright
+      };
+      const loop = () => {
+        frame = requestAnimationFrame(loop);
+        open = Math.min(1, open + 0.0085);
+        if (goal) { home(1); } else if (!grip) {
+          vx += ((still ? 0 : 0.0028) - vx) * 0.02;
+          vy += (0 - vy) * 0.02;
+          spin(vx, vy);
+        }
+        draw();
+      };
+
+      ball.addEventListener('pointerdown', (e) => { if (e.button) return; grip = { x: e.clientX, y: e.clientY, far: 0, t: 0 }; ball.setPointerCapture(e.pointerId); });
+      ball.addEventListener('pointermove', (e) => {
+        if (!grip) return;
+        const dx = e.clientX - grip.x, dy = e.clientY - grip.y;
+        grip.far += Math.hypot(dx, dy);
+        if (grip.far > 6) {
+          goal = null; front = null;
+          vx = vx * 0.5 + dx / R * 0.5; vy = vy * 0.5 + dy / R * 0.5;
+          spin(dx / R, dy / R);
+          grip.t = performance.now();
+          if (still) { vx = vy = 0; draw(); }
+        }
+        grip.x = e.clientX; grip.y = e.clientY;
+      });
+      ball.addEventListener('pointerup', (e) => {
+        if (!grip) return;
+        if (grip.far <= 6) {                             // a tap: the nearest tile on this side of the globe
+          const b = ball.getBoundingClientRect(), style = getComputedStyle(core);
+          const middle = { x: b.left + parseFloat(style.left), y: b.top + parseFloat(style.top) };
+          const x = (e.clientX - middle.x) / R, y = (e.clientY - middle.y) / R;
+          const near = tiles.map((t) => { const n = see(t.at), k = 1300 / (1300 - n[2] * R); return [n[2] > 0 ? Math.hypot(n[0] * k - x, n[1] * k - y) : 9, t]; }).sort((a, b) => a[0] - b[0])[0];
+          if (near[0] < 0.3) choose(near[1]);
+        } else if (performance.now() - grip.t > 90) { vx = vy = 0; }
+        grip = null;
+      });
+      ball.addEventListener('pointercancel', () => { grip = null; });
+      let place = -1;
+      [...turns.children].forEach((b, i) => b.addEventListener('click', () => {
+        place = (place + (i ? 1 : -1) + goods.length) % goods.length;
+        const same = tiles.filter((t) => t.item === goods[place]);
+        choose(same.sort((a, c) => see(c.at)[2] - see(a.at)[2])[0]);
+      }));
+
+      root.append(ball, card, turns);
+      root.classList.add('is-live');
+      measure();
+      spin(0.4, 0.3);
+      card.children[0].textContent = 'Give it a spin';
+      card.children[1].href = goods[0].href;
+      card.children[1].textContent = 'Shop everything';
+      draw();
+      new ResizeObserver(() => { measure(); draw(); }).observe(root);
+      if (still) return;
+      new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+      }, { threshold: 0.2 }).observe(root);
+    });
+  })();
+</script>

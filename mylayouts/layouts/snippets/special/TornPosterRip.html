@@ -1,0 +1,388 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A pile of posters on a wall. Drag down a poster and it rips along the path of the hand,
+     with a rough white edge, until both halves drop and the next poster is on top.
+     Each poster is a list item: --paper and --ink set its colours.
+     Without the script the posters stand side by side. */
+  .rip {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: 40px;
+    min-height: min(820px, 100vh);
+    padding: 40px clamp(20px, 5vw, 72px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #16181a;
+    background: #b9c3c0;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rip,
+  .rip *,
+  .rip *::before {
+    box-sizing: border-box;
+  }
+
+  .rip__copy {
+    align-self: start;
+  }
+
+  .rip__copy h2 {
+    margin: 0 0 14px;
+    font-size: clamp(38px, 4.6vw, 68px);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
+  .rip__copy p {
+    max-width: 26ch;
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+
+  .rip ul {
+    display: flex;
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rip li {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    width: calc(min(720px, 100vh - 80px) * 0.7);
+    max-width: calc(100vw - 40px);
+    aspect-ratio: 0.7;
+    flex: none;
+    padding: 26px;
+    color: var(--ink);
+    background: var(--paper);
+  }
+
+  .rip li strong {
+    font-size: clamp(56px, 13vh, 112px);
+    font-weight: 700;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+  }
+
+  .rip li img {
+    width: 100%;
+    height: calc(100% - 24px);
+    min-height: 0;
+    margin: 24px 0 0;
+    object-fit: cover;
+    object-position: var(--focus, 50% 40%);
+  }
+
+  .rip li span {
+    margin-top: 16px;
+    font-size: 17px;
+  }
+
+  .rip__more {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .rip :is(a, button) {
+    display: inline-block;
+    min-height: 44px;
+    padding: 10px 0;
+    font: inherit;
+    font-size: 18px;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .rip :is(a, button):focus-visible {
+    outline: 3px solid #16181a;
+    outline-offset: 4px;
+  }
+
+  .rip canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .rip:not(.is-live) { grid-template-columns: minmax(0, 1fr); }
+  .rip:not(.is-live) ul { overflow-x: auto; }
+
+  /* With the script the list only holds the place; the canvas draws the pile */
+  .rip.is-live ul { display: grid; cursor: grab; touch-action: pan-x; }
+  .rip.is-live ul:active { cursor: grabbing; }
+  .rip.is-live li { grid-area: 1 / 1; opacity: 0; }
+  .rip.is-live :is(.rip__copy, .rip__more) { position: relative; z-index: 1; }
+
+  @media (max-width: 767px) {
+    .rip {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: 20px;
+      min-height: 0;
+      padding: 28px 20px;
+    }
+
+    .rip__copy,
+    .rip__more {
+      justify-self: start;
+      text-align: left;
+    }
+
+    .rip li {
+      width: min(330px, 100vw - 40px);
+    }
+
+    .rip li strong {
+      font-size: 74px;
+    }
+  }
+</style>
+
+<section class="rip">
+  <div class="rip__copy">
+    <h2>Rip it off the wall</h2>
+    <p>Drag down through the poster. There is another one underneath.</p>
+  </div>
+  <ul>
+    <li style="--paper: #e4482b; --ink: #fff"><strong>Out with</strong><img src="../../media/portrait-1.jpg" alt="A man in a navy blazer and jeans on stone steps" style="--focus: 50% 26%"><span>Last season, ends Sunday</span></li>
+    <li style="--paper: #f3c53c; --ink: #17130a"><strong>In with</strong><img src="../../media/portrait-2.jpg" alt="A woman in a brown knitted dress with a black bag" style="--focus: 50% 14%"><span>The city edit, in stores now</span></li>
+    <li style="--paper: #1c3f8f; --ink: #fff"><strong>Deep end</strong><img src="../../media/landscape-1.jpg" alt="A woman floating on dark blue water"><span>Resort, from 8 January</span></li>
+    <li style="--paper: #f1ebe0; --ink: #7d1220"><strong>Made slow</strong><img src="../../media/landscape-2.jpg" alt="Red and white threads on a wooden loom"><span>Woven by hand, 40 pieces</span></li>
+  </ul>
+  <div class="rip__more"><a href="#">See every campaign</a></div>
+</section>
+
+<script>
+  (() => {
+    const ROW = 2;               // height of one strip in pixels: smaller is smoother
+    const DONE = 0.86;           // past this share of the height the halves come apart
+
+    document.querySelectorAll('.rip').forEach((root) => {
+      const list = root.querySelector('ul');
+      const items = [...list.children];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      const ctx = canvas.getContext('2d');
+      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Rip it for me' });
+      const more = root.querySelector('.rip__more');
+      more.prepend(button, document.createElement('br'));
+
+      let W, H, dpr, box, sheets = [], top = 0, tear = null, bits = [], frame = 0;
+
+      // Each poster is drawn once from its real text and picture
+      const print = (li) => {
+        const sheet = document.createElement('canvas');
+        const r = li.getBoundingClientRect();
+        sheet.width = Math.round(box.w * dpr);
+        sheet.height = Math.round(box.h * dpr);
+        const c = sheet.getContext('2d');
+        c.scale(dpr, dpr);
+        const look = getComputedStyle(li);
+        c.fillStyle = look.backgroundColor;
+        c.fillRect(0, 0, box.w, box.h);
+        const img = li.querySelector('img');
+        const p = img.getBoundingClientRect();
+        const k = Math.max(p.width / img.naturalWidth, p.height / img.naturalHeight);
+        const [fx, fy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+        const sw = p.width / k, sh = p.height / k;
+        c.drawImage(img, (img.naturalWidth - sw) * fx, (img.naturalHeight - sh) * fy, sw, sh, p.left - r.left, p.top - r.top, p.width, p.height);
+        li.querySelectorAll('strong, span').forEach((el) => {
+          const s = getComputedStyle(el);
+          c.font = `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = s.letterSpacing === 'normal' ? '0px' : s.letterSpacing;
+          c.fillStyle = look.color;
+          const m = c.measureText('H');
+          const text = el.firstChild;
+          const range = document.createRange();
+          let line = '', at = null;
+          const flush = () => { if (at) c.fillText(line.trimEnd(), at.left - r.left, at.top - r.top + (at.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2); };
+          for (let i = 0; i < text.length; i++) {
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const b = range.getBoundingClientRect();
+            if (!at || (b.width && b.top > at.top + 4)) { flush(); line = ''; at = b; }
+            line += text.data[i];
+          }
+          flush();
+        });
+        // Fold marks and a little wear, so it reads as paper
+        [0.25, 0.5, 0.75].forEach((f) => {
+          const g = c.createLinearGradient(0, box.h * f - 5, 0, box.h * f + 5);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.45, 'rgba(0,0,0,.13)'); g.addColorStop(0.55, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+          c.fillStyle = g;
+          c.fillRect(0, box.h * f - 5, box.w, 10);
+        });
+        return sheet;
+      };
+
+      const measure = () => {
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        const r = root.getBoundingClientRect(), l = items[0].getBoundingClientRect();
+        W = r.width; H = r.height;
+        box = { x: l.left - r.left, y: l.top - r.top, w: l.width, h: l.height };
+        canvas.width = W * dpr; canvas.height = H * dpr;
+        sheets = items.map(print);
+      };
+
+      const noise = (() => { let v = 0; return () => (v = v * 0.72 + (Math.random() - 0.5) * 3.4); })();
+      const newTear = (x) => ({ rows: [], tip: 0, goal: 0, x, hand: x, lean: 0 });
+      const grow = () => {                               // the rip runs after the hand
+        if (!tear) return;
+        const to = tear.tip + (tear.goal - tear.tip) * 0.28;
+        while (tear.rows.length * ROW < to) {
+          const pull = Math.max(-2.2, Math.min(2.2, (tear.hand - tear.x) * 0.07));
+          tear.x = Math.max(box.w * 0.08, Math.min(box.w * 0.92, tear.x + pull));
+          tear.rows.push([tear.x + noise(), 2 + Math.random() * 3 + Math.abs(noise()) * 1.6, Math.random() * 3]);
+        }
+        tear.tip = to;
+      };
+
+      const poster = (sheet, dx = 0) => {
+        ctx.shadowColor = 'rgba(20,30,30,.35)'; ctx.shadowBlur = 16 * dpr; ctx.shadowOffsetY = 5 * dpr;
+        ctx.drawImage(sheet, box.x + dx, box.y, box.w, box.h);
+        ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      };
+
+      const strip = (c, sheet, y, edge, side, ox, oy, h = ROW) => {
+        const [x, fray, bite] = edge;
+        const sy = y * dpr, sh = Math.min(h * dpr, sheet.height - sy);
+        if (sh <= 0) return;
+        c.fillStyle = '#fbf9f4';
+        if (side < 0) {
+          c.fillRect(ox + x - bite - 1, oy + y, fray + bite + 1, h + 0.5);
+          c.drawImage(sheet, 0, sy, Math.max(1, (x - bite) * dpr), sh, ox, oy + y, x - bite, h + 0.5);
+        } else {
+          c.fillRect(ox + x - fray * 0.4, oy + y, fray * 0.4 + bite + 1, h + 0.5);
+          c.drawImage(sheet, (x + bite) * dpr, sy, Math.max(1, (box.w - x - bite) * dpr), sh, ox + x + bite, oy + y, box.w - x - bite, h + 0.5);
+        }
+      };
+
+      const draw = () => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        const n = sheets.length;
+        ctx.save();                                      // corners of the pile
+        ctx.translate(box.x + box.w / 2, box.y + box.h / 2);
+        ctx.rotate(0.018);
+        ctx.translate(-box.x - box.w / 2, -box.y - box.h / 2);
+        poster(sheets[(top + 2) % n]);
+        ctx.restore();
+        const sheet = sheets[top];
+        poster(sheets[(top + 1) % n]);
+        if (!tear) { poster(sheet); }
+        else {
+          const cut = tear.rows.length;
+          const open = Math.min(96, tear.tip * 0.2);
+          const gap = (i) => open * Math.pow(1 - i / cut, 1.5);
+          ctx.fillStyle = 'rgba(0,0,0,.05)';
+          for (let i = 0; i < cut; i += 2) {             // shadow the flaps throw on the poster below
+            const g = gap(i), x = box.x + tear.rows[i][0];
+            for (let s = 4; s <= 20; s += 4) ctx.fillRect(x - g, box.y + i * ROW, Math.min(s, g * 2), ROW * 2);
+          }
+          for (let i = 0; i < cut; i++) {
+            const g = gap(i);
+            strip(ctx, sheet, i * ROW, tear.rows[i], -1, box.x - g, box.y - g * 0.12);
+            strip(ctx, sheet, i * ROW, tear.rows[i], 1, box.x + g, box.y - g * 0.12);
+          }
+          const y = cut * ROW;
+          if (y < box.h) ctx.drawImage(sheet, 0, y * dpr, sheet.width, sheet.height - y * dpr, box.x, box.y + y, box.w, box.h - y);
+        }
+        bits.forEach((b) => {
+          ctx.save();
+          ctx.translate(b.x + b.px, b.y + b.py);
+          ctx.rotate(b.turn);
+          ctx.shadowColor = 'rgba(20,30,30,.35)'; ctx.shadowBlur = 20 * dpr; ctx.shadowOffsetY = 10 * dpr;
+          ctx.drawImage(b.art, -b.px - 100, -b.py - 20, box.w + 200, box.h + 40);
+          ctx.restore();
+        });
+      };
+
+      const apart = () => {                              // finish the edge, then let both halves go
+        while (tear.rows.length * ROW < box.h) tear.rows.push([tear.x += noise() * 0.4, 3 + Math.random() * 3, Math.random() * 3]);
+        [-1, 1].forEach((side) => {
+          const art = document.createElement('canvas');
+          art.width = (box.w + 200) * dpr;
+          art.height = (box.h + 40) * dpr;
+          const c = art.getContext('2d');
+          c.scale(dpr, dpr);
+          const open = Math.min(96, tear.tip * 0.2);
+          tear.rows.forEach((row, i) => strip(c, sheets[top], i * ROW, row, side, 100 + side * open * Math.pow(1 - i / tear.rows.length, 1.5), 20));
+          bits.push({ art, side, x: box.x, y: box.y, px: side < 0 ? tear.x * 0.5 : (box.w + tear.x) / 2, py: box.h * 0.6, vx: side * 1.6, vy: -1.5, turn: 0, spin: side * 0.004 });
+        });
+        tear = null;
+        top = (top + 1) % sheets.length;
+      };
+
+      let auto = 0;
+      const loop = (t) => {
+        frame = 0;
+        if (auto && tear) {
+          const k = Math.min(1, (t - auto) / 900);
+          tear.goal = box.h * k;
+          tear.hand = tear.from + Math.sin(k * 7) * box.w * 0.12;
+        }
+        grow();
+        if (tear && tear.tip > box.h * DONE) { auto = 0; apart(); }
+        bits = bits.filter((b) => {
+          b.vy += 0.75; b.x += b.vx; b.y += b.vy; b.spin += b.side * 0.0007; b.turn += b.spin;
+          return b.y < H + 300;
+        });
+        draw();
+        if (bits.length || auto || (tear && tear.goal - tear.tip > 0.5)) wake();
+      };
+      const wake = () => { if (!frame) frame = requestAnimationFrame(loop); };
+      const next = () => { top = (top + 1) % sheets.length; draw(); };
+
+      let hold = null;
+      list.addEventListener('pointerdown', (e) => {
+        if (e.button || auto) return;
+        const r = canvas.getBoundingClientRect();
+        const x = e.clientX - r.left - box.x;
+        if (!tear) tear = newTear(x);
+        hold = { y: e.clientY, at: tear.goal };
+        tear.hand = x;
+        list.setPointerCapture(e.pointerId);
+      });
+      list.addEventListener('pointermove', (e) => {
+        if (!hold || !tear) return;
+        tear.hand = e.clientX - canvas.getBoundingClientRect().left - box.x;
+        tear.goal = Math.max(tear.goal, Math.min(box.h, hold.at + (e.clientY - hold.y) * 1.35));
+        wake();
+      });
+      ['pointerup', 'pointercancel'].forEach((k) => list.addEventListener(k, () => { hold = null; }));
+      list.addEventListener('dragstart', (e) => e.preventDefault());
+      button.addEventListener('click', () => {
+        if (still) { tear = null; next(); return; }
+        if (auto || bits.length) return;
+        if (!tear) tear = newTear(box.w * (0.35 + Math.random() * 0.3));
+        tear.from = tear.x;
+        auto = performance.now() - tear.goal / box.h * 900;
+        wake();
+      });
+
+      const ready = items.map((li) => { const i = li.querySelector('img'); return i.decode ? i.decode().catch(() => {}) : null; });
+      Promise.all([...ready, document.fonts ? document.fonts.ready : null]).then(() => {
+        root.classList.add('is-live');
+        root.append(canvas);
+        measure();
+        draw();
+        new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) { tear = null; bits = []; auto = 0; measure(); draw(); } }).observe(root);
+      });
+    });
+  })();
+</script>

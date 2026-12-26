@@ -1,0 +1,325 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A full-width picture behind glass. Click anywhere: cracks run out from that point, the
+     pane hangs for a moment, then falls away in pieces and leaves the next picture.
+     Add or remove looks as list items. Without the script the first look is shown and the
+     others follow below it. */
+  .shatter {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #fff;
+    background: #111;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .shatter,
+  .shatter *,
+  .shatter *::before {
+    box-sizing: border-box;
+  }
+
+  .shatter ul {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .shatter li {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: min(820px, 100vh);
+    padding: clamp(24px, 4vw, 56px);
+    padding-bottom: 104px;
+  }
+
+  .shatter li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(transparent 45%, rgba(0, 0, 0, 0.62));
+  }
+
+  .shatter img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--focus, 50% 50%);
+  }
+
+  .shatter__copy {
+    position: relative;
+    z-index: 1;
+  }
+
+  .shatter h2 {
+    max-width: 12ch;
+    margin: 0 0 10px;
+    font-size: clamp(44px, 8vw, 124px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+  }
+
+  .shatter a {
+    display: inline-block;
+    padding: 12px 0;
+    font-size: 19px;
+    color: inherit;
+    text-underline-offset: 6px;
+  }
+
+  .shatter canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .shatter__break {
+    position: absolute;
+    left: clamp(24px, 4vw, 56px);
+    bottom: 36px;
+    z-index: 4;
+    min-height: 48px;
+    padding: 0 22px;
+    font: inherit;
+    font-size: 17px;
+    color: #111;
+    background: #fff;
+    border: 0;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .shatter :is(a, button):focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 4px;
+  }
+
+  /* With the script the looks lie in one stack */
+  .shatter.is-live { cursor: crosshair; }
+  .shatter.is-live li { grid-area: 1 / 1; visibility: hidden; isolation: isolate; }
+  .shatter.is-live li.is-under { visibility: visible; }
+  .shatter.is-live li.is-top { visibility: visible; z-index: 1; }
+
+  @media (max-width: 767px) {
+    .shatter li {
+      min-height: 88vh;
+      padding-bottom: 100px;
+    }
+  }
+</style>
+
+<section class="shatter" aria-label="Season looks">
+  <ul>
+    <li><img src="../../media/portrait-2.jpg" alt="A woman in a brown knitted dress holding a black leather bag" style="--focus: 50% 22%"><div class="shatter__copy"><h2>Break the calm</h2><a href="#">Shop the black tote</a></div></li>
+    <li><img src="../../media/landscape-1.jpg" alt="A woman in a white shirt floating on dark blue water"><div class="shatter__copy"><h2>Fall right in</h2><a href="#">Shop the resort edit</a></div></li>
+    <li><img src="../../media/portrait-1.jpg" alt="A man in a navy blazer and jeans sitting on stone steps" style="--focus: 50% 24%"><div class="shatter__copy"><h2>Land on your feet</h2><a href="#">Shop men's loafers</a></div></li>
+    <li><img src="../../media/landscape-2.jpg" alt="Red and white threads on a wooden loom"><div class="shatter__copy"><h2>Start a new thread</h2><a href="#">See how it is made</a></div></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const SPOKES = 15;           // cracks running out from the point
+    const RINGS = [0.035, 0.085, 0.16, 0.27, 0.42, 0.64, 1.1];   // cracks around it, as a share of the diagonal
+    const HANG = 520;            // how long the broken pane holds, in ms
+
+    document.querySelectorAll('.shatter').forEach((root) => {
+      const looks = [...root.querySelectorAll('li')];
+      if (looks.length < 2) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = document.createElement('canvas');
+      canvas.setAttribute('aria-hidden', 'true');
+      const ctx = canvas.getContext('2d');
+      const button = Object.assign(document.createElement('button'), { type: 'button', className: 'shatter__break', textContent: 'Break the glass' });
+      root.append(canvas, button);
+      root.classList.add('is-live');
+
+      let top = 0, busy = false;
+      const show = () => looks.forEach((li, i) => {
+        li.classList.toggle('is-top', i === top);
+        li.classList.toggle('is-under', i === (top + 1) % looks.length);
+        li.inert = i !== top;
+      });
+      show();
+
+      // Cut a polygon to the frame, one side at a time
+      const trim = (shape, W, H) => [[0, 0, 1], [0, W, -1], [1, 0, 1], [1, H, -1]].reduce((points, [axis, edge, side]) => {
+        const inside = (p) => (p[axis] - edge) * side >= 0;
+        return points.flatMap((p, i) => {
+          const q = points[(i + 1) % points.length];
+          const out = inside(p) ? [p] : [];
+          if (inside(p) !== inside(q)) {
+            const k = (edge - p[axis]) / (q[axis] - p[axis]);
+            out.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
+          }
+          return out;
+        });
+      }, shape);
+
+      const cut = (x, y, W, H) => {
+        const reach = Math.hypot(W, H);
+        const turn = Math.random() * 6;
+        const spokes = Array.from({ length: SPOKES }, (_, i) => turn + (i + (Math.random() - 0.5) * 0.7) * Math.PI * 2 / SPOKES);
+        const web = RINGS.map((r) => spokes.map((a) => {
+          const d = r * reach * (0.8 + Math.random() * 0.4);
+          const b = a + (Math.random() - 0.5) * 0.1;
+          return [x + Math.cos(b) * d, y + Math.sin(b) * d];
+        }));
+        const shards = [];
+        const add = (shape) => {
+          const points = trim(shape, W, H);
+          if (points.length < 3) return;
+          const cx = points.reduce((s, p) => s + p[0], 0) / points.length;
+          const cy = points.reduce((s, p) => s + p[1], 0) / points.length;
+          const far = Math.hypot(cx - x, cy - y);
+          const away = Math.atan2(cy - y, cx - x);
+          const push = 260 * Math.max(0.12, 1 - far / reach * 1.8);
+          const path = new Path2D();
+          points.forEach((p, i) => path[i ? 'lineTo' : 'moveTo'](p[0], p[1]));
+          path.closePath();
+          shards.push({
+            path, cx, cy, wait: far / reach * 620 + Math.random() * 160,
+            vx: Math.cos(away) * push + (Math.random() - 0.5) * 60, vy: Math.sin(away) * push * 0.7 - 60 * Math.random(),
+            spin: (Math.random() - 0.5) * 2.4, tipX: (Math.random() - 0.5) * 5.5, tipY: (Math.random() - 0.5) * 5.5, shine: Math.random() * 0.07, slip: [(Math.random() - 0.5) * 5, (Math.random() - 0.5) * 5]
+          });
+        };
+        for (let i = 0; i < SPOKES; i++) {
+          const j = (i + 1) % SPOKES;
+          add([[x, y], web[0][i], web[0][j]]);
+          for (let r = 0; r < RINGS.length - 1; r++) {
+            // Some panels split across the corner, so the pieces are not all alike
+            const [a, b, c, d] = [web[r][i], web[r + 1][i], web[r + 1][j], web[r][j]];
+            if (r > 1 && Math.random() < 0.55) { add([a, b, c]); add([a, c, d]); } else add([a, b, c, d]);
+          }
+        }
+        return shards;
+      };
+
+      // The pane is the picture, its shade and its words, drawn once and used to fill every piece
+      const pane = (li, W, H, dpr) => {
+        const flat = document.createElement('canvas');
+        flat.width = W * dpr;
+        flat.height = H * dpr;
+        const c = flat.getContext('2d');
+        c.scale(dpr, dpr);
+        const img = li.querySelector('img');
+        const k = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const [fx, fy] = getComputedStyle(img).objectPosition.split(' ').map((v) => parseFloat(v) / 100);
+        c.drawImage(img, (W - img.naturalWidth * k) * fx, (H - img.naturalHeight * k) * fy, img.naturalWidth * k, img.naturalHeight * k);
+        const shade = c.createLinearGradient(0, H * 0.45, 0, H);
+        shade.addColorStop(0, 'rgba(0,0,0,0)');
+        shade.addColorStop(1, 'rgba(0,0,0,.62)');
+        c.fillStyle = shade;
+        c.fillRect(0, 0, W, H);
+        const box = root.getBoundingClientRect();
+        li.querySelectorAll('h2, a').forEach((el) => {
+          const style = getComputedStyle(el);
+          c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          c.fillStyle = '#fff';
+          const m = c.measureText('H');
+          const range = document.createRange();
+          const text = el.firstChild;
+          let line = '', at = null;
+          const flush = () => { if (at) c.fillText(line.trimEnd(), at.left - box.left, at.top - box.top + (at.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2); };
+          for (let i = 0; i < text.length; i++) {        // find where the browser broke the lines
+            range.setStart(text, i);
+            range.setEnd(text, i + 1);
+            const r = range.getBoundingClientRect();
+            if (!at || (r.width && r.top > at.top + 4)) { flush(); line = ''; at = r; }
+            line += text.data[i];
+          }
+          flush();
+        });
+        return flat;
+      };
+
+      const smash = (x, y) => {
+        if (busy) return;
+        if (still || !looks[top].querySelector('img').naturalWidth) { top = (top + 1) % looks.length; show(); return; }
+        busy = true;
+        const { width: W, height: H } = root.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const glass = pane(looks[top], W, H, dpr);
+        const shards = cut(x, y, W, H);
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        const fill = ctx.createPattern(glass, 'no-repeat');
+        fill.setTransform(new DOMMatrix().scale(1 / dpr));
+        const reach = Math.hypot(W, H);
+        const start = performance.now();
+        let swapped = false;
+
+        const frame = (now) => {
+          const t = now - start;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          const spread = Math.min(1, t / 190) * reach * 1.1;   // how far the cracks have run
+          let left = 0;
+          shards.forEach((s) => {
+            // Slow at first, then full speed: the moment it lets go is the one to watch
+            const raw = Math.max(0, t - HANG - s.wait) / 1000;
+            const f = raw < 0.5 ? raw * raw : raw - 0.25;
+            const cx = s.cx + s.vx * f, cy = s.cy + s.vy * f + 1250 * f * f;
+            if (cy > H + 260) return;
+            left++;
+            const cracked = Math.hypot(s.cx - x, s.cy - y) < spread;
+            ctx.save();
+            ctx.translate(cx + (cracked ? s.slip[0] * 0.4 : 0), cy + (cracked ? s.slip[1] * 0.4 : 0));
+            ctx.rotate(s.spin * f);
+            ctx.scale(Math.cos(s.tipY * f), Math.cos(s.tipX * f));
+            ctx.translate(-s.cx, -s.cy);
+            ctx.fillStyle = fill;
+            ctx.fill(s.path);
+            if (cracked) {
+              ctx.fillStyle = `rgba(255,255,255,${s.shine + Math.max(0, Math.sin(s.tipX * f * 2 + s.shine * 20)) * 0.2 * Math.min(1, f * 5)})`;
+              ctx.fill(s.path);
+              ctx.strokeStyle = 'rgba(255,255,255,.75)';
+              ctx.lineWidth = 1.1;
+              ctx.stroke(s.path);
+              ctx.strokeStyle = 'rgba(0,20,30,.35)';
+              ctx.lineWidth = 0.6;
+              ctx.translate(1.2, 1.2);
+              ctx.stroke(s.path);
+            } else {                                     // hide the seams between pieces not yet cracked
+              ctx.strokeStyle = fill;
+              ctx.lineWidth = 1.5;
+              ctx.stroke(s.path);
+            }
+            ctx.restore();
+          });
+          if (t < 160) {
+            const flash = ctx.createRadialGradient(x, y, 0, x, y, 150);
+            flash.addColorStop(0, `rgba(255,255,255,${0.9 * (1 - t / 160)})`);
+            flash.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = flash;
+            ctx.fillRect(x - 150, y - 150, 300, 300);
+          }
+          if (!swapped) { swapped = true; top = (top + 1) % looks.length; show(); }   // the canvas now covers the change
+          if (left) { requestAnimationFrame(frame); return; }
+          ctx.clearRect(0, 0, W, H);
+          busy = false;
+        };
+        requestAnimationFrame(frame);
+      };
+
+      root.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        const r = root.getBoundingClientRect();
+        const byButton = e.target === button;
+        smash(byButton ? r.width * (0.35 + Math.random() * 0.4) : e.clientX - r.left, byButton ? r.height * (0.3 + Math.random() * 0.25) : e.clientY - r.top);
+      });
+    });
+  })();
+</script>

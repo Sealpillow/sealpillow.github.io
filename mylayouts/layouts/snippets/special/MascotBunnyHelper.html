@@ -1,0 +1,627 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A white bunny who lives at the bottom of the window and is sure there are carrots here.
+     Click her and she hops and answers. Click the leaves next to her and she pulls them up:
+     it is rarely a carrot, and what comes out has a link. Stroke her and she thumps her foot.
+     Drag her and she dangles until you let go. Point at something on the page and she dives
+     down a hole and comes up under it. Left alone, she falls asleep.
+
+     To use her, copy the "bunny" element, the .bunny styles and the script. Then mark the page:
+     data-bunny="..."        she comes up under this element and says this when it is pointed at
+     data-bunny-cheer="..."  she leaps and says this when it is clicked
+     Her words are the first list at the end of the bunny. The second list is what she pulls up:
+     data-find is shoe, bag or carrot. --fur, --dark, --eyes and --scarf change her colours.
+     She is white, so she shows best on coloured or dark backgrounds. */
+  .bunny {
+    --fur: #fffdf9;
+    --dark: #e6d8c9;
+    --eyes: #f4bf3a;
+    --scarf: #2f56c4;
+    --night: #2b1712;
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    z-index: 50;
+    width: 200px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bunny,
+  .bunny * {
+    box-sizing: border-box;
+  }
+
+  /* Before the script starts she sits in the bottom right corner */
+  .bunny:not(.is-live) {
+    left: auto;
+    right: 12px;
+  }
+
+  .bunny:not(.is-live) .hole {
+    display: none;
+  }
+
+  .bunny > svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .bunny .fur { fill: var(--fur); }
+  .bunny :is(.ear-left, .ear-right) { stroke: var(--fur); stroke-width: 4; stroke-linejoin: round; }
+  .bunny .deep { fill: var(--dark); }
+  .bunny .arm { fill: none; stroke: var(--dark); stroke-width: 14; stroke-linecap: round; }
+  .bunny .leaf { fill: none; stroke: #3f8a4b; stroke-width: 7; stroke-linecap: round; }
+  .bunny .find { display: none; }
+  .bunny .smile { display: none; }
+  .bunny:is(.is-asleep, .is-happy) .smile { display: inline; }
+  .bunny:is(.is-asleep, .is-happy) .eyes { display: none; }
+  .bunny.is-held .burrow { clip-path: none; }
+
+  .bunny button {
+    position: absolute;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .bunny button:focus-visible,
+  .bunny__says a:focus-visible {
+    outline: 3px solid var(--night);
+    outline-offset: 2px;
+    border-radius: 14px;
+  }
+
+  .bunny__self {
+    left: 23%;
+    top: 12%;
+    width: 41%;
+    height: 82%;
+  }
+
+  .bunny .bunny__self {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .bunny__leaves {
+    left: calc(82% - 24px);
+    bottom: 0;
+    width: 48px;
+    height: 52px;
+  }
+
+  .bunny .bunny__hide {
+    left: 4%;
+    top: 28%;
+    width: 32px;
+    height: 32px;
+    font: 18px/1 Arial, sans-serif;
+    color: #fff;
+    background: var(--night);
+    border-radius: 50%;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .bunny:hover .bunny__hide,
+  .bunny:focus-within .bunny__hide {
+    opacity: 1;
+  }
+
+  .bunny__says {
+    position: absolute;
+    left: 43.3%;
+    bottom: 97%;
+    z-index: 1;
+    width: max-content;
+    max-width: 230px;
+    padding: 12px 16px;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #fff5ea;
+    background: var(--night);
+    border-radius: 14px;
+    transform: translate(calc(-50% + var(--lean, 0px)), var(--lift, 0px));
+    transition: opacity 0.18s, visibility 0.18s;
+    pointer-events: auto;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  .bunny__says::before {
+    content: "";
+    position: absolute;
+    left: calc(50% - var(--lean, 0px));
+    bottom: -7px;
+    border: solid transparent;
+    border-width: 8px 7px 0;
+    border-top-color: var(--night);
+    transform: translateX(-50%);
+  }
+
+  .bunny__says a {
+    display: inline-block;
+    padding: 6px 0 2px;
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  .bunny .bunny__says a:focus-visible {
+    outline-color: #fff5ea;
+  }
+
+  .bunny.is-live:not(.is-talking) .bunny__says,
+  .bunny:is(.is-held, .is-under) .bunny__says {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .bunny ul {
+    display: none;
+  }
+
+  .bunny.is-away :is(.bunny__says, .bunny__leaves, .bunny__hide) {
+    display: none;
+  }
+
+  .bunny:is(.is-held, .is-under) .bunny__hide {
+    visibility: hidden;
+  }
+
+  .bunny.is-away .bunny__self {
+    top: 76%;
+    height: 24%;
+  }
+
+  .bunny__bit {
+    position: absolute;
+    left: 66%;
+    top: 34%;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--night);
+    animation: bunny-float 2s ease-out forwards;
+  }
+
+  @keyframes bunny-float { from { opacity: 0; transform: translate(0, 0) scale(0.6); } 25% { opacity: 1; } to { opacity: 0; transform: translate(14px, -58px) rotate(10deg); } }
+
+  @media (max-width: 767px) {
+    .bunny {
+      width: 160px;
+    }
+
+    .bunny .bunny__hide {
+      opacity: 1;
+    }
+  }
+
+  /* ---- The example page she digs up. Not needed on your own page. ---- */
+  .patch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: center;
+    gap: clamp(28px, 6vw, 100px);
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 48px clamp(20px, 7vw, 110px) 260px;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    color: #2b1712;
+    background: #8dbbe0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .patch h2 {
+    margin: 0 0 18px;
+    font-size: clamp(64px, 11vw, 168px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+  }
+
+  .patch p {
+    max-width: 34ch;
+    margin: 0 0 22px;
+  }
+
+  .patch__buy {
+    min-height: 52px;
+    padding: 0 26px;
+    font: inherit;
+    color: #fff;
+    background: #2b1712;
+    border: 0;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .patch__buy:focus-visible {
+    outline: 3px solid #2b1712;
+    outline-offset: 4px;
+  }
+
+  .patch img {
+    display: block;
+    width: 100%;
+    height: min(54vh, 480px);
+    object-fit: cover;
+    object-position: 50% 88%;
+    background: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .patch {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 32px 20px 240px;
+    }
+
+    .patch img {
+      height: 260px;
+    }
+  }
+</style>
+
+<!-- Example page -->
+<section class="patch">
+  <div>
+    <h2>Dig in</h2>
+    <p>New things keep turning up this season. Nobody here can explain it.</p>
+    <button class="patch__buy" type="button" data-bunny="Fits eleven carrots. I counted." data-bunny-cheer="Yes! Now fill it with carrots.">Add the bow bag, $109</button>
+  </div>
+  <div data-bunny="I looked inside. No carrots."><img src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a bow on the front"></div>
+</section>
+
+<!-- The bunny -->
+<aside class="bunny" aria-label="The bunny">
+  <svg viewBox="0 0 240 240" aria-hidden="true">
+    <defs>
+      <clipPath id="bunny-ground"><path d="M-300 -400H540V226H168A64 11 0 0 1 40 226H-300Z"/></clipPath>
+      <clipPath id="bunny-eyes"><ellipse cx="82" cy="103" rx="11" ry="11.500"/><ellipse cx="126" cy="103" rx="11" ry="11.500"/></clipPath>
+    </defs>
+    <ellipse class="floor" cx="104" cy="227" rx="54" ry="6" fill="rgba(15,30,60,.24)"/>
+    <ellipse class="hole" cx="104" cy="226" rx="64" ry="11" fill="#2b1712"/>
+    <ellipse class="mound" cx="196" cy="226" rx="19" ry="5" fill="rgba(70,20,10,.42)"/>
+    <g class="burrow" clip-path="url(#bunny-ground)">
+      <g class="body">
+        <circle class="deep tail" cx="59" cy="202" r="14"/>
+        <path class="fur" d="M62 226C46 188 66 136 104 136S162 188 146 226Z"/>
+        <g class="foot-left"><ellipse class="deep" cx="78" cy="219" rx="22" ry="8.500"/></g>
+        <g class="foot-right"><ellipse class="deep" cx="130" cy="219" rx="22" ry="8.500"/></g>
+        <g class="head">
+          <path class="fur ear-left" d="M75.3 87.1L73.1 82.4L71.2 77.6L69.7 72.7L68.3 67.9L67.2 63.0L66.3 58.2L65.6 53.5L65.0 48.8L64.5 44.2L64.1 39.5L63.8 34.6L63.6 29.6L63.7 24.4L64.1 19.1L65.1 13.7L69.4 7.4L69.4 7.4L76.3 10.9L79.8 15.1L82.7 19.6L85.2 24.1L87.4 28.7L89.3 33.6L91.0 38.7L92.3 43.9L93.2 49.1L93.9 54.3L94.3 59.4L94.5 64.5L94.4 69.5L94.2 74.6L93.6 79.7L92.7 84.9Z"/><path class="ear-left-in" fill="#ee9d92" d="M77.5 71.7L75.9 66.9L74.6 62.0L73.5 57.2L72.5 52.4L71.8 47.6L71.1 42.8L70.5 38.0L70.0 33.1L69.7 28.0L69.7 22.9L71.0 17.4L72.9 16.9L76.6 21.1L79.1 25.6L81.2 30.3L83.0 35.1L84.4 40.1L85.5 45.1L86.3 50.2L86.8 55.3L87.0 60.4L86.9 65.4L86.6 70.5Z"/>
+          <path class="fur ear-right" d="M115.3 84.6L114.6 79.4L114.2 74.3L114.1 69.2L114.2 64.2L114.5 59.1L115.3 52.9L117.4 45.6L121.4 38.3L127.3 32.2L134.4 28.2L141.2 26.4L147.1 26.1L152.2 26.7L157.4 27.5L162.7 29.0L168.6 33.9L168.6 33.9L164.6 40.4L160.0 43.5L155.3 46.0L150.6 48.1L146.7 50.1L144.4 52.1L143.3 54.0L142.9 55.7L142.7 57.5L142.3 59.9L141.5 63.5L140.2 68.4L138.7 73.2L137.0 78.0L135.0 82.7L132.7 87.4Z"/><path class="ear-right-in" fill="#ee9d92" d="M121.9 70.5L121.7 65.4L121.8 60.3L122.3 54.7L123.7 48.6L126.7 42.6L131.3 37.6L136.9 34.3L142.7 32.6L148.1 32.3L153.2 32.8L158.6 34.6L158.9 36.5L154.3 39.9L149.6 41.9L145.3 43.9L141.8 46.1L139.3 48.6L137.6 51.4L136.3 54.5L135.3 58.1L134.2 62.3L132.7 67.1L130.9 71.9Z"/>
+          <path class="knot" d="M78 150C64 146 54 150 44 148C48 154 50 158 48 164C56 162 60 166 58 174C68 172 76 166 82 158Z" fill="var(--scarf)"/><path d="M69 144C84 158 124 158 139 144C146 160 126 168 104 168S62 160 69 144Z" fill="var(--scarf)"/>
+          <path class="fur" d="M58 112C58 86 78 74 104 74S150 86 150 112C150 135 130 146 104 146S58 135 58 112Z"/>
+          <g class="eyes" clip-path="url(#bunny-eyes)"><path class="shine" d="M66 97.500Q104 93.500 142 97.500V150H66Z" fill="var(--eyes)"/><g class="pupils" fill="#2b1712"><circle cx="82" cy="104" r="6.500"/><circle cx="126" cy="104" r="6.500"/></g><path class="fur lid" d="M66 60H142V98Q104 94 66 98Z"/></g>
+          <path class="smile" d="M72 103q10 8 20 0M116 103q10 8 20 0" fill="none" stroke="var(--night)" stroke-width="3.500" stroke-linecap="round"/>
+          <g class="muzzle"><path d="M104 125v5m-8 1.500q5 5 8-1.500q3 6.500 8 1.500" fill="none" stroke="#d9736b" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><path class="nose" d="M97.500 117q6.500-3.500 13 0q-1 6.500-6.500 7.500q-5.500-1-6.500-7.500z" fill="#d9736b"/></g>
+        </g>
+      </g>
+      <g class="plant" transform="translate(196 226)">
+        <g class="thing">
+          <g class="find find-carrot"><path d="M-14 3C-15 -7 15 -7 14 3C12 28 5 48 0 58C-5 48 -12 28 -14 3Z" fill="#ef7d2d"/><path d="M-12 14h9M12 24h-8M-7 35h6" stroke="#c75c17" stroke-width="2.500" stroke-linecap="round"/></g>
+          <g class="find find-shoe" transform="rotate(38)"><path d="M-5 -2C-8 8 -8 14 -5 22L-3 48H3L7 25C18 26 28 46 42 48H66C73 48 71 39 62 36C47 31 34 20 23 8C15 13 8 6 5 -4Z" fill="#c8233c"/><path d="M42 48H66Q70 48 70 45H40Z" fill="#5e0f1c"/></g>
+          <g class="find find-bag"><path d="M-13 26C-13 -8 13 -8 13 26" fill="none" stroke="#a8740f" stroke-width="5"/><path d="M-26 24H26L30 60Q30 66 24 66H-24Q-30 66 -30 60Z" fill="#e5a92f"/><path d="M-26 24H26L22 42Q0 52 -22 42Z" fill="#cf921c"/><circle cx="0" cy="46" r="4" fill="#fff3d6"/></g>
+        </g>
+        <g class="tops"><path class="leaf" d="M0 0C-4 -12 -14 -16 -19 -27"/><path class="leaf" d="M0 0C1 -14 -4 -22 -2 -36" stroke="#57a862"/><path class="leaf" d="M0 0C5 -12 14 -14 18 -26"/></g>
+      </g>
+      <path class="arm arm-left" d="M86 170Q82 182 95 190"/><path class="arm arm-right" d="M122 170Q126 182 113 190"/>
+    </g>
+    <g class="dirt" fill="#5b2f20"></g>
+  </svg >
+  <button class="bunny__self" type="button" aria-label="Talk to the bunny"></button>
+  <button class="bunny__leaves" type="button" aria-label="Pull up what is growing next to the bunny"></button>
+  <button class="bunny__hide" type="button" aria-label="Hide the bunny">&times;</button>
+  <div class="bunny__says" role="status">I was told there would be carrots.</div>
+  <ul class="bunny__lines">
+    <li>I was told there would be carrots.</li>
+    <li>Something is growing here. Your turn or mine?</li>
+    <li>Yes, my feet are big. We carry my size. <a href="#">Size guide</a></li>
+    <li>I'm a hare on Fridays.</li>
+    <li>New things came up this week. Out of the ground. <a href="#">See what's new</a></li>
+  </ul>
+  <ul class="bunny__finds">
+    <li data-find="shoe">Hm. Not a carrot. <a href="#">See the heels</a></li>
+    <li data-find="carrot">Oh! Nobody talk to me for a minute.</li>
+    <li data-find="bag">Also not a carrot. Nice handle, though. <a href="#">See the bags</a></li>
+  </ul>
+</aside>
+
+<script>
+  (() => {
+    const NAP = 16000;           // ms without attention before she falls asleep
+    const LEAVES = [196, 226];   // where they grow, in the drawing
+
+    const bunny = document.querySelector('.bunny');
+    if (!bunny || bunny.classList.contains('is-live')) return;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const $ = (s) => bunny.querySelector(s);
+    const self = $('.bunny__self'), leaves = $('.bunny__leaves'), says = $('.bunny__says');
+    const p = Object.fromEntries(['floor', 'hole', 'mound', 'body', 'tail', 'knot', 'foot-left', 'foot-right', 'head', 'ear-left', 'ear-left-in', 'ear-right', 'ear-right-in', 'pupils', 'lid', 'shine', 'muzzle', 'nose', 'plant', 'thing', 'arm-left', 'arm-right', 'dirt'].map((k) => [k, $(`svg .${k}`)]));
+    const lines = [...bunny.querySelectorAll('.bunny__lines li')].map((li) => li.innerHTML);
+    const finds = [...bunny.querySelectorAll('.bunny__finds li')].map((li) => ({ kind: li.dataset.find, html: li.innerHTML, el: $(`.find-${li.dataset.find}`) }));
+    const is = (name, on) => bunny.classList.toggle(`is-${name}`, on);
+    const has = (name) => bunny.classList.contains(`is-${name}`);
+    const put = (el, t) => el.setAttribute('transform', t);
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const mix = (a, b, k) => a + (b - a) * k;
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+    const near = (v, to, rate, dt) => v + (to - v) * Math.min(1, rate * dt);
+    const now = () => performance.now() / 1000;
+    const spring = (o, to, pull, brake, dt) => { if (still) { o.at = to; o.v = 0; return; } o.v += ((to - o.at) * pull - o.v * brake) * dt; o.at += o.v * dt; };
+
+    let x = 0, y = 0, vx = 0, vy = 0, held = null, dig = null, dug = -9, hop = -9, hops = 1, line = 0, item = 0, find = null, tug = null, told = false;
+    let cursor = null, look = [0, 0], rub = null, stroke = 0, away = false, sleep = 0, lid = 0.4, hole = 0, grow = 1, grown = -9, wasUp = 0, tilt = 0, hands = [[95, 190], [113, 190]];
+    let quiet = 0, happy = 0, seen = performance.now(), blink = 2, flick = 4, zed = 0, last = 0;
+    const depth = { at: 0, v: 0 }, spread = { at: 0, v: 0 }, flop = { at: 1.2, v: 0 }, squash = { at: 0, v: 0 };
+
+    const W = () => document.documentElement.clientWidth, size = () => bunny.offsetWidth, scale = () => size() / 240;
+    const inside = (a) => clamp(a, size() * 0.48, Math.max(size() * 0.48, W() - size() * 0.5));
+
+    const place = () => {
+      const s = size();
+      bunny.style.transform = `translate(${x - s / 2}px, ${-y}px)`;
+      if (!has('talking')) return;                       // keep what she says on the screen
+      const half = says.offsetWidth / 2, mid = x - s * 0.067;
+      says.style.setProperty('--lean', `${Math.max(12 + half - mid, Math.min(W() - 12 - half - mid, 0))}px`);
+    };
+    const say = (html, time = 5000) => {
+      if (away) return;
+      says.innerHTML = html;
+      is('talking', true);
+      place();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => { if (says.matches(':hover, :focus-within')) say(html, 2500); else is('talking', false); }, time);
+    };
+    const bit = (text) => {
+      if (still) return;
+      const el = document.createElement('span');
+      el.className = 'bunny__bit';
+      el.textContent = text;
+      el.setAttribute('aria-hidden', 'true');
+      el.addEventListener('animationend', () => el.remove());
+      bunny.append(el);
+    };
+    const smile = (ms) => { is('happy', true); clearTimeout(happy); happy = setTimeout(() => is('happy', false), ms); };
+    const wake = () => { seen = performance.now(); const was = has('asleep'); is('asleep', false); return was; };
+    const jump = (times = 1) => { if (!still) { hop = now(); hops = times; } };
+
+    /* ---- Earth that flies when something comes out of the ground ---- */
+    const crumbs = Array.from({ length: 12 }, () => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); el.style.opacity = 0; p.dirt.append(el); return { el, t: -9 }; });
+    const spray = (at, wide) => { if (!still) crumbs.forEach((c) => { c.t = now(); c.x = at + (Math.random() - 0.5) * wide; c.vx = (Math.random() - 0.5) * 210; c.vy = 110 + Math.random() * 190; c.el.setAttribute('r', 2 + Math.random() * 4); }); };
+
+    /* ---- An ear is a curve with a width, so it can bend and swing ---- */
+    const ear = (bx, by, angle, bend, from, to, wide) => {
+      const left = [], right = [];
+      let px = bx, py = by;
+      for (let i = 0; i <= 16; i++) {
+        const u = i / 16, a = angle + bend * ease((u - 0.3) / 0.45);
+        if (u >= from && u <= to) {
+          const k = (u - from) / (to - from), w = wide * Math.sqrt(Math.max(0, Math.sin(Math.PI * (0.13 + 0.87 * k))));
+          left.push(`${(px - Math.cos(a) * w).toFixed(1)} ${(py - Math.sin(a) * w).toFixed(1)}`);
+          right.unshift(`${(px + Math.cos(a) * w).toFixed(1)} ${(py + Math.sin(a) * w).toFixed(1)}`);
+        }
+        px += Math.sin(a) * 5; py -= Math.cos(a) * 5;
+      }
+      return `M${left.concat(right).join('L')}Z`;
+    };
+
+    /* ---- Every frame ---- */
+    const draw = (t, dt) => {
+      const asleep = has('asleep'), k = scale(), up = Boolean(held && held.up);
+
+      // In the hand, falling, or down the hole and up again somewhere else
+      if (up) { const ox = x, oy = y; x = near(x, held.x, 18, dt); y = Math.max(0, near(y, held.y, 18, dt)); if (dt) { vx = (x - ox) / dt; vy = (y - oy) / dt; } }
+      else if (y > 0 || vy > 0) {
+        vy -= 2600 * dt; y += vy * dt; x = inside(x + vx * dt);
+        if (y <= 0) { y = 0; squash.v = clamp(-vy * 0.006, 0, 6); vx = vy = 0; grown = t + 0.8; if (!told) { told = true; say('We will not speak of this.', 2600); } }
+      } else vx = 0;
+      let dive = 0;
+      if (dig) {
+        const a = t - dig.t;
+        dive = a < 0.34 ? -44 * Math.sin(Math.PI * a / 0.34) : 1 + ((a - 0.34) / 0.24) ** 2 * 235;
+        if (a > 0.6) { x = dig.to; dive = 0; depth.at = 236; depth.v = 0; dug = t; dig = null; grown = t + 1; spray(104, 90); }
+      }
+      if (t - dug > 0.12) spring(depth, away ? 188 : 0, 150, 15, dt);
+      place();
+      is('under', dig !== null || (!away && depth.at > 90));
+      hole = near(hole, dig || depth.at > 24 ? 1 : 0, dig ? 16 : 9, dt);
+
+      // Hopping, and the squash after landing
+      const h = (t - hop) / 0.5, hopping = h >= 0 && h < hops, air = hopping ? 4 * (h % 1) * (1 - (h % 1)) : 0;
+      if (h >= hops && h < hops + 0.1 && Math.abs(squash.v) < 0.5) squash.v = 1.7;
+      spring(squash, 0, 260, 15, dt);
+      sleep = near(sleep, asleep ? 1 : 0, 3, dt);
+
+      // Pulling up the leaves: reach, tug three times, out it comes, look at it, throw it away
+      const s = tug === null ? -1 : t - tug, carrot = find && find.kind === 'carrot';
+      if (s > 5.2) { tug = null; find.el.style.display = 'none'; grown = t + 0.5; grow = 0; }
+      const pulling = s >= 0.25 && s < 1.15, holding = s >= 1.15 && s < 4.4, out = ease((s - 1.15) / 0.3), eaten = carrot ? ease((s - 1.7) / 2.3) * 0.74 : 0;
+      const heave = pulling ? Math.abs(Math.sin((s - 0.25) * 10.5)) : 0;
+      let px = LEAVES[0], py = LEAVES[1], turn = Math.sin(t * 1.7) * 3;
+      if (pulling) { py -= heave * 13 * (s - 0.1); turn = -heave * 8; }
+      if (s >= 1.15) {
+        const to = carrot ? [124 + 56 * (1 - eaten), 134, 80] : [188, 136, Math.sin(t * 4) * 9 * Math.exp(-(s - 1.4) * 0.8)];
+        px = mix(196, to[0], out); py = mix(214, to[1], out) - Math.sin(out * Math.PI) * 24; turn = mix(-8, to[2], out);
+      }
+      const toss = (s - 4.4) / 0.8;
+      if (toss > 0) { px -= 230 * toss; py += -210 * toss + 330 * toss * toss; turn -= 420 * toss; }
+      const free = y === 0 && !up && !dig && depth.at < 20 && !away;
+      grow = s >= 0 ? 1 : near(grow, free && t > grown ? 1 : 0, free ? 7 : 22, dt);
+      put(p.plant, `translate(${px} ${py}) rotate(${turn}) scale(${grow})`);
+      p.plant.style.opacity = toss > 0.5 ? clamp((1 - toss) * 2, 0, 1) : grow > 0.03 ? 1 : 0;
+      put(p.thing, `scale(1 ${1 - eaten})`);
+      p.mound.style.opacity = s > 1.15 ? clamp(1 - (s - 4) * 1.5, 0, 1) : grow;
+      leaves.disabled = s >= 0 || grow < 0.5;
+
+      // The body
+      const breath = Math.sin(t * (asleep ? 1.3 : 2.1)), lean = s >= 0 && s < 1.15 ? mix(0, 9, ease(s / 0.25)) - heave * 17 : s >= 1.15 && s < 1.5 ? -9 * (1 - out) : 0;
+      tilt = near(tilt, up ? clamp(-vx * 0.03, -34, 34) : 0, 9, dt);
+      const lower = depth.at + dive - air * 40, wide = 1 + squash.at * 0.22 + sleep * 0.08 - (up ? 0.05 : 0) - breath * 0.006, tall = 1 - squash.at * 0.22 - sleep * 0.16 + (up ? 0.07 : 0) + breath * 0.01;
+      put(p.body, `rotate(${tilt} 104 80) translate(104 ${226 + lower}) rotate(${lean}) scale(${wide} ${tall}) translate(-104 -226)`);
+      put(p.floor, `translate(104 227) scale(${clamp(1 - air * 0.35 - hole, 0, 1) + sleep * 0.1}) translate(-104 -227)`);
+      p.floor.style.opacity = up || y > 0 || away ? 0 : 1;
+      put(p.hole, `translate(104 226) scale(${hole}) translate(-104 -226)`);
+      p.hole.style.opacity = hole > 0.02 && !up ? 1 : 0;
+      const thump = has('happy') && !hopping ? Math.max(0, Math.sin(t * 24)) * 22 : 0, dangle = up || y > 0 ? 1 : 0;
+      put(p['foot-left'], `translate(0 ${dangle * 8}) rotate(${dangle * (58 + Math.sin(t * 7) * 9) - air * 30} 92 219)`);
+      put(p['foot-right'], `translate(0 ${dangle * 8}) rotate(${-dangle * (58 - Math.sin(t * 7 + 1) * 9) + air * 30 - thump} 116 219)`);
+      put(p.tail, `translate(${has('happy') ? Math.sin(t * 40) * 2 : 0} 0)`);
+
+      // Looking: at the cursor, at the leaves, or at what came out of the ground
+      let tx = Math.sin(t * 0.5) * 0.5, ty = 0;
+      if (cursor && t * 1000 - cursor.t < 7000) { const dx = cursor.x - x + 16 * k, dy = cursor.y - (innerHeight - y - 136 * k), d = Math.hypot(dx, dy) || 1, q = Math.min(1, d / 150); tx = dx / d * q; ty = dy / d * q; }
+      if (s >= 0 && s < 1.15) { tx = 1; ty = 0.8; } else if (holding) { tx = carrot ? 0 : 1; ty = carrot ? 0.4 : 0.35; } else if (toss > 0) { tx = -0.7; ty = -0.5; }
+      if (asleep) { tx = 0; ty = 0; }
+      look[0] = near(look[0], tx, 9, dt); look[1] = near(look[1], ty, 9, dt);
+      put(p.head, `translate(${look[0] * 5} ${look[1] * 4 + sleep * 32}) rotate(${look[0] * 4 + sleep * 5} 104 140)`);
+      put(p.knot, `rotate(${Math.sin(t * 2.2) * 4 + spread.v * 5} 80 154)`);
+      put(p.pupils, `translate(${look[0] * 5} ${look[1] * 4.5})`);
+      if (t > blink) blink = t + 2.4 + Math.random() * 3.5;
+      const wow = up || (holding && s < 3 && !carrot) || pulling;
+      lid = near(lid, wow ? 0 : has('talking') ? 0.38 : 0.5, 10, dt);
+      const shut = `translate(0 ${blink - t < 0.13 ? 20 : lid * 25 - 13})`;
+      put(p.lid, shut); put(p.shine, shut);
+      const chew = carrot && s > 1.6 && s < 4.3 ? Math.sin(t * 26) * 2.2 : 0;
+      put(p.muzzle, `translate(${look[0] * 4} ${look[1] * 2.5 + chew})`);
+      put(p.nose, `translate(0 ${Math.sin(t * 1.1) > 0.2 ? Math.sin(t * 17) * 1.1 : 0})`);
+
+      // The ears swing after her: down when she goes up, up when she comes down
+      const rise = -lower + y / k, fast = dt ? clamp((rise - wasUp) / dt, -900, 900) : 0;
+      wasUp = rise;
+      spring(spread, asleep ? 1.75 : clamp(fast * 0.0022, -0.16, 1.1) + (up ? 0.25 : 0) + heave * 0.35, 130, 10, dt);
+      if (t > flick) flick = t + 2.5 + Math.random() * 5;
+      const twitch = flick - t < 0.35 ? Math.sin((flick - t) * 36) * 0.16 : 0;
+      spring(flop, asleep ? 0.3 : wow || has('happy') || fast < -200 ? 0.1 : 1.25, 90, 9, dt);
+      const drag = clamp(spread.v * 0.07, -0.7, 0.7), side = look[0] * 0.09 - tilt * 0.012;
+      const L = [84, 86, -0.13 - spread.at + side, -0.12 - drag], Q = [124, 86, 0.16 + spread.at + side + twitch, flop.at + drag];
+      p['ear-left'].setAttribute('d', ear(...L, 0, 1, 14)); p['ear-left-in'].setAttribute('d', ear(...L, 0.18, 0.88, 7));
+      p['ear-right'].setAttribute('d', ear(...Q, 0, 1, 14)); p['ear-right-in'].setAttribute('d', ear(...Q, 0.18, 0.88, 7));
+
+      // The arms start at her shoulders, wherever those are now, and reach for what she holds
+      const world = (ax, ay) => { const r = lean * Math.PI / 180, r2 = tilt * Math.PI / 180, a = (ax - 104) * wide, b = (ay - 226) * tall, c = 104 + a * Math.cos(r) - b * Math.sin(r), d = 226 + lower + a * Math.sin(r) + b * Math.cos(r); return [104 + (c - 104) * Math.cos(r2) - (d - 80) * Math.sin(r2), 80 + (c - 104) * Math.sin(r2) + (d - 80) * Math.cos(r2)]; };
+      const grab = s >= 0 && toss < 0.12, both = grab && (s < 1.4 || carrot);
+      const want = [both ? [px - 5, py - 6] : world(up ? 72 : 95, up ? 196 : 190 + chew), grab ? [px + 1, py - 9] : world(up ? 136 : 113, up ? 196 : 190)];
+      [['arm-left', 86], ['arm-right', 122]].forEach(([name, sx], i) => {
+        const a = world(sx, 172), rate = grab ? 26 : 40;
+        hands[i] = [near(hands[i][0], want[i][0], rate, dt), near(hands[i][1], want[i][1], rate, dt)];
+        const far = Math.hypot(hands[i][0] - a[0], hands[i][1] - a[1]), b = Math.max(0, 1 - far / 60) * (i ? 13 : -13), sag = Math.min(20, far * 0.22);
+        p[name].setAttribute('d', `M${a[0]} ${a[1]}Q${(a[0] + hands[i][0]) / 2 + b} ${(a[1] + hands[i][1]) / 2 + 3 + sag} ${hands[i][0]} ${hands[i][1]}`);
+      });
+
+      crumbs.forEach((c) => { const a = t - c.t; c.el.style.opacity = a < 0.7 ? 1 : 0; if (a < 0.7) put(c.el, `translate(${c.x + c.vx * a} ${Math.min(228, 222 - c.vy * a + 620 * a * a)})`); });
+      says.style.setProperty('--lift', `${-air * 40 * k}px`);
+      if (asleep && t > zed) { bit('z'); zed = t + 1.7; }
+      if (has('happy') && !hopping && t > zed) { bit('thump'); zed = t + 0.8; }
+    };
+
+    const loop = (ms) => {
+      requestAnimationFrame(loop);
+      const dt = Math.min(0.03, (ms - (last || ms)) / 1000);
+      last = ms;
+      if (document.hidden) return;
+      draw(ms / 1000, dt);
+      stroke *= Math.exp(-1.6 * dt);
+      if (!away && !held && !dig && tug === null && !has('talking') && !has('asleep') && ms - seen > NAP) { is('asleep', true); is('happy', false); }
+    };
+
+    /* ---- What people do to her ---- */
+    addEventListener('pointermove', (e) => {
+      const t = performance.now();
+      cursor = { x: e.clientX, y: e.clientY, t };
+      if (!away && Math.hypot(e.clientX - x, e.clientY - (innerHeight - y - size() * 0.45)) < size() * 0.7) { if (has('asleep')) wake(); seen = t; }
+    }, { passive: true });
+    self.addEventListener('pointerdown', (e) => {
+      if (e.button || away || still || dig || tug !== null) return;
+      held = { x0: e.clientX, y0: e.clientY, dx: x - e.clientX, x, y: 0, up: false };
+      self.setPointerCapture(e.pointerId);
+    });
+    self.addEventListener('pointermove', (e) => {
+      if (away || still) return;
+      if (held) {
+        if (!held.up && Math.hypot(e.clientX - held.x0, e.clientY - held.y0) > 46) { held.up = true; is('held', true); is('happy', false); is('talking', false); }
+        held.x = inside(e.clientX + held.dx); held.y = Math.max(0, held.y0 - e.clientY);
+        return;
+      }
+      if (rub) stroke += Math.abs(e.clientX - rub[0]) + Math.abs(e.clientY - rub[1]) * 0.6;
+      rub = [e.clientX, e.clientY];
+      if (stroke > 230) { smile(1200); seen = performance.now(); stroke = 150; }
+    });
+    self.addEventListener('pointerleave', () => { rub = null; });
+    const letGo = () => {
+      if (held && held.up) {
+        is('held', false);
+        vx = clamp(vx, -700, 700); vy = clamp(vy, -400, 900); told = false; y = Math.max(y, 1);
+        self.dataset.moved = '1';
+        setTimeout(() => { delete self.dataset.moved; }, 60);
+      }
+      held = null;
+      seen = performance.now();
+    };
+    self.addEventListener('pointerup', letGo);
+    self.addEventListener('pointercancel', letGo);
+    self.addEventListener('click', () => {
+      if (away) { away = false; is('away', false); self.setAttribute('aria-label', 'Talk to the bunny'); wake(); grown = now() + 0.8; if (!still) spray(104, 90); say('Nothing down there either.', 3000); if (still) draw(1, 1); return; }
+      if (self.dataset.moved || dig) return;
+      if (wake()) { say('I was thinking. About carrots.', 3000); return; }
+      if (tug === null) jump();
+      say(lines[line]);
+      line = (line + 1) % lines.length;
+    });
+    leaves.addEventListener('click', () => {
+      if (tug !== null || dig || y > 0 || away) return;
+      wake();
+      is('happy', false);
+      is('talking', false);
+      find = finds[item];
+      item = (item + 1) % finds.length;
+      const mine = find;
+      finds.forEach((f) => { f.el.style.display = f === mine ? 'inline' : 'none'; });
+      if (still) { tug = -1.5; draw(1, 1); say(mine.html, 5000); setTimeout(() => { tug = null; mine.el.style.display = 'none'; grow = 1; draw(1, 1); }, 5000); return; }
+      tug = now();
+      setTimeout(() => { spray(196, 20); }, 1150);
+      setTimeout(() => say(mine.html, 5200), 1550);
+    });
+    $('.bunny__hide').addEventListener('click', () => {
+      away = true;
+      if (tug !== null) { tug = null; find.el.style.display = 'none'; grow = 0; }
+      is('talking', false); is('asleep', false); is('happy', false); is('away', true);
+      self.setAttribute('aria-label', 'Bring the bunny back');
+      self.focus({ preventScroll: true });
+      if (still) draw(1, 1);
+    });
+
+    /* ---- The page can talk through her ---- */
+    document.querySelectorAll('[data-bunny]').forEach((el) => {
+      const come = () => {
+        if (away || (held && held.up) || tug !== null) return;
+        wake();
+        const r = el.getBoundingClientRect(), to = inside(r.left + r.width / 2);
+        if (!still && !dig && y === 0 && Math.abs(to - x) > size() * 0.7) { dig = { t: now(), to }; spray(104, 90); }
+        say(el.dataset.bunny, 4400);
+      };
+      ['pointerenter', 'focus'].forEach((k) => el.addEventListener(k, come));
+    });
+    document.querySelectorAll('[data-bunny-cheer]').forEach((el) => el.addEventListener('click', () => { if (!away) { wake(); if (!dig && tug === null) jump(3); smile(1500); say(el.dataset.bunnyCheer, 4200); } }));
+
+    /* ---- Start: she comes up out of the ground ---- */
+    is('live', true);
+    is('talking', false);
+    x = inside(W() - size() * 0.55);
+    addEventListener('resize', () => { x = inside(still ? W() : x); if (still) draw(1, 1); });
+    if (still) draw(1, 1);
+    else { depth.at = 236; grow = 0; dug = now() + 0.4; grown = now() + 1.6; hole = 0.01; setTimeout(() => spray(104, 90), 520); requestAnimationFrame(loop); }
+    setTimeout(() => say(lines[line++]), still ? 0 : 1300);
+  })();
+</script>

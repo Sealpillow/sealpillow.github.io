@@ -1,0 +1,285 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A headline made of balls. It drops into the section, bounces and piles up. Letters can
+     be picked up and thrown, a fast cursor knocks them about, and one button rolls them
+     back into a readable line. Each span is one line of the headline; --balls lists the colours.
+     Without the script the headline is large type. */
+  .throw {
+    --balls: #ff5a36, #1f4fd8, #ffc21a, #0f8a5f, #f49ac1;
+    position: relative;
+    min-height: min(820px, 100vh);
+    padding: 28px clamp(20px, 4vw, 56px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #17181c;
+    background: #efeef0;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .throw,
+  .throw *,
+  .throw *::before {
+    box-sizing: border-box;
+  }
+
+  .throw__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 28px;
+    font-size: 18px;
+    pointer-events: none;
+  }
+
+  .throw__top p {
+    margin: 0;
+  }
+
+  .throw :is(a, button) {
+    min-height: 44px;
+    padding: 10px 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+
+  .throw__top button {
+    margin-right: 24px;
+  }
+
+  .throw :is(a, button):focus-visible {
+    outline: 3px solid #17181c;
+    outline-offset: 4px;
+  }
+
+  .throw h2 {
+    margin: 6vh 0 0;
+    font-size: clamp(64px, 17vw, 230px);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+  }
+
+  .throw h2 > span {
+    display: block;
+  }
+
+  .throw__ball {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    line-height: 1;
+    background: var(--ball);
+    border-radius: 50%;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    will-change: transform;
+  }
+
+  .throw__ball:active {
+    cursor: grabbing;
+  }
+
+  /* The light stays put while the letter rolls */
+  .throw__ball::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.5), transparent 34%), radial-gradient(circle at 42% 36%, transparent 58%, rgba(0, 0, 0, 0.2));
+  }
+
+  .throw.is-live h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  @media (max-width: 767px) {
+    .throw {
+      min-height: 86vh;
+    }
+  }
+</style>
+
+<section class="throw">
+  <div class="throw__top"><p>Up to 40% off, until Sunday.</p><div><a href="#">Shop the sale</a></div></div>
+  <h2><span>Summer</span> <span>sale</span> <span>is on</span></h2>
+</section>
+
+<script>
+  (() => {
+    const GRAVITY = 2300;        // pixels per second, per second
+    const BOUNCE = 0.52;
+    const GRIP = 0.35;           // friction: makes the balls roll rather than slide
+
+    document.querySelectorAll('.throw').forEach((root) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const colours = getComputedStyle(root).getPropertyValue('--balls').split(/,(?![^(]*\))/).map((c) => c.trim());
+      const lines = [...root.querySelectorAll('h2 > span')].map((s) => s.textContent.trim().toUpperCase());
+      const balls = [];
+      lines.forEach((text, line) => [...text].forEach((letter, column) => {
+        if (letter === ' ') return;
+        const el = document.createElement('div');
+        el.className = 'throw__ball';
+        el.setAttribute('aria-hidden', 'true');
+        const face = document.createElement('span');
+        face.textContent = letter;
+        el.append(face);
+        const colour = colours[(balls.length * 2 + line) % colours.length];
+        el.style.setProperty('--ball', colour);
+        el.style.color = '#fff';
+        balls.push({ el, face, line, column, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, r: 0 });
+        root.append(el);
+      }));
+      // Dark letters on light colours
+      balls.forEach((b) => {
+        const [r, g, bl] = getComputedStyle(b.el).backgroundColor.match(/[\d.]+/g).map(Number);
+        if (r * 0.299 + g * 0.587 + bl * 0.114 > 165) b.el.style.color = '#17181c';
+      });
+      const button = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Line up' });
+      root.querySelector('.throw__top div').prepend(button);
+      root.classList.add('is-live');
+
+      let W, H, R, small, lined = false, frame = 0, last = 0, held = null, mouse = null;
+      const slot = (b) => {
+        const wide = (text) => [...text].reduce((n, c) => n + (c === ' ' ? 0.45 : 1), 0);   // a space takes less room than a ball
+        const text = lines[b.line];
+        return [W / 2 + (wide(text.slice(0, b.column)) - (wide(text) - 1) / 2) * small * 2.06, H / 2 + 26 + (b.line - (lines.length - 1) / 2) * small * 2.06];
+      };
+      const measure = () => {
+        W = root.clientWidth; H = root.clientHeight;
+        const longest = Math.max(...lines.map((l) => l.length));
+        small = Math.min((W - 40) / longest / 2.08, (H - 150) / lines.length / 2.08, 92);   // lined up
+        R = Math.max(small, Math.min(92, W * 0.125));                                      // loose
+        balls.forEach((b) => {
+          b.r = lined ? small : R;
+          b.el.style.width = b.el.style.height = `${R * 2}px`;
+          b.el.style.fontSize = `${R * 1.12}px`;
+        });
+      };
+      const paint = () => balls.forEach((b) => {
+        b.el.style.transform = `translate(${b.x - R}px, ${b.y - R}px) scale(${b.r / R})`;
+        b.face.style.transform = `rotate(${b.a}rad)`;
+      });
+      const pour = () => balls.forEach((b, i) => {
+        const [x] = slot(b);
+        Object.assign(b, { x: x + (Math.random() - 0.5) * R, y: -R * 2 - (lines.length - 1 - b.line) * R * 3 - Math.random() * R * 3, vx: (Math.random() - 0.5) * 260, vy: 0, a: (Math.random() - 0.5) * 2, va: (Math.random() - 0.5) * 6 });
+      });
+
+      // One hit against a surface: bounce along the normal, roll along the tangent
+      const hit = (a, b, nx, ny) => {
+        const tx = -ny, ty = nx;
+        const dvx = a.vx - (b ? b.vx : 0), dvy = a.vy - (b ? b.vy : 0);
+        const vn = dvx * nx + dvy * ny;
+        if (vn >= 0) return;
+        const share = b ? 0.5 : 1;
+        const push = -(1 + (vn < -90 ? BOUNCE : 0)) * vn * share;
+        const slip = dvx * tx + dvy * ty - a.va * a.r - (b ? b.va * b.r : 0);
+        const drag = Math.max(-GRIP * push, Math.min(GRIP * push, -slip * share / 3));
+        a.vx += push * nx + drag * tx; a.vy += push * ny + drag * ty; a.va -= drag * 2 / a.r;
+        if (b) { b.vx -= push * nx + drag * tx; b.vy -= push * ny + drag * ty; b.va -= drag * 2 / b.r; }
+      };
+
+      const step = (dt) => {
+        balls.forEach((b) => {
+          b.r += (R - b.r) * Math.min(1, 9 * dt);
+          if (held && held.b === b) {                    // a held ball is pulled by the hand
+            b.vx = (held.x - b.x) * 22; b.vy = (held.y - b.y) * 22; b.va *= 0.94;
+          } else b.vy += GRAVITY * dt;
+          b.x += b.vx * dt; b.y += b.vy * dt; b.a += b.va * dt;
+          const calm = Math.hypot(b.vx, b.vy) < 26 ? 0.93 : 0.9992;   // nearly still: let it settle
+          b.vx *= calm; b.va *= Math.min(calm, 0.997);
+        });
+        for (let pass = 0; pass < 5; pass++) {
+          for (let i = 0; i < balls.length; i++) {
+            const a = balls[i];
+            for (let j = i + 1; j < balls.length; j++) {
+              const b = balls[j];
+              const dx = a.x - b.x, dy = a.y - b.y, need = a.r + b.r;
+              const d2 = dx * dx + dy * dy;
+              if (d2 >= need * need || !d2) continue;
+              const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, deep = (need - d) * 0.45;
+              a.x += nx * deep; a.y += ny * deep; b.x -= nx * deep; b.y -= ny * deep;
+              hit(a, b, nx, ny);
+            }
+            if (a.y > H - a.r) { a.y = H - a.r; hit(a, null, 0, -1); }
+            if (a.x < a.r) { a.x = a.r; hit(a, null, 1, 0); }
+            if (a.x > W - a.r) { a.x = W - a.r; hit(a, null, -1, 0); }
+          }
+        }
+      };
+
+      const loop = (t) => {
+        frame = requestAnimationFrame(loop);
+        const dt = Math.min(0.032, (t - (last || t)) / 1000);
+        last = t;
+        if (lined) {
+          balls.forEach((b) => {                         // roll home and stand upright
+            const [x, y] = slot(b);
+            b.vx = (b.vx + (x - b.x) * 90 * dt) * Math.exp(-11 * dt);
+            b.vy = (b.vy + (y - b.y) * 90 * dt) * Math.exp(-11 * dt);
+            b.x += b.vx * dt; b.y += b.vy * dt;
+            b.r += (small - b.r) * Math.min(1, 6 * dt);
+            b.a += (Math.round(b.a / 6.2832) * 6.2832 - b.a) * Math.min(1, 6 * dt);
+          });
+        } else for (let i = 0; i < 4; i++) step(dt / 4);
+        paint();
+      };
+
+      const line = (on) => { lined = on; button.textContent = on ? 'Drop them' : 'Line up'; balls.forEach((b) => { if (!on) { b.vx = (Math.random() - 0.5) * 500; b.vy = -Math.random() * 500; b.va = (Math.random() - 0.5) * 8; } }); };
+      button.addEventListener('click', () => line(!lined));
+
+      const place = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      balls.forEach((b) => {
+        b.el.addEventListener('pointerdown', (e) => {
+          if (e.button) return;
+          if (lined) line(false);
+          const [x, y] = place(e);
+          held = { b, x, y };
+          b.el.setPointerCapture(e.pointerId);
+        });
+        const drop = () => { if (held && held.b === b) { const v = Math.hypot(b.vx, b.vy); if (v > 3200) { b.vx *= 3200 / v; b.vy *= 3200 / v; } held = null; } };
+        ['pointerup', 'pointercancel'].forEach((k) => b.el.addEventListener(k, drop));
+      });
+      root.addEventListener('pointermove', (e) => {
+        const [x, y] = place(e);
+        if (held) { held.x = Math.max(R, Math.min(W - R, x)); held.y = Math.min(H - R, y); return; }
+        if (e.pointerType === 'mouse' && mouse && !lined) {   // a quick cursor knocks them about
+          const vx = x - mouse[0], vy = y - mouse[1];
+          if (Math.hypot(vx, vy) > 9) balls.forEach((b) => {
+            if (Math.hypot(b.x - x, b.y - y) < b.r) { b.vx += vx * 9; b.vy += vy * 9; b.va += vx * 0.08; }
+          });
+        }
+        mouse = [x, y];
+      });
+
+      measure();
+      pour();
+      paint();
+      new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) measure(); }).observe(root);
+      new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+      }, { threshold: 0.25 }).observe(root);
+    });
+  })();
+</script>

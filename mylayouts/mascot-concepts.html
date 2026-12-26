@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mascot concepts</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: clamp(24px, 4vw, 56px) clamp(16px, 4vw, 56px) 200px;
+    font: 17px/1.45 proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #1d1a18;
+    background: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { margin: 0 0 8px; font-size: clamp(34px, 4.4vw, 60px); line-height: 1; letter-spacing: -0.03em; }
+  .intro { max-width: 56ch; margin: 0 0 36px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 36px 20px; margin: 0; padding: 0; list-style: none; }
+  .stage {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: var(--bg);
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .stage:focus-visible, .try:focus-visible, .corner button:focus-visible { outline: 3px solid #1d1a18; outline-offset: 3px; }
+  svg { display: block; width: 100%; overflow: visible; }
+  .stage svg { width: 84%; margin: 6% auto 4%; }
+  h2 { margin: 14px 0 4px; font-size: 22px; line-height: 1.2; }
+  .board p { margin: 0 0 8px; }
+  .try { min-height: 44px; padding: 0; font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
+  .corner { position: fixed; right: 24px; bottom: 0; width: 132px; }
+  .corner[hidden] { display: none; }
+  .corner button { padding: 0; background: none; border: 0; cursor: pointer; }
+  .corner .who { display: block; width: 100%; }
+  .corner .off { position: absolute; right: -14px; top: -6px; width: 32px; height: 32px; font: 18px/1 Arial, sans-serif; background: #fff; border: 2px solid #1d1a18; border-radius: 50%; }
+  @media (max-width: 767px) { .corner { width: 104px; } }
+</style>
+</head>
+<body>
+<h1>Mascot concepts</h1>
+<p class="intro">Move the cursor and they notice it. Click one to see its trick. "Try in the corner" shows it at real size, where it would sit on a page.</p>
+
+<!-- Shared fuzzy edge and shading -->
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+  <filter id="fuzz" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <radialGradient id="loafBody" cx=".42" cy=".28" r=".8"><stop offset="0" stop-color="#d9c0a8"/><stop offset=".6" stop-color="#bd9c80"/><stop offset="1" stop-color="#97775d"/></radialGradient>
+  <linearGradient id="loafEar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08d71"/><stop offset="1" stop-color="#8b6b52"/></linearGradient>
+  <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9cdb9"/><stop offset=".35" stop-color="#f5eee1"/><stop offset=".75" stop-color="#ebe1d0"/><stop offset="1" stop-color="#c9bba4"/></linearGradient>
+</defs></svg >
+
+<ul class="board" id="board"></ul>
+<div class="corner" id="corner" hidden><button class="who" type="button" aria-label="Mascot"></button><button class="off" type="button" aria-label="Remove from the corner">&times;</button></div>
+
+<script>
+(() => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const ease = (k) => { k = clamp(k); return k * k * (3 - 2 * k); };
+  const arc = (a, from, len) => { const k = (a - from) / len; return k > 0 && k < 1 ? 4 * k * (1 - k) : 0; };       // up and down once
+  const hold = (a, up, stay, down) => ease(a / up) * (1 - ease((a - up - stay) / down));                             // there, wait, back
+  const mix = (a, b, k) => a + (b - a) * k;
+  const put = (el, t) => el.setAttribute('transform', t);
+  const blink = (t, seed) => { const k = (t + seed) % 3.7; return k < 0.13 ? 0.1 : 1; };
+
+  /* Each concept: art (SVG), and draw(parts, s) called every frame.
+     s.x and s.y: where the cursor is, -1 to 1. s.t: seconds. s.a: seconds since the click. */
+  const M = [
+  {
+    name: 'Ink bunny', bg: '#f4f0e8', about: 'Drawn in a single line, like a fashion sketch. The quietest one.', trick: 'rubs herself out and is drawn again.',
+    art: `<g fill="none" stroke="#1d1a18" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round">
+      <path class="line" pathLength="1" d="M52 196C40 200 34 186 44 180C40 170 54 164 60 172C68 138 92 118 116 112C126 109 130 102 129 95C112 80 86 50 92 34C104 26 130 52 143 74C140 52 142 22 156 18C170 26 168 58 161 78C178 82 192 94 194 106C195 117 183 122 170 122C164 134 166 150 167 166C168 186 172 198 186 206C176 212 160 210 152 206C148 192 146 180 142 170"/>
+      <path class="line2" pathLength="1" d="M60 172C52 190 58 206 76 207L140 207C146 200 134 194 122 196C132 178 122 154 100 158"/>
+      <path class="mouth" d="M190 112q-7 1-10-3"/></g><circle class="eye" cx="168" cy="96" r="4.500" fill="#1d1a18"/>`,
+    draw(p, s) {
+      const gone = s.a < 0.7 ? ease(s.a / 0.7) : 1 - ease((s.a - 0.8) / 1.7);
+      const off = s.a > 2.6 ? 0 : gone;
+      p.line.style.strokeDasharray = p.line2.style.strokeDasharray = off ? '1 1.1' : 'none';
+      p.line.style.strokeDashoffset = clamp(off * 1.5); p.line2.style.strokeDashoffset = clamp(off * 1.5 - 0.2);
+      const face = off > 0.12 ? 0 : 1;
+      p.eye.style.opacity = p.mouth.style.opacity = face;
+      put(p.eye, `translate(${168 + s.x * 3} ${96 + s.y * 2.500}) scale(1 ${blink(s.t, 1)}) translate(-168 -96)`);
+      put(p.all, `translate(120 210) rotate(${s.x * 1.5}) scale(1 ${1 + Math.sin(s.t * 2) * 0.008}) translate(-120 -210)`);
+    }
+  },
+  {
+    name: 'Loaf bunny', bg: '#dbe5d6', about: 'A soft, round bunny with no outline, one ear never quite up. The most huggable.', trick: 'puffs up and her ears shoot out.',
+    art: `<ellipse class="floor" cx="120" cy="214" rx="82" ry="7" fill="rgba(30,40,25,.2)"/>
+      <g class="body">
+      <g class="earL"><g filter="url(#fuzz)"><path d="M78 118C56 84 50 34 68 22C88 14 104 66 106 108Z" fill="url(#loafEar)"/><path d="M82 104C68 80 62 46 70 36C82 34 92 72 95 102Z" fill="#dca99b"/></g></g>
+      <g class="earR"><g filter="url(#fuzz)"><path d="M134 108C134 84 142 60 158 54C170 60 172 92 162 118Z" fill="#8b6b52"/><path class="flop" d="M142 66C146 48 164 44 180 54C200 68 212 92 206 108C198 118 184 104 174 92C164 80 152 76 142 66Z" fill="url(#loafEar)"/></g></g>
+      <g filter="url(#fuzz)"><ellipse cx="196" cy="180" rx="18" ry="17" fill="#eadccd"/><path d="M120 96C62 96 38 140 38 176C38 206 66 214 120 214S202 206 202 176C202 140 178 96 120 96Z" fill="url(#loafBody)"/><ellipse cx="88" cy="209" rx="20" ry="8" fill="#e3cfba"/><ellipse cx="146" cy="209" rx="20" ry="8" fill="#e3cfba"/></g>
+      <g class="face"><ellipse cx="116" cy="163" rx="21" ry="14" fill="#ecdccb" filter="url(#fuzz)"/><ellipse cx="66" cy="160" rx="10" ry="6" fill="#d98f80" opacity=".45"/><ellipse cx="166" cy="160" rx="10" ry="6" fill="#d98f80" opacity=".45"/>
+      <g class="eyes"><circle cx="78" cy="140" r="8.500" fill="#2a1d15"/><circle cx="154" cy="140" r="8.500" fill="#2a1d15"/><circle cx="81" cy="136.500" r="2.800" fill="#fff"/><circle cx="157" cy="136.500" r="2.800" fill="#fff"/></g>
+      <path class="nose" d="M110 153q6-4 12 0q-1 6-6 7q-5-1-6-7z" fill="#c9786f"/><path d="M116 160v4m-7 2q4 3 7-2q3 5 7 2" fill="none" stroke="#7a5440" stroke-width="2.600" stroke-linecap="round"/></g>
+</g></g>`,
+    draw(p, s) {
+      const puff = arc(s.a, 0, 0.8), hop = arc(s.a, 0.12, 0.5), flap = Math.exp(-s.a * 2.2) * Math.sin(s.a * 13) * (s.a < 3 ? 1 : 0);
+      const br = Math.sin(s.t * 1.9) * 0.012;
+      put(p.body, `translate(120 ${212 - hop * 26}) scale(${1 + puff * 0.09 - br} ${1 + puff * 0.1 + br}) translate(-120 -212)`);
+      put(p.face, `translate(${s.x * 7} ${s.y * 5})`);
+      put(p.eyes, `translate(0 140) scale(1 ${puff > 0.3 ? 0.15 : blink(s.t, 2)}) translate(0 -140)`);
+      put(p.nose, `translate(0 ${Math.sin(s.t * 9) > 0.7 ? -1.5 : 0})`);
+      const kick = flap * 16, twitch = Math.sin(s.t * 0.9) > 0.97 ? -7 : 0;
+      put(p.earL, `translate(${s.x * 4} ${s.y * 3}) rotate(${-puff * 20 + kick + s.x * 5 + twitch} 92 114)`);
+      put(p.earR, `translate(${s.x * 4} ${s.y * 3}) rotate(${puff * 20 - kick + s.x * 5} 148 114)`);
+      put(p.floor, `translate(120 214) scale(${1 - hop * 0.25}) translate(-120 -214)`);
+    }
+  },
+  {
+    name: 'Paper bunny', bg: '#e3e9f1', about: 'Folded from one sheet of wrapping paper. Her facets turn as she looks around.', trick: 'flattens into a sheet, then folds back up.',
+    art: `<g class="sheet"></g><g class="eyes" fill="#2b1512"><circle cx="98" cy="108" r="5"/><circle cx="142" cy="108" r="5"/></g>`,
+    make(p) {
+      const T = [[84,88],[120,80],[156,88],[164,112],[120,146],[76,112]];
+      const c = 'c';
+      const tri = [ // corner points of the bunny; 'c' is the middle of the face
+        [T[0],[68,44],[114,82]],[[68,44],[114,82],[104,46]],[[68,44],[82,10],[87,46]],[[87,46],[82,10],[104,46]],
+        [T[2],[172,44],[126,82]],[[172,44],[126,82],[136,46]],[[172,44],[158,10],[153,46]],[[153,46],[158,10],[136,46]],
+        [[92,126],[58,178],[120,146]],[[58,178],[120,146],[120,212]],[[58,178],[72,212],[120,212]],
+        [[148,126],[182,178],[120,146]],[[182,178],[120,146],[120,212]],[[182,178],[168,212],[120,212]],
+        [T[0],T[1],c],[T[1],T[2],c],[T[2],T[3],c],[T[3],T[4],c],[T[4],T[5],c],[T[5],T[0],c]];
+      const shade = ['#d9503f','#e96f5b','#f3907c','#e2604d','#b03a2c','#cf4f3f','#a83427','#be4333','#c8483a','#e8705c','#a83427','#b94030','#d9584a','#922a20','#f3907c','#e97562','#cf4f3f','#b84031','#d65c4b','#ee8570'];
+      const flat = [];
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 2; x++) { const X = 48 + x * 72, Y = 52 + y * 28.8; flat.push([[X, Y], [X + 72, Y], [X, Y + 28.8]], [[X + 72, Y], [X + 72, Y + 28.8], [X, Y + 28.8]]); }
+      const order = [1, 5, 0, 4, 2, 6, 3, 7, 12, 16, 17, 15, 18, 19, 8, 9, 10, 11, 14, 13];
+      p.tri = tri.map((pts, i) => { const el = document.createElementNS(NS, 'polygon'); el.setAttribute('fill', shade[i]); el.setAttribute('stroke', shade[i]); el.setAttribute('stroke-width', .8); el.setAttribute('stroke-linejoin', 'round'); p.sheet.append(el); return { el, pts, to: flat[order[i]], i }; });
+    },
+    draw(p, s) {
+      const cx = 120 + s.x * 17, cy = 112 + s.y * 13;
+      p.tri.forEach(({ el, pts, to, i }) => {
+        const k = hold(s.a - i * 0.014, 0.75, 0.55, 0.85);
+        el.setAttribute('points', pts.map((q, j) => {
+          const [x, y] = q === 'c' ? [cx, cy] : [q[0] + (q[1] < 120 ? s.x * 4 * (1 - q[1] / 220) : 0), q[1]];
+          return `${mix(x, to[j][0], k)},${mix(y, to[j][1], k)}`;
+        }).join(' '));
+      });
+      p.eyes.style.opacity = s.a > 0.12 && s.a < 2.2 ? 0 : 1;
+      put(p.eyes, `translate(${s.x * 11} ${s.y * 8}) translate(0 108) scale(1 ${blink(s.t, 0.5)}) translate(0 -108)`);
+      put(p.all, `translate(120 212) rotate(${Math.sin(s.t * 1.3) * 0.8}) translate(-120 -212)`);
+    }
+  },
+  {
+    name: 'The bag', bg: '#f3cdbb', about: 'A chatty little handbag. The most obviously about the shop.', trick: 'opens up and throws you a heart.',
+    art: `<ellipse cx="120" cy="216" rx="86" ry="6" fill="rgba(70,20,10,.2)"/>
+      <g class="bag"><path d="M46 130H194L204 204Q205 214 195 214H45Q35 214 36 204Z" fill="#8f1626"/>
+      <path class="inside" d="M46 132Q120 118 194 132L191 160Q120 176 49 160Z" fill="#3d060e"/>
+      <path d="M46 136Q120 164 194 136L204 204Q205 214 195 214H45Q35 214 36 204Z" fill="#a91c30"/><path d="M46 200H195" stroke="#7d1020" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <g class="lid"><path class="handle" d="M84 88C82 22 158 22 156 88" fill="none" stroke="#8f1626" stroke-width="11" stroke-linecap="round"/><circle cx="84" cy="90" r="8" fill="#d9a84e"/><circle cx="156" cy="90" r="8" fill="#d9a84e"/>
+      <path d="M50 98Q51 86 64 86H176Q189 86 190 98L197 142Q160 172 120 172T43 142Z" fill="#c4263c"/><path d="M52 138Q88 162 120 162T188 138" fill="none" stroke="#8f1626" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <g class="eyes"><ellipse cx="94" cy="122" rx="15" ry="17" fill="#fff"/><ellipse cx="146" cy="122" rx="15" ry="17" fill="#fff"/><g class="pupils"><circle cx="94" cy="123" r="7.500" fill="#1f0a0d"/><circle cx="146" cy="123" r="7.500" fill="#1f0a0d"/></g></g>
+      <rect x="110" y="156" width="20" height="24" rx="5" fill="#e3b45a"/><circle cx="120" cy="168" r="3.500" fill="#8a6220"/></g><g class="gift"><path d="M120 128C104 116 96 106 100 97C104 89 116 90 120 100C124 90 136 89 140 97C144 106 136 116 120 128Z" fill="#fff6ef"/></g></g>`,
+    draw(p, s) {
+      const open = hold(s.a, 0.28, 1.1, 0.35), hop = arc(s.a, 1.75, 0.35);
+      put(p.lid, `translate(0 ${-open * 44 - Math.abs(Math.sin(s.t * 1.6)) * 1.2}) rotate(${-open * 7 + s.x * 1.5} 120 140)`);
+      const g = clamp((s.a - 0.22) / 0.75), out = ease(g);
+      put(p.gift, `translate(${mix(120, 202, out)} ${mix(142, 84, out) - Math.sin(g * Math.PI) * 34 + Math.sin(s.t * 4) * 2}) rotate(${out * 14}) scale(${out * 1.15}) translate(-120 -110)`);
+      p.gift.style.opacity = s.a < 1.9 && g > 0 ? 1 - ease((s.a - 1.55) / 0.35) : 0; p.inside.style.opacity = open > 0.02 ? 1 : 0;
+      put(p.pupils, `translate(${s.x * 6.500} ${s.y * 7})`);
+      put(p.eyes, `translate(0 122) scale(1 ${blink(s.t, 3)}) translate(0 -122)`);
+      put(p.bag, `translate(120 ${214 - hop * 12}) rotate(${s.x * 2}) scale(${1 + open * 0.03} ${1 - open * 0.04}) translate(-120 -214)`);
+    }
+  },
+  {
+    name: 'The pair', bg: '#c9d8e6', about: 'Two loafers with nobody in them. No face, all personality in the steps.', trick: 'jumps and clicks its heels.',
+    art: `<ellipse class="floor" cx="120" cy="215" rx="92" ry="6" fill="rgba(20,35,55,.2)"/><g class="turn"><g class="back"></g><g class="front"></g></g>`,
+    make(p) {
+      const shoe = (sock, a, b) => `<path d="M10 -46C9 -66 11 -84 12 -98Q30 -104 47 -98C47 -80 48 -62 54 -44Z" fill="${sock}"/><path d="M12 -90Q30 -96 47 -90M12 -83Q30 -89 47 -83" stroke="rgba(0,0,0,.16)" stroke-width="2.500" fill="none"/>
+        <path d="M2 -9C0 -26 2 -44 6 -54C12 -50 18 -46 26 -45C40 -43 52 -48 58 -52C64 -44 74 -38 90 -34C112 -29 122 -20 122 -9Z" fill="${a}"/><path d="M58 -52C54 -42 50 -30 52 -9H40C36 -26 40 -38 46 -47Z" fill="${b}"/><path d="M56 -46C72 -46 92 -34 100 -30C92 -22 70 -24 53 -30Z" fill="${b}"/>
+        <path d="M54 -34Q66 -44 82 -39L80 -31Q66 -36 55 -26Z" fill="#dcb15a"/><path d="M0 -10H123Q126 -3 117 -2H52Q44 -2 42 -5H36L34 0H3Q-1 -4 0 -10Z" fill="#1b0f0d"/>`;
+      p.back.innerHTML = shoe('#e9dfcf', '#4a1a1c', '#38110f'); p.front.innerHTML = shoe('#fbf4e8', '#6d2326', '#54171a');
+    },
+    draw(p, s) {
+      s.dir = mix(s.dir ?? 1, s.x < -0.25 ? -1 : s.x > 0.25 ? 1 : Math.sign(s.dir || 1), 0.12);
+      const walk = s.over ? 1 : 0; s.w = mix(s.w || 0, walk, 0.1);
+      const st = Math.sin(s.t * 8), jump = arc(s.a, 0.15, 0.75), kick = arc(s.a, 0.3, 0.45);
+      const tap = s.w < 0.2 && s.a > 1 ? Math.max(0, Math.sin(s.t * 5)) * (Math.sin(s.t * 0.9) > 0.2 ? 1 : 0) : 0;
+      put(p.turn, `translate(120 0) scale(${s.dir} 1) translate(-120 0)`);
+      put(p.front, `translate(${78 - kick * 14 + st * 9 * s.w} ${214 - jump * 58 - Math.max(0, Math.cos(s.t * 8)) * 13 * s.w}) rotate(${kick * 32 - tap * 11 - Math.max(0, st) * 8 * s.w} ${tap ? 6 : 20} 0)`);
+      put(p.back, `translate(${34 + kick * 24 - st * 9 * s.w} ${208 - jump * 58 - Math.max(0, -Math.cos(s.t * 8)) * 13 * s.w}) rotate(${-kick * 24 - Math.max(0, -st) * 8 * s.w} 20 0)`);
+      put(p.floor, `translate(120 215) scale(${1 - jump * 0.35}) translate(-120 -215)`);
+    }
+  },
+  {
+    name: 'Dust bag ghost', bg: '#2b3350', about: 'The cotton bag your shoes came in, now haunting the shop. Friendly.', trick: 'says boo.',
+    art: `<ellipse class="floor" cx="120" cy="218" rx="56" ry="5" fill="rgba(0,0,0,.35)"/>
+      <g class="ghost"><path d="M102 72C92 58 80 50 82 34C96 42 106 34 120 40C134 34 144 42 158 34C160 50 148 58 138 72Z" fill="url(#cloth)"/><path d="M96 44L108 70M120 42V70M144 44L132 70" stroke="#b9aa92" stroke-width="2" stroke-linecap="round"/>
+      <g class="armL"><path d="M72 132C54 132 44 144 46 156C58 160 70 156 78 148Z" fill="#e2d6c2"/></g><g class="armR"><path d="M168 132C186 132 196 144 194 156C182 160 170 156 162 148Z" fill="#d5c8b2"/></g>
+      <path class="cloth" fill="url(#cloth)"/><path d="M92 92C82 110 78 130 78 150M148 92C158 110 162 130 162 150M112 84C108 92 107 98 107 104" fill="none" stroke="#c3b59d" stroke-width="2.200" stroke-linecap="round"/>
+      <g class="face"><ellipse class="eyeL" cx="100" cy="126" rx="7" ry="10" fill="#232a44"/><ellipse class="eyeR" cx="140" cy="126" rx="7" ry="10" fill="#232a44"/><ellipse class="mouth" cx="120" cy="148" rx="6" ry="4" fill="#232a44"/><ellipse cx="86" cy="142" rx="8" ry="5" fill="#e9a79a" opacity=".6"/><ellipse cx="154" cy="142" rx="8" ry="5" fill="#e9a79a" opacity=".6"/></g>
+      <path d="M100 73Q120 82 140 73" fill="none" stroke="#c8452f" stroke-width="6" stroke-linecap="round"/><g class="string"><path d="M136 75C146 84 146 96 142 106M138 75C152 80 160 90 160 100" fill="none" stroke="#c8452f" stroke-width="4" stroke-linecap="round"/><circle cx="142" cy="108" r="5" fill="#c8452f"/><circle cx="160" cy="102" r="5" fill="#c8452f"/></g></g>`,
+    draw(p, s) {
+      const boo = hold(s.a, 0.16, 0.6, 0.5), f = Math.sin(s.t * 1.7) * 6;
+      let d = 'M102 72C64 86 58 140 62 200';
+      for (let i = 0; i < 4; i++) { const x = 62 + i * 29, w = Math.sin(s.t * 3 + i * 1.4) * 5; d += `Q${x + 7} ${214 + w} ${x + 14.5} ${204 + w * 0.5}T${x + 29} ${200 + (i === 3 ? 0 : w * 0.4)}`; }
+      p.cloth.setAttribute('d', d + 'C182 140 176 86 138 72Z');
+      put(p.ghost, `translate(${120 + s.x * 8} ${190 + f - 10}) rotate(${s.x * 5}) scale(${1 + boo * 0.14}) translate(-120 -190)`);
+      put(p.face, `translate(${s.x * 9} ${s.y * 7})`);
+      const b = blink(s.t, 1.7) * (1 + boo * 0.25);
+      put(p.eyeL, `translate(100 126) scale(${1 + boo * 0.2} ${b}) translate(-100 -126)`); put(p.eyeR, `translate(140 126) scale(${1 + boo * 0.2} ${b}) translate(-140 -126)`);
+      put(p.mouth, `translate(120 148) scale(${1 + boo * 1.1} ${1 + boo * 3}) translate(-120 ${-148 + boo * 1})`);
+      put(p.armL, `rotate(${boo * 75 + Math.sin(s.t * 1.7) * 6} 76 142)`); put(p.armR, `rotate(${-boo * 75 - Math.sin(s.t * 1.7) * 6} 164 142)`);
+      put(p.string, `rotate(${Math.sin(s.t * 1.7 - 0.8) * 9 - s.x * 8} 138 75)`);
+      put(p.floor, `translate(120 218) scale(${1 - f * 0.02}) translate(-120 -218)`);
+    }
+  },
+  {
+    name: 'Shop cat', bg: '#eab94d', about: 'Sits on the edge of whatever is on the page, tail hanging down. Elegant and a bit rude.', trick: 'pushes the perfume off the edge.',
+    art: `<g class="bottle"><rect x="186" y="124" width="12" height="9" rx="2" fill="#1c1a1f"/><rect x="176" y="133" width="32" height="35" rx="5" fill="#fff3d9"/><rect x="176" y="146" width="32" height="22" rx="4" fill="#e78f7d"/></g>
+      <path class="tail" fill="none" stroke="#17151a" stroke-width="13" stroke-linecap="round"/>
+      <rect x="6" y="168" width="228" height="5" rx="2.500" fill="#17151a"/>
+      <g class="cat"><path d="M62 169C54 128 74 98 104 98C136 98 154 128 148 169Z" fill="#17151a"/>
+      <g class="paw"><rect x="118" y="152" width="52" height="16" rx="8" fill="#17151a"/></g>
+      <g class="head"><path class="earA" d="M68 62L66 22L98 44Z" fill="#17151a"/><path class="earB" d="M140 62L142 22L110 44Z" fill="#17151a"/><path d="M71 50L71 32L86 43ZM137 50L137 32L122 43Z" fill="#46363c"/><ellipse cx="104" cy="74" rx="43" ry="36" fill="#17151a"/>
+      <g class="eyes"><ellipse cx="85" cy="72" rx="11.500" ry="11" fill="#d7e36a"/><ellipse cx="123" cy="72" rx="11.500" ry="11" fill="#d7e36a"/><g class="slits"><ellipse class="s1" cx="85" cy="72" rx="4" ry="9" fill="#17151a"/><ellipse class="s2" cx="123" cy="72" rx="4" ry="9" fill="#17151a"/></g></g>
+      <path d="M100 86h8l-4 5z" fill="#d98a86"/><path d="M62 82L42 78M62 88L43 91M146 82L166 78M146 88L165 91" stroke="#17151a" stroke-width="1.800" stroke-linecap="round"/></g></g>`,
+    draw(p, s) {
+      const w = Math.sin(s.t * 1.5), w2 = Math.sin(s.t * 1.5 - 0.9);
+      p.tail.setAttribute('d', `M78 162C52 168 50 188 ${56 + w * 6} 202S${62 + w2 * 18} ${226} ${76 + w2 * 24} ${220 - Math.abs(w2) * 5}`);
+      const push = hold(s.a, 0.45, 0.25, 0.5), look = s.a < 1.8 ? 1 : 0;
+      const lx = look ? 1 : s.x, ly = look ? (s.a > 0.6 ? 0.9 : 0.5) : s.y;
+      put(p.paw, `translate(${push * 26} ${-Math.sin(push * Math.PI) * 5}) rotate(${-Math.sin(push * Math.PI) * 6} 118 160)`);
+      const fall = clamp(s.a - 0.36, 0, 1.4);
+      const back = ease((s.a - 2.4) / 0.4);
+      if (s.a > 2.4 || s.a < 0.3) { put(p.bottle, `translate(0 ${s.a > 2.4 ? -12 * (1 - back) : 0})`); p.bottle.style.opacity = s.a > 2.4 ? back : 1; }
+      else { put(p.bottle, `translate(${Math.min(34, fall * 130)} ${Math.max(0, fall - 0.18) ** 2 * 560}) rotate(${Math.max(0, fall - 0.1) * 230} 192 150)`); p.bottle.style.opacity = fall > 0.75 ? 0 : 1; }
+      put(p.head, `translate(${lx * 5} ${ly * 4}) rotate(${lx * 5} 104 100)`);
+      put(p.slits, `translate(${lx * 5} ${ly * 2.500})`);
+      const wide = s.over ? 1.9 : 1; s.p = mix(s.p || 1, wide, 0.12);
+      put(p.s1, `translate(85 72) scale(${s.p} 1) translate(-85 -72)`); put(p.s2, `translate(123 72) scale(${s.p} 1) translate(-123 -72)`);
+      put(p.eyes, `translate(0 72) scale(1 ${blink(s.t, 2.6)}) translate(0 -72)`);
+      put(p.earA, `rotate(${Math.sin(s.t * 0.8) > 0.96 ? -8 : 0} 80 52)`);
+    }
+  },
+  {
+    name: 'The ribbon', bg: '#f4dde1', about: 'One length of satin that ties itself into whatever it wants to say. No face, closest to a logo.', trick: 'turns into a bunny, a heart, then an arrow.',
+    art: `<path class="under" fill="none" stroke="#8d1f45" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path class="over" fill="none" stroke="#c93a68" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><path class="shine" fill="none" stroke="#f08fae" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+    make(p) {
+      const shapes = ['M66 208C94 184 112 152 120 122C92 78 38 66 40 108C42 146 92 140 120 122C148 104 198 66 200 108C202 146 148 140 120 122C128 152 146 184 174 208',
+        'M94 112C66 62 68 22 86 22C104 22 110 62 112 96C118 94 124 94 130 96C132 62 138 22 156 22C174 22 174 62 148 112C182 132 178 200 121 202C64 200 60 132 94 112',
+        'M120 206C56 162 28 122 46 86C62 56 106 60 120 98C134 60 178 56 194 86C212 122 184 162 120 206',
+        'M34 134C74 100 116 164 202 124C190 110 178 98 162 86C178 98 190 110 202 124C188 136 174 150 166 168'];
+      p.pts = shapes.map((d) => { const e = document.createElementNS(NS, 'path'); e.setAttribute('d', d); const L = e.getTotalLength(); return Array.from({ length: 91 }, (_, i) => { const q = e.getPointAtLength(L * i / 90); return [q.x, q.y]; }); });
+    },
+    click(s) { s.from = s.shape || 0; s.shape = (s.from + 1) % 4; },
+    draw(p, s) {
+      const A = p.pts[s.from || 0], B = p.pts[s.shape || 0];
+      let d = '';
+      for (let i = 0; i <= 90; i++) {
+        const k = still ? 1 : ease((s.a - i * 0.004) / 0.8), loose = Math.sin(k * Math.PI);
+        const x = mix(A[i][0], B[i][0], k) + Math.sin(i * 0.16 + s.t * 5) * 9 * loose + s.x * (212 - A[i][1]) * 0.04;
+        const y = mix(A[i][1], B[i][1], k) + Math.cos(i * 0.2 + s.t * 4) * 9 * loose + Math.sin(s.t * 2 + i * 0.12) * 1.6;
+        d += `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      p.under.setAttribute('d', d); p.over.setAttribute('d', d); p.shine.setAttribute('d', d); put(p.shine, 'translate(-1.500 -3)');
+    }
+  }];
+
+  /* ---- Set up ---- */
+  const live = new Set();
+  const born = (m, host) => {
+    const svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 240 226'); svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML = `<g class="all">${m.art}</g>`;
+    const old = host.querySelector('svg'); if (old) old.remove();
+    host.append(svg);
+    const p = {}; svg.querySelectorAll('[class]').forEach((e) => { p[e.getAttribute('class')] = e; });
+    if (m.make) m.make(p);
+    const s = { x: 0, y: 0, t: 0, a: 99, at: -99, over: false }, it = { m, p, s, svg, host };
+    host.onclick = () => { if (s.a < 0.9) return; s.at = performance.now() / 1000; s.a = 0; if (m.click) m.click(s); if (still) m.draw(p, { ...s, a: 99 }); };
+    host.onpointerenter = () => { s.over = true; }; host.onpointerleave = () => { s.over = false; };
+    m.draw(p, s); live.add(it);
+    return it;
+  };
+  const corner = document.getElementById('corner'), who = corner.querySelector('.who');
+  let now = null;
+  M.forEach((m) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<button class="stage" type="button" style="--bg:${m.bg}" aria-label="${m.name}: see the trick"></button><h2>${m.name}</h2><p>${m.about}</p><p>Click: ${m.trick}</p><button class="try" type="button" aria-label="Try ${m.name} in the corner">Try in the corner</button>`;
+    document.getElementById('board').append(li);
+    born(m, li.querySelector('.stage'));
+    li.querySelector('.try').onclick = () => { if (now) live.delete(now); corner.hidden = false; who.setAttribute('aria-label', `${m.name}: see the trick`); now = born(m, who); };
+  });
+  corner.querySelector('.off').onclick = () => { live.delete(now); now = null; corner.hidden = true; };
+
+  let cx = null, cy = 0;
+  addEventListener('pointermove', (e) => { cx = e.clientX; cy = e.clientY; }, { passive: true });
+  if (!still) requestAnimationFrame(function loop(ms) {
+    requestAnimationFrame(loop);
+    const t = ms / 1000;
+    live.forEach(({ m, p, s, svg }) => {
+      const r = svg.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      let tx = Math.sin(t * 0.6) * 0.4, ty = 0;
+      if (cx !== null) { const dx = cx - r.left - r.width / 2, dy = cy - r.top - r.height / 2, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 170); tx = dx / d * k; ty = dy / d * k; }
+      s.x += (tx - s.x) * 0.12; s.y += (ty - s.y) * 0.12; s.t = t; s.a = t - s.at;
+      m.draw(p, s);
+    });
+  });
+})();
+</script>
+</body>
+</html>
