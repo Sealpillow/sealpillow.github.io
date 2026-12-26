@@ -1,0 +1,478 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Fresh snow to draw in, with more snow falling on it. The cursor or a finger ploughs a deep,
+     soft trail and kicks up powder, the flakes blow along with it, and the falling snow slowly
+     fills every trail until the snow is untouched again. The headline is pressed into the snow.
+     Everything is drawn by the script, so there is no photo of snow to load. The product photo
+     needs a white background: it is multiplied onto the snow. --snow changes the light.
+     Without the script or WebGL it is a plain pale blue section with a normal headline. */
+  .snow {
+    --snow: #cfddf0;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 24px 40px;
+    min-height: min(820px, 100vh);
+    padding: clamp(24px, 4vw, 56px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.4;
+    color: #14233f;
+    background: var(--snow);
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .snow,
+  .snow * {
+    box-sizing: border-box;
+  }
+
+  .snow__ground,
+  .snow__flakes {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .snow__flakes {
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .snow h2 {
+    margin: 0;
+    font-size: clamp(76px, 16vw, 250px);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.03em;
+  }
+
+  .snow h2 span {
+    display: block;
+    width: max-content;
+  }
+
+  /* Once the headline is pressed into the snow, the real one is only there to be read out */
+  .snow.is-live h2 {
+    opacity: 0;
+  }
+
+  .snow__bag {
+    position: absolute;
+    right: clamp(20px, 6vw, 90px);
+    top: 9%;
+    width: min(31vw, 420px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    object-position: 50% 96%;
+    mix-blend-mode: multiply;
+    filter: brightness(1.14) saturate(1.25);
+    pointer-events: none;
+  }
+
+  .snow__do {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+  }
+
+  .snow__do a,
+  .snow__do button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .snow__do a {
+    padding: 0 26px;
+    color: #fff;
+    text-decoration: none;
+    background: #14233f;
+    border-radius: 6px;
+  }
+
+  .snow__do a:hover {
+    background: #264070;
+  }
+
+  .snow__do button {
+    padding: 0 4px;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+  }
+
+  .snow:not(.is-live) button {
+    display: none;
+  }
+
+  .snow :is(a, button):focus-visible {
+    outline: 3px solid #14233f;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .snow {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      min-height: max(88vh, 600px);
+    }
+
+    .snow h2 {
+      font-size: 25vw;
+    }
+
+    .snow__bag {
+      right: 4vw;
+      top: 3%;
+      width: 56vw;
+    }
+
+    .snow__do {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+    }
+  }
+</style>
+
+<section class="snow">
+  <img class="snow__bag" src="../../media/product-portrait-2.jpg" alt="Tan leather bag with a bow">
+  <h2><span>Fresh</span><span>tracks</span></h2>
+  <div class="snow__do">
+    <button type="button">Snow harder</button>
+    <a href="#">Shop the bow bag, $109</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const CELL = 3;            // size of one cell of snow in pixels
+    const FINGER = 19;         // half the width of a trail in pixels
+    const DEPTH = 12;          // how deep the trails go
+    const FILL = 16;           // seconds until falling snow has filled a trail
+    const FLAKES = 260;        // flakes on a wide screen
+
+    const VERT = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
+    const FRAG = `
+      precision highp float;
+      varying vec2 v;
+      uniform sampler2D ground;
+      uniform vec2 size;
+      uniform vec3 snow;
+      uniform float time;
+
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+      }
+      float height(vec2 p) { return (texture2D(ground, p / size).z - .50196) * 42.5; }
+      float drift(vec2 p) { return noise(p * vec2(.0042, .0075)) * 34. + noise(p * vec2(.013, .02) + 8.) * 7.; }
+
+      void main() {
+        vec2 p = v * size;
+        vec4 g = texture2D(ground, v);
+        float h = (g.z - .50196) * 42.5;
+
+        // The slope: what was ploughed, big soft drifts, and a powdery surface
+        vec2 slope = (g.xy - .50196) * 4.;
+        float here = drift(p);
+        slope += vec2(drift(p + vec2(5, 0)) - here, drift(p + vec2(0, 5)) - here) / 5. * .42;
+        slope += .09 * vec2(noise(p * .16) - .5, noise(p * .2 + 40.) - .5);
+        slope += .07 * vec2(hash(floor(p * 1.1)) - .5, hash(floor(p * 1.1) + 71.) - .5);
+
+        // A low winter sun from the top left: warm where it lands, blue where it does not
+        vec3 sun = normalize(vec3(-.6, -.52, .62));
+        float lit = dot(normalize(vec3(-slope, 1.)), sun) / sun.z, dark = 0.;
+        for (int i = 1; i <= 7; i++) { float s = float(i) * 3.4; dark = max(dark, height(p + sun.xy * s * 1.26) - h - s * .55); }
+        dark = smoothstep(0., 6., dark);
+        // Snow lets light through, so shadows stay soft and turn blue instead of black
+        float light = smoothstep(-.15, 1.85, lit) * (1. - dark * .62);
+        vec3 c = mix(snow * vec3(.44, .56, .78), snow, smoothstep(0., .5, light));
+        c = mix(c, vec3(1., .99, .965), smoothstep(.52, .95, light));
+        c *= mix(vec3(1.), vec3(.80, .88, .97), smoothstep(0., 13., -h) * .85);
+
+        // A few grains catch the sun and twinkle
+        vec2 cell = floor(p / 2.); float grain = hash(cell + 3.);
+        c += step(.9965, grain) * pow(.5 + .5 * sin(time * 1.7 + hash(cell) * 90.), 6.) * light * .8;
+        gl_FragColor = vec4(c, 1.);
+      }`;
+
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+
+    document.querySelectorAll('.snow').forEach((root) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const layer = (name) => { const c = Object.assign(document.createElement('canvas'), { className: name }); c.setAttribute('aria-hidden', 'true'); return c; };
+      const canvas = layer('snow__ground'), sky = layer('snow__flakes'), air = sky.getContext('2d');
+      const button = root.querySelector('button');
+      const gl = canvas.getContext('webgl', { alpha: false });
+      if (!gl) return;
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      const u = Object.fromEntries(['size', 'snow', 'time'].map((k) => [k, gl.getUniformLocation(program, k)]));
+
+      let W = 0, H = 0, dpr = 1, cols = 0, rows = 0, now, smooth, pace, pixels, top = 0, changed = true, unsettled = false;
+
+      /* ---- The untouched snow, with the headline pressed into it ---- */
+      const blur = (from, times) => {
+        let a = from;
+        const b = new Float32Array(from.length);
+        for (let n = 0; n < times; n++) {
+          for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) b[i] = (a[x ? i - 1 : i] + a[i] * 2 + a[x < cols - 1 ? i + 1 : i]) / 4;
+          const c = new Float32Array(from.length);
+          for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) c[i] = (b[y ? i - cols : i] + b[i] * 2 + b[y < rows - 1 ? i + cols : i]) / 4;
+          a = c;
+        }
+        return a;
+      };
+      const paint = () => {
+        const box = root.getBoundingClientRect();
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = box.width; H = box.height;
+        canvas.width = sky.width = Math.round(W * dpr);
+        canvas.height = sky.height = Math.round(H * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
+        top = root.querySelector('h2').getBoundingClientRect().top - box.top;
+        const text = Object.assign(document.createElement('canvas'), { width: cols, height: rows }), c = text.getContext('2d', { willReadFrequently: true });
+        c.scale(cols / W, rows / H);
+        root.querySelectorAll('h2 span').forEach((span) => {
+          const style = getComputedStyle(span), r = span.getBoundingClientRect();
+          c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          const m = c.measureText(span.textContent);
+          c.fillText(span.textContent, r.left - box.left, r.top - box.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        });
+        const data = c.getImageData(0, 0, cols, rows).data, ink = new Float32Array(cols * rows);
+        for (let i = 0; i < ink.length; i++) ink[i] = data[i * 4 + 3] / 255;
+        const edge = blur(ink, 3), wide = blur(ink, 9);
+        smooth = new Float32Array(cols * rows);
+        pace = blur(Float32Array.from(smooth, () => Math.random()), 2).map((n) => clamp((n - 0.5) * 2.4 + 1, 0.55, 1.45));   // snow does not fill evenly
+        for (let i = 0; i < smooth.length; i++) smooth[i] = -DEPTH * 0.95 * ease(edge[i]) + 7 * wide[i] * (1 - ease(edge[i]));
+        now = smooth.slice();
+        pixels = new Uint8Array(cols * rows * 4);
+        unsettled = false;
+        gl.uniform2f(u.size, W, H);
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.fillStyle = getComputedStyle(root).getPropertyValue('--snow').trim() || '#cfddf0';
+        probe.fillRect(0, 0, 1, 1);
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+        gl.uniform3f(u.snow, r / 255, g / 255, b / 255);
+        changed = true;
+      };
+
+      /* ---- Plough a trail from one point to the next ---- */
+      const plough = (x0, y0, x1, y1, r, depth) => {
+        const dx = x1 - x0, dy = y1 - y0, long = Math.hypot(dx, dy) || 1, far = r * 1.9;
+        const xa = Math.max(0, Math.floor((Math.min(x0, x1) - far) / CELL)), xb = Math.min(cols - 1, Math.ceil((Math.max(x0, x1) + far) / CELL));
+        const ya = Math.max(0, Math.floor((Math.min(y0, y1) - far) / CELL)), yb = Math.min(rows - 1, Math.ceil((Math.max(y0, y1) + far) / CELL));
+        for (let j = ya; j <= yb; j++) for (let i = xa; i <= xb; i++) {
+          const x = (i + 0.5) * CELL - x0, y = (j + 0.5) * CELL - y0, along = (x * dx + y * dy) / long, on = clamp(along, 0, long), n = j * cols + i;
+          const d = Math.hypot(x - dx / long * on, y - dy / long * on) / (r * (0.9 + pace[n] * 0.1));
+          if (d < 1) now[n] = Math.min(now[n], -depth * (1 - d * d * d));
+          // Snow that was pushed aside lies in soft lumps along the trail
+          else if (d < 1.85 && along <= long && now[n] > -1) now[n] = Math.max(now[n], depth * 0.42 * Math.sin(Math.PI * (d - 1) / 0.85) * pace[n]);
+        }
+        changed = unsettled = true;
+      };
+
+      const settle = (dt, heavy) => {
+        const step = DEPTH / FILL * dt * heavy;
+        let left = false;
+        for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) {
+          let gap = now[i] - smooth[i];
+          const l = x ? now[i - 1] - smooth[i - 1] : gap, r = x < cols - 1 ? now[i + 1] - smooth[i + 1] : gap;
+          const a = y ? now[i - cols] - smooth[i - cols] : gap, b = y < rows - 1 ? now[i + cols] - smooth[i + cols] : gap;
+          if (!gap && !l && !r && !a && !b) continue;
+          gap += ((l + r + a + b) / 4 - gap) * Math.min(0.5, dt * 1.4 * heavy);       // edges soften and lumps melt together
+          const move = step * (0.5 + 0.5 * pace[i]) * (gap > 0 ? 0.6 : 1);
+          gap = Math.abs(gap) <= move ? 0 : gap - Math.sign(gap) * move;
+          now[i] = smooth[i] + gap;
+          if (gap) left = true;
+        }
+        unsettled = left;
+        changed = true;
+      };
+
+      const upload = () => {
+        const code = 127.5 / 2 / (8 * CELL);
+        for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) {
+          const o = i * 4, e = x < cols - 1 ? 1 : 0, w = x ? 1 : 0, s = y < rows - 1 ? cols : 0, n = y ? cols : 0;
+          const ne = now[i - n + e], nw = now[i - n - w], se = now[i + s + e], sw = now[i + s - w];
+          pixels[o] = clamp(128 + (ne + 2 * now[i + e] + se - nw - 2 * now[i - w] - sw) * code, 0, 255);
+          pixels[o + 1] = clamp(128 + (sw + 2 * now[i + s] + se - nw - 2 * now[i - n] - ne) * code, 0, 255);
+          pixels[o + 2] = clamp(128 + now[i] * 6, 0, 255);
+          pixels[o + 3] = 255;
+        }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        changed = false;
+      };
+      const draw = (t) => {
+        if (changed) upload();
+        gl.uniform1f(u.time, t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      /* ---- The falling snow: far flakes are small and slow, near ones big and blurred ---- */
+      const dot = (rgb, soft) => {
+        const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 }), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, `rgba(${rgb},1)`); g.addColorStop(soft, `rgba(${rgb},.85)`); g.addColorStop(1, `rgba(${rgb},0)`);
+        x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        return c;
+      };
+      const crisp = dot('255,255,255', 0.55), hazy = dot('255,255,255', 0.05), shade = dot('58,86,138', 0.05);
+      const flake = () => { const z = Math.random() ** 2.6; return { x: Math.random(), y: Math.random(), z, r: 2.2 + z * 12, fall: 38 + z * 150, sway: Math.random() * 6.3, vx: 0, vy: 0 }; };
+      const flakes = Array.from({ length: FLAKES * 3 }, flake);
+      let powder = [], storm = 0;
+      const puff = (x, y, vx, vy, n) => {
+        for (let i = 0; i < n && powder.length < 260; i++) {
+          const a = Math.random() * 6.3, s = 20 + Math.random() * 90;
+          powder.push({ x, y, vx: vx * (0.2 + Math.random() * 0.5) + Math.cos(a) * s, vy: vy * (0.2 + Math.random() * 0.5) + Math.sin(a) * s - 50, r: 1.5 + Math.random() * 4.5, life: 1, last: 0.5 + Math.random() * 0.7 });
+        }
+      };
+      const fall = (t, dt) => {
+        const w = sky.width, h = sky.height, count = FLAKES * clamp(W / 1280, 0.4, 1.2) * (1 + storm * 1.5);
+        air.setTransform(1, 0, 0, 1, 0, 0);
+        air.clearRect(0, 0, w, h);
+        air.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const breeze = 14 + Math.sin(t * 0.23) * 16 + storm * 190;
+        for (let i = 0; i < count && i < flakes.length; i++) {
+          const f = flakes[i], near = 0.35 + f.z;
+          f.vx *= Math.exp(-dt * 1.6); f.vy *= Math.exp(-dt * 1.6);
+          f.x += (breeze * near + Math.sin(t * 0.9 + f.sway) * 16 + f.vx) * dt / W;
+          f.y += (f.fall * (1 + storm * 0.9) + f.vy) * dt / H;
+          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+          f.x = (f.x + 1.04) % 1.04; if (f.y < -0.06) f.y = -0.03;
+          const x = f.x * W - 0.02 * W, y = f.y * H, r = f.r;
+          if (f.z < 0.5) { air.globalAlpha = 0.2; air.drawImage(shade, x + 5 + r, y + 8 + r * 1.6, r * 2.6, r * 2.6); }
+          air.globalAlpha = f.z > 0.42 ? 0.72 : 1;
+          air.drawImage(f.z > 0.42 ? hazy : crisp, x, y, r * 2, r * 2);
+        }
+        powder = powder.filter((q) => (q.life -= dt / q.last) > 0);
+        powder.forEach((q) => {
+          q.vy += 130 * dt; q.vx *= Math.exp(-dt * 2.4); q.vy *= Math.exp(-dt * 1.4);
+          q.x += q.vx * dt; q.y += q.vy * dt;
+          air.globalAlpha = q.life * 0.95;
+          air.drawImage(crisp, q.x - q.r, q.y - q.r, q.r * 2, q.r * 2);
+        });
+        air.globalAlpha = 1;
+      };
+      const blow = (x, y, vx, vy) => flakes.forEach((f) => {
+        const d = Math.hypot(f.x * W - x, f.y * H - y);
+        if (d < 170) { const k = (1 - d / 170) * 0.16; f.vx = clamp(f.vx + vx * k, -520, 520); f.vy = clamp(f.vy + vy * k, -420, 420); }
+      });
+
+      let last = 0, frame = 0, heavyTill = 0, demo = still ? 1 : 0, demoAt = null, from = null, mid = null, when = 0;
+      const loop = (ms) => {
+        frame = requestAnimationFrame(loop);
+        const t = ms / 1000, dt = Math.min(0.05, t - (last || t));
+        last = t;
+        // Until somebody touches the snow, a pair of skis comes past to show what it does
+        if (demo < 1) {
+          demo = Math.min(1, demo + dt / 3.2);
+          const small = W < 768, k = ease(demo), at = (n) => [W * (-0.04 + n * (small ? 0.66 : 0.68)), top * (small ? 0.6 : 0.52) + Math.sin(n * 9.4) * top * (small ? 0.13 : 0.26)];
+          const a = at(k), b = at(k + 0.01), turn = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2, gap = small ? 11 : 17;
+          const skis = [-1, 1].map((side) => [a[0] + Math.cos(turn) * gap * side, a[1] + Math.sin(turn) * gap * side]);
+          if (demoAt) skis.forEach((s, i) => { plough(...demoAt[i], ...s, small ? 7 : 10, DEPTH * 0.8); if (Math.random() < 0.5) puff(...s, (s[0] - demoAt[i][0]) / (dt || 1) * 0.3, 0, 1); });
+          demoAt = skis;
+        }
+        storm += ((t < heavyTill ? 1 : 0) - storm) * Math.min(1, dt * 1.8);
+        if (unsettled && demo === 1) settle(dt, 1 + storm * 5);
+        draw(t);
+        fall(t, dt);
+      };
+
+      /* ---- The finger ---- */
+      const place = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const finger = () => W < 768 ? FINGER * 0.68 : FINGER;
+      const mark = () => { demo = 1; if (still) draw(1); };
+      root.addEventListener('pointermove', (e) => {
+        const to = place(e), hard = e.buttons > 0;
+        if (from) {
+          const far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+          if (far < 3) return;
+          const end = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], n = Math.min(12, Math.ceil(Math.hypot(end[0] - mid[0], end[1] - mid[1]) / 10));
+          let at = mid;
+          for (let i = 1; i <= n; i++) {                // round the corners between two positions of the cursor
+            const k = i / n, go = [0, 1].map((c) => (1 - k) * (1 - k) * mid[c] + 2 * k * (1 - k) * from[c] + k * k * end[c]);
+            plough(...at, ...go, finger() * (hard ? 1.35 : 1), hard ? DEPTH * 1.3 : DEPTH);
+            at = go;
+          }
+          mid = end;
+          if (!still) {
+            const s = Math.max(0.008, (e.timeStamp - when) / 1000), vx = clamp((to[0] - from[0]) / s, -1600, 1600), vy = clamp((to[1] - from[1]) / s, -1600, 1600);
+            blow(...to, vx, vy);
+            puff(...to, vx * 0.35, vy * 0.35, Math.min(5, Math.floor(far / 12 + Math.random())));
+          }
+          mark();
+        } else mid = to;
+        from = to;
+        when = e.timeStamp;
+      });
+      root.addEventListener('pointerdown', (e) => {
+        from = mid = place(e);
+        when = e.timeStamp;
+        if (e.target.closest('a, button')) return;
+        plough(...from, from[0] + 0.1, from[1], finger() * 1.9, DEPTH * 1.35);      // a snowball lands
+        if (!still) puff(...from, 0, -60, 34);
+        mark();
+      });
+      ['pointerleave', 'pointercancel'].forEach((k) => root.addEventListener(k, () => { from = null; }));
+      button.addEventListener('click', () => {
+        demo = 1;
+        if (still) { now.set(smooth); changed = true; draw(1); return; }
+        heavyTill = performance.now() / 1000 + 5;
+      });
+
+      /* ---- Start ---- */
+      root.prepend(canvas);
+      root.append(sky);
+      if (still) button.textContent = 'Smooth the snow';
+      const fresh = () => { paint(); demoAt = null; if (still) { draw(1); fall(0, 0); } };
+      fresh();
+      root.classList.add('is-live');
+      new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) fresh(); }).observe(root);
+      if (document.fonts) document.fonts.ready.then(fresh);
+      if (!still) new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+      }).observe(root);
+    });
+  })();
+</script>

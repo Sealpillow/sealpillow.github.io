@@ -1,0 +1,499 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pick a shoe and walk in it. Prints follow the cursor or a finger, left foot then right, and
+     every shoe leaves its own sole in the sand. A click is a jump: both feet land at once.
+     When nobody moves, somebody invisible walks past in the chosen shoe. The wind slowly
+     covers the prints. The soles are drawn in the script (SOLES), one for each radio button,
+     matched by its value. Product photos need a white or very light background.
+     Without the script or WebGL it is a plain section with a headline and the four shoes. */
+  .prints {
+    --sand: #ecd9bd;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 40px;
+    min-height: min(860px, 100vh);
+    padding: clamp(24px, 4vw, 56px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.35;
+    color: #2b1d14;
+    background: var(--sand);
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .prints,
+  .prints * {
+    box-sizing: border-box;
+  }
+
+  .prints__ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .prints h2 {
+    align-self: start;
+    margin: 0;
+    font-size: clamp(56px, 11vw, 180px);
+    font-weight: 700;
+    line-height: 0.88;
+    letter-spacing: -0.03em;
+  }
+
+  .prints h2 span {
+    display: block;
+    width: max-content;
+  }
+
+  /* Once the headline is pressed into the sand, the real one is only there to be read out */
+  .prints.is-live h2 {
+    opacity: 0;
+  }
+
+  .prints__pick {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .prints fieldset {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 190px));
+    gap: clamp(8px, 2vw, 28px);
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .prints legend,
+  .prints input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    overflow: hidden;
+  }
+
+  .prints label {
+    display: grid;
+    gap: 6px;
+    padding-bottom: 10px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+  }
+
+  .prints label img {
+    width: 100%;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    object-position: 50% var(--at, 88%);
+    mix-blend-mode: multiply;
+    filter: brightness(1.07);
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .prints label:hover img,
+  .prints input:checked + label img {
+    transform: translateY(-8px);
+  }
+
+  .prints input:checked + label {
+    font-weight: 700;
+    border-color: currentColor;
+  }
+
+  .prints input:focus-visible + label,
+  .prints a:focus-visible {
+    outline: 3px solid #2b1d14;
+    outline-offset: 4px;
+  }
+
+  .prints a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 26px;
+    color: #fff;
+    text-decoration: none;
+    white-space: nowrap;
+    background: #2b1d14;
+    border-radius: 6px;
+  }
+
+  .prints a:hover {
+    background: #a3222f;
+  }
+
+  @media (max-width: 767px) {
+    .prints {
+      min-height: max(88vh, 600px);
+    }
+
+    .prints h2 {
+      font-size: 17.5vw;
+    }
+
+    .prints__pick {
+      display: grid;
+      gap: 16px;
+    }
+
+    .prints label {
+      font-size: 15px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prints label img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="prints">
+  <h2><span>Take them</span><span>for a walk</span></h2>
+  <div class="prints__pick">
+    <fieldset>
+      <legend>Choose a shoe to walk in</legend>
+      <div>
+        <input type="radio" name="prints-shoe" id="prints-1" value="slingback" checked data-shop="Shop the slingback, $109" data-link="#">
+        <label for="prints-1" style="--at: 82%"><img src="../../media/g_keycapsule_pw_productimage_4.webp" alt="">Slingback</label>
+      </div>
+      <div>
+        <input type="radio" name="prints-shoe" id="prints-2" value="sneaker" data-shop="Shop the sneaker, $139" data-link="#">
+        <label for="prints-2" style="--at: 50%"><img src="../../media/product-landscape-3.jpg" alt="">Sneaker</label>
+      </div>
+      <div>
+        <input type="radio" name="prints-shoe" id="prints-3" value="sandal" data-shop="Shop the sandal, $89" data-link="#">
+        <label for="prints-3"><img src="../../media/c_newarrival_pw_productimage_2.webp" alt="">Sandal</label>
+      </div>
+      <div>
+        <input type="radio" name="prints-shoe" id="prints-4" value="driver" data-shop="Shop the driving shoe, $119" data-link="#">
+        <label for="prints-4"><img src="../../media/c_newarrival_pm_productimage_4.webp" alt="">Driving shoe</label>
+      </div>
+    </fieldset>
+    <a href="#">Shop the slingback, $109</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const FADE = 24;           // seconds until the wind has covered a print
+    const DEPTH = 7;           // how deep the prints and the headline go
+
+    /* ---- The soles: left foot, toe at 0 and heel at 100. ink(1) is a deep mark, ink(0.3) a faint one ---- */
+    const flat = new Path2D('M-2 0C12-1 19 12 18 28C17 44 11 52 11 66C11 80 15 84 13 92C10 101-10 101-13 92C-16 82-15 66-17 54C-20 38-19 22-15 12C-12 4-8 0-2 0Z');
+    const SOLES = {
+      slingback: { long: 0.94, draw(c, ink) {
+        ink(0.72); c.fill(new Path2D('M3 0C9 10 16 22 15 36C14 50 8 60 0 62C-9 61-14 50-15 38C-15 24-5 10 3 0Z'));
+        ink(1); c.beginPath(); c.arc(-1, 94, 4.4, 0, 7); c.fill();
+      } },
+      sneaker: { long: 1.04, draw(c, ink) {
+        ink(0.95); c.fill(flat);
+        c.save(); c.clip(flat);
+        ink(0.3); c.lineWidth = 2.5;
+        for (let y = -8; y < 112; y += 7.5) { c.beginPath(); for (let x = -24; x <= 24; x += 8) c.lineTo(x, y + (x / 8 % 2 ? 5 : 0)); c.stroke(); }
+        ink(0.25); c.fillRect(-22, 55, 44, 10);
+        ink(0.95); c.fillRect(-22, 58.2, 44, 3.6);
+        ink(0.3); c.beginPath(); c.arc(0, 26, 9.5, 0, 7); c.fill();
+        ink(1); c.beginPath(); c.arc(0, 26, 6.5, 0, 7); c.fill();
+        c.restore();
+      } },
+      sandal: { long: 0.96, draw(c, ink) {
+        ink(0.75); c.fill(new Path2D('M-10 0L11 0Q17 0 17 7L16 32C15 46 11 57 7 61Q0 65-8 61C-13 55-16 44-17 32L-17 7Q-17 0-10 0Z'));
+        ink(1); c.fill(new Path2D('M-9 82L9 82Q11 82 11 84L11 94Q10 101 0 101Q-10 101-11 94L-11 84Q-11 82-9 82Z'));
+      } },
+      driver: { long: 1, draw(c, ink) {
+        ink(0.34); c.save(); c.scale(0.94, 1); c.fill(flat); c.clip(flat);
+        ink(1);
+        for (let y = 4, n = 0; y < 100; y += 6.4, n++) for (let x = -21 + (n % 2) * 3.7; x < 22; x += 7.4) { c.beginPath(); c.arc(x, y, 2.35, 0, 7); c.fill(); }
+        c.restore();
+      } },
+    };
+
+    const VERT = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
+    const FRAG = `
+      precision highp float;
+      varying vec2 v;
+      uniform sampler2D ground;
+      uniform vec2 size;
+      uniform vec3 sand;
+      uniform float time;
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+      }
+      float height(vec2 p) { return (texture2D(ground, p / size).z - .50196) * 31.875; }
+      void main() {
+        vec2 p = v * size;
+        vec4 g = texture2D(ground, v);
+        float h = (g.z - .50196) * 31.875, calm = smoothstep(1.5, .2, abs(h));
+        vec2 slope = (g.xy - .50196) * 4.;
+        // Wind ripples, only where nobody has walked, then the grains
+        float bend = p.y * .17 - p.x * .05 + 7. * noise(p * .007) + 1.6 * noise(p * .028);
+        slope += vec2(-.3, 1.) * cos(bend) * .15 * noise(p * .005 + 9.) * calm;
+        slope += .07 * vec2(noise(p * .12) - .5, noise(p * .12 + 40.) - .5);
+        slope += .24 * vec2(hash(floor(p * 1.2)) - .5, hash(floor(p * 1.2) + 71.) - .5);
+        // A low sun from the top left, and the shadows it throws into the prints
+        vec3 sun = normalize(vec3(-.62, -.5, .56));
+        float lit = max(dot(normalize(vec3(-slope, 1.)), sun), 0.) / sun.z, dark = 0.;
+        for (int i = 1; i <= 6; i++) { float s = float(i) * 2.; dark = max(dark, height(p + sun.xy * s * 1.25) - h - s * .6); }
+        dark = smoothstep(0., 3., dark);
+        vec3 c = sand * (1. + (noise(p * .004) - .5) * .08 + (hash(floor(p) + 13.) - .5) * .07);
+        c *= mix(vec3(.52, .42, .40), vec3(1.), min(lit, 1.)) + max(lit - 1., 0.) * vec3(.26, .25, .21);
+        c *= mix(vec3(1.), vec3(.66, .56, .56), dark);
+        c *= 1. + clamp(h, -9., 3.) * .017;
+        // Thin veils of sand blowing over the ground
+        float veil = noise(vec2(p.x * .0035 - time * .55, p.y * .022 + p.x * .004)) * noise(vec2(p.x * .012 - time * 1.3, p.y * .05));
+        c += smoothstep(.34, .8, veil) * vec3(.10, .09, .07);
+        gl_FragColor = vec4(c, 1.);
+      }`;
+
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+
+    document.querySelectorAll('.prints').forEach((root) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const shop = root.querySelector('a'), radios = [...root.querySelectorAll('input')];
+      let shoe = (radios.find((r) => r.checked) || radios[0]).value;
+      const canvas = Object.assign(document.createElement('canvas'), { className: 'prints__ground' });
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl', { alpha: false });
+      const name = () => { const r = radios.find((x) => x.checked); shoe = r.value; shop.textContent = r.dataset.shop; shop.href = r.dataset.link; };
+      root.addEventListener('change', name);
+      name();
+      if (!gl) return;
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      const u = Object.fromEntries(['size', 'sand', 'time'].map((k) => [k, gl.getUniformLocation(program, k)]));
+
+      let W = 0, H = 0, cell = 2, foot = 150, cols = 0, rows = 0, now, smooth, pace, pixels, changed = true, unsettled = false, below = 0;
+
+      const blur = (from, w, h, times) => {
+        let a = from;
+        const b = new Float32Array(from.length);
+        for (let n = 0; n < times; n++) {
+          for (let y = 0; y < h; y++) for (let x = 0, i = y * w; x < w; x++, i++) b[i] = (a[x ? i - 1 : i] + a[i] * 2 + a[x < w - 1 ? i + 1 : i]) / 4;
+          const c = new Float32Array(from.length);
+          for (let y = 0; y < h; y++) for (let x = 0, i = y * w; x < w; x++, i++) c[i] = (b[y ? i - w : i] + b[i] * 2 + b[y < h - 1 ? i + w : i]) / 4;
+          a = c;
+        }
+        return a;
+      };
+
+      /* ---- The smooth sand, with the headline pressed into it ---- */
+      const paint = () => {
+        const box = root.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = box.width; H = box.height;
+        cell = W < 768 ? 1.5 : Math.max(2, W / 900);
+        foot = clamp(W * 0.115, 96, 175);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+        const head = root.querySelector('h2').getBoundingClientRect(), pick = root.querySelector('.prints__pick').getBoundingClientRect();
+        below = W < 768 ? (head.top + head.height + pick.top) / 2 - box.top : pick.top - box.top - foot * 0.55;
+        const text = Object.assign(document.createElement('canvas'), { width: cols, height: rows }), c = text.getContext('2d', { willReadFrequently: true });
+        c.scale(cols / W, rows / H);
+        root.querySelectorAll('h2 span').forEach((span) => {
+          const style = getComputedStyle(span), r = span.getBoundingClientRect();
+          c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          const m = c.measureText(span.textContent);
+          c.fillText(span.textContent, r.left - box.left, r.top - box.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        });
+        const data = c.getImageData(0, 0, cols, rows).data, ink = new Float32Array(cols * rows);
+        for (let i = 0; i < ink.length; i++) ink[i] = data[i * 4 + 3] / 255;
+        const edge = blur(ink, cols, rows, 3), wide = blur(ink, cols, rows, 9);
+        smooth = new Float32Array(cols * rows);
+        for (let i = 0; i < smooth.length; i++) smooth[i] = -DEPTH * ease(edge[i]) + 6 * wide[i] * (1 - ease(edge[i]));
+        pace = blur(Float32Array.from(smooth, () => Math.random()), cols, rows, 3).map((n) => clamp((n - 0.5) * 4 + 1, 0.5, 1.5));
+        now = smooth.slice();
+        pixels = new Uint8Array(cols * rows * 4);
+        unsettled = false;
+        gl.uniform2f(u.size, W, H);
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.fillStyle = getComputedStyle(root).getPropertyValue('--sand').trim() || '#ecd9bd';
+        probe.fillRect(0, 0, 1, 1);
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+        gl.uniform3f(u.sand, r / 255, g / 255, b / 255);
+        changed = true;
+      };
+
+      /* ---- Press one sole into the sand ---- */
+      const tile = document.createElement('canvas'), pen = tile.getContext('2d', { willReadFrequently: true });
+      const press = (x, y, angle, side, hard = 1) => {
+        const sole = SOLES[shoe] || SOLES.sneaker, k = foot * sole.long / 100 / cell, n = Math.ceil(foot * 1.5 / cell);
+        tile.width = tile.height = n;
+        pen.translate(n / 2, n / 2);
+        pen.rotate(angle + Math.PI / 2 + side * 0.13);          // feet point slightly outwards
+        pen.scale(-side * k, k);
+        pen.translate(0, -50);
+        sole.draw(pen, (d) => { pen.fillStyle = pen.strokeStyle = `rgb(${Math.round(d * 255)},0,0)`; });
+        const data = pen.getImageData(0, 0, n, n).data, on = new Float32Array(n * n), deep = new Float32Array(n * n);
+        for (let i = 0; i < on.length; i++) { on[i] = data[i * 4 + 3] / 255; deep[i] = on[i] * data[i * 4] / 255; }
+        const rim = blur(on, n, n, 7), left = Math.round(x / cell - n / 2), top = Math.round(y / cell - n / 2);
+        for (let j = Math.max(0, -top); j < n && top + j < rows; j++) for (let i = Math.max(0, -left); i < n && left + i < cols; i++) {
+          const a = j * n + i, b = (top + j) * cols + left + i;
+          if (rim[a] < 0.004) continue;
+          now[b] = now[b] * (1 - on[a]) - DEPTH * hard * deep[a] + (1 - on[a]) * rim[a] * 4.2 * pace[b];
+        }
+        changed = unsettled = true;
+      };
+
+      const settle = (dt) => {                                 // the wind: edges soften, prints fill up
+        const step = DEPTH / FADE * dt, melt = Math.min(0.5, dt * 0.75);
+        let left = false;
+        for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) {
+          let gap = now[i] - smooth[i];
+          const l = x ? now[i - 1] - smooth[i - 1] : gap, r = x < cols - 1 ? now[i + 1] - smooth[i + 1] : gap;
+          const a = y ? now[i - cols] - smooth[i - cols] : gap, b = y < rows - 1 ? now[i + cols] - smooth[i + cols] : gap;
+          if (!gap && !l && !r && !a && !b) continue;
+          gap += ((l + r + a + b) / 4 - gap) * melt;
+          const move = step * pace[i];
+          gap = Math.abs(gap) <= move ? 0 : gap - Math.sign(gap) * move;
+          now[i] = smooth[i] + gap;
+          if (gap) left = true;
+        }
+        unsettled = left;
+        changed = true;
+      };
+
+      const upload = () => {
+        const code = 127.5 / 2 / (8 * cell);
+        for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) {
+          const o = i * 4, e = x < cols - 1 ? 1 : 0, w = x ? 1 : 0, s = y < rows - 1 ? cols : 0, n = y ? cols : 0;
+          const ne = now[i - n + e], nw = now[i - n - w], se = now[i + s + e], sw = now[i + s - w];
+          pixels[o] = clamp(128 + (ne + 2 * now[i + e] + se - nw - 2 * now[i - w] - sw) * code, 0, 255);
+          pixels[o + 1] = clamp(128 + (sw + 2 * now[i + s] + se - nw - 2 * now[i - n] - ne) * code, 0, 255);
+          pixels[o + 2] = clamp(128 + now[i] * 8, 0, 255);
+          pixels[o + 3] = 255;
+        }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        changed = false;
+      };
+      const draw = (t) => {
+        if (changed) upload();
+        gl.uniform1f(u.time, t);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+
+      /* ---- Walking: one print for every stride, left and right in turn ---- */
+      const walker = () => {
+        let side = 1, last = null, angle = null;
+        return {
+          to(x, y) {
+            if (!last) { last = [x, y]; return false; }
+            const dx = x - last[0], dy = y - last[1], far = Math.hypot(dx, dy), stride = foot * 0.78;
+            if (far < stride) return false;
+            const turn = Math.atan2(dy, dx), n = Math.min(12, Math.floor(far / stride));
+            for (let i = 1; i <= n; i++) {
+              const bend = angle === null ? 0 : Math.atan2(Math.sin(turn - angle), Math.cos(turn - angle));
+              angle = angle === null ? turn : angle + bend * 0.7;
+              side = -side;
+              const px = last[0] + Math.cos(turn) * stride, py = last[1] + Math.sin(turn) * stride;
+              press(px - Math.sin(angle) * side * foot * 0.19, py + Math.cos(angle) * side * foot * 0.19, angle, side);
+              last = [px, py];
+            }
+            return true;
+          },
+          jump(x, y) {
+            const a = angle === null ? -Math.PI / 2 : angle;
+            [-1, 1].forEach((s) => press(x - Math.sin(a) * s * foot * 0.22, y + Math.cos(a) * s * foot * 0.22, a, s, 1.45));
+            last = [x, y];
+          },
+          stop() { last = null; angle = null; },
+        };
+      };
+      const you = walker();
+      let ghost = null, way = 1, rest = 0.7;                    // the invisible passer-by
+      const pass = (dt) => {
+        if (!ghost) {
+          if ((rest -= dt) > 0) return;
+          ghost = { on: walker(), x: way > 0 ? -foot : W + foot, way, wave: Math.random() * 6 };
+          way = -way;
+        }
+        ghost.x += ghost.way * dt * foot * 2.3;
+        const room = Math.min(foot * 0.5, H * 0.05);
+        ghost.on.to(ghost.x, below + Math.sin(ghost.x / W * 5 + ghost.wave) * room);
+        if (ghost.x < -foot * 1.5 || ghost.x > W + foot * 1.5) { ghost = null; rest = 6; }
+      };
+
+      let last = 0, frame = 0, owed = 0;
+      const loop = (ms) => {
+        frame = requestAnimationFrame(loop);
+        const t = ms / 1000, dt = Math.min(0.05, t - (last || t));
+        last = t;
+        pass(dt);
+        owed += dt;
+        if (owed > 0.1) { if (unsettled) settle(owed); owed = 0; }
+        draw(t);
+      };
+
+      const place = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const mine = () => { ghost = null; rest = 5; if (still) draw(1); };
+      const onSand = (e) => !e.target.closest('.prints__pick');
+      root.addEventListener('pointermove', (e) => {
+        if (!onSand(e)) { you.stop(); return; }                 // choosing a shoe is not walking
+        if (you.to(...place(e))) mine();
+      });
+      root.addEventListener('pointerdown', (e) => {
+        if (!onSand(e)) return;
+        if (e.pointerType === 'mouse') { you.jump(...place(e)); mine(); }
+        else { you.stop(); you.to(...place(e)); }
+      });
+      root.addEventListener('click', (e) => { if (onSand(e) && e.pointerType !== 'mouse' && e.detail) { you.jump(...place(e)); mine(); } });
+      ['pointerleave', 'pointercancel'].forEach((k) => root.addEventListener(k, () => you.stop()));
+
+      const trail = () => { const w = walker(); for (let x = -foot; x < W + foot; x += 12) w.to(x, below + Math.sin(x / W * 5) * foot * 0.3); };
+      root.addEventListener('change', () => {                   // show the new sole straight away
+        if (still) { now.set(smooth); trail(); draw(1); return; }
+        ghost = null;
+        rest = 0.15;
+      });
+
+      root.prepend(canvas);
+      const fresh = () => { paint(); ghost = null; if (still) { trail(); draw(1); } };
+      fresh();
+      root.classList.add('is-live');
+      new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) fresh(); }).observe(root);
+      if (document.fonts) document.fonts.ready.then(fresh);
+      if (!still) new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+      }).observe(root);
+    });
+  })();
+</script>

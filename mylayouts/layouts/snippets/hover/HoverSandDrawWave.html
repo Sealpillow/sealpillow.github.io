@@ -1,0 +1,429 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A beach to draw on. The cursor or a finger carves a groove with raised edges, pressing
+     goes deeper, and the headline is pressed into the sand. A few seconds after the last line
+     a wave runs up the beach and leaves it smooth, with the headline as good as new.
+     The sand is drawn by the script, so there is no photo to load. The product photo needs a
+     white background: it is multiplied onto the sand. --sand changes the colour.
+     Without the script or WebGL it is a plain sand-coloured section with a normal headline. */
+  .sand {
+    --sand: #e8cda2;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 24px 40px;
+    min-height: min(820px, 100vh);
+    padding: 130px clamp(20px, 4vw, 56px) clamp(24px, 4vw, 56px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 19px;
+    line-height: 1.4;
+    color: #2e1f12;
+    background: var(--sand);
+    overflow: hidden;
+    cursor: crosshair;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sand,
+  .sand * {
+    box-sizing: border-box;
+  }
+
+  .sand__beach {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sand h2 {
+    margin: 0;
+    font-size: clamp(76px, 16vw, 250px);
+    font-weight: 700;
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+
+  .sand h2 span {
+    display: block;
+    width: max-content;
+  }
+
+  /* Once the headline is pressed into the sand, the real one is only there to be read out */
+  .sand.is-live h2 {
+    opacity: 0;
+  }
+
+  .sand__shoe {
+    position: absolute;
+    right: clamp(20px, 7vw, 110px);
+    top: 24%;
+    width: min(34vw, 460px);
+    aspect-ratio: 1.55;
+    object-fit: cover;
+    object-position: 50% 82%;
+    mix-blend-mode: multiply;
+    transform: rotate(-9deg);
+    pointer-events: none;
+  }
+
+  .sand__do {
+    display: grid;
+    justify-items: end;
+    gap: 6px;
+  }
+
+  .sand__do a,
+  .sand__do button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .sand__do a {
+    padding: 0 26px;
+    color: #fff;
+    text-decoration: none;
+    background: #2e1f12;
+    border-radius: 6px;
+  }
+
+  .sand__do a:hover {
+    background: #4a3420;
+  }
+
+  .sand__do button {
+    padding: 0 4px;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    background: none;
+    border: 0;
+  }
+
+  .sand:not(.is-live) button {
+    display: none;
+  }
+
+  .sand :is(a, button):focus-visible {
+    outline: 3px solid #2e1f12;
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .sand {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: end;
+      min-height: max(88vh, 600px);
+    }
+
+    .sand h2 {
+      font-size: 25vw;
+    }
+
+    .sand__shoe {
+      right: 6vw;
+      top: 15%;
+      width: 58vw;
+    }
+
+    .sand__do {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+    }
+  }
+</style>
+
+<section class="sand">
+  <img class="sand__shoe" src="../../media/product-portrait-1.jpg" alt="Black ruched loafer">
+  <h2><span>Leave</span><span>a mark</span></h2>
+  <div class="sand__do">
+    <button type="button">Send a wave</button>
+    <a href="#">Shop the loafer, $119</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const CELL = 3;            // size of one cell of sand in pixels
+    const FINGER = 13;         // half the width of a line in pixels
+    const DEPTH = 8;           // how deep the headline and the lines go
+    const QUIET = 7;           // seconds after the last line before a wave comes
+
+    const VERT = 'attribute vec2 p; varying vec2 v; void main(){ v = vec2(p.x * .5 + .5, .5 - p.y * .5); gl_Position = vec4(p, 0., 1.); }';
+    const FRAG = `
+      precision highp float;
+      varying vec2 v;
+      uniform sampler2D ground;
+      uniform vec2 size;
+      uniform vec3 sand;
+      uniform float time, front, reach, wet;
+
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float noise(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+      }
+      // Distance to the border between cells: small on the borders, which makes lace and light nets
+      float net(vec2 p) {
+        vec2 i = floor(p), f = fract(p); float a = 9., b = 9.;
+        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+          vec2 g = vec2(x, y), o = vec2(hash(i + g), hash(i + g + 57.)); o = .5 + .38 * sin(time * .7 + 6.28 * o);
+          float d = length(g + o - f); if (d < a) { b = a; a = d; } else if (d < b) b = d;
+        }
+        return b - a;
+      }
+      float shore(float x) { return 24. * sin(x * .0061 + .6) + 12. * sin(x * .0173 + 2.) + 9. * noise(vec2(x * .035, 3.)); }
+      float height(vec2 p) { return (texture2D(ground, p / size).z - .50196) * 31.875; }
+
+      void main() {
+        vec2 p = v * size;
+        vec4 g = texture2D(ground, v);
+        float line = shore(p.x), h = (g.z - .50196) * 31.875;
+        float d = front + line + 5. * sin(p.x * .012 + time * .8) - p.y;       // above 0: under water
+        float under = smoothstep(0., 90., d);
+
+        // The slope of the sand: what was carved, faint wind ripples, and the grains
+        vec2 slope = (g.xy - .50196) * 3.;
+        float bend = p.y * .115 + p.x * .03 + 5. * noise(p * .008) + 1.4 * noise(p * .03);
+        slope += vec2(.25, 1.) * cos(bend) * .075 * noise(p * .006 + 9.);
+        slope += .10 * vec2(noise(p * .11) - .5, noise(p * .11 + 40.) - .5);
+        slope += .34 * vec2(hash(floor(p * 1.1)) - .5, hash(floor(p * 1.1) + 71.) - .5);
+        slope *= 1. - .6 * under;
+
+        // A low sun from the top left, with the shadows it throws into the grooves
+        vec3 sun = normalize(vec3(-.62, -.5, .52));
+        float lit = max(dot(normalize(vec3(-slope, 1.)), sun), 0.) / sun.z, dark = 0.;
+        for (int i = 1; i <= 6; i++) { float s = float(i) * 2.6; dark = max(dark, height(p + sun.xy * s * 1.25) - h - s * .62); }
+        dark = smoothstep(0., 3.4, dark) * (1. - under);
+        float speck = hash(floor(p * .9) + 13.);
+        vec3 c = sand * (1. + (noise(p * .004) - .5) * .09 + (speck - .5) * .12);
+        c = mix(c, c * vec3(.55, .43, .36), step(.99, speck) * .6);
+        c *= mix(vec3(.50, .43, .42), vec3(1.), min(lit, 1.)) + max(lit - 1., 0.) * vec3(.30, .28, .22);
+        c *= mix(vec3(1.), vec3(.62, .55, .56), dark);
+        c *= 1. + clamp(h, -10., 4.) * .017;
+
+        // Wet sand, then the water with light nets, and lace foam at its edge
+        float damp = max(smoothstep(0., 26., reach + line - p.y) * wet, smoothstep(-34., 0., d));
+        c *= mix(vec3(1.), vec3(.70, .63, .58), damp);
+        if (d > 0.) {
+          float deep = clamp(d / (size.y * .8), 0., 1.);
+          // Bend the nets with noise, or they look like tiles
+          vec2 bendy = vec2(noise(p * .013 + time * .16), noise(p * .013 + 30. - time * .13)) * 2.6;
+          float a = net(p / vec2(104., 70.) + bendy), b = net(p / vec2(66., 52.) - bendy * .8 + 11.);
+          float light = pow(1. - clamp(min(a, b + .12) * 1.5, 0., 1.), 5.) * (.35 + .9 * noise(p * .009 + time * .1));
+          vec3 sea = mix(vec3(.60, .84, .80), vec3(.10, .52, .60), sqrt(deep));
+          c = mix(c * vec3(.88, 1.02, 1.) + .04, sea, smoothstep(0., 60., d) * (.36 + .44 * deep));
+          c += light * vec3(.12, .15, .13) * smoothstep(14., 110., d);
+          // Foam: a solid lip, then torn lace that thins out behind it
+          vec2 q = p / 25. + 2.4 * vec2(noise(p * .031 + front * .004), noise(p * .031 + 60.));
+          float torn = noise(p * .021 + vec2(4., -front * .009)) * .7 + noise(p * .085) * .3;
+          float lace = smoothstep(.30, .04, net(q)) * .8 + smoothstep(.26, .02, net(q * 2.3 + 7.)) * .45;
+          float foam = exp(-d / 5.) + lace * smoothstep(.30, .62, torn + .34 * exp(-d / 26.)) * exp(-d / 44.) * 1.25 + smoothstep(.56, .74, torn) * exp(-d / 20.) * .7;
+          c = mix(c, vec3(.985, .99, .97), clamp(foam, 0., 1.) * smoothstep(0., 2., d) * .95);
+        }
+        gl_FragColor = vec4(c, 1.);
+      }`;
+
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+
+    document.querySelectorAll('.sand').forEach((root) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = Object.assign(document.createElement('canvas'), { className: 'sand__beach' });
+      canvas.setAttribute('aria-hidden', 'true');
+      const gl = canvas.getContext('webgl', { alpha: false });
+      if (!gl) return;
+      const program = gl.createProgram();
+      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(program, shader);
+      });
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const corner = gl.getAttribLocation(program, 'p');
+      gl.enableVertexAttribArray(corner);
+      gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
+      [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach((k) => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR));
+      const u = Object.fromEntries(['size', 'sand', 'time', 'front', 'reach', 'wet'].map((k) => [k, gl.getUniformLocation(program, k)]));
+
+      let W = 0, H = 0, cols = 0, rows = 0, now, smooth, pixels, changed = true;
+
+      /* ---- The smooth beach, with the headline pressed into it ---- */
+      const blur = (from, times) => {
+        let a = from, b = new Float32Array(from.length);
+        for (let n = 0; n < times; n++) {
+          for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) b[i] = (a[x ? i - 1 : i] + a[i] * 2 + a[x < cols - 1 ? i + 1 : i]) / 4;
+          const c = new Float32Array(from.length);
+          for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) c[i] = (b[y ? i - cols : i] + b[i] * 2 + b[y < rows - 1 ? i + cols : i]) / 4;
+          a = c;
+        }
+        return a;
+      };
+      const paint = () => {
+        const box = root.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = box.width; H = box.height;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
+        top = root.querySelector('h2').getBoundingClientRect().top - box.top;
+        const text = Object.assign(document.createElement('canvas'), { width: cols, height: rows }), c = text.getContext('2d', { willReadFrequently: true });
+        c.scale(cols / W, rows / H);
+        root.querySelectorAll('h2 span').forEach((span) => {
+          const style = getComputedStyle(span), r = span.getBoundingClientRect();
+          c.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          if ('letterSpacing' in c) c.letterSpacing = style.letterSpacing === 'normal' ? '0px' : style.letterSpacing;
+          const m = c.measureText(span.textContent);
+          c.fillText(span.textContent, r.left - box.left, r.top - box.top + (r.height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2);
+        });
+        const data = c.getImageData(0, 0, cols, rows).data, ink = new Float32Array(cols * rows);
+        for (let i = 0; i < ink.length; i++) ink[i] = data[i * 4 + 3] / 255;
+        const edge = blur(ink, 2), wide = blur(ink, 7);
+        smooth = new Float32Array(cols * rows);
+        for (let i = 0; i < smooth.length; i++) smooth[i] = -DEPTH * ease(edge[i]) + 9 * wide[i] * (1 - ease(edge[i])) * (0.8 + Math.random() * 0.4);
+        now = smooth.slice();
+        pixels = new Uint8Array(cols * rows * 4);
+        gl.uniform2f(u.size, W, H);
+        const probe = document.createElement('canvas').getContext('2d');
+        probe.fillStyle = getComputedStyle(root).getPropertyValue('--sand').trim() || '#e8cda2';
+        probe.fillRect(0, 0, 1, 1);
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+        gl.uniform3f(u.sand, r / 255, g / 255, b / 255);
+        changed = true;
+      };
+
+      /* ---- Carve a line from one point to the next ---- */
+      const carve = (x0, y0, x1, y1, r, depth) => {
+        const dx = x1 - x0, dy = y1 - y0, long = Math.hypot(dx, dy) || 1, far = r * 2;
+        const xa = Math.max(0, Math.floor((Math.min(x0, x1) - far) / CELL)), xb = Math.min(cols - 1, Math.ceil((Math.max(x0, x1) + far) / CELL));
+        const ya = Math.max(0, Math.floor((Math.min(y0, y1) - far) / CELL)), yb = Math.min(rows - 1, Math.ceil((Math.max(y0, y1) + far) / CELL));
+        for (let j = ya; j <= yb; j++) for (let i = xa; i <= xb; i++) {
+          const x = (i + 0.5) * CELL - x0, y = (j + 0.5) * CELL - y0, along = (x * dx + y * dy) / long, on = clamp(along, 0, long);
+          const d = Math.hypot(x - dx / long * on, y - dy / long * on) / r, n = j * cols + i;
+          if (d < 1) now[n] = Math.min(now[n], -depth * Math.sqrt(1 - d * d));
+          // The sand that was pushed out piles up beside the line, never in front of the finger
+          else if (d < 2 && along <= long && now[n] > -0.6) now[n] = Math.max(now[n], depth * 0.42 * Math.sin(Math.PI * (d - 1)) * (0.65 + Math.random() * 0.6));
+        }
+        changed = true;
+      };
+
+      const upload = () => {
+        const code = 127.5 / 1.5 / (2 * CELL);
+        for (let y = 0; y < rows; y++) for (let x = 0, i = y * cols; x < cols; x++, i++) {
+          const o = i * 4;
+          const e = x < cols - 1 ? 1 : 0, w = x ? 1 : 0, s = y < rows - 1 ? cols : 0, n = y ? cols : 0;
+          const ne = now[i - n + e], nw = now[i - n - w], se = now[i + s + e], sw = now[i + s - w];
+          pixels[o] = clamp(128 + (ne + 2 * now[i + e] + se - nw - 2 * now[i - w] - sw) * code / 4, 0, 255);
+          pixels[o + 1] = clamp(128 + (sw + 2 * now[i + s] + se - nw - 2 * now[i - n] - ne) * code / 4, 0, 255);
+          pixels[o + 2] = clamp(128 + now[i] * 8, 0, 255);
+          pixels[o + 3] = 255;
+        }
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, cols, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+        changed = false;
+      };
+
+      /* ---- The sea ---- */
+      let wave = null, drawn = 0, touched = 0, reach = 0, wet = 0, last = 0, frame = 0, demo = still ? 1 : 0, demoAt = null, from = null, mid = null, top = 0;
+      const draw = (t, front) => {
+        if (changed) upload();
+        gl.uniform1f(u.time, t); gl.uniform1f(u.front, front); gl.uniform1f(u.reach, reach); gl.uniform1f(u.wet, wet);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const REST = () => Math.min(64, H * 0.085);
+      const loop = (ms) => {
+        frame = requestAnimationFrame(loop);
+        const t = ms / 1000, dt = Math.min(0.05, t - (last || t));
+        last = t;
+        let front = REST() + Math.sin(t * 0.7) * 9 + Math.sin(t * 0.31) * 6;
+
+        // Until somebody touches the sand, a loose line draws itself to show what it does
+        if (demo < 1) {
+          demo = Math.min(1, demo + dt / 3.4);
+          const k = ease(demo), a = k * Math.PI * 9, size = Math.min(W, 900) * 0.052, at = [W * 0.09 + W * (W < 768 ? 0.72 : 0.38) * k + Math.sin(a) * size, top - size * 1.6 - Math.cos(a) * size * 1.1 - k * H * 0.04];
+          if (demoAt) carve(...demoAt, ...at, FINGER * 0.85, DEPTH * 0.85);
+          demoAt = at;
+          drawn = 1;
+          touched = t;
+        }
+        if (!wave && drawn && t - touched > QUIET) wave = { t };
+        if (wave) {
+          const a = t - wave.t, up = ease(a / 2.4), back = ease((a - 2.7) / 3.4);
+          front += (H + 150 - front) * up * (1 - back);
+          if (a < 2.9) {                                // sand under the water settles back
+            const to = Math.min(rows, Math.floor((front - 30) / CELL)), k = Math.min(1, dt * 7);
+            for (let i = 0; i < to * cols; i++) now[i] += (smooth[i] - now[i]) * k;
+            changed = true;
+          } else if (!wave.flat) { wave.flat = true; now.set(smooth); changed = true; drawn = 0; }
+          if (front > reach || wet < 0.05) reach = front;
+          wet = 1;
+          if (a > 6.1) wave = null;
+        } else wet = Math.max(0, wet - dt / 7);
+        draw(t, front);
+      };
+
+      /* ---- The finger ---- */
+      const place = (e) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+      const mark = () => { demo = 1; drawn = 1; touched = performance.now() / 1000; if (still) draw(1, REST()); };
+      const busy = () => wave && !wave.flat;
+      root.addEventListener('pointermove', (e) => {
+        const to = place(e), hard = e.buttons > 0;
+        if (from && !busy() && Math.hypot(to[0] - from[0], to[1] - from[1]) < 3) return;
+        if (from && !busy()) {                          // round the corners between two positions of the cursor
+          const end = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], n = Math.min(12, Math.ceil(Math.hypot(end[0] - mid[0], end[1] - mid[1]) / 9));
+          let at = mid;
+          for (let i = 1; i <= n; i++) {
+            const k = i / n, go = [0, 1].map((c) => (1 - k) * (1 - k) * mid[c] + 2 * k * (1 - k) * from[c] + k * k * end[c]);
+            carve(...at, ...go, hard ? FINGER * 1.35 : FINGER, hard ? DEPTH * 1.35 : DEPTH);
+            at = go;
+          }
+          mid = end;
+          mark();
+        } else mid = to;
+        from = to;
+      });
+      root.addEventListener('pointerdown', (e) => {
+        from = mid = place(e);
+        if (busy() || e.target.closest('a, button')) return;
+        carve(...from, from[0] + 0.1, from[1], FINGER * 1.6, DEPTH * 1.4);
+        mark();
+      });
+      ['pointerleave', 'pointercancel'].forEach((k) => root.addEventListener(k, () => { from = null; }));
+      root.querySelector('button').addEventListener('click', () => {
+        demo = 1;
+        if (still) { now.set(smooth); changed = true; draw(1, REST()); return; }
+        if (!wave) wave = { t: performance.now() / 1000 };
+      });
+
+      /* ---- Start ---- */
+      root.prepend(canvas);
+      const fresh = () => { paint(); demoAt = null; if (still) draw(1, REST()); };
+      fresh();
+      root.classList.add('is-live');
+      new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1) fresh(); }).observe(root);
+      if (document.fonts) document.fonts.ready.then(fresh);
+      if (!still) new IntersectionObserver(([entry]) => {
+        cancelAnimationFrame(frame);
+        last = 0;
+        if (entry.isIntersecting) { touched = performance.now() / 1000; frame = requestAnimationFrame(loop); }
+      }).observe(root);
+    });
+  })();
+</script>
