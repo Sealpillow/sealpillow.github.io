@@ -1,0 +1,156 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Editorial closing spread: a wide image, then one line of text beside three products from the
+     story. The products share a baseline because their pictures are bottom aligned. */
+  .closing {
+    --bg: #fff;
+    --ink: #241a18;
+  }
+
+  .closing {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .closing,
+  .closing *,
+  .closing *::before,
+  .closing *::after {
+    box-sizing: border-box;
+  }
+
+  .closing h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .closing h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .closing p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .closing ol,
+  .closing ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .closing img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .closing a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .closing a:hover {
+    text-decoration: none;
+  }
+
+  .closing :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .closing {
+    padding-bottom: clamp(40px, 6vw, 100px);
+  }
+
+  .closing .closing__photo {
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    object-fit: cover;
+  }
+
+  .closing .closing__shop {
+    display: grid;
+    grid-template-columns: 1.3fr 3fr;
+    gap: clamp(24px, 4vw, 72px);
+    padding: clamp(28px, 3.5vw, 56px) clamp(20px, 5vw, 80px) 0;
+  }
+
+  .closing .closing__shop h2 {
+    font-size: clamp(26px, 2.6vw, 40px);
+    line-height: 1.12;
+  }
+
+  .closing .closing__products {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(16px, 3vw, 48px);
+  }
+
+  .closing .closing__products a {
+    display: grid;
+    grid-template-rows: clamp(120px, 15vw, 220px) auto auto;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  .closing .closing__products img {
+    align-self: end;
+    justify-self: center;
+    width: auto;
+    max-height: 100%;
+    margin-bottom: 18px;
+  }
+
+  .closing .closing__products a:hover span:first-of-type {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .closing .closing__photo {
+      aspect-ratio: 5 / 4;
+    }
+
+    .closing .closing__shop {
+      grid-template-columns: 1fr;
+    }
+
+    .closing .closing__products {
+      gap: 12px;
+    }
+
+    .closing .closing__products a {
+      grid-template-rows: 96px auto auto;
+    }
+  }
+</style>
+
+<section class="closing">
+  <img class="closing__photo" src="../../media/landscape-2.jpg" width="1356" height="904" alt="Pink and white threads tied to a wooden loom" loading="lazy">
+  <div class="closing__shop">
+    <h2>Three pieces from the same thread</h2>
+    <ul class="closing__products">
+      <li><a href="#"><img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="" loading="lazy"><span>Scarf handbag</span><span>€249</span></a></li>
+      <li><a href="#"><img src="../../media/craft/cut-sandal.webp" width="569" height="156" alt="" loading="lazy"><span>Block-heel sandal</span><span>€129</span></a></li>
+      <li><a href="#"><img src="../../media/craft/cut-tan-bag.webp" width="257" height="250" alt="" loading="lazy"><span>Knot bag</span><span>€219</span></a></li>
+    </ul>
+  </div>
+</section>

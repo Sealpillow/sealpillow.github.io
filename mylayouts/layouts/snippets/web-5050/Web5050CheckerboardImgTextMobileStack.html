@@ -1,0 +1,145 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 50/50 checkerboard: image and text, then text and image, in four equal squares.
+     Add more pairs the same way. On a phone every image comes before its own text. */
+  .checker {
+    --bg: #f4f0ea;
+    --ink: #2b2019;
+  }
+
+  .checker {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .checker,
+  .checker *,
+  .checker *::before,
+  .checker *::after {
+    box-sizing: border-box;
+  }
+
+  .checker h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .checker h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .checker p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .checker ol,
+  .checker ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .checker img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .checker a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .checker a:hover {
+    text-decoration: none;
+  }
+
+  .checker :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .checker .checker__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .checker .checker__row > img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .checker .checker__text {
+    align-self: center;
+    max-width: 480px;
+    padding: clamp(28px, 5vw, 80px);
+  }
+
+  .checker .checker__text h2 {
+    margin-bottom: 14px;
+    font-size: clamp(26px, 2.5vw, 38px);
+    line-height: 1.12;
+  }
+
+  .checker .checker__text a {
+    margin-top: 8px;
+  }
+
+  @media (min-width: 768px) {
+    .checker .checker__row:nth-child(even) > img {
+      order: 2;
+    }
+  }
+  @media (max-width: 767px) {
+    .checker .checker__row {
+      grid-template-columns: 1fr;
+    }
+
+    .checker .checker__row > img {
+      aspect-ratio: 5 / 4;
+    }
+
+    .checker .checker__text {
+      max-width: none;
+      padding: 24px 20px 48px;
+    }
+  }
+</style>
+
+<section class="checker">
+  <div class="checker__row">
+    <img src="../../media/craft/suede.jpg" width="1024" height="683" alt="Folds of tan suede" loading="lazy">
+    <div class="checker__text">
+      <h2>It starts soft</h2>
+      <p>Suede is the inner side of the hide, brushed until it feels the same in both directions.</p>
+    </div>
+  </div>
+  <div class="checker__row">
+    <img src="../../media/product-landscape-2.jpg" width="2732" height="1418" alt="Pair of brown suede loafers seen from above" loading="lazy">
+    <div class="checker__text">
+      <h2>And it stays that way</h2>
+      <p>The loafer has no stiff parts at the heel, so there is nothing to break in.</p>
+      <a href="#">See the loafer</a>
+    </div>
+  </div>
+</section>

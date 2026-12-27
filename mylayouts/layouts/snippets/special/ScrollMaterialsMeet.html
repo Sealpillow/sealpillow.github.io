@@ -1,0 +1,324 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* What it is made of: three round pictures of the materials travel towards each other while the
+     page scrolls, and where they meet they become the finished pair.
+     Each material is an <li> with its picture, name and one line of text. */
+  .meet {
+    --bg: #e9dfd2;
+    --ink: #2b1f16;
+    --length: 240;
+    --r: min(23vw, 44vh);
+  }
+
+  .meet {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .meet,
+  .meet *,
+  .meet *::before,
+  .meet *::after {
+    box-sizing: border-box;
+  }
+
+  .meet h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .meet h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .meet p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .meet ol,
+  .meet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .meet img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .meet a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .meet a:hover {
+    text-decoration: none;
+  }
+
+  .meet :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .meet .meet__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .meet .meet__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .meet:not(.is-live) .meet__steps {
+    margin-top: 32px;
+  }
+
+  .meet:not(.is-live) .meet__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .meet.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .meet.is-live .meet__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .meet.is-live .meet__text {
+    position: absolute;
+    top: clamp(28px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 4;
+  }
+
+  .meet .meet__text h2 {
+    max-width: 8em;
+  }
+
+  .meet:not(.is-live) .meet__pair {
+    display: flex;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  .meet:not(.is-live) .meet__pair img {
+    width: min(24vw, 160px);
+  }
+
+  .meet.is-live .meet__pair {
+    position: absolute;
+    top: 53%;
+    left: 50%;
+    z-index: 3;
+    display: flex;
+    gap: 1vh;
+    width: max-content;
+    height: 76vh;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  .meet .meet__pair img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+    filter: drop-shadow(0 18px 16px rgba(60, 35, 15, 0.4));
+  }
+
+  .meet.is-live .meet__steps {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .meet.is-live .meet__steps li {
+    position: absolute;
+    top: 56%;
+    left: 50%;
+    width: var(--r);
+    margin: calc(var(--r) / -2) 0 0 calc(var(--r) / -2);
+    will-change: transform;
+  }
+
+  .meet.is-live .meet__steps img {
+    width: 100%;
+    height: var(--r);
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: var(--at, 50% 50%);
+  }
+
+  .meet.is-live .meet__steps div {
+    position: absolute;
+    top: calc(100% + 16px);
+    right: 0;
+    left: 0;
+    text-align: center;
+  }
+
+  .meet:not(.is-live) .meet__steps img {
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  .meet.is-live .meet__end {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: clamp(28px, 7vh, 72px);
+    z-index: 4;
+    max-width: 15em;
+  }
+
+  .meet:not(.is-live) .meet__end {
+    margin-top: 32px;
+  }
+
+  @media (max-width: 767px) {
+    .meet {
+      --r: min(29vh, 52vw);
+    }
+
+    .meet.is-live .meet__pair {
+      top: 50%;
+      height: 56vh;
+    }
+
+    .meet.is-live .meet__steps div {
+      top: 50%;
+      right: auto;
+      left: calc(100% + 16px);
+      width: 31vw;
+      text-align: left;
+      transform: translateY(-50%);
+    }
+
+    .meet.is-live .meet__steps li:nth-child(2) div {
+      right: calc(100% + 16px);
+      left: auto;
+      text-align: right;
+    }
+
+    .meet.is-live .meet__end {
+      right: 20px;
+      left: 20px;
+      max-width: none;
+    }
+  }
+  @media (min-width: 768px) and (max-height: 480px) {
+    .meet {
+      --r: 40vh;
+    }
+
+    .meet.is-live .meet__steps li {
+      top: 60%;
+    }
+
+    .meet.is-live .meet__steps p {
+      display: none;
+    }
+  }
+</style>
+
+<section class="meet">
+  <div class="meet__stage">
+    <div class="meet__text"><h2>Three things, well chosen</h2></div>
+    <ul class="meet__steps">
+      <li><img src="../../media/craft/suede.jpg" width="1024" height="683" alt=""><div><h3>Suede</h3><p>Brushed twice, so it feels the same both ways.</p></div></li>
+      <li><img src="../../media/craft/threads.jpg" width="960" height="640" alt=""><div><h3>Thread</h3><p>Waxed, and matched to the leather by eye.</p></div></li>
+      <li><img src="../../media/craft/cobbler.jpg" width="683" height="1024" alt=""><div><h3>Hands</h3><p>Four people, and tools older than they are.</p></div></li>
+    </ul>
+    <div class="meet__pair"><img src="../../media/craft/loafer-left.webp" width="420" height="1180" alt="Pair of brown suede loafers"><img src="../../media/craft/loafer-right.webp" width="440" height="1180" alt=""></div>
+    <div class="meet__end"><h3>And that is the whole list.</h3><p><a href="#">See the loafer</a></p></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.meet').forEach((root) => {
+      const items = [...root.querySelectorAll('.meet__steps li')].map((el) => ({ el, img: el.querySelector('img'), words: el.querySelector('div') }));
+      const pair = root.querySelector('.meet__pair');
+      const end = root.querySelector('.meet__end');
+      const phone = matchMedia('(max-width: 767px)');
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        const W = root.clientWidth;
+        const H = window.innerHeight;
+        const meet = ease(part(p, 0.22, 0.6));
+        const turn = ease(part(p, 0.56, 0.78)); // the circles close, the pair opens
+        items.forEach(({ el, img, words }, i) => {
+          const side = i - 1;
+          const x = phone.matches ? [-0.2, 0.2, -0.2][i] * W : side * 0.3 * W;
+          const y = phone.matches ? (side * 0.265 + 0.03) * H : 0;
+          const a = i * 2.094 - 1.571; // a small triangle, just before they become one
+          const near = img.clientWidth * 0.2;
+          el.style.transform = `translate(${x * (1 - meet) + Math.cos(a) * near * meet * (1 - turn)}px, ${y * (1 - meet) + Math.sin(a) * near * meet * (1 - turn)}px)`;
+          img.style.transform = `scale(${1 - turn})`;
+          img.style.opacity = 1 - part(turn, 0.45, 0.75);
+          words.style.opacity = 1 - part(p, 0.2, 0.32);
+        });
+        pair.style.opacity = part(turn, 0.1, 0.5);
+        pair.style.transform = `translate(-50%, -50%) scale(${0.55 + turn * 0.45})`;
+        end.style.opacity = part(p, 0.78, 0.9);
+        end.style.pointerEvents = p > 0.8 ? '' : 'none';
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,300 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* There is one for every plan: a shelf with eight compartments. Choosing an occasion switches
+     the light on in the compartments that suit it, and the rest stay in the shade.
+     data-for on each compartment lists its occasions; --w is the width of the picture in it. */
+  .cubby {
+    --bg: #e8e0d3;
+    --ink: #2a2119;
+    --wood: #b89f7b;
+    --shade: #a58b67;
+  }
+
+  .cubby {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .cubby,
+  .cubby *,
+  .cubby *::before,
+  .cubby *::after {
+    box-sizing: border-box;
+  }
+
+  .cubby h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .cubby h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .cubby p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .cubby ol,
+  .cubby ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cubby img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .cubby a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .cubby a:hover {
+    text-decoration: none;
+  }
+
+  .cubby :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .cubby {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) 3.4fr;
+    gap: clamp(24px, 4vw, 64px);
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+  }
+
+  .cubby .cubby__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .cubby .cubby__pick {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .cubby .cubby__pick legend,
+  .cubby .cubby__pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .cubby .cubby__pick span {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .cubby .cubby__pick span:hover,
+  .cubby .cubby__pick input:checked + span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .cubby .cubby__pick input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .cubby:not(.is-live) .cubby__pick {
+    display: none;
+  }
+
+  .cubby .cubby__pick {
+    flex-direction: column;
+  }
+
+  .cubby .cubby__pick span {
+    min-height: 48px;
+    font-size: clamp(20px, 1.8vw, 26px);
+  }
+
+  .cubby .cubby__count {
+    min-height: 3em;
+  }
+
+  .cubby .cubby__shelf {
+    display: grid;
+    grid-template: repeat(2, 1fr) / repeat(4, 1fr);
+    gap: 12px;
+    padding: 12px;
+    background: var(--wood);
+    box-shadow: 0 24px 40px -18px rgba(60, 40, 20, 0.5);
+  }
+
+  .cubby .cubby__shelf li {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(transparent 82%, rgba(60, 38, 16, 0.24) 82%), var(--shade);
+    box-shadow: inset 0 14px 22px rgba(50, 30, 10, 0.42), inset 8px 0 16px rgba(50, 30, 10, 0.18), inset -8px 0 16px rgba(50, 30, 10, 0.18);
+  }
+
+  .cubby .cubby__shelf li::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 82%, rgba(150, 110, 60, 0.28) 82%), radial-gradient(ellipse at 50% 0%, #fffaf0, #f6e8cc 62%, #ead5ae);
+    transition: opacity 0.5s;
+  }
+
+  .cubby .cubby__shelf a {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    text-decoration: none;
+  }
+
+  .cubby .cubby__shelf img {
+    position: absolute;
+    bottom: 9%;
+    left: 50%;
+    width: var(--w);
+    transform: translateX(-50%);
+    filter: drop-shadow(0 6px 5px rgba(50, 30, 10, 0.4));
+    transition: opacity 0.5s;
+  }
+
+  .cubby .cubby__shelf span {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    font-size: 16px;
+    transition: opacity 0.4s;
+  }
+
+  .cubby .cubby__shelf li:not(.is-lit)::before,
+  .cubby .cubby__shelf li:not(.is-lit) span {
+    opacity: 0;
+  }
+
+  .cubby .cubby__shelf li:not(.is-lit) img {
+    opacity: 0.3;
+  }
+
+  .cubby .cubby__shelf a:focus-visible {
+    outline-offset: -4px;
+  }
+
+  .cubby .cubby__shelf li:not(.is-lit) a:hover img {
+    opacity: 0.75;
+  }
+
+  @media (max-width: 1023px) {
+    .cubby {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+
+    .cubby .cubby__pick {
+      flex-direction: row;
+    }
+  }
+  @media (max-width: 767px) {
+    .cubby {
+      gap: 16px;
+    }
+
+    .cubby .cubby__pick span {
+      font-size: 16px;
+    }
+
+    .cubby .cubby__text {
+      gap: 6px;
+    }
+
+    .cubby .cubby__count {
+      min-height: 1.5em;
+    }
+
+    .cubby .cubby__shelf {
+      grid-template: repeat(4, minmax(118px, 1fr)) / 1fr 1fr;
+      gap: 8px;
+      padding: 8px;
+    }
+  }
+</style>
+
+<section class="cubby">
+  <div class="cubby__text">
+    <h2>One for every plan</h2>
+    <fieldset class="cubby__pick">
+      <legend>What is it for?</legend>
+      <label><input type="radio" name="cubby" value="work" checked><span>Work</span></label>
+      <label><input type="radio" name="cubby" value="weekend"><span>Weekend</span></label>
+      <label><input type="radio" name="cubby" value="evening"><span>Evening</span></label>
+      <label><input type="radio" name="cubby" value="travel"><span>Travel</span></label>
+    </fieldset>
+    <p class="cubby__count" aria-live="polite">Eight pieces, one shelf.</p>
+  </div>
+  <ul class="cubby__shelf">
+    <li class="is-lit" data-for="weekend travel" style="--w: 78%"><a href="#"><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt=""><span>Trainer</span></a></li>
+    <li class="is-lit" data-for="work evening" style="--w: 52%"><a href="#"><img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt=""><span>Handbag</span></a></li>
+    <li class="is-lit" data-for="work evening" style="--w: 78%"><a href="#"><img src="../../media/craft/cut-oxford.webp" width="379" height="137" alt=""><span>Lace-up</span></a></li>
+    <li class="is-lit" data-for="work weekend travel" style="--w: 76%"><a href="#"><img src="../../media/craft/cut-flat.webp" width="379" height="121" alt=""><span>Ballet flat</span></a></li>
+    <li class="is-lit" data-for="evening" style="--w: 72%"><a href="#"><img src="../../media/craft/cut-slingback.webp" width="379" height="182" alt=""><span>Slingback</span></a></li>
+    <li class="is-lit" data-for="work weekend" style="--w: 78%"><a href="#"><img src="../../media/craft/cut-driver.webp" width="608" height="208" alt=""><span>Driving shoe</span></a></li>
+    <li class="is-lit" data-for="weekend travel" style="--w: 68%"><a href="#"><img src="../../media/craft/cut-duffle.webp" width="399" height="268" alt=""><span>Duffle</span></a></li>
+    <li class="is-lit" data-for="weekend evening" style="--w: 76%"><a href="#"><img src="../../media/craft/cut-sandal.webp" width="569" height="156" alt=""><span>Sandal</span></a></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const NUMBERS = ['Nothing', 'One piece', 'Two pieces', 'Three pieces', 'Four pieces', 'Five pieces', 'Six pieces', 'Seven pieces', 'All eight'];
+    const ENDS = { work: 'that mean business.', weekend: 'with nowhere to be.', evening: 'that stay out late.', travel: 'that like to be packed.' };
+
+    document.querySelectorAll('.cubby').forEach((root) => {
+      const items = [...root.querySelectorAll('.cubby__shelf li')];
+      const count = root.querySelector('.cubby__count');
+      root.classList.add('is-live');
+
+      const light = (plan) => {
+        items.forEach((item) => item.classList.toggle('is-lit', item.dataset.for.split(' ').includes(plan)));
+        count.textContent = `${NUMBERS[items.filter((item) => item.classList.contains('is-lit')).length]} ${ENDS[plan]}`;
+      };
+      root.querySelectorAll('.cubby__pick input').forEach((input) => {
+        input.addEventListener('change', () => light(input.value));
+        if (input.checked) light(input.value);
+      });
+    });
+  })();
+</script>

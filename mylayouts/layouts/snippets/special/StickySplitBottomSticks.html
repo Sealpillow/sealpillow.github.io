@@ -1,0 +1,109 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky split, from below: the small image waits at the bottom of the screen from the start and
+     stays there while the large ones scroll past, until the column ends. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-bottom {
+    --sticky-bottom: 0px; /* the height of a fixed bar at the bottom, if there is one */
+
+    display: grid;
+    grid-template-columns: 65.92% 34.08%;
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-bottom,
+  .stick-bottom * {
+    box-sizing: border-box;
+  }
+
+  .stick-bottom__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-bottom__media--large { aspect-ratio: 949 / 1162; }
+  .stick-bottom__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-bottom__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-bottom__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-bottom__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* after .stick-bottom__media, so it wins over position: relative */
+  .stick-bottom__media--sticky {
+    position: sticky;
+    bottom: var(--sticky-bottom);
+    align-self: end; /* its own place is at the end of the column */
+  }
+
+  /* Phones: nothing sticks. The small image on top and on the right, the large one below. */
+  @media (max-width: 767.98px) {
+    .stick-bottom {
+      grid-template-columns: 1fr;
+    }
+
+    .stick-bottom__media--small {
+      order: -1;
+      width: 60%;
+      margin-left: auto;
+    }
+
+    .stick-bottom__media--sticky {
+      position: static;
+    }
+
+    .stick-bottom__media--large {
+      aspect-ratio: 414 / 530;
+    }
+  }
+</style>
+
+<section class="stick-bottom">
+  <!-- large ones, left: scroll -->
+  <div class="stick-bottom__column">
+    <div class="stick-bottom__media stick-bottom__media--large">
+      <a class="stick-bottom__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-bottom__img" src="../../media/portrait-2.jpg" alt="Woman in a grey knitted dress holding a black handbag" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-bottom__media stick-bottom__media--large">
+      <a class="stick-bottom__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-bottom__img" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+      </a>
+    </div>
+  </div>
+
+  <!-- small, right: sticks to the bottom -->
+  <div class="stick-bottom__media stick-bottom__media--small stick-bottom__media--sticky">
+    <a class="stick-bottom__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-bottom__img" src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red block-heel sandal" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

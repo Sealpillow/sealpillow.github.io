@@ -1,0 +1,347 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Conveyor: the page scroll runs a factory belt. Three stations pass, and each lowers one
+     part of the shoe into place, until the finished pair rolls off to be boxed.
+     The parts are all cut from one transparent picture by the --part shapes below. For
+     another shoe, change the picture and redraw those shapes, in % of its size. */
+  .conveyor {
+    --bg: #cfdbe6;
+    --ink: #131a26;
+    --belt: #22304a;
+    --length: 420;
+  }
+
+  .conveyor {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .conveyor,
+  .conveyor *,
+  .conveyor *::before,
+  .conveyor *::after {
+    box-sizing: border-box;
+  }
+
+  .conveyor h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .conveyor h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .conveyor p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .conveyor ol,
+  .conveyor ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .conveyor img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .conveyor a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .conveyor a:hover {
+    text-decoration: none;
+  }
+
+  .conveyor :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .conveyor .conveyor__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .conveyor .conveyor__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .conveyor:not(.is-live) .conveyor__steps {
+    margin-top: 32px;
+  }
+
+  .conveyor:not(.is-live) .conveyor__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .conveyor.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .conveyor.is-live .conveyor__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .conveyor__parts,
+  .conveyor .conveyor__belt {
+    display: none;
+  }
+
+  .conveyor.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    max-width: 9em;
+  }
+
+  .conveyor.is-live .conveyor__parts {
+    position: absolute;
+    bottom: 24vh;
+    left: 50%;
+    z-index: 1;
+    display: block;
+    width: min(64vw, 92vh);
+    aspect-ratio: 1180 / 492;
+    margin-bottom: -8px;
+    transform: translateX(calc(-50% + var(--leave, 0px)));
+  }
+
+  .conveyor .conveyor__parts img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: translate(var(--side, 0), var(--up, 0));
+  }
+
+  .conveyor .conveyor__part--sole {
+    clip-path: polygon(0 60%, 14% 76%, 48% 80%, 62% 84%, 84% 72%, 100% 58%, 100% 100%, 0 100%);
+  }
+
+  .conveyor .conveyor__part--upper {
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 58%, 84% 72%, 62% 84%, 48% 80%, 14% 76%, 0 60%, 0 0, 38% 0, 38% 8%, 64% 45%, 76% 45%, 76% 30%, 50% 0, 38% 0);
+  }
+
+  .conveyor .conveyor__part--laces {
+    clip-path: polygon(38% 0, 50% 0, 76% 30%, 76% 45%, 64% 45%, 38% 8%);
+  }
+
+  .conveyor.is-live .conveyor__belt {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: 24vh;
+    background: var(--belt);
+  }
+
+  .conveyor .conveyor__belt::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 10px;
+    background: repeating-linear-gradient(90deg, #3b4c6d 0 58px, #15203a 58px 64px);
+    background-position-x: var(--run, 0);
+  }
+
+  .conveyor.is-live .conveyor__steps {
+    position: absolute;
+    inset: 0;
+    display: block;
+    pointer-events: none;
+  }
+
+  .conveyor.is-live .conveyor__step {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    transform: translateX(var(--x, 0));
+  }
+
+  .conveyor.is-live .conveyor__step::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 3px;
+    height: var(--reach, 14vh);
+    background: var(--belt);
+  }
+
+  .conveyor.is-live .conveyor__step::after {
+    content: "";
+    position: absolute;
+    top: var(--reach, 14vh);
+    left: -42px;
+    width: 84px;
+    height: 14px;
+    background: var(--belt);
+    border-radius: 3px;
+  }
+
+  .conveyor.is-live .conveyor__step--done::before,
+  .conveyor.is-live .conveyor__step--done::after {
+    display: none;
+  }
+
+  .conveyor.is-live .conveyor__step img {
+    display: none;
+  }
+
+  .conveyor.is-live .conveyor__text {
+    position: absolute;
+    bottom: 4vh;
+    left: 0;
+    width: min(320px, 76vw);
+    color: #fff;
+    opacity: var(--say, 0);
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .conveyor.is-live .is-on .conveyor__text {
+    pointer-events: auto;
+  }
+
+  .conveyor.is-live .is-off .conveyor__text {
+    visibility: hidden;
+  }
+
+  @media (max-width: 767px) {
+    .conveyor.is-live .conveyor__parts {
+      width: 88vw;
+    }
+  }
+</style>
+
+<section class="conveyor">
+  <div class="conveyor__stage">
+    <h2>On the line</h2>
+    <div class="conveyor__parts" aria-hidden="true">
+      <img class="conveyor__part--sole" src="../../media/craft/cut-trainer.webp" alt="">
+      <img class="conveyor__part--upper" src="../../media/craft/cut-trainer.webp" alt="">
+      <img class="conveyor__part--laces" src="../../media/craft/cut-trainer.webp" alt="">
+    </div>
+    <div class="conveyor__belt" aria-hidden="true"></div>
+    <ol class="conveyor__steps">
+      <li class="conveyor__step">
+        <div class="conveyor__text"><h3>Sole</h3><p>Pressed from one sheet of rubber, still warm.</p></div>
+      </li>
+      <li class="conveyor__step">
+        <div class="conveyor__text"><h3>Upper</h3><p>Suede and leather, sewn first, then stretched over the sole.</p></div>
+      </li>
+      <li class="conveyor__step">
+        <div class="conveyor__text"><h3>Laces</h3><p>Flat cotton, threaded by hand. No machine does it well.</p></div>
+      </li>
+      <li class="conveyor__step conveyor__step--done">
+        <img src="../../media/product-landscape-3.jpg" alt="Finished navy and white trainer">
+        <div class="conveyor__text"><h3>Done</h3><p>Checked, paired and ready. <a href="#">See the trainer</a></p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    // Where the top of each part is, from 0 (top of the picture) to 1: sole, upper, laces
+    const TOPS = [0.66, 0, 0];
+
+    document.querySelectorAll('.conveyor').forEach((root) => {
+      const steps = [...root.querySelectorAll('.conveyor__step')];
+      const parts = [...root.querySelectorAll('.conveyor__parts img')];
+      const belt = root.querySelector('.conveyor__belt');
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        // The belt glides to a station, stops while the part comes down, then moves on
+        const time = p * (steps.length - 0.45);
+        const whole = Math.floor(time);
+        const place = whole - 1 + ease(part(time - whole, 0, 0.5));
+        const gap = Math.max(window.innerWidth * 0.72, 340);
+        const shoe = parts[0].offsetHeight;
+        const floor = window.innerHeight * 0.76 + 8;
+        const rest = window.innerHeight * 0.12;
+        belt.style.setProperty('--run', `${-(place + 1) * gap}px`);
+        steps.forEach((step, i) => {
+          const t = time - i;
+          const drop = ease(part(t, 0.5, 0.74));
+          const lift = ease(part(t, 0.8, 1));
+          const down = floor - shoe * (1 - (TOPS[i] || 0)) - 14; // where the arm lets go
+          const reach = rest + (down - rest) * drop * (1 - lift);
+          step.style.setProperty('--x', `${(i - place) * gap}px`);
+          step.style.setProperty('--reach', `${reach}px`);
+          const say = 1 - clamp(Math.abs(i - place) * 2.4);
+          step.style.setProperty('--say', say);
+          step.classList.toggle('is-off', say < 0.05);
+          step.classList.toggle('is-on', say > 0.5);
+          if (!parts[i]) return;
+          parts[i].style.setProperty('--up', `${-(down - rest) * (1 - drop)}px`);
+          parts[i].style.setProperty('--side', `${drop > 0 ? 0 : (i - place) * gap}px`);
+        });
+      });
+    });
+  })();
+</script>

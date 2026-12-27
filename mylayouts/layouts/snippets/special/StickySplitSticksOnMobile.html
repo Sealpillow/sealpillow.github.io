@@ -1,0 +1,110 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky split that also works on phones: both columns stay side by side at every size, so the small
+     image and its caption keep sticking on a phone as well. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-phone {
+    --sticky-top: 0px; /* the height of the header, if that is sticky too */
+
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: clamp(8px, 1.4vw, 24px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    -webkit-font-smoothing: antialiased;
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-phone,
+  .stick-phone * {
+    box-sizing: border-box;
+  }
+
+  .stick-phone__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-phone__media--large { aspect-ratio: 949 / 1162; }
+  .stick-phone__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-phone__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-phone__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-phone__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .stick-phone__column {
+    display: grid;
+    gap: clamp(8px, 1.4vw, 24px);
+  }
+
+  /* The image and its caption stick together */
+  .stick-phone__sticky {
+    position: sticky;
+    top: calc(var(--sticky-top) + clamp(8px, 1.4vw, 24px));
+  }
+
+  .stick-phone__caption {
+    margin: 10px 8px 0 0;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+</style>
+
+<section class="stick-phone">
+  <!-- large ones, left: scroll -->
+  <div class="stick-phone__column">
+    <div class="stick-phone__media stick-phone__media--large">
+      <a class="stick-phone__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-phone__img" src="../../media/landscape-2.jpg" alt="Pink and white threads tied to a wooden loom" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-phone__media stick-phone__media--large">
+      <a class="stick-phone__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-phone__img" src="../../media/craft/swatches.jpg" alt="Leather samples in many colours" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-phone__media stick-phone__media--large">
+      <a class="stick-phone__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-phone__img" src="../../media/craft/mill.jpg" alt="Black and white photo of a weaver beside a large loom" loading="lazy">
+      </a>
+    </div>
+  </div>
+
+  <!-- small with caption, right: sticks -->
+  <div class="stick-phone__sticky">
+    <div class="stick-phone__media stick-phone__media--small">
+      <a class="stick-phone__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-phone__img" src="../../media/product-landscape-1.jpg" alt="Dark brown leather tote bag" loading="lazy">
+      </a>
+    </div>
+    <p class="stick-phone__caption">Everyday tote<br>€249</p>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

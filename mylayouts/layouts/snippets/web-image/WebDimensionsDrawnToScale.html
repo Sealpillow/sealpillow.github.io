@@ -1,0 +1,295 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Dimensions: measuring lines grow out along the product when it scrolls into view, with
+     the size written on each. A switch changes every size between cm and inches.
+     Write sizes in cm in data-cm. --from and --to on a line are where it starts and ends,
+     in % of the picture. The inches are worked out by the script. */
+  .dimensions {
+    --bg: #f0f0f0;
+    --ink: #1b1512;
+    --line: #b4442a;
+  }
+
+  .dimensions {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dimensions,
+  .dimensions *,
+  .dimensions *::before,
+  .dimensions *::after {
+    box-sizing: border-box;
+  }
+
+  .dimensions h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .dimensions h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .dimensions p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .dimensions ol,
+  .dimensions ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .dimensions img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .dimensions a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .dimensions a:hover {
+    text-decoration: none;
+  }
+
+  .dimensions :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .dimensions {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .dimensions .dimensions__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 20px;
+  }
+
+  .dimensions .dimensions__units {
+    display: flex;
+    gap: 4px;
+    padding: 0;
+    border: 0;
+    margin: 0;
+  }
+
+  .dimensions .dimensions__units label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .dimensions .dimensions__units input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .dimensions .dimensions__units span {
+    display: block;
+    min-width: 56px;
+    padding: 11px 14px;
+    border: 1px solid transparent;
+    text-align: center;
+  }
+
+  .dimensions .dimensions__units input:checked + span {
+    border-color: currentColor;
+  }
+
+  .dimensions .dimensions__units input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .dimensions .dimensions__figure {
+    position: relative;
+    width: min(100%, 660px);
+    margin: clamp(56px, 7vw, 96px) auto clamp(56px, 6vw, 80px);
+    padding: 0 12% 0 0;
+  }
+
+  .dimensions .dimensions__figure img {
+    width: 100%;
+    mix-blend-mode: multiply;
+  }
+
+  .dimensions .dimensions__box {
+    position: relative;
+  }
+
+  .dimensions .dimensions__size {
+    position: absolute;
+    color: var(--line);
+    font-size: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dimensions .dimensions__size i {
+    position: absolute;
+    background: currentColor;
+    transition: transform 1.1s cubic-bezier(0.3, 0.7, 0.2, 1) var(--wait, 0s);
+  }
+
+  .dimensions .dimensions__size b {
+    position: absolute;
+    font-weight: 400;
+    white-space: nowrap;
+    background: var(--bg);
+    transition: opacity 0.5s calc(var(--wait, 0s) + 0.7s);
+  }
+
+  .dimensions .dimensions__size--across {
+    left: var(--from);
+    width: calc(var(--to) - var(--from));
+    height: 13px;
+    border-inline: 1px solid;
+  }
+
+  .dimensions .dimensions__size--across i {
+    inset: 6px 0 auto;
+    height: 1px;
+  }
+
+  .dimensions .dimensions__size--across b {
+    top: 50%;
+    left: 50%;
+    padding: 0 12px;
+    transform: translate(-50%, -50%);
+  }
+
+  .dimensions .dimensions__size--up {
+    top: var(--from);
+    width: 13px;
+    height: calc(var(--to) - var(--from));
+    border-block: 1px solid;
+  }
+
+  .dimensions .dimensions__size--up i {
+    inset: 0 auto 0 6px;
+    width: 1px;
+  }
+
+  .dimensions .dimensions__size--up b {
+    top: 50%;
+    left: 50%;
+    padding: 6px 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .dimensions.is-waiting .dimensions__size--across i {
+    transform: scaleX(0);
+  }
+
+  .dimensions.is-waiting .dimensions__size--up i {
+    transform: scaleY(0);
+  }
+
+  .dimensions.is-waiting .dimensions__size b {
+    opacity: 0;
+  }
+
+  .dimensions .dimensions__facts {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 767px) {
+    .dimensions .dimensions__facts {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .dimensions .dimensions__size {
+      font-size: 15px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dimensions .dimensions__size i,
+    .dimensions .dimensions__size b {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="dimensions">
+  <div class="dimensions__top">
+    <h2>Will it fit?</h2>
+    <fieldset class="dimensions__units">
+      <label><input type="radio" name="dimensions-unit" value="cm" checked><span>cm</span></label>
+      <label><input type="radio" name="dimensions-unit" value="in"><span>inches</span></label>
+    </fieldset>
+  </div>
+
+  <div class="dimensions__figure">
+    <div class="dimensions__box">
+      <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag seen from the front">
+      <span class="dimensions__size dimensions__size--across" style="--from: 0%; --to: 100%; top: calc(100% + 18px)"><i></i><b data-cm="28">28 cm</b></span>
+      <span class="dimensions__size dimensions__size--up" style="--from: 33%; --to: 100%; left: calc(100% + 20px); --wait: 0.2s"><i></i><b data-cm="19">19 cm</b></span>
+      <span class="dimensions__size dimensions__size--up" style="--from: 0%; --to: 33%; left: calc(100% + 20px); --wait: 0.4s"><i></i><b data-cm="9">9 cm</b></span>
+    </div>
+  </div>
+
+  <ul class="dimensions__facts">
+    <li><h3>Yes to a tablet</h3><p>Up to 11 inches, standing upright.</p></li>
+    <li><h3>Yes to a full arm</h3><p>The handles clear a winter coat sleeve.</p></li>
+    <li><h3>No to a laptop</h3><p>For that, see the tote. <a href="#">Compare sizes</a></p></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.dimensions').forEach((root) => {
+      const sizes = [...root.querySelectorAll('[data-cm]')];
+      root.addEventListener('change', (event) => {
+        const inches = event.target.value === 'in';
+        sizes.forEach((size) => {
+          const cm = Number(size.dataset.cm);
+          size.textContent = inches ? `${(cm / 2.54).toFixed(1)} in` : `${cm} cm`;
+        });
+      });
+
+      // Hide the lines until the product is on screen, then let them grow
+      root.classList.add('is-waiting');
+      const seen = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        root.classList.remove('is-waiting');
+        seen.disconnect();
+      }, { threshold: 0.5 });
+      seen.observe(root.querySelector('.dimensions__figure'));
+    });
+  })();
+</script>

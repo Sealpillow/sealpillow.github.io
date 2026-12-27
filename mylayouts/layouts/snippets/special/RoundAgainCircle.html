@@ -1,0 +1,320 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It gets a second life: turn the ring and a worn pair is taken apart, cleaned and put
+     together as a new one. After a full turn it can go round again.
+     The parts are cut-outs of one picture, all the same size, so they fit back together.
+     Without the script the four steps are listed beside the loafer. */
+  .round-again {
+    --bg: #e2dfe9;
+    --ink: #282336;
+    --ring: min(74vh, 46vw);
+    --tall: calc(var(--ring) * 0.66);
+  }
+
+  .round-again {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .round-again,
+  .round-again *,
+  .round-again *::before,
+  .round-again *::after {
+    box-sizing: border-box;
+  }
+
+  .round-again h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .round-again h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .round-again p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .round-again ol,
+  .round-again ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .round-again img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .round-again a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .round-again a:hover {
+    text-decoration: none;
+  }
+
+  .round-again :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .round-again {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto;
+    align-items: center;
+    gap: 32px;
+    min-height: max(100vh, 600px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .round-again .round-again__text {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+  }
+
+  .round-again .round-again__text h2 {
+    max-width: 7em;
+  }
+
+  .round-again .round-again__steps {
+    display: grid;
+    gap: 18px;
+  }
+
+  .round-again .round-again__steps li {
+    max-width: 22em;
+  }
+
+  .round-again.is-live .round-again__steps li {
+    grid-area: 1 / 1;
+    align-self: end;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s, visibility 0.35s;
+  }
+
+  .round-again.is-live .round-again__steps li.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .round-again .round-again__ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--ring);
+    height: var(--ring);
+    margin-right: 4vw;
+    touch-action: pan-y;
+  }
+
+  .round-again .round-again__track {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    transform: rotate(-90deg);
+  }
+
+  .round-again .round-again__track circle {
+    stroke-width: 0.3;
+    opacity: 0.45;
+  }
+
+  .round-again .round-again__track circle + circle {
+    stroke-width: 0.8;
+    opacity: 1;
+    stroke-dasharray: var(--done, 0) 400;
+  }
+
+  .round-again .round-again__shoe {
+    position: relative;
+    height: var(--tall);
+    aspect-ratio: 420 / 1180;
+  }
+
+  .round-again .round-again__shoe img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .round-again .round-again__knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: none;
+    width: 56px;
+    height: 56px;
+    margin: -28px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .round-again.is-live .round-again__knob {
+    display: block;
+  }
+
+  .round-again .round-again__knob:active {
+    cursor: grabbing;
+  }
+
+  .round-again .round-again__knob svg {
+    display: block;
+    width: 22px;
+    margin: auto;
+  }
+
+  @media (max-width: 767px) {
+    .round-again {
+      --ring: min(82vw, 52vh);
+      grid-template-columns: 1fr;
+      align-content: space-between;
+      justify-items: center;
+    }
+
+    .round-again .round-again__text {
+      display: contents;
+    }
+
+    .round-again .round-again__head {
+      justify-self: start;
+    }
+
+    .round-again .round-again__ring {
+      order: 2;
+      margin: 0;
+    }
+
+    .round-again .round-again__steps {
+      order: 3;
+      justify-self: start;
+      min-height: 90px;
+    }
+  }
+</style>
+
+<section class="round-again">
+  <div class="round-again__text">
+    <div class="round-again__head">
+      <h2>Bring them back when they are done</h2>
+      <p><a href="#">How it works</a></p>
+    </div>
+    <ol class="round-again__steps">
+      <li><h3>Worn</h3><p>Bring back any pair of ours, in any state. Turn the ring to see what happens next.</p></li>
+      <li><h3>Apart</h3><p>We undo the stitches and sort the parts by hand.</p></li>
+      <li><h3>Cleaned</h3><p>Good suede is washed and dyed. Tired rubber is ground up for new soles.</p></li>
+      <li><h3>New again</h3><p>Stitched together, and ready for the next person.</p></li>
+    </ol>
+  </div>
+  <div class="round-again__ring">
+    <svg class="round-again__track" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50"/><circle cx="50" cy="50" r="50"/></svg >
+    <div class="round-again__shoe" role="img" aria-label="Suede loafer seen from above">
+      <img src="../../media/craft/loafer-base.webp" width="420" height="1180" alt="" data-to="-1.12,0.04">
+      <img src="../../media/craft/loafer-inside.webp" width="420" height="1180" alt="" data-to="-1.12,-0.06">
+      <img src="../../media/craft/loafer-upper.webp" width="420" height="1180" alt="" data-to="0,0" data-dyed>
+      <img src="../../media/craft/loafer-apron.webp" width="420" height="1180" alt="" data-to="1.1,-0.02" data-dyed>
+      <img src="../../media/craft/loafer-strap.webp" width="420" height="1180" alt="" data-to="1.1,-0.26" data-dyed>
+    </div>
+    <button class="round-again__knob" type="button" role="slider" aria-label="Turn the ring" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 12h16M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg ></button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const HUES = [0, 185, 75]; // the colour of each new pair, as a turn of the original
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => { const t = clamp((p - from) / (to - from)); return t * t * (3 - 2 * t); };
+
+    document.querySelectorAll('.round-again').forEach((root) => {
+      const ring = root.querySelector('.round-again__ring');
+      const knob = root.querySelector('.round-again__knob');
+      const track = root.querySelector('.round-again__track');
+      const shoe = root.querySelector('.round-again__shoe');
+      const parts = [...shoe.children].map((img) => ({ img, to: img.dataset.to.split(',').map(Number), dyed: 'dyed' in img.dataset }));
+      const steps = [...root.querySelectorAll('.round-again__steps li')];
+      let turn = 0; // whole turns; the part after the point is where we are on the ring
+      let held = false;
+      root.classList.add('is-live');
+
+      const draw = () => {
+        const round = Math.floor(turn);
+        const p = turn - round;
+        const a = p * Math.PI * 2;
+        const R = ring.clientWidth / 2;
+        knob.style.transform = `translate(${Math.sin(a) * R}px, ${-Math.cos(a) * R}px) rotate(${p * 360}deg)`;
+        track.style.setProperty('--done', p * 314.16);
+
+        const open = part(p, 0.18, 0.42) * (1 - part(p, 0.7, 0.92));
+        parts.forEach(({ img, to }) => { img.style.transform = `translate(${to[0] * open * 100}%, ${to[1] * open * 100}%)`; });
+        const worn = (turn < 1 ? 1 : part(p, 0, 0.14)) * (1 - part(p, 0.46, 0.66)); // the first pair arrives worn
+        const from = HUES[round % HUES.length];
+        const hue = from + ((HUES[(round + 1) % HUES.length] - from + 360) % 360) * part(p, 0.46, 0.7);
+        parts.forEach(({ img, dyed }) => { img.style.filter = `hue-rotate(${dyed ? hue : 0}deg) saturate(${1 - worn * 0.5}) brightness(${1.12 + worn * 0.3}) contrast(${1 - worn * 0.22})`; });
+
+        const step = p > 0.86 || (round > 0 && p < 0.05) ? 3 : p > 0.46 ? 2 : p > 0.18 ? 1 : 0;
+        steps.forEach((el, i) => el.classList.toggle('is-on', i === step));
+        knob.setAttribute('aria-valuenow', Math.round(p * 100));
+        knob.setAttribute('aria-valuetext', steps[step].querySelector('h3').textContent);
+      };
+
+      const follow = (event) => {
+        const r = ring.getBoundingClientRect();
+        const at = Math.atan2(event.clientX - r.left - r.width / 2, r.top + r.height / 2 - event.clientY) / (Math.PI * 2);
+        let move = at - (turn - Math.floor(turn));
+        move -= Math.round(move); // the shorter way
+        turn = Math.max(turn + move, 0);
+        draw();
+      };
+      knob.addEventListener('pointerdown', (event) => { if (!event.button) held = event.pointerId; });
+      window.addEventListener('pointermove', (event) => { if (held === event.pointerId) follow(event); });
+      ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, () => { held = false; }));
+      knob.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 0.04, ArrowUp: 0.04, ArrowLeft: -0.04, ArrowDown: -0.04, PageUp: 0.2, PageDown: -0.2 }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        turn = Math.max(turn + move, 0);
+        draw();
+      });
+      new ResizeObserver(draw).observe(ring);
+      draw();
+    });
+  })();
+</script>

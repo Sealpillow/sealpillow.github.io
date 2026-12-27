@@ -1,0 +1,323 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Hold to sew: two pieces of suede lie apart. Holding the button runs the machine, and the
+     seam closes stitch by stitch behind the needle. Letting go stops it.
+     SECONDS in the script is how long the whole seam takes. The two halves are one picture,
+     so any texture works. */
+  .sew {
+    --bg: #e9dfd0;
+    --ink: #26180e;
+    --thread: #fff0cf;
+    --done: 0;
+  }
+
+  .sew {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sew,
+  .sew *,
+  .sew *::before,
+  .sew *::after {
+    box-sizing: border-box;
+  }
+
+  .sew h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sew h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .sew p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .sew ol,
+  .sew ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sew img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sew a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sew a:hover {
+    text-decoration: none;
+  }
+
+  .sew :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .sew {
+    display: flex;
+    flex-direction: column;
+    min-height: min(100vh, 860px);
+    padding: clamp(32px, 5vw, 64px) clamp(20px, 5vw, 80px);
+  }
+
+  .sew .sew__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 8px 48px;
+  }
+
+  .sew .sew__top p {
+    max-width: 320px;
+    min-height: 3em;
+  }
+
+  .sew .sew__cloth {
+    position: relative;
+    flex: 1;
+    min-height: 300px;
+    margin: clamp(24px, 4vh, 48px) calc(clamp(20px, 5vw, 80px) * -1);
+    overflow: hidden;
+  }
+
+  .sew .sew__cloth svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sew .sew__needle {
+    position: absolute;
+    top: 0;
+    left: calc(var(--done) * 100%);
+    width: 4px;
+    height: calc(50% + 4px);
+    margin-left: -2px;
+    background: linear-gradient(90deg, #8d9296, #f3f5f6 45%, #80868a);
+    border-radius: 0 0 4px 4px / 0 0 26px 26px;
+    transform: translateY(-8px);
+  }
+
+  .sew .sew__needle::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -24px;
+    width: 52px;
+    height: 42%;
+    background: var(--ink);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .sew.is-sewing .sew__needle {
+    animation: sew-stab 0.14s linear infinite alternate;
+  }
+
+  .sew .sew__foot {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 60px;
+  }
+
+  .sew .sew__hold {
+    position: relative;
+    min-width: 210px;
+    min-height: 60px;
+    padding: 0 32px;
+    border: 0;
+    border-radius: 30px;
+    overflow: hidden;
+    font: inherit;
+    font-size: 18px;
+    color: #fff;
+    background: var(--ink);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  .sew .sew__hold::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #a2602c;
+    transform: scaleX(var(--done));
+    transform-origin: 0 50%;
+  }
+
+  .sew .sew__hold span {
+    position: relative;
+  }
+
+  .sew .sew__foot a {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s;
+  }
+
+  .sew.is-done .sew__foot a {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @keyframes sew-stab { to { transform: translateY(16px); } }
+  @media (max-width: 767px) {
+    .sew .sew__foot {
+      flex-wrap: wrap;
+    }
+
+    .sew .sew__hold {
+      width: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sew.is-sewing .sew__needle {
+      animation: none;
+    }
+  }
+</style>
+
+<section class="sew">
+  <div class="sew__top">
+    <h2>Sew one seam yourself</h2>
+    <p aria-live="polite">This one is 1.2 metres long. A bag has eleven of them.</p>
+  </div>
+  <div class="sew__cloth" aria-hidden="true">
+    <svg preserveAspectRatio="none" viewBox="0 0 1000 400">
+      <defs>
+        <clipPath id="sew-top"><path/></clipPath>
+        <clipPath id="sew-bottom"><path/></clipPath>
+      </defs>
+      <image href="../../media/craft/suede.jpg" x="0" y="-60" width="1000" height="520" preserveAspectRatio="xMidYMid slice" clip-path="url(#sew-top)"/>
+      <image href="../../media/craft/suede.jpg" x="0" y="-60" width="1000" height="520" preserveAspectRatio="xMidYMid slice" clip-path="url(#sew-bottom)" style="filter: brightness(0.84)"/>
+      <g class="sew__stitches" stroke="var(--thread)" stroke-width="4" stroke-linecap="round" vector-effect="non-scaling-stroke"></g>
+    </svg >
+    <span class="sew__needle"></span>
+  </div>
+  <div class="sew__foot">
+    <button class="sew__hold" type="button"><span>Hold to sew</span></button>
+    <a href="#">See a bag with all eleven</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const SECONDS = 6;
+    const STITCHES = 46;
+    const GAP = 46; // how far apart the pieces lie before they are sewn
+
+    document.querySelectorAll('.sew').forEach((root) => {
+      const hold = root.querySelector('.sew__hold');
+      const label = hold.querySelector('span');
+      const note = root.querySelector('.sew__top p');
+      const [top, bottom] = root.querySelectorAll('clipPath path');
+      const row = root.querySelector('.sew__stitches');
+      row.innerHTML = Array.from({ length: STITCHES }, (_, i) => {
+        const x = (i + 0.5) * (1000 / STITCHES);
+        return `<path d="M${x - 7} 186h14M${x - 7} 214h14" opacity="0"/>`;
+      }).join('');
+      const stitches = [...row.children];
+      let done = 0;
+      let last = 0;
+      let sewing = false;
+
+      const draw = () => {
+        const x = done * 1000;
+        // Behind the needle the edges meet. Ahead of it they part in a smooth curve.
+        let upper = '';
+        let lower = '';
+        for (let at = 0; at <= 1000; at += 20) {
+          const t = Math.min(Math.max((at - x) / 260, 0), 1);
+          const apart = GAP * t * t * (3 - 2 * t);
+          upper += `L${at} ${200 - apart}`;
+          lower += `L${at} ${200 + apart}`;
+        }
+        top.setAttribute('d', `M0 0${upper}L1000 0Z`);
+        bottom.setAttribute('d', `M0 400${lower}L1000 400Z`);
+        stitches.forEach((stitch, i) => stitch.setAttribute('opacity', (i + 0.7) / STITCHES < done ? 1 : 0));
+        root.style.setProperty('--done', done);
+      };
+
+      const tick = (now) => {
+        if (!sewing) return;
+        done = Math.min(done + Math.min((now - last) / 1000, 0.1) / SECONDS, 1);
+        last = now;
+        draw();
+        if (done === 1) {
+          stop();
+          root.classList.add('is-done');
+          label.textContent = 'Unpick it';
+          note.textContent = 'Neat. Only ten more to go.';
+          return;
+        }
+        requestAnimationFrame(tick);
+      };
+      const start = () => {
+        if (sewing) return;
+        if (done === 1) {
+          done = 0;
+          root.classList.remove('is-done');
+          label.textContent = 'Hold to sew';
+          note.textContent = 'This one is 1.2 metres long. A bag has eleven of them.';
+          draw();
+          return;
+        }
+        sewing = true;
+        last = performance.now();
+        root.classList.add('is-sewing');
+        requestAnimationFrame(tick);
+      };
+      function stop() {
+        sewing = false;
+        root.classList.remove('is-sewing');
+      }
+
+      hold.addEventListener('pointerdown', (event) => {
+        hold.setPointerCapture(event.pointerId);
+        start();
+      });
+      ['pointerup', 'pointercancel', 'blur'].forEach((name) => hold.addEventListener(name, stop));
+      hold.addEventListener('contextmenu', (event) => event.preventDefault());
+      hold.addEventListener('keydown', (event) => {
+        if (event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if (!event.repeat) start();
+      });
+      hold.addEventListener('keyup', stop);
+      draw();
+    });
+  })();
+</script>

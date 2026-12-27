@@ -1,0 +1,434 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Cut from one hide: chalk lines mark three pieces on a sheet of suede. They lift out, line
+     up, and join on the sole into the real shoe, with the stitching running round last.
+     The pieces are cut from one photo of the shoe, all saved at the same size (420 x 1180), so
+     they fit together exactly. For another product, cut its photo along the seams in the same
+     way and draw each outline once in <defs>. */
+  .hide-cut {
+    --bg: #e4ddd0;
+    --ink: #22160d;
+    --chalk: #fff;
+    --thread: #f0d9a8;
+    --length: 480;
+  }
+
+  .hide-cut {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hide-cut,
+  .hide-cut *,
+  .hide-cut *::before,
+  .hide-cut *::after {
+    box-sizing: border-box;
+  }
+
+  .hide-cut h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .hide-cut h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .hide-cut p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hide-cut ol,
+  .hide-cut ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hide-cut img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .hide-cut a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hide-cut a:hover {
+    text-decoration: none;
+  }
+
+  .hide-cut :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .hide-cut .hide-cut__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .hide-cut .hide-cut__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .hide-cut:not(.is-live) .hide-cut__steps {
+    margin-top: 32px;
+  }
+
+  .hide-cut:not(.is-live) .hide-cut__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .hide-cut.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .hide-cut.is-live .hide-cut__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .hide-cut .hide-cut__art {
+    display: none;
+  }
+
+  .hide-cut .hide-cut__done {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    max-width: 520px;
+    margin-top: 32px;
+  }
+
+  .hide-cut .hide-cut__done img {
+    width: 50%;
+  }
+
+  .hide-cut.is-live .hide-cut__done {
+    display: none;
+  }
+
+  .hide-cut.is-live .hide-cut__art {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hide-cut .hide-cut__chalk {
+    fill: none;
+    stroke: var(--chalk);
+    stroke-width: 5;
+    stroke-dasharray: 1;
+  }
+
+  .hide-cut .hide-cut__hole {
+    fill: var(--bg);
+    stroke: rgba(20, 10, 0, 0.35);
+    stroke-width: 4;
+  }
+
+  .hide-cut .hide-cut__seam {
+    fill: none;
+    stroke: var(--thread);
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+
+  .hide-cut .hide-cut__label {
+    font-size: 16px;
+    fill: var(--ink);
+    text-anchor: middle;
+  }
+
+  .hide-cut.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    max-width: 5em;
+  }
+
+  .hide-cut.is-live .hide-cut__steps {
+    position: absolute;
+    bottom: clamp(24px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    display: block;
+    width: 250px;
+  }
+
+  .hide-cut.is-live .hide-cut__step {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .hide-cut.is-live .hide-cut__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media (max-width: 767px) {
+    .hide-cut.is-live h2 {
+      max-width: none;
+    }
+
+    .hide-cut.is-live .hide-cut__steps {
+      right: 20px;
+      width: auto;
+    }
+
+    .hide-cut .hide-cut__label {
+      font-size: 14px;
+    }
+  }
+</style>
+
+<section class="hide-cut">
+  <div class="hide-cut__stage">
+    <svg class="hide-cut__art" aria-hidden="true">
+      <defs>
+        <pattern id="hide-cut-suede" patternUnits="userSpaceOnUse" width="1400" height="1300">
+          <image href="../../media/craft/hide.webp" x="-900" y="-400" width="3400" height="2080"/>
+        </pattern>
+        <path id="hide-cut-upper" d="M264 21Q255 17 248 17Q242 17 235 20Q228 22 218 30Q209 39 195 49Q181 59 158 84Q136 109 130 120Q123 131 117 146Q111 161 104 186Q98 212 88 288Q77 365 72 408Q68 451 62 488Q57 524 50 558Q43 591 42 608Q42 624 39 641Q36 658 33 688Q30 719 30 762Q30 804 34 833Q38 862 53 920Q68 979 80 1011Q93 1043 102 1062Q112 1080 128 1099Q143 1118 150 1124Q158 1129 171 1136Q184 1142 203 1146Q222 1151 232 1150Q241 1149 251 1146Q261 1143 276 1135Q290 1127 304 1114Q319 1100 330 1084Q342 1067 352 1045Q362 1023 372 991Q382 959 390 916Q399 872 402 848Q404 825 404 798Q404 772 400 728Q395 683 395 665Q395 647 392 631Q390 615 390 596Q389 577 386 565Q383 553 382 534Q381 515 380 418Q378 320 381 292Q384 264 384 243Q385 222 382 196Q380 169 374 151Q368 133 356 116Q345 98 309 62Q273 25 264 21Z"/>
+        <path id="hide-cut-apron" d="M181 503Q161 503 147 508Q133 513 127 520Q121 527 118 535Q116 543 117 560Q118 578 104 650Q90 722 90 761Q91 800 93 830Q95 860 98 882Q101 904 106 926Q111 947 118 965Q125 983 134 1002Q143 1020 151 1030Q159 1041 164 1046Q170 1052 185 1060Q200 1068 212 1070Q225 1073 239 1072Q253 1071 268 1066Q283 1062 295 1055Q307 1048 319 1028Q331 1008 340 986Q348 963 358 904Q369 845 374 808Q379 770 380 750Q380 730 376 658Q371 587 371 570Q371 552 370 547Q368 542 365 538Q362 534 352 530Q342 526 272 514Q201 503 181 503Z"/>
+        <path id="hide-cut-strap" d="M80 546Q78 547 70 624Q63 701 66 704Q69 708 86 716Q104 723 120 726Q137 730 161 730Q185 730 198 728Q211 727 231 728Q251 728 276 734Q301 740 313 741Q325 742 349 742Q373 742 380 740Q386 738 390 735Q395 732 396 720Q397 709 396 670Q394 632 392 608Q390 584 388 578Q386 573 384 573Q382 573 376 582Q370 590 364 596Q358 601 342 608Q325 616 304 620Q283 623 258 623Q234 623 214 618Q193 614 168 603Q142 592 130 585Q117 578 102 562Q87 546 84 545Q81 544 80 546Z"/>
+      </defs>
+      <g class="hide-cut__hide">
+        <image href="../../media/craft/hide.webp" width="1700" height="1040"/>
+      </g>
+      <g class="hide-cut__base">
+        <image href="../../media/craft/loafer-base.webp" width="420" height="1180"/>
+        <image class="hide-cut__inside" href="../../media/craft/loafer-inside.webp" width="420" height="1180"/>
+      </g>
+      <g class="hide-cut__pieces"></g>
+      <path class="hide-cut__seam" d="M90 723Q91 792 93 825Q95 858 98.5 883Q102 908 107 929Q112 950 120.5 971Q129 992 137.5 1008.5Q146 1025 156.5 1037.5Q167 1050 181.5 1058.5Q196 1067 210.5 1070Q225 1073 239.5 1072Q254 1071 268.5 1066.5Q283 1062 294.5 1056Q306 1050 317.5 1031Q329 1012 337.5 991.5Q346 971 351 946Q356 921 360.5 894Q365 867 369 842Q373 817 376 792Q379 767 379.5 752.5L380 738"/>
+      <image class="hide-cut__left" href="../../media/craft/loafer-left.webp" width="420" height="1180"/>
+      <image class="hide-cut__right" href="../../media/craft/loafer-right.webp" width="440" height="1180"/>
+      <g class="hide-cut__labels">
+        <text class="hide-cut__label">Sole</text>
+        <text class="hide-cut__label">Upper</text>
+        <text class="hide-cut__label">Apron</text>
+        <text class="hide-cut__label">Saddle</text>
+      </g>
+    </svg >
+
+    <h2>Cut from one hide</h2>
+    <div class="hide-cut__done">
+      <img src="../../media/craft/loafer-left.webp" width="420" height="1180" alt="Left brown suede loafer, seen from above">
+      <img src="../../media/craft/loafer-right.webp" width="440" height="1180" alt="Right brown suede loafer, seen from above">
+    </div>
+    <ol class="hide-cut__steps">
+      <li class="hide-cut__step">
+        <h3>Mark</h3>
+        <p>Chalk first. Each outline is turned to miss the scars.</p>
+      </li>
+      <li class="hide-cut__step">
+        <h3>Cut</h3>
+        <p>Three pieces, one blade.</p>
+      </li>
+      <li class="hide-cut__step">
+        <h3>Shape</h3>
+        <p>Each piece is pulled over the sole and left there for a day.</p>
+      </li>
+      <li class="hide-cut__step">
+        <h3>Sew</h3>
+        <p>One line of thread holds the apron to the upper.</p>
+      </li>
+      <li class="hide-cut__step">
+        <h3>Wear</h3>
+        <p>Then all of it again, for the other foot. <a href="#">See the loafer</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    // Where each piece lies on the hide, in shares of the hide's size, and how it is turned
+    // Their pictures sit beside loafer-left.webp: loafer-upper.webp, loafer-apron.webp, loafer-strap.webp
+    const PIECES = [
+      { id: 'upper', name: 'Upper', wide: [-0.2, 0, -7], tall: [-0.19, 0.06, -5] },
+      { id: 'apron', name: 'Apron', wide: [0.07, 0.03, 9], tall: [0.24, 0.17, 7] },
+      { id: 'strap', name: 'Saddle', wide: [0.29, -0.08, -16], tall: [0.2, -0.26, -12] },
+    ];
+    const NS = 'http://www.w3.org/2000/svg';
+    const make = (tag, attributes, parent) => {
+      const el = document.createElementNS(NS, tag);
+      Object.entries(attributes).forEach(([key, value]) => el.setAttribute(key, value));
+      return parent.appendChild(el);
+    };
+    const mix = (a, b, t) => a + (b - a) * t;
+
+    document.querySelectorAll('.hide-cut').forEach((root) => {
+      const $ = (name) => root.querySelector(`.hide-cut__${name}`);
+      const art = $('art');
+      const hide = $('hide');
+      const base = $('base');
+      const seam = $('seam');
+      const left = $('left');
+      const right = $('right');
+      const labels = [...root.querySelectorAll('.hide-cut__label')];
+      const steps = [...root.querySelectorAll('.hide-cut__step')];
+      root.classList.add('is-live');
+
+      const pieces = PIECES.map((piece) => {
+        const shape = `#hide-cut-${piece.id}`;
+        const box = root.querySelector(shape).getBBox();
+        const hole = make('use', { href: shape, class: 'hide-cut__hole' }, hide);
+        const chalk = make('path', { d: root.querySelector(shape).getAttribute('d'), class: 'hide-cut__chalk', pathLength: 1 }, hide);
+        const group = make('g', {}, $('pieces'));
+        make('image', { href: $('left').getAttribute('href').replace('loafer-left', `loafer-${piece.id}`), width: 420, height: 1180 }, group);
+        const flat = make('use', { href: shape, fill: 'url(#hide-cut-suede)' }, group);
+        return { ...piece, cx: box.x + box.width / 2, cy: box.y + box.height / 2, hole, chalk, group, flat };
+      });
+
+      // Puts the point (cx, cy) of a drawing at x, y on the screen
+      const put = (el, x, y, scale, turn = 0, cx = 210, cy = 590) =>
+        el.setAttribute('transform', `translate(${x} ${y}) rotate(${turn}) scale(${scale}) translate(${-cx} ${-cy})`);
+
+      follow(root, (p) => {
+        const W = art.clientWidth;
+        const H = art.clientHeight;
+        const tall = W < 768;
+        const unit = (H * (tall ? 0.44 : 0.6)) / 1180; // size of one unit of the shoe
+        const middle = { x: W * (tall ? 0.5 : 0.58), y: H * (tall ? 0.44 : 0.47) };
+        const skin = tall ? (H * 0.66) / 1700 : Math.min(W * 0.78, H * 1.45) / 1700;
+        const size = tall ? [1040 * skin, 1700 * skin] : [1700 * skin, 1040 * skin];
+
+        // The hide, which slides away once the pieces are out
+        const off = ease(part(p, 0.27, 0.42));
+        put(hide, middle.x, middle.y + off * H * 1.15, skin, tall ? 90 : 0, 850, 520);
+
+        // The pair: at the end everything moves over to make room for the other shoe
+        const pair = ease(part(p, 0.86, 0.97));
+        const home = { x: middle.x - 211 * unit * pair, y: middle.y };
+        const row = tall ? 0.56 : 0.9;
+        const slot = (i) => (tall ? W * (0.15 + i * 0.235) : W * (0.375 + i * 0.145));
+
+        pieces.forEach((piece, i) => {
+          const spot = tall ? piece.tall : piece.wide;
+          const x = middle.x + spot[0] * size[0];
+          const y = middle.y + spot[1] * size[1];
+          const lift = ease(part(p, 0.18 + i * 0.02, 0.26 + i * 0.02));
+          const line = ease(part(p, 0.3 + i * 0.02, 0.42 + i * 0.02));
+          const join = ease(part(p, 0.55 + i * 0.055, 0.65 + i * 0.055));
+          const chalk = part(p, 0.01 + i * 0.05, 0.08 + i * 0.05);
+          const { cx, cy, group } = piece;
+
+          // Chalk and hole are drawn in the hide's own units
+          const flatTurn = spot[2] - (tall ? 90 : 0);
+          const [hx, hy] = tall
+            ? [850 + (y - middle.y) / skin, 520 - (x - middle.x) / skin]
+            : [850 + (x - middle.x) / skin, 520 + (y - middle.y) / skin];
+          [piece.hole, piece.chalk].forEach((el) => put(el, hx, hy, unit / skin, flatTurn, cx, cy));
+          piece.chalk.style.strokeDashoffset = 1 - chalk;
+          piece.chalk.style.opacity = chalk > 0 ? 1 - lift : 0;
+          piece.hole.style.opacity = lift > 0 ? 1 : 0;
+
+          const place = {
+            x: mix(mix(x, slot(i + 1), line), home.x + (cx - 210) * unit, join),
+            y: mix(mix(y - lift * 14, home.y, line), home.y + (cy - 590) * unit, join),
+            scale: unit * mix(mix(1 + lift * 0.03, row, line), 1, join),
+          };
+          put(group, place.x, place.y, place.scale, spot[2] * (1 - line), cx, cy);
+          const up = lift * (1 - join * 0.85);
+          group.style.filter = `drop-shadow(0 ${up * 26}px ${4 + up * 22}px rgba(30, 15, 5, ${up * 0.45}))`;
+          group.style.visibility = lift > 0 && p < 0.86 ? 'visible' : 'hidden';
+          piece.flat.style.opacity = 1 - line;
+        });
+
+        // The sole comes in from the side and waits for the pieces
+        const arrive = ease(part(p, 0.32, 0.45));
+        const lay = ease(part(p, 0.53, 0.63));
+        put(base, mix(mix(-W * 0.2, slot(0), arrive), home.x, lay), home.y, unit * mix(row, 1, lay));
+        base.style.visibility = p < 0.86 ? 'visible' : 'hidden';
+        $('inside').style.opacity = part(lay, 0.6, 1);
+
+        const named = Math.min(part(p, 0.44, 0.48), 1 - part(p, 0.52, 0.55));
+        labels.forEach((label, i) => {
+          label.setAttribute('x', slot(i));
+          label.setAttribute('y', home.y + 590 * unit * row + 34);
+          label.style.opacity = named;
+        });
+
+        // Thread runs round the apron, then becomes the stitching in the photo
+        const sewn = part(p, 0.74, 0.83);
+        const dashes = Math.round(sewn * 88);
+        put(seam, home.x, home.y, unit);
+        seam.style.strokeDasharray = dashes ? `${'9 8 '.repeat(dashes)}0 9999` : '0 9999';
+        seam.style.opacity = dashes ? 1 - part(p, 0.85, 0.88) : 0;
+
+        put(left, home.x, home.y, unit);
+        left.style.opacity = part(p, 0.8, 0.84);
+        put(right, mix(W + 300 * unit, home.x + 422 * unit, pair), home.y, unit);
+        right.style.visibility = pair > 0 ? 'visible' : 'hidden';
+
+        const now = p < 0.19 ? 0 : p < 0.5 ? 1 : p < 0.73 ? 2 : p < 0.87 ? 3 : 4;
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

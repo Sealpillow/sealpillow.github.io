@@ -1,0 +1,356 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* The product stays, the world moves: one bag stands still on a counter while the page
+     scrolls it through four rooms, like a doll's house cut in half.
+     The rooms are drawn in flat colours so that nothing competes with the product. In every
+     room the counter top is at y 700 of 900, which is where the product stands.
+     --light on a room dims or brightens the product to suit it. data-dark means white text. */
+  .world-moves {
+    --bg: #ddd6c9;
+    --ink: #1d1a17;
+    --length: 420;
+  }
+
+  .world-moves {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .world-moves,
+  .world-moves *,
+  .world-moves *::before,
+  .world-moves *::after {
+    box-sizing: border-box;
+  }
+
+  .world-moves h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .world-moves h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .world-moves p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .world-moves ol,
+  .world-moves ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .world-moves img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .world-moves a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .world-moves a:hover {
+    text-decoration: none;
+  }
+
+  .world-moves :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .world-moves .world-moves__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .world-moves .world-moves__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .world-moves:not(.is-live) .world-moves__steps {
+    margin-top: 32px;
+  }
+
+  .world-moves:not(.is-live) .world-moves__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .world-moves.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .world-moves.is-live .world-moves__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .world-moves .world-moves__bag {
+    width: min(60%, 300px);
+    margin-top: 32px;
+  }
+
+  .world-moves .world-moves__room svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 14px;
+  }
+
+  .world-moves.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 4;
+    transition: color 0.4s;
+  }
+
+  .world-moves.is-live.is-dark h2 {
+    color: #fff;
+  }
+
+  .world-moves.is-live .world-moves__steps {
+    display: flex;
+    gap: 0;
+    width: 400%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .world-moves.is-live .world-moves__room {
+    position: relative;
+    flex: 0 0 25%;
+    height: 100%;
+  }
+
+  .world-moves.is-live .world-moves__room + .world-moves__room::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -9px;
+    z-index: 1;
+    width: 18px;
+    background: #fffdf8;
+  }
+
+  .world-moves.is-live .world-moves__room svg {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+  }
+
+  .world-moves.is-live .world-moves__text {
+    position: absolute;
+    bottom: 0;
+    left: clamp(20px, 5vw, 80px);
+    display: flex;
+    align-items: baseline;
+    gap: 28px;
+    height: max(17vh, 9.6vw);
+    padding-right: 20px;
+  }
+
+  .world-moves.is-live .world-moves__room[data-dark] .world-moves__text {
+    color: #fff;
+  }
+
+  .world-moves.is-live .world-moves__text h3 {
+    font-size: clamp(26px, 2.6vw, 40px);
+  }
+
+  .world-moves.is-live .world-moves__bag {
+    position: absolute;
+    bottom: max(21vh, 11.8vw);
+    left: 50%;
+    z-index: 3;
+    width: min(60vw, 50vh, 371px);
+    max-width: none;
+    margin: 0;
+    transform: translateX(-50%) rotate(var(--lean, 0deg));
+    transform-origin: 50% 100%;
+    filter: brightness(var(--glow, 1));
+  }
+
+  .world-moves .world-moves__shade {
+    display: none;
+  }
+
+  .world-moves.is-live .world-moves__shade {
+    position: absolute;
+    bottom: max(20vh, 11.2vw);
+    left: 50%;
+    z-index: 2;
+    display: block;
+    width: min(64vw, 53vh, 396px);
+    height: 22px;
+    border-radius: 50%;
+    background: rgba(20, 8, 4, 0.5);
+    filter: blur(7px);
+    transform: translateX(-50%);
+  }
+
+  @media (max-width: 767px) {
+    .world-moves.is-live .world-moves__text {
+      display: block;
+    }
+
+    .world-moves.is-live .world-moves__text h3 {
+      margin-bottom: 4px;
+    }
+  }
+</style>
+
+<section class="world-moves">
+  <div class="world-moves__stage">
+    <h2>One bag, all week</h2>
+    <img class="world-moves__bag" src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag with a scarf round the handle">
+    <span class="world-moves__shade" aria-hidden="true"></span>
+    <ol class="world-moves__steps">
+      <li class="world-moves__room" style="--light: 1">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path fill="#ddd6c9" d="M0 0h1600v900H0z"/>
+          <path fill="#f3efe6" d="M520 160h560v370H520z"/>
+          <path fill="#c4d3d6" d="M536 176h256v338H536zM808 176h256v338H808z"/>
+          <path fill="#aabfc3" d="M536 380h70v-90h84v130h102v94H536zM808 340h90v-70h76v150h90v94H808z"/>
+          <path fill="#e9e3d7" d="M1080 150l420 260v290h-160L1080 540z"/>
+          <path fill="none" stroke="#2f3a3d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M330 696V430L450 300"/>
+          <path fill="#2f3a3d" d="M270 688h120v14H270zM420 262l84 72-92 34z"/>
+          <path fill="#7c8f86" d="M1130 660h230v40h-230z"/><path fill="#e8dcc2" d="M1150 626h190v34h-190z"/><path fill="#33464a" d="M1140 588h210v38h-210z"/>
+          <path fill="#c79d6b" d="M0 700h1600v30H0z"/><path fill="#a87d50" d="M0 730h1600v170H0z"/>
+        </svg >
+        <div class="world-moves__text"><h3>Monday</h3><p>Holds a tablet, a notebook and lunch.</p></div>
+      </li>
+      <li class="world-moves__room" style="--light: 1.04" data-dark>
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><clipPath id="world-moves-window"><rect x="330" y="172" width="940" height="388" rx="70"/></clipPath></defs>
+          <path fill="#2c4a50" d="M0 0h1600v900H0z"/>
+          <rect x="306" y="148" width="988" height="436" rx="90" fill="#3c6067"/>
+          <g clip-path="url(#world-moves-window)">
+            <path fill="#d6e6df" d="M330 110h940v450H330z"/>
+            <circle cx="1110" cy="268" r="42" fill="#f6efd9"/>
+            <g class="world-moves__far"><path fill="#a9c7b8" d="M-200 420q200-150 420-40t460-60 480 50 460-60 480 70v240H-200z"/></g>
+            <g class="world-moves__near"><path fill="#7ba893" d="M-400 500q240-110 500-20t520-50 540 40 520-50 620 70v140H-400z"/></g>
+          </g>
+          <path fill="#24393e" d="M0 330q150-20 170 90l40 280H0zM1600 330q-150-20-170 90l-40 280h210z"/>
+          <path fill="#e2e5df" d="M0 700h1600v26H0z"/><path fill="#1c2f33" d="M0 726h1600v174H0z"/>
+        </svg >
+        <div class="world-moves__text"><h3>Wednesday</h3><p>Stands up by itself on the 7:42.</p></div>
+      </li>
+      <li class="world-moves__room" style="--light: 0.95">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><linearGradient id="world-moves-glow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffdf9e" stop-opacity="0.5"/><stop offset="1" stop-color="#ffdf9e" stop-opacity="0.08"/></linearGradient></defs>
+          <path fill="#1d3a31" d="M0 0h1600v900H0z"/>
+          <path fill="#244a3e" d="M150 700V330a130 130 0 0 1 260 0v370zM1190 700V330a130 130 0 0 1 260 0v370z"/>
+          <path fill="url(#world-moves-glow)" d="M690 190h220l330 510H360z"/>
+          <path stroke="#d9a94e" stroke-width="5" d="M800 0v110"/><path fill="#d9a94e" d="M800 100a110 90 0 0 1 110 90H690a110 90 0 0 1 110-90z"/>
+          <g fill="none" stroke="#dfeee6" stroke-width="6" stroke-linecap="round"><path d="M1110 470q-6 100 45 104t45-104zM1155 576v116M1118 696h74"/></g><path fill="#8c2f3a" d="M1113 510q4 58 42 60t42-60z"/>
+          <path fill="#f4ead2" d="M432 600h26v100h-26z"/><path fill="#ffce6b" d="M445 556q20 26 0 42-20-16 0-42z"/>
+          <path fill="#f6efdf" d="M0 700h1600v28H0z"/><path fill="#e6dcc6" d="M0 728h1600v172H0z"/><path fill="#e0d5bf" d="M210 728l26 172h-52zM560 728l22 172h-44zM1060 728l24 172h-48zM1400 728l26 172h-52z"/>
+        </svg >
+        <div class="world-moves__text"><h3>Friday</h3><p>The scarf goes on. That is the whole change.</p></div>
+      </li>
+      <li class="world-moves__room" style="--light: 1.02">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <path fill="#ecd3c5" d="M0 0h1600v900H0z"/><path fill="#e2c3b2" d="M0 540h1600v160H0z"/><path fill="#f7e8de" d="M0 532h1600v12H0z"/>
+          <circle cx="800" cy="326" r="176" fill="#fbf4ec"/><circle cx="800" cy="326" r="160" fill="#d5dedc"/><path fill="#e3e9e7" d="M700 451L910 211q40 34 48 82L772 483q-40-6-72-32z"/>
+          <path fill="#8a5a44" d="M210 236h340v18H210z"/>
+          <path fill="#5c7280" d="M262 262q50-26 100 0l34 300H228z"/><path fill="#4b606d" d="M306 252h12v310h-12z"/>
+          <path fill="#d9a441" d="M446 254h12v190q-14 26-28 0z"/><path fill="#d9a441" d="M440 254q-2-22 14-22"/>
+          <path fill="#8a9a74" d="M1206 610q-90-120-40-220 60 80 50 210 10-150 100-200 10 130-90 216z"/><path fill="#b9704f" d="M1140 600h130l-20 100h-90z"/>
+          <path fill="#fffaf3" d="M0 700h1600v28H0z"/><path fill="#f3e4d8" d="M0 728h1600v172H0z"/>
+        </svg >
+        <div class="world-moves__text"><h3>Sunday</h3><p>It rests too. <a href="#">See the bag</a></p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.world-moves').forEach((root) => {
+      const track = root.querySelector('.world-moves__steps');
+      const rooms = [...root.querySelectorAll('.world-moves__room')];
+      const light = rooms.map((room) => Number(room.style.getPropertyValue('--light')) || 1);
+      const far = root.querySelector('.world-moves__far');
+      const near = root.querySelector('.world-moves__near');
+      const last = rooms.length - 1;
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        // Rest in each room, then move on to the next
+        const time = part(p, 0.03, 0.97) * last;
+        const from = Math.min(Math.floor(time), last - 1);
+        const walk = part(time - from, 0.24, 0.76);
+        const at = from + ease(walk);
+        track.style.transform = `translateX(${(-at / rooms.length) * 100}%)`;
+
+        // The bag leans a little as the world starts and stops
+        root.style.setProperty('--lean', `${Math.sin(walk * Math.PI * 2) * -1.6}deg`);
+        root.style.setProperty('--glow', light[from] + (light[from + 1] - light[from]) * (at - from));
+        root.classList.toggle('is-dark', at > 0.72 && at < 2.72);
+
+        // Hills outside the train go by faster when they are near
+        far.setAttribute('transform', `translate(${-p * 500} 0)`);
+        near.setAttribute('transform', `translate(${-p * 1100 + 200} 0)`);
+      });
+    });
+  })();
+</script>

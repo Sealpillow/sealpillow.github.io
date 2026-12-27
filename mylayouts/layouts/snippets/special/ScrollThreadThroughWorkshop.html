@@ -1,0 +1,311 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Thread through the workshop: a sideways walk past the benches where the product is
+     made. One thread runs through every stop, and a needle leads it as the page scrolls.
+     Add or remove stops in the list. --drop on a stop moves it up or down, in % of the
+     screen height. The thread is worked out by the script, so it always fits. */
+  .thread-walk {
+    --bg: #1f3a35;
+    --ink: #f6f0e2;
+    --thread: #f0b63f;
+    --length: 420;
+  }
+
+  .thread-walk {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .thread-walk,
+  .thread-walk *,
+  .thread-walk *::before,
+  .thread-walk *::after {
+    box-sizing: border-box;
+  }
+
+  .thread-walk h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .thread-walk h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .thread-walk p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .thread-walk ol,
+  .thread-walk ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .thread-walk img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .thread-walk a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .thread-walk a:hover {
+    text-decoration: none;
+  }
+
+  .thread-walk :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .thread-walk .thread-walk__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .thread-walk .thread-walk__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .thread-walk:not(.is-live) .thread-walk__steps {
+    margin-top: 32px;
+  }
+
+  .thread-walk:not(.is-live) .thread-walk__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .thread-walk.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .thread-walk.is-live .thread-walk__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .thread-walk .thread-walk__thread {
+    display: none;
+  }
+
+  .thread-walk.is-live .thread-walk__track {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 12vw 0 clamp(20px, 5vw, 80px);
+    will-change: transform;
+  }
+
+  .thread-walk.is-live h2 {
+    flex: none;
+    width: min(80vw, 520px);
+  }
+
+  .thread-walk.is-live .thread-walk__steps {
+    display: flex;
+    align-items: center;
+    gap: clamp(72px, 12vw, 200px);
+    margin-left: clamp(48px, 9vw, 160px);
+  }
+
+  .thread-walk.is-live .thread-walk__step {
+    flex: none;
+    width: min(74vw, 62vh);
+    transform: translateY(var(--drop, 0));
+  }
+
+  .thread-walk.is-live .thread-walk__step img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 16px;
+    object-fit: cover;
+  }
+
+  .thread-walk.is-live .thread-walk__step p {
+    max-width: 340px;
+  }
+
+  .thread-walk.is-live .thread-walk__thread {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .thread-walk .thread-walk__line {
+    fill: none;
+    stroke: var(--thread);
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+</style>
+
+<section class="thread-walk">
+  <div class="thread-walk__stage">
+    <div class="thread-walk__track">
+      <h2>Follow the thread through our workshop</h2>
+      <ol class="thread-walk__steps">
+        <li class="thread-walk__step" style="--drop: -6vh">
+          <img src="../../media/craft/desk.jpg" alt="Desk with notebooks, pencils and coffee">
+          <h3>The desk</h3>
+          <p>Notes from customers come first. Then the drawing.</p>
+        </li>
+        <li class="thread-walk__step" style="--drop: 5vh">
+          <img src="../../media/craft/swatches.jpg" alt="Fabric samples in orange, blue and green">
+          <h3>The samples</h3>
+          <p>Forty swatches are ordered. Two are kept.</p>
+        </li>
+        <li class="thread-walk__step" style="--drop: -4vh">
+          <img src="../../media/craft/tool-wall.jpg" alt="Hand tools hung in rows on a wall">
+          <h3>The wall</h3>
+          <p>Each tool hangs in its own place, so a missing one shows.</p>
+        </li>
+        <li class="thread-walk__step" style="--drop: 6vh">
+          <img src="../../media/craft/thread-shears.jpg" alt="Wooden spools of thread and old shears">
+          <h3>The bench</h3>
+          <p>One person sews the whole bag, from the first stitch to the last.</p>
+        </li>
+        <li class="thread-walk__step" style="--drop: -2vh">
+          <img src="../../media/craft/holdall.jpg" alt="Finished brown leather holdall on the ground">
+          <h3>The door</h3>
+          <p>And out it goes. <a href="#">See the holdall</a></p>
+        </li>
+      </ol>
+      <svg class="thread-walk__thread" aria-hidden="true">
+        <path class="thread-walk__line"/>
+        <path class="thread-walk__needle" d="M-6 0C8 -7 44 -3 72 0C44 3 8 7 -6 0Z" fill="#f4f6f7"/>
+      </svg >
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.thread-walk').forEach((root) => {
+      const track = root.querySelector('.thread-walk__track');
+      const line = root.querySelector('.thread-walk__line');
+      const needle = root.querySelector('.thread-walk__needle');
+      const steps = [...root.querySelectorAll('.thread-walk__step')];
+      let width = 0;
+      let points = [];
+      let length = 0;
+      root.classList.add('is-live');
+
+      // The thread passes over the top of one picture and under the next
+      const measure = () => {
+        width = track.scrollWidth;
+        const h = track.offsetHeight;
+        const title = root.querySelector('h2');
+        points = [[0, h * 0.78], [title.offsetLeft + title.offsetWidth, h * 0.74]];
+        steps.forEach((step, i) => {
+          const drop = new DOMMatrix(getComputedStyle(step).transform).f;
+          const img = step.querySelector('img');
+          const left = step.offsetLeft + step.offsetParent.offsetLeft * (step.offsetParent !== track);
+          const top = step.offsetTop + drop;
+          points.push([left - 30, top + img.offsetHeight * (i % 2 ? 0.75 : 0.25)]);
+          points.push([left + step.offsetWidth / 2, i % 2 ? top + img.offsetHeight : top]);
+          points.push([left + step.offsetWidth + 30, top + img.offsetHeight * (i % 2 ? 0.7 : 0.3)]);
+        });
+        points.push([width, h * 0.5]);
+        let d = `M${points[0]}`;
+        for (let i = 1; i < points.length; i++) {
+          const [x0, y0] = points[i - 1];
+          const [x1, y1] = points[i];
+          const bend = (x1 - x0) * 0.45;
+          d += `C${x0 + bend} ${y0} ${x1 - bend} ${y1} ${x1} ${y1}`;
+        }
+        line.setAttribute('d', d);
+        length = line.getTotalLength();
+        line.style.strokeDasharray = length;
+      };
+
+      // The point on the thread at a given distance from the left
+      const at = (x) => {
+        let low = 0;
+        let high = length;
+        for (let i = 0; i < 18; i++) {
+          const middle = (low + high) / 2;
+          if (line.getPointAtLength(middle).x < x) low = middle;
+          else high = middle;
+        }
+        return low;
+      };
+
+      measure();
+      window.addEventListener('load', measure);
+      window.addEventListener('resize', measure);
+      follow(root, (p) => {
+        const shift = p * (width - window.innerWidth);
+        track.style.transform = `translateX(${-shift}px)`;
+        const lead = at(shift + window.innerWidth * (0.5 + 0.42 * p));
+        line.style.strokeDashoffset = length - lead;
+        const a = line.getPointAtLength(Math.max(lead - 3, 0));
+        const b = line.getPointAtLength(lead);
+        needle.setAttribute('transform', `translate(${b.x} ${b.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})`);
+      });
+    });
+  })();
+</script>

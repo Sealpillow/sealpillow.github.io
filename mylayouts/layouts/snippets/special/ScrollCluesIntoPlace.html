@@ -1,0 +1,303 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Clues fall into place: four close-ups arrive one at a time, large and sharp, each with a
+     riddle. As the next one comes, the last shrinks into its true place, until the product
+     appears around them.
+     Every close-up is a window onto the same photo. data-x and data-y are its middle and
+     data-size its width, all in % of the photo. Nothing is enlarged past the photo's own
+     size, so use one at least 2000px wide and set --bg to its background colour. */
+  .clues {
+    --bg: #f0f0f0;
+    --ink: #14151c;
+    --length: 460;
+  }
+
+  .clues {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .clues,
+  .clues *,
+  .clues *::before,
+  .clues *::after {
+    box-sizing: border-box;
+  }
+
+  .clues h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .clues h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .clues p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .clues ol,
+  .clues ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .clues img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .clues a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .clues a:hover {
+    text-decoration: none;
+  }
+
+  .clues :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .clues .clues__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .clues .clues__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .clues:not(.is-live) .clues__steps {
+    margin-top: 32px;
+  }
+
+  .clues:not(.is-live) .clues__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .clues.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .clues.is-live .clues__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .clues .clues__photo {
+    width: 100%;
+    margin-top: 24px;
+  }
+
+  .clues .clues__tile {
+    display: none;
+  }
+
+  .clues.is-live .clues__photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    margin: 0;
+    transform-origin: 0 0;
+    opacity: 0;
+  }
+
+  .clues.is-live .clues__tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    overflow: hidden;
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+
+  .clues .clues__tile img {
+    position: absolute;
+    max-width: none;
+  }
+
+  .clues.is-live .clues__steps {
+    position: absolute;
+    bottom: clamp(28px, 8vh, 80px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 3;
+    display: block;
+    width: min(30vw, 420px);
+  }
+
+  .clues.is-live .clues__step {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s, visibility 0.25s;
+  }
+
+  .clues.is-live .clues__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .clues .clues__step h2 {
+    margin-bottom: 12px;
+    font-size: clamp(28px, 3.2vw, 48px);
+  }
+
+  @media (max-width: 767px) {
+    .clues.is-live .clues__steps {
+      right: 20px;
+      width: auto;
+    }
+  }
+</style>
+
+<section class="clues">
+  <div class="clues__stage">
+    <ol class="clues__steps">
+      <li class="clues__step" data-x="51" data-y="38" data-size="23">
+        <h2>You tie it twice a day.</h2>
+        <p>First clue of four.</p>
+      </li>
+      <li class="clues__step" data-x="42" data-y="66" data-size="23">
+        <h2>It holds on when the floor is wet.</h2>
+        <p>Second clue.</p>
+      </li>
+      <li class="clues__step" data-x="20.5" data-y="38" data-size="23">
+        <h2>Please do not stand on the back of it.</h2>
+        <p>Third clue.</p>
+      </li>
+      <li class="clues__step" data-x="79" data-y="56" data-size="23">
+        <h2>It is always first through the door.</h2>
+        <p>Last one.</p>
+      </li>
+      <li class="clues__step">
+        <h2>The court trainer</h2>
+        <p>Flat laces, a ribbed sole, a padded heel and a suede toe. <a href="#">See the trainer</a></p>
+      </li>
+    </ol>
+    <img class="clues__photo" src="../../media/product-landscape-3.jpg" width="2000" height="1363" alt="Navy and white trainer, seen from the side">
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    const mix = (a, b, t) => a + (b - a) * t;
+
+    document.querySelectorAll('.clues').forEach((root) => {
+      const stage = root.querySelector('.clues__stage');
+      const photo = root.querySelector('.clues__photo');
+      const steps = [...root.querySelectorAll('.clues__step')];
+      const ratio = photo.getAttribute('height') / photo.getAttribute('width');
+      root.classList.add('is-live');
+
+      const tiles = steps.filter((step) => step.dataset.x).map((step) => {
+        const el = document.createElement('span');
+        el.className = 'clues__tile';
+        const img = photo.cloneNode();
+        img.className = '';
+        img.alt = '';
+        el.append(img);
+        stage.append(el);
+        return { el, img, x: step.dataset.x / 100, y: step.dataset.y / 100, size: step.dataset.size / 100 };
+      });
+
+      follow(root, (p) => {
+        const W = stage.clientWidth;
+        const H = stage.clientHeight;
+        const tall = W < 768;
+        const width = tall ? W * 1.18 : Math.min(W * 0.8, H * 1.35); // the whole photo at the end
+        const left = tall ? (W - width) / 2 : W * 0.6 - width / 2;
+        const top = H * (tall ? 0.36 : 0.45) - (width * ratio) / 2;
+        const span = 0.2; // share of the scroll given to each clue
+
+        tiles.forEach((tile, i) => {
+          const big = Math.min(tall ? W - 40 : H * 0.64, tall ? H * 0.5 : W * 0.42, tile.size * 2000);
+          const full = big / tile.size; // width of the photo inside the large tile
+          tile.el.style.width = tile.el.style.height = `${big}px`;
+          tile.img.style.width = `${full}px`;
+          tile.img.style.height = `${full * ratio}px`;
+          tile.img.style.left = `${big / 2 - tile.x * full}px`;
+          tile.img.style.top = `${big / 2 - tile.y * full * ratio}px`;
+
+          const open = i ? ease(part(p, i * span - 0.02, i * span + 0.06)) : 1;
+          const go = ease(part(p, (i + 1) * span - 0.07, (i + 1) * span + 0.03));
+          const small = (tile.size * width) / big;
+          const from = { x: tall ? (W - big) / 2 : W * 0.66 - big / 2, y: tall ? H * 0.1 : (H - big) / 2 };
+          const to = { x: left + (tile.x - tile.size / 2) * width, y: top + tile.y * width * ratio - (tile.size * width) / 2 };
+          tile.el.style.transform = `translate(${mix(from.x, to.x, go)}px, ${mix(from.y, to.y, go)}px) scale(${mix(1, small, go)})`;
+          tile.el.style.clipPath = `inset(${(1 - open) * 100}% 0 0 0)`;
+          tile.el.style.zIndex = go < 1 ? 2 : 1;
+        });
+
+        photo.style.width = `${width}px`;
+        photo.style.transform = `translate(${left}px, ${top}px)`;
+        photo.style.opacity = ease(part(p, 0.84, 0.93));
+        const now = p > 0.85 ? steps.length - 1 : Math.min(Math.floor((p + 0.03) / span), tiles.length - 1);
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

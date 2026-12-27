@@ -1,0 +1,290 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 50/50 slider: products on a flat colour on the left, a photo that stays on the right. The colour
+     changes with the product. data-tone on each slide is its colour, taken from the photo. */
+  .colour-slide {
+    --bg: #fff;
+    --ink: #211d1a;
+    --tone: #cdbfa6;
+  }
+
+  .colour-slide {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .colour-slide,
+  .colour-slide *,
+  .colour-slide *::before,
+  .colour-slide *::after {
+    box-sizing: border-box;
+  }
+
+  .colour-slide h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .colour-slide h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .colour-slide p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .colour-slide ol,
+  .colour-slide ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colour-slide img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .colour-slide a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .colour-slide a:hover {
+    text-decoration: none;
+  }
+
+  .colour-slide :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .colour-slide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .colour-slide .colour-slide__panel {
+    position: relative;
+    display: grid;
+    min-width: 0;
+    background: var(--tone);
+    transition: background-color 0.5s;
+  }
+
+  .colour-slide .colour-slide__track {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .colour-slide .colour-slide__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .colour-slide .colour-slide__track > * {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .colour-slide .colour-slide__track.is-held {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .colour-slide .colour-slide__nav {
+    display: none;
+    align-items: center;
+  }
+
+  .colour-slide.is-live .colour-slide__nav {
+    display: flex;
+  }
+
+  .colour-slide .colour-slide__nav button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .colour-slide .colour-slide__nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .colour-slide .colour-slide__nav svg {
+    width: 24px;
+  }
+
+  .colour-slide .colour-slide__slide {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 32px;
+    padding: clamp(28px, 4vw, 64px);
+  }
+
+  .colour-slide .colour-slide__slide > img {
+    align-self: center;
+    justify-self: center;
+    width: var(--w, 78%);
+  }
+
+  .colour-slide .colour-slide__slide h2 {
+    margin-bottom: 4px;
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .colour-slide .colour-slide__nav {
+    position: absolute;
+    right: clamp(16px, 3vw, 52px);
+    bottom: clamp(24px, 4vw, 60px);
+  }
+
+  .colour-slide .colour-slide__photo {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (max-width: 767px) {
+    .colour-slide {
+      grid-template-columns: 1fr;
+    }
+
+    .colour-slide .colour-slide__panel {
+      order: 2;
+    }
+
+    .colour-slide .colour-slide__slide {
+      gap: 28px;
+      min-height: 92vw;
+      padding: 40px 20px 28px;
+    }
+
+    .colour-slide .colour-slide__nav {
+      right: 8px;
+      bottom: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .colour-slide .colour-slide__panel {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="colour-slide">
+  <div class="colour-slide__panel">
+    <div class="colour-slide__track" role="group" aria-label="Products from the look">
+      <div class="colour-slide__slide" data-tone="#cdbfa6">
+        <img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="Black driving shoe">
+        <div><h2>Driving shoe</h2><p>Black, €139</p><a href="#">Shop the driving shoe</a></div>
+      </div>
+      <div class="colour-slide__slide" data-tone="#b5c1c9">
+        <img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer">
+        <div><h2>Court trainer</h2><p>Navy, €189</p><a href="#">Shop the trainer</a></div>
+      </div>
+      <div class="colour-slide__slide" data-tone="#b9bda3" style="--w: 62%">
+        <img src="../../media/craft/cut-duffle.webp" width="399" height="268" alt="Black duffle bag">
+        <div><h2>Duffle bag</h2><p>Black, €229</p><a href="#">Shop the duffle</a></div>
+      </div>
+    </div>
+    <div class="colour-slide__nav">
+      <button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg ></button>
+      <button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg ></button>
+    </div>
+  </div>
+  <img class="colour-slide__photo" src="../../media/portrait-1.jpg" width="1366" height="1672" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.colour-slide').forEach((root) => {
+      const track = root.querySelector('.colour-slide__track');
+      const slides = [...track.children];
+      const buttons = [...root.querySelectorAll('[data-step]')];
+      const count = root.querySelector('[data-count]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = -1;
+      let held = null;
+      let timer = 0;
+      root.classList.add('is-live');
+
+      const show = () => {
+        const i = Math.min(Math.max(Math.round(track.scrollLeft / track.clientWidth), 0), slides.length - 1);
+        if (i === current) return;
+        current = i;
+        root.style.setProperty('--tone', slides[i].dataset.tone);
+        if (count) count.textContent = i + 1;
+        buttons.forEach((button) => { button.disabled = !slides[i + Number(button.dataset.step)]; });
+      };
+      const go = (i) => {
+        const to = Math.min(Math.max(i, 0), slides.length - 1);
+        track.scrollTo({ left: to * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
+      };
+
+      track.addEventListener('scroll', show, { passive: true });
+      window.addEventListener('resize', () => { track.scrollLeft = current * track.clientWidth; });
+      buttons.forEach((button) => button.addEventListener('click', () => go(current + Number(button.dataset.step))));
+
+      // Dragging with a mouse. Touch and trackpads scroll the track by themselves.
+      track.addEventListener('dragstart', (event) => event.preventDefault());
+      track.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button) return;
+        clearTimeout(timer);
+        held = { x: event.clientX, left: track.scrollLeft, from: current, moved: 0 };
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held) return;
+        held.moved = event.clientX - held.x;
+        if (Math.abs(held.moved) < 5) return;
+        track.classList.add('is-held');
+        track.scrollLeft = held.left - held.moved;
+      });
+      ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {
+        if (!held) return;
+        const { from, moved } = held;
+        held = null;
+        if (Math.abs(moved) < 5) return;
+        track.addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true }); // no link after a drag
+        go(Math.abs(moved) > 60 ? from - Math.sign(moved) : from);
+        timer = setTimeout(() => track.classList.remove('is-held'), 600);
+      }));
+      show();
+    });
+  })();
+</script>

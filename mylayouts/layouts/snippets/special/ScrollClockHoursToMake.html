@@ -1,0 +1,306 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Hours on the clock: scrolling turns the hands of a large clock through one working day.
+     The picture and words change as each job begins.
+     data-hour on a job is when it starts, on a 24-hour clock. The day runs from the first
+     job to --end. Add as many jobs as you like. */
+  .clock-hours {
+    --bg: #dfe6e3;
+    --ink: #142420;
+    --hand: #c8452b;
+    --end: 17;
+    --length: 400;
+  }
+
+  .clock-hours {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .clock-hours,
+  .clock-hours *,
+  .clock-hours *::before,
+  .clock-hours *::after {
+    box-sizing: border-box;
+  }
+
+  .clock-hours h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .clock-hours h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .clock-hours p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .clock-hours ol,
+  .clock-hours ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .clock-hours img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .clock-hours a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .clock-hours a:hover {
+    text-decoration: none;
+  }
+
+  .clock-hours :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .clock-hours .clock-hours__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .clock-hours .clock-hours__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .clock-hours:not(.is-live) .clock-hours__steps {
+    margin-top: 32px;
+  }
+
+  .clock-hours:not(.is-live) .clock-hours__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .clock-hours.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .clock-hours.is-live .clock-hours__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .clock-hours .clock-hours__clock {
+    display: none;
+  }
+
+  .clock-hours.is-live .clock-hours__stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .clock-hours.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    max-width: 9em;
+  }
+
+  .clock-hours.is-live .clock-hours__clock {
+    display: block;
+    align-self: end;
+    justify-self: center;
+    width: min(40vw, 62vh);
+    margin-bottom: clamp(24px, 6vh, 64px);
+  }
+
+  .clock-hours.is-live .clock-hours__steps {
+    position: relative;
+    display: block;
+    grid-column: 2;
+  }
+
+  .clock-hours.is-live .clock-hours__step {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.5s, visibility 0.5s;
+  }
+
+  .clock-hours.is-live .clock-hours__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .clock-hours.is-live .clock-hours__step img {
+    width: 100%;
+    height: 74%;
+    object-fit: cover;
+  }
+
+  .clock-hours .clock-hours__text {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0 28px;
+  }
+
+  .clock-hours .clock-hours__text time {
+    font-size: 22px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .clock-hours .clock-hours__text p {
+    grid-column: 2;
+  }
+
+  .clock-hours.is-live .clock-hours__text {
+    padding: 26px clamp(20px, 5vw, 80px) 0 28px;
+  }
+
+  @media (max-width: 767px) {
+    .clock-hours.is-live .clock-hours__stage {
+      grid-template-columns: 1fr;
+      grid-template-rows: 46% 54%;
+    }
+
+    .clock-hours.is-live h2 {
+      width: 44vw;
+      font-size: 28px;
+    }
+
+    .clock-hours.is-live .clock-hours__clock {
+      align-self: center;
+      justify-self: end;
+      width: min(48vw, 38vh);
+      margin: 0 20px 0 0;
+    }
+
+    .clock-hours.is-live .clock-hours__steps {
+      grid-column: 1;
+    }
+
+    .clock-hours.is-live .clock-hours__step img {
+      height: 62%;
+    }
+
+    .clock-hours.is-live .clock-hours__text {
+      padding: 18px 20px 0;
+    }
+  }
+</style>
+
+<section class="clock-hours">
+  <div class="clock-hours__stage">
+    <h2>Nine hours in one bag</h2>
+    <svg class="clock-hours__clock" viewBox="-100 -100 200 200" aria-hidden="true">
+      <circle r="97" fill="#fff"/>
+      <path class="clock-hours__worked" fill="var(--hand)" fill-opacity="0.16"/>
+      <g class="clock-hours__ticks" stroke="currentColor" stroke-width="1.6"></g>
+      <path class="clock-hours__hour" d="M0 12V-50" stroke="currentColor" stroke-width="5"/>
+      <path class="clock-hours__minute" d="M0 16V-78" stroke="var(--hand)" stroke-width="2.4"/>
+      <circle r="4.5" fill="var(--hand)"/>
+    </svg >
+    <ol class="clock-hours__steps">
+      <li class="clock-hours__step" data-hour="8">
+        <img src="../../media/craft/tool-wall.jpg" alt="Hand tools hung in rows on a wall">
+        <div class="clock-hours__text"><time>08:00</time><h3>Set out</h3><p>Knives are sharpened. The day's leather warms up by the window.</p></div>
+      </li>
+      <li class="clock-hours__step" data-hour="9.5">
+        <img src="../../media/craft/suede.jpg" alt="Tan suede beside a sewing machine">
+        <div class="clock-hours__text"><time>09:30</time><h3>Cut</h3><p>Eleven pieces from one hide, all facing the same way.</p></div>
+      </li>
+      <li class="clock-hours__step" data-hour="12">
+        <img src="../../media/craft/threads.jpg" alt="Spools of coloured thread">
+        <div class="clock-hours__text"><time>12:00</time><h3>Sew</h3><p>The slow part. Eight stitches to every 3 cm, by eye.</p></div>
+      </li>
+      <li class="clock-hours__step" data-hour="15.5">
+        <img src="../../media/craft/satchel.jpg" alt="Finished brown satchel on a stone wall">
+        <div class="clock-hours__text"><time>15:30</time><h3>Finish</h3><p>Edges waxed, buckles on, tools back on the wall. <a href="#">See the satchel</a></p></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.clock-hours').forEach((root) => {
+      const steps = [...root.querySelectorAll('.clock-hours__step')];
+      const hours = steps.map((step) => Number(step.dataset.hour));
+      const start = hours[0];
+      const end = Number(getComputedStyle(root).getPropertyValue('--end')) || 17;
+      const hourHand = root.querySelector('.clock-hours__hour');
+      const minuteHand = root.querySelector('.clock-hours__minute');
+      const worked = root.querySelector('.clock-hours__worked');
+      root.querySelector('.clock-hours__ticks').innerHTML = Array.from({ length: 12 }, (_, i) =>
+        `<path d="M0 -${i % 3 ? 86 : 80}V-91" transform="rotate(${i * 30})"/>`).join('');
+      const rim = (hour) => {
+        const angle = (hour / 12) * Math.PI * 2;
+        return `${Math.sin(angle) * 91} ${-Math.cos(angle) * 91}`;
+      };
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        const time = start + part(p, 0.02, 0.96) * (end - start);
+        hourHand.setAttribute('transform', `rotate(${time * 30})`);
+        minuteHand.setAttribute('transform', `rotate(${(time % 1) * 360})`);
+        worked.setAttribute('d', `M0 0L${rim(start)}A91 91 0 ${time - start > 6 ? 1 : 0} 1 ${rim(time)}Z`);
+        const now = hours.reduce((last, hour, i) => (time >= hour ? i : last), 0);
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

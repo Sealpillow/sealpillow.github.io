@@ -1,0 +1,255 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Four corners: the product sits in the middle with one detail named in each corner.
+     Pointing at a corner, or tabbing or tapping, moves the product in close on that detail.
+     On each button, --x and --y are the detail in % of the picture, and --zoom how close.
+     Use a sharp picture on a plain background, and set --bg to the same colour. */
+  .corners {
+    --bg: #f0f0f0;
+    --ink: #12131a;
+  }
+
+  .corners {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .corners,
+  .corners *,
+  .corners *::before,
+  .corners *::after {
+    box-sizing: border-box;
+  }
+
+  .corners h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .corners h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .corners p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .corners ol,
+  .corners ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .corners img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .corners a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .corners a:hover {
+    text-decoration: none;
+  }
+
+  .corners :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .corners {
+    overflow: hidden;
+  }
+
+  .corners .corners__scene {
+    position: relative;
+    height: min(100vh, 860px);
+    min-height: 560px;
+  }
+
+  .corners .corners__scene img {
+    position: absolute;
+    top: 54%;
+    left: 50%;
+    width: min(84%, 1000px);
+    translate: -50% -50%;
+    transform: translate(var(--move-x, 0%), var(--move-y, 0%)) scale(var(--near, 1));
+    transition: transform 0.9s cubic-bezier(0.3, 0.75, 0.2, 1);
+  }
+
+  .corners h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 56px);
+    left: 50%;
+    width: max-content;
+    max-width: 60vw;
+    text-align: center;
+    transform: translateX(-50%);
+    transition: opacity 0.3s;
+    z-index: 1;
+  }
+
+  .corners.is-near h2 {
+    opacity: 0;
+  }
+
+  .corners .corners__corner {
+    position: absolute;
+    z-index: 1;
+    max-width: min(260px, 42vw);
+    padding: 14px;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: rgba(240, 240, 240, 0.86);
+    cursor: pointer;
+  }
+
+  .corners .corners__corner strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  .corners .corners__corner span {
+    display: block;
+    margin-top: 6px;
+    font-size: 15px;
+    line-height: 1.45;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .corners .corners__corner strong::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .corners .corners__corner.is-on strong::before {
+    background: currentColor;
+  }
+
+  .corners .corners__corner.is-on span {
+    opacity: 1;
+  }
+
+  .corners .corners__corner:nth-of-type(1) {
+    top: 20%;
+    left: clamp(6px, 4vw, 66px);
+  }
+
+  .corners .corners__corner:nth-of-type(2) {
+    top: 20%;
+    right: clamp(6px, 4vw, 66px);
+  }
+
+  .corners .corners__corner:nth-of-type(3) {
+    bottom: clamp(16px, 5vh, 50px);
+    left: clamp(6px, 4vw, 66px);
+  }
+
+  .corners .corners__corner:nth-of-type(4) {
+    bottom: clamp(16px, 5vh, 50px);
+    right: clamp(6px, 4vw, 66px);
+  }
+
+  @media (max-width: 767px) {
+    .corners .corners__scene {
+      height: 640px;
+    }
+
+    .corners .corners__scene img {
+      top: 50%;
+      width: 112%;
+      max-width: none;
+    }
+
+    .corners .corners__corner strong {
+      font-size: 18px;
+    }
+
+    .corners .corners__corner span {
+      font-size: 14px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .corners .corners__scene img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="corners">
+  <div class="corners__scene">
+    <h2>The court trainer</h2>
+    <img src="../../media/product-landscape-3.jpg" width="2000" height="1363" alt="Navy and white low trainer from the side">
+    <button class="corners__corner" type="button" data-x="17" data-y="40" data-zoom="2.4"><strong>Heel</strong><span>White leather with a padded collar.</span></button>
+    <button class="corners__corner" type="button" data-x="55" data-y="38" data-zoom="2.4"><strong>Laces</strong><span>Flat cotton that stays tied.</span></button>
+    <button class="corners__corner" type="button" data-x="40" data-y="69" data-zoom="2.6"><strong>Sole</strong><span>Ribbed under the arch for grip.</span></button>
+    <button class="corners__corner" type="button" data-x="82" data-y="53" data-zoom="2.6"><strong>Toe</strong><span>Suede where wear shows first.</span></button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.corners').forEach((root) => {
+      const buttons = [...root.querySelectorAll('.corners__corner')];
+      const scene = root.querySelector('.corners__scene');
+
+      const go = (button) => {
+        buttons.forEach((other) => other.classList.toggle('is-on', other === button));
+        root.classList.toggle('is-near', Boolean(button));
+        if (!button) {
+          ['--near', '--move-x', '--move-y'].forEach((name) => scene.style.removeProperty(name));
+          return;
+        }
+        const { x, y, zoom } = button.dataset;
+        // Bring the detail to the middle of the scene
+        scene.style.setProperty('--near', zoom);
+        scene.style.setProperty('--move-x', `${(50 - x) * zoom}%`);
+        scene.style.setProperty('--move-y', `${(50 - y) * zoom}%`);
+      };
+
+      buttons.forEach((button) => {
+        button.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && go(button));
+        button.addEventListener('focus', () => button.matches(':focus-visible') && go(button));
+        button.addEventListener('click', (event) => {
+          const byMouse = event.pointerType === 'mouse';
+          go(button.classList.contains('is-on') && !byMouse ? null : button);
+        });
+      });
+      scene.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && go(null));
+      root.addEventListener('focusout', (event) => root.contains(event.relatedTarget) || go(null));
+      root.addEventListener('keydown', (event) => event.key === 'Escape' && go(null));
+    });
+  })();
+</script>

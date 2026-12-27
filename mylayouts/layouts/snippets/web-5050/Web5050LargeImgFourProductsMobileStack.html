@@ -1,0 +1,141 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 50/50: one large image and four products from it in a two by two grid of the same height.
+     Works with two, four or six products. */
+  .four-up {
+    --bg: #fff;
+    --ink: #1d1d1d;
+    --tile: #f1efec;
+  }
+
+  .four-up {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .four-up,
+  .four-up *,
+  .four-up *::before,
+  .four-up *::after {
+    box-sizing: border-box;
+  }
+
+  .four-up h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .four-up h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .four-up p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .four-up ol,
+  .four-up ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .four-up img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .four-up a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .four-up a:hover {
+    text-decoration: none;
+  }
+
+  .four-up :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .four-up {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .four-up .four-up__photo {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  .four-up .four-up__products {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+  }
+
+  .four-up .four-up__products li {
+    min-width: 0;
+  }
+
+  .four-up .four-up__products a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: clamp(14px, 1.4vw, 22px);
+    background: var(--tile);
+    text-decoration: none;
+  }
+
+  .four-up .four-up__products img {
+    width: 78%;
+    margin: auto;
+  }
+
+  .four-up .four-up__products a:hover span:first-of-type {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 767px) {
+    .four-up {
+      grid-template-columns: 1fr;
+    }
+
+    .four-up .four-up__products a {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>
+
+<section class="four-up">
+  <img class="four-up__photo" src="../../media/portrait-1.jpg" width="1366" height="1672" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+  <ul class="four-up__products">
+    <li><a href="#"><img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="" loading="lazy"><span>Driving shoe</span><span>€139</span></a></li>
+    <li><a href="#"><img src="../../media/craft/cut-duffle.webp" width="399" height="268" alt="" loading="lazy"><span>Duffle bag</span><span>€229</span></a></li>
+    <li><a href="#"><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="" loading="lazy"><span>Court trainer</span><span>€189</span></a></li>
+    <li><a href="#"><img src="../../media/craft/cut-oxford.webp" width="379" height="137" alt="" loading="lazy"><span>Lace-up</span><span>€169</span></a></li>
+  </ul>
+</section>

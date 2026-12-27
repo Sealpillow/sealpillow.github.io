@@ -1,0 +1,135 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Flexi 3:2 over a band of colour: the image stands half on the colour and half on the page, with
+     the title on the colour and the text below it. --band is the colour, --edge where it ends. */
+  .band {
+    --bg: #fff;
+    --ink: #2c1f14;
+    --band: #dcc19a;
+    --edge: 58%;
+  }
+
+  .band {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .band,
+  .band *,
+  .band *::before,
+  .band *::after {
+    box-sizing: border-box;
+  }
+
+  .band h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .band h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .band p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .band ol,
+  .band ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .band img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .band a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .band a:hover {
+    text-decoration: none;
+  }
+
+  .band :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .band {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 0 clamp(24px, 4vw, 72px);
+    padding: clamp(40px, 6vw, 100px) clamp(20px, 5vw, 80px);
+    background: linear-gradient(var(--band) var(--edge), var(--bg) var(--edge));
+  }
+
+  .band .band__photo {
+    grid-row: 1 / 3;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+  }
+
+  .band h2 {
+    max-width: 8em;
+    font-size: clamp(30px, 3.4vw, 52px);
+  }
+
+  .band .band__text {
+    align-self: end;
+    max-width: 380px;
+  }
+
+  .band .band__text a {
+    margin-top: 8px;
+  }
+
+  @media (max-width: 767px) {
+    .band {
+      --edge: 62%;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .band .band__photo {
+      grid-row: 2;
+    }
+
+    .band {
+      background: linear-gradient(var(--band) 240px, var(--bg) 240px);
+    }
+  }
+</style>
+
+<section class="band">
+  <h2>By the door, always ready</h2>
+  <img class="band__photo" src="../../media/craft/leather-boots.jpg" width="960" height="640" alt="Tan leather boots on a pale carpet by the door" loading="lazy">
+  <div class="band__text">
+    <p>Boots that go on without thinking and dry off by themselves. Leave them where you will need them next.</p>
+    <a href="#">Shop boots</a>
+  </div>
+</section>

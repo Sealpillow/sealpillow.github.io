@@ -1,0 +1,253 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Look inside: a scanner bar is dragged across a closed bag, and shows what is packed
+     inside, like an airport X-ray. The list lights up as each thing is found.
+     Change the bag picture; the things inside are simple drawings in the SVG. data-find on
+     a list line is where that thing starts, in % from the left. */
+  .xray {
+    --bg: #dfe7e8;
+    --ink: #10262b;
+    --scan: #0f5c6b;
+    --at: 50;
+  }
+
+  .xray {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .xray,
+  .xray *,
+  .xray *::before,
+  .xray *::after {
+    box-sizing: border-box;
+  }
+
+  .xray h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .xray h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .xray p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .xray ol,
+  .xray ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .xray img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .xray a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .xray a:hover {
+    text-decoration: none;
+  }
+
+  .xray :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .xray {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .xray .xray__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .xray .xray__view {
+    position: relative;
+    width: min(100%, 640px);
+    margin: 0 auto;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    user-select: none;
+  }
+
+  .xray .xray__view > img {
+    width: 100%;
+  }
+
+  .xray .xray__inside {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    clip-path: inset(0 0 0 calc(var(--at) * 1%));
+  }
+
+  .xray .xray__inside img {
+    width: 100%;
+    opacity: 0.32;
+    filter: grayscale(1) brightness(1.5);
+  }
+
+  .xray .xray__inside svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .xray .xray__bar {
+    position: absolute;
+    top: -4%;
+    bottom: -4%;
+    left: calc(var(--at) * 1%);
+    width: 3px;
+    margin-left: -1px;
+    background: var(--scan);
+    pointer-events: none;
+  }
+
+  .xray .xray__bar::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46px;
+    height: 46px;
+    background: var(--scan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M18 16l-7 7 7 7M28 16l7 7-7 7'/%3E%3C/svg%3E");
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .xray .xray__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .xray .xray__range:focus-visible + .xray__bar::after {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  .xray .xray__list {
+    margin: 24px 0 20px;
+  }
+
+  .xray .xray__list li {
+    padding: 10px 0;
+    border-top: 1px solid rgba(16, 38, 43, 0.25);
+    opacity: 0.4;
+    transition: opacity 0.25s;
+  }
+
+  .xray .xray__list li.is-found {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .xray .xray__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .xray .xray__view {
+      width: 86%;
+    }
+  }
+</style>
+
+<section class="xray">
+  <div class="xray__grid">
+    <div class="xray__view">
+      <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Closed red leather handbag" draggable="false">
+      <div class="xray__inside" aria-hidden="true">
+        <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="" draggable="false">
+        <svg viewBox="0 0 371 369" fill="none" stroke="var(--scan)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+          <g fill="#0f5c6b" fill-opacity="0.16">
+            <path d="M52 200h62v130H52z"/><path d="M62 200v130"/>
+            <rect x="126" y="236" width="52" height="96" rx="8"/><path d="M145 246h14"/>
+            <path d="M192 268h70a8 8 0 0 1 8 8v48a8 8 0 0 1-8 8h-70a8 8 0 0 1-8-8v-48a8 8 0 0 1 8-8zM184 288h86M244 304h14"/>
+            <circle cx="216" cy="216" r="15"/><circle cx="216" cy="216" r="6"/><path d="M228 225l30 22m-8-6l-5 7m13-1l-5 7"/>
+            <path d="M286 236h24v96h-24zM290 236v-22h16v22M290 214l16-10"/>
+          </g>
+        </svg >
+      </div>
+      <input class="xray__range" type="range" min="0" max="100" value="50" aria-label="Move the scanner across the bag">
+      <span class="xray__bar"></span>
+    </div>
+
+    <div>
+      <h2>Drag to see inside</h2>
+      <ul class="xray__list">
+        <li data-find="14">A paperback, up to 20 cm tall</li>
+        <li data-find="34">Phone</li>
+        <li data-find="50">Keys and a full-size wallet</li>
+        <li data-find="77">Lipstick, in the side pocket</li>
+      </ul>
+      <a href="#">See the bag</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.xray').forEach((root) => {
+      const range = root.querySelector('.xray__range');
+      const view = root.querySelector('.xray__view');
+      const lines = [...root.querySelectorAll('[data-find]')];
+
+      const show = (at) => {
+        root.style.setProperty('--at', at);
+        lines.forEach((line) => line.classList.toggle('is-found', at <= Number(line.dataset.find)));
+      };
+      range.addEventListener('input', () => show(Number(range.value)));
+
+      // Dragging anywhere on the bag moves the bar straight to the finger or cursor
+      const drag = (event) => {
+        if (event.type === 'pointermove' && !event.buttons) return;
+        const box = view.getBoundingClientRect();
+        range.value = ((event.clientX - box.left) / box.width) * 100;
+        show(Number(range.value));
+      };
+      range.addEventListener('pointerdown', drag);
+      range.addEventListener('pointermove', drag);
+      show(Number(range.value));
+    });
+  })();
+</script>

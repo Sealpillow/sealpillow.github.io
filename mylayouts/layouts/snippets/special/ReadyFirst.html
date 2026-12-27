@@ -1,0 +1,291 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Quick to put on: a slip-on and a lace-up start at the same moment, each with its own clock.
+     The slip-on is done in seconds, while the other one is still being tied.
+     data-time is the time in seconds; the list in each half is what happens on the way. */
+  .ready {
+    --bg: #dfe4da;
+    --ink: #232821;
+    --done: #f3c98b;
+  }
+
+  .ready {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ready,
+  .ready *,
+  .ready *::before,
+  .ready *::after {
+    box-sizing: border-box;
+  }
+
+  .ready h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .ready h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .ready p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .ready ol,
+  .ready ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ready img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .ready a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ready a:hover {
+    text-decoration: none;
+  }
+
+  .ready :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .ready {
+    display: grid;
+    grid-template: auto 1fr / 1fr 1fr;
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+  }
+
+  .ready .ready__text {
+    position: absolute;
+    top: clamp(28px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+  }
+
+  .ready .ready__text h2 {
+    max-width: 6em;
+  }
+
+  .ready .ready__text button {
+    min-height: 48px;
+    margin-top: 18px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .ready .ready__text button:hover {
+    background: #424b3e;
+  }
+
+  .ready .ready__half {
+    position: relative;
+    grid-row: 1 / 3;
+    display: grid;
+    grid-template-rows: 1fr auto auto;
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+  }
+
+  .ready .ready__half + .ready__half {
+    background: #cfd6ca;
+  }
+
+  .ready .ready__half::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--done);
+    transform: scaleY(0);
+    transform-origin: 50% 100%;
+    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ready .ready__half.is-done::before {
+    transform: none;
+  }
+
+  .ready .ready__half > * {
+    position: relative;
+  }
+
+  .ready .ready__half img {
+    align-self: end;
+    justify-self: center;
+    width: min(100%, 460px);
+    filter: drop-shadow(0 16px 12px rgba(35, 40, 33, 0.3));
+  }
+
+  .ready .ready__clock {
+    margin-top: clamp(20px, 5vh, 48px);
+    font-size: clamp(64px, 9vw, 150px);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ready .ready__clock small {
+    margin-left: 0.08em;
+    font-size: 0.34em;
+    letter-spacing: 0;
+  }
+
+  .ready .ready__half ol {
+    display: grid;
+    min-height: 3em;
+  }
+
+  .ready .ready__half li {
+    grid-area: 1 / 1;
+    font-size: 18px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .ready .ready__half li.is-on {
+    opacity: 1;
+  }
+
+  .ready:not(.is-live) .ready__text button {
+    display: none;
+  }
+
+  .ready:not(.is-live) .ready__half ol {
+    display: block;
+  }
+
+  .ready:not(.is-live) .ready__half li {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .ready {
+      grid-template: auto 1fr 1fr / 1fr;
+    }
+
+    .ready .ready__text {
+      position: relative;
+      top: auto;
+      left: auto;
+      padding: 32px 20px 8px;
+    }
+
+    .ready .ready__half,
+    .ready .ready__half + .ready__half {
+      grid-row: auto;
+      padding: 16px 20px 20px;
+    }
+
+    .ready .ready__half img {
+      width: 62vw;
+      justify-self: end;
+    }
+
+    .ready .ready__clock {
+      margin-top: 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ready .ready__half::before {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="ready">
+  <div class="ready__text">
+    <h2>Which one is ready first?</h2>
+    <button type="button">Put them on</button>
+  </div>
+  <div class="ready__half" data-time="3.2">
+    <img src="../../media/craft/cut-penny.webp" width="379" height="120" alt="Black slip-on loafer">
+    <p class="ready__clock"><span>3.2</span><small>s</small></p>
+    <ol>
+      <li class="is-on" data-at="0">The slip-on</li>
+      <li data-at="0.1">Left foot, right foot.</li>
+      <li data-at="3.2">Done. You could be on the stairs by now.</li>
+    </ol>
+  </div>
+  <div class="ready__half" data-time="16.5">
+    <img src="../../media/craft/cut-oxford.webp" width="379" height="137" alt="Black lace-up shoe">
+    <p class="ready__clock"><span>16.5</span><small>s</small></p>
+    <ol>
+      <li class="is-on" data-at="0">The lace-up</li>
+      <li data-at="0.1">Left foot, right foot.</li>
+      <li data-at="3.4">Pulling the laces tight.</li>
+      <li data-at="6.2">First loop.</li>
+      <li data-at="8.4">Second loop, and the knot.</li>
+      <li data-at="10.8">And now the other one.</li>
+      <li data-at="16.5">Done. Worth it for a wedding.</li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.ready').forEach((root) => {
+      const button = root.querySelector('button');
+      const halves = [...root.querySelectorAll('.ready__half')].map((el) => ({ el, time: Number(el.dataset.time), clock: el.querySelector('.ready__clock span'), steps: [...el.querySelectorAll('li')] }));
+      const last = Math.max(...halves.map((half) => half.time));
+      let started = 0;
+      root.classList.add('is-live');
+
+      const show = (seconds) => halves.forEach(({ el, time, clock, steps }) => {
+        clock.textContent = Math.min(seconds, time).toFixed(1);
+        el.classList.toggle('is-done', seconds >= time);
+        const now = steps.filter((step) => seconds >= step.dataset.at).pop();
+        steps.forEach((step) => step.classList.toggle('is-on', step === now));
+      });
+      const frame = (now) => {
+        if (!started) return;
+        const seconds = Math.max((now - started) / 1000, 0);
+        show(seconds);
+        if (seconds < last) requestAnimationFrame(frame);
+        else { started = 0; button.textContent = 'Once more'; }
+      };
+      button.addEventListener('click', () => {
+        if (started) { started = 0; show(0); button.textContent = 'Put them on'; return; }
+        started = performance.now();
+        button.textContent = 'Stop';
+        requestAnimationFrame(frame);
+      });
+      show(0);
+    });
+  })();
+</script>

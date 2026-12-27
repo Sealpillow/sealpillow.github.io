@@ -1,0 +1,292 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Rub to polish: the shoe arrives dusty and scuffed. Rubbing it with the cursor or a
+     finger cleans off the dust, and a line below changes as the shine comes up.
+     Use a transparent picture of the product; the dust is drawn on by the script. Without
+     the script, or by keyboard, the button gives the finished shine. */
+  .polish {
+    --bg: #5b1f24;
+    --ink: #ffeede;
+    --shine: 0;
+  }
+
+  .polish {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .polish,
+  .polish *,
+  .polish *::before,
+  .polish *::after {
+    box-sizing: border-box;
+  }
+
+  .polish h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .polish h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .polish p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .polish ol,
+  .polish ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .polish img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .polish a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .polish a:hover {
+    text-decoration: none;
+  }
+
+  .polish :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .polish {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    min-height: min(100vh, 820px);
+    padding: clamp(40px, 6vw, 80px) 20px;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .polish .polish__shoe {
+    position: relative;
+    width: min(88vw, 900px);
+    margin: 4vh 0;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+  }
+
+  .polish .polish__shoe:active {
+    cursor: grabbing;
+  }
+
+  .polish .polish__shoe img {
+    width: 100%;
+    filter: brightness(calc(1.05 + var(--shine) * 0.2)) contrast(1.15);
+    transition: filter 0.6s;
+  }
+
+  .polish .polish__shoe canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .polish .polish__shoe::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 6%;
+    width: 88%;
+    height: 22px;
+    background: radial-gradient(closest-side, rgba(20, 0, 0, 0.5), transparent);
+    transform: translateY(-50%);
+  }
+
+  .polish .polish__glint {
+    position: absolute;
+    top: 24%;
+    left: 76%;
+    width: 12%;
+    fill: #fff;
+    opacity: 0;
+    transform: scale(0.2) rotate(-40deg);
+  }
+
+  .polish.is-done .polish__glint {
+    animation: polish-glint 1s ease-out;
+  }
+
+  .polish .polish__say {
+    min-height: 1.5em;
+  }
+
+  .polish .polish__say.polish__say {
+    font-size: 20px;
+  }
+
+  .polish .polish__foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px 28px;
+    min-height: 48px;
+  }
+
+  .polish .polish__foot button {
+    min-height: 44px;
+    padding: 0 4px;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    cursor: pointer;
+  }
+
+  @keyframes polish-glint { 40% { opacity: 1; transform: scale(1) rotate(0); } 100% { opacity: 0; transform: scale(0.3) rotate(40deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .polish.is-done .polish__glint {
+      animation: none;
+    }
+  }
+</style>
+
+<section class="polish">
+  <h2>Give it a rub</h2>
+  <div class="polish__shoe">
+    <img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="Black leather driving shoe" draggable="false">
+    <canvas aria-hidden="true"></canvas>
+    <svg class="polish__glint" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0c1 14 6 19 20 20c-14 1-19 6-20 20c-1-14-6-19-20-20c14-1 19-6 20-20z"/></svg >
+  </div>
+  <p class="polish__say" aria-live="polite">Three winters in a cupboard.</p>
+  <div class="polish__foot">
+    <button type="button">Polish it for me</button>
+    <a href="#">See the driving shoe</a>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // What the line below says, from this much polished (0 to 1)
+    const LINES = [[0, 'Three winters in a cupboard.'], [0.2, 'There is a shoe under there.'], [0.5, 'Fine for the office.'], [0.8, 'Fine for a wedding.'], [0.93, 'You could see your face in it.']];
+
+    document.querySelectorAll('.polish').forEach((root) => {
+      const shoe = root.querySelector('.polish__shoe');
+      const img = shoe.querySelector('img');
+      const canvas = shoe.querySelector('canvas');
+      const say = root.querySelector('.polish__say');
+      const button = root.querySelector('button');
+      const pen = canvas.getContext('2d', { willReadFrequently: true });
+      let last = null;
+      let dusty = 1;
+      let strokes = 0;
+
+      // How much of the dust is left, counted on every eighth pixel
+      const dust = () => {
+        const { data } = pen.getImageData(0, 0, canvas.width, canvas.height);
+        let sum = 0;
+        for (let i = 3; i < data.length; i += 32) sum += data[i];
+        return sum;
+      };
+
+      const tell = (done) => {
+        root.style.setProperty('--shine', done);
+        say.textContent = LINES.filter(([from]) => done >= from).pop()[1];
+        if (done >= 0.93 && !root.classList.contains('is-done')) {
+          root.classList.add('is-done');
+          pen.clearRect(0, 0, canvas.width, canvas.height);
+          button.textContent = 'Make it dusty again';
+        }
+      };
+
+      const cover = () => {
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        pen.globalCompositeOperation = 'source-over';
+        pen.drawImage(img, 0, 0);
+        pen.globalCompositeOperation = 'source-atop'; // draw only on the shoe
+        pen.fillStyle = 'rgba(176, 158, 134, 0.62)';
+        pen.fillRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < 900; i++) {
+          pen.fillStyle = `rgba(${i % 2 ? '225, 212, 190' : '110, 94, 76'}, 0.16)`;
+          pen.beginPath();
+          pen.arc(Math.random() * canvas.width, Math.random() * canvas.height, 1 + Math.random() * 7, 0, 7);
+          pen.fill();
+        }
+        pen.strokeStyle = 'rgba(240, 230, 214, 0.5)';
+        for (let i = 0; i < 26; i++) {
+          const x = Math.random() * canvas.width;
+          const y = canvas.height * (0.35 + Math.random() * 0.5);
+          pen.lineWidth = 0.6 + Math.random();
+          pen.beginPath();
+          pen.moveTo(x, y);
+          pen.lineTo(x + 14 + Math.random() * 30, y - 8 + Math.random() * 12);
+          pen.stroke();
+        }
+        root.classList.remove('is-done');
+        dusty = dust();
+        tell(0);
+      };
+
+      const rub = (event) => {
+        const box = canvas.getBoundingClientRect();
+        const scale = canvas.width / box.width;
+        const point = [(event.clientX - box.left) * scale, (event.clientY - box.top) * scale];
+        if (last && !root.classList.contains('is-done')) {
+          pen.globalCompositeOperation = 'destination-out';
+          pen.lineCap = 'round';
+          [[62, 0.12], [40, 0.22]].forEach(([width, strength]) => { // softer at the edge of the cloth
+            pen.lineWidth = width;
+            pen.strokeStyle = `rgba(0, 0, 0, ${strength})`;
+            pen.beginPath();
+            pen.moveTo(...last);
+            pen.lineTo(...point);
+            pen.stroke();
+          });
+          strokes += 1;
+          if (strokes % 6 === 0) tell(Math.min((1 - dust() / dusty) * 1.12, 1));
+        }
+        last = point;
+      };
+
+      shoe.addEventListener('pointermove', rub);
+      shoe.addEventListener('pointerleave', () => { last = null; });
+      shoe.addEventListener('pointerdown', () => { last = null; });
+      button.addEventListener('click', () => {
+        if (!root.classList.contains('is-done')) return tell(1);
+        button.textContent = 'Polish it for me';
+        return cover();
+      });
+      if (img.complete && img.naturalWidth) cover();
+      else img.addEventListener('load', cover);
+    });
+  })();
+</script>

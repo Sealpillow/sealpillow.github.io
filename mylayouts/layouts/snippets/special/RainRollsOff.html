@@ -1,0 +1,380 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It keeps water out: soft rain falls on the shoes, beads and runs off. The visitor picks how
+     hard it rains, and the reading for the inside of the shoe stays at zero.
+     The rain follows the outline of the picture, so any product with a transparent background
+     works, and there can be one to four of them. Change the strengths in the radio buttons (drops per second). */
+  .rolls-off {
+    --bg: #d5dde0;
+    --ink: #1b2a31;
+  }
+
+  .rolls-off {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rolls-off,
+  .rolls-off *,
+  .rolls-off *::before,
+  .rolls-off *::after {
+    box-sizing: border-box;
+  }
+
+  .rolls-off h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .rolls-off h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .rolls-off p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .rolls-off ol,
+  .rolls-off ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rolls-off img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .rolls-off a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .rolls-off a:hover {
+    text-decoration: none;
+  }
+
+  .rolls-off :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .rolls-off {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px) clamp(24px, 5vh, 48px);
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(#d5dde0 72%, #c3ced2 72%, #d0d9dc);
+  }
+
+  .rolls-off .rolls-off__rain {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .rolls-off .rolls-off__products {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: 23%;
+    left: clamp(20px, 5vw, 80px);
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: clamp(16px, 3.5vw, 56px);
+  }
+
+  .rolls-off .rolls-off__products li {
+    position: relative;
+    flex: 0 1 380px;
+  }
+
+  .rolls-off .rolls-off__products li::before {
+    content: "";
+    position: absolute;
+    right: 2%;
+    bottom: -6%;
+    left: 2%;
+    height: 18%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 35, 45, 0.5), transparent);
+  }
+
+  .rolls-off .rolls-off__products img {
+    position: relative;
+    width: 100%;
+  }
+
+  .rolls-off .rolls-off__foot {
+    position: relative;
+    z-index: 3;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 40px;
+  }
+
+  .rolls-off .rolls-off__read {
+    display: flex;
+    gap: clamp(28px, 5vw, 72px);
+  }
+
+  .rolls-off .rolls-off__read strong {
+    display: block;
+    font-size: clamp(28px, 3vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rolls-off:not(.is-live) .rolls-off__read,
+  .rolls-off:not(.is-live) .rolls-off__strength {
+    display: none;
+  }
+
+  .rolls-off .rolls-off__strength {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .rolls-off .rolls-off__strength legend,
+  .rolls-off .rolls-off__strength input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .rolls-off .rolls-off__strength span {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: 16px;
+    text-underline-offset: 7px;
+    cursor: pointer;
+  }
+
+  .rolls-off .rolls-off__strength span:hover,
+  .rolls-off .rolls-off__strength input:checked + span {
+    text-decoration: underline;
+  }
+
+  .rolls-off .rolls-off__strength input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 767px) {
+    .rolls-off .rolls-off__products {
+      bottom: 29%;
+      display: grid;
+      gap: 3.5vh;
+      justify-items: center;
+    }
+
+    .rolls-off .rolls-off__products li {
+      width: min(58vw, 34vh);
+    }
+
+    .rolls-off {
+      background: linear-gradient(#d5dde0, #c6d1d5);
+    }
+
+    .rolls-off .rolls-off__foot {
+      display: grid;
+      justify-items: start;
+    }
+
+    .rolls-off .rolls-off__strength {
+      margin-left: -14px;
+    }
+  }
+</style>
+
+<section class="rolls-off">
+  <div class="rolls-off__text">
+    <h2>Rain stays on the outside</h2>
+    <p><a href="#">See what we treat</a></p>
+  </div>
+  <ul class="rolls-off__products">
+    <li><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer"></li>
+    <li><img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="Black leather driving shoe"></li>
+    <li><img src="../../media/craft/cut-oxford.webp" width="379" height="137" alt="Black lace-up shoe"></li>
+  </ul>
+  <canvas class="rolls-off__rain" aria-hidden="true"></canvas>
+  <div class="rolls-off__foot">
+    <div class="rolls-off__read">
+      <p><strong><span data-out>0</span> ml</strong>on the shoes</p>
+      <p><strong>0 ml</strong>in the shoes</p>
+    </div>
+    <fieldset class="rolls-off__strength">
+      <legend>How hard it rains</legend>
+      <label><input type="radio" name="rolls-off" value="45"><span>Drizzle</span></label>
+      <label><input type="radio" name="rolls-off" value="130" checked><span>Shower</span></label>
+      <label><input type="radio" name="rolls-off" value="340"><span>Downpour</span></label>
+    </fieldset>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const COLS = 200;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.rolls-off').forEach((root) => {
+      const canvas = root.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const items = [...root.querySelectorAll('.rolls-off__products img')].map((img) => ({ img, outline: [], x: 0, y: 0, w: 1, h: 1 }));
+      const out = root.querySelector('[data-out]');
+      let rate = 130;
+      let box = { W: 1, H: 1, low: 0 };
+      let drops = [];
+      let bits = []; // splashes in the air
+      let beads = []; // drops running down the product
+      let rings = [];
+      let water = 0;
+      let owed = 0;
+      let last = 0;
+      let running = false;
+      root.classList.add('is-live');
+
+      // The top edge of a product, 0 to 1, in COLS steps
+      const trace = (item) => {
+        const { img } = item;
+        const c = document.createElement('canvas');
+        c.width = COLS;
+        c.height = Math.round((COLS * img.naturalHeight) / img.naturalWidth);
+        const g = c.getContext('2d', { willReadFrequently: true });
+        g.drawImage(img, 0, 0, c.width, c.height);
+        item.outline = Array.from({ length: COLS }, (_, i) => 0.35 + 1.2 * (i / COLS - 0.5) ** 2);
+        try {
+          const { data } = g.getImageData(0, 0, c.width, c.height);
+          item.outline = item.outline.map((_, x) => {
+            for (let y = 0; y < c.height; y += 1) if (data[(y * COLS + x) * 4 + 3] > 120) return y / c.height;
+            return 2;
+          });
+        } catch { /* a picture from another site can't be read: keep the plain curve */ }
+      };
+
+      const measure = () => {
+        const r = root.getBoundingClientRect();
+        const scale = Math.min(devicePixelRatio, 2);
+        items.forEach((item) => {
+          const p = item.img.getBoundingClientRect();
+          Object.assign(item, { x: p.left - r.left, y: p.top - r.top, w: p.width, h: p.height });
+        });
+        box = { W: r.width, H: r.height, low: Math.max(...items.map((item) => item.y + item.h)) };
+        canvas.width = box.W * scale;
+        canvas.height = box.H * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      };
+      const edge = (item, x) => {
+        const i = Math.floor(((x - item.x) / item.w) * COLS);
+        return i < 0 || i >= COLS || item.outline[i] > 1 ? null : item.y + item.outline[i] * item.h;
+      };
+
+      const step = (k) => {
+        owed += (rate / 60) * k * Math.min(box.W / 1280, 1.4);
+        for (; owed > 1; owed -= 1) drops.push({ x: Math.random() * box.W, y: -20, v: 11 + Math.random() * 4, ground: box.low - 4 + Math.random() * (box.H - box.low) * 0.7 });
+        drops = drops.filter((d) => {
+          d.y += d.v * k;
+          // The first edge it has passed in this step
+          const hit = items.find((item) => { const y = edge(item, d.x); return y !== null && d.y >= y && d.y - d.v * k - 2 < y; });
+          if (hit) {
+            const top = edge(hit, d.x);
+            water += 0.12;
+            for (let i = 0; i < 2; i += 1) bits.push({ x: d.x, y: top, vx: (Math.random() - 0.5) * 2.6, vy: -1 - Math.random() * 1.6, life: 1 });
+            if (Math.random() < 0.3 && beads.length < 70) beads.push({ x: d.x, y: top + 2, v: 0.15, r: 1.3 + Math.random() * 1.5, wait: Math.random() * 40, far: top + (hit.y + hit.h * 0.84 - top) * (0.4 + Math.random() * 0.6) });
+            return false;
+          }
+          if (d.y >= d.ground) {
+            rings.push({ x: d.x, y: d.ground, r: 1, life: 1 });
+            return false;
+          }
+          return true;
+        });
+        bits = bits.filter((b) => { b.vy += 0.16 * k; b.x += b.vx * k; b.y += b.vy * k; b.life -= 0.045 * k; return b.life > 0; });
+        beads = beads.filter((b) => { b.wait -= k; if (b.wait < 0) { b.v = Math.min(b.v + 0.035 * k, 2.6); b.y += b.v * k; } return b.y < b.far; });
+        rings = rings.filter((r) => { r.r += 0.45 * k; r.life -= 0.03 * k; return r.life > 0; });
+      };
+
+      const draw = () => {
+        ctx.clearRect(0, 0, box.W, box.H);
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = 'rgba(62, 94, 112, 0.5)';
+        ctx.beginPath();
+        drops.forEach((d) => { ctx.moveTo(d.x, d.y - d.v * 1.5); ctx.lineTo(d.x, d.y); });
+        ctx.stroke();
+        rings.forEach((r) => { ctx.strokeStyle = `rgba(62, 94, 112, ${r.life * 0.45})`; ctx.beginPath(); ctx.ellipse(r.x, r.y, r.r * 1.6, r.r * 0.5, 0, 0, 7); ctx.stroke(); });
+        bits.forEach((b) => { ctx.fillStyle = `rgba(225, 240, 248, ${b.life})`; ctx.beginPath(); ctx.arc(b.x, b.y, 1.3, 0, 7); ctx.fill(); });
+        beads.forEach((b) => {
+          ctx.fillStyle = 'rgba(200, 224, 238, 0.55)';
+          ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r, b.r * (1.1 + b.v * 0.5), 0, 0, 7); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.beginPath(); ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.5, b.r * 0.35, 0, 7); ctx.fill();
+        });
+        out.textContent = Math.round(water);
+      };
+
+      const frame = (now) => {
+        if (!running) return;
+        step(Math.min((now - last) / 16.7, 3));
+        last = now;
+        draw();
+        requestAnimationFrame(frame);
+      };
+      const settle = () => { for (let i = 0; i < 150; i += 1) step(1); draw(); }; // one still picture of the rain
+
+      root.querySelectorAll('input').forEach((input) => input.addEventListener('change', () => { rate = Number(input.value); if (still) settle(); }));
+
+      const begin = () => {
+        items.forEach(trace);
+        measure();
+        new ResizeObserver(() => { measure(); if (still) draw(); }).observe(root);
+        if (still) { settle(); return; }
+        // Rest while off the screen
+        new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting === running) return;
+          running = entry.isIntersecting;
+          last = performance.now();
+          if (running) requestAnimationFrame(frame);
+        }).observe(root);
+      };
+      Promise.allSettled(items.map(({ img }) => img.decode())).then(begin);
+    });
+  })();
+</script>

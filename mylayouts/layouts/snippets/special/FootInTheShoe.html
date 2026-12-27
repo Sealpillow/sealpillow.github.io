@@ -1,0 +1,321 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It will fit: the visitor sets the length and width of the foot, sees it lying inside the
+     shoe, and gets a size with the room that is left at the toes.
+     The size is worked out in fit(), with the usual European rule. Check it against your own
+     size chart. */
+  .foot-in {
+    --bg: #dfe6df;
+    --ink: #1f2c26;
+    --tall: min(80vh, 62vw, 820px);
+  }
+
+  .foot-in {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .foot-in,
+  .foot-in *,
+  .foot-in *::before,
+  .foot-in *::after {
+    box-sizing: border-box;
+  }
+
+  .foot-in h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .foot-in h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .foot-in p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .foot-in ol,
+  .foot-in ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .foot-in img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .foot-in a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .foot-in a:hover {
+    text-decoration: none;
+  }
+
+  .foot-in :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .foot-in {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) 1.1fr;
+    min-height: max(100vh, 620px);
+    padding: 0 clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .foot-in .foot-in__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 28px;
+    padding: clamp(28px, 7vh, 72px) 0 clamp(28px, 6vh, 64px);
+  }
+
+  .foot-in .foot-in__answer {
+    min-height: 11em;
+  }
+
+  .foot-in .foot-in__answer strong {
+    display: block;
+    margin-bottom: 14px;
+    font-size: clamp(96px, 13vw, 200px);
+    font-weight: 400;
+    line-height: 0.8;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .foot-in .foot-in__controls {
+    display: grid;
+    gap: 14px;
+    max-width: 380px;
+    font-size: 16px;
+  }
+
+  .foot-in .foot-in__controls input[type="range"] {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  .foot-in .foot-in__widths {
+    display: flex;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .foot-in .foot-in__widths legend,
+  .foot-in .foot-in__widths input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .foot-in .foot-in__widths span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .foot-in .foot-in__widths span:hover,
+  .foot-in .foot-in__widths input:checked + span {
+    text-decoration: underline;
+  }
+
+  .foot-in .foot-in__widths input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .foot-in .foot-in__scene {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+
+  .foot-in .foot-in__shoe {
+    position: relative;
+    height: var(--tall);
+    aspect-ratio: 420 / 1180;
+    transform: scale(var(--shoe, 1));
+    transform-origin: 50% 97%;
+    transition: transform 0.5s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .foot-in .foot-in__shoe img {
+    width: 100%;
+    height: 100%;
+    transform: rotate(180deg);
+    filter: drop-shadow(0 -10px 16px rgba(30, 45, 35, 0.28));
+  }
+
+  .foot-in .foot-in__foot {
+    position: absolute;
+    bottom: 8.5%;
+    left: 50%;
+    width: calc(var(--tall) * 0.352);
+    overflow: visible;
+    fill: #f7efe2;
+    opacity: 0.86;
+    transform: translateX(-50%) scale(var(--wide, 0.8), var(--long, 0.9));
+    transform-origin: 50% 100%;
+    transition: transform 0.35s;
+  }
+
+  .foot-in .foot-in__scene > .foot-in__foot {
+    bottom: calc(50% - var(--tall) / 2 + var(--tall) * 0.085);
+  }
+
+  .foot-in:not(.is-live) .foot-in__controls,
+  .foot-in:not(.is-live) .foot-in__answer {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .foot-in {
+      --tall: 47vh;
+      grid-template-columns: 1fr;
+    }
+
+    .foot-in .foot-in__side {
+      display: contents;
+    }
+
+    .foot-in .foot-in__head {
+      padding-top: 28px;
+    }
+
+    .foot-in .foot-in__scene {
+      order: 2;
+      padding: 16px 0;
+    }
+
+    .foot-in .foot-in__answer {
+      order: 3;
+      min-height: 0;
+    }
+
+    .foot-in .foot-in__answer {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .foot-in:not(.is-live) .foot-in__answer {
+      display: none;
+    }
+
+    .foot-in .foot-in__answer strong {
+      margin: 0;
+      font-size: 76px;
+    }
+
+    .foot-in .foot-in__controls {
+      order: 4;
+      max-width: none;
+      padding: 14px 0 24px;
+      gap: 4px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .foot-in .foot-in__shoe,
+    .foot-in .foot-in__foot {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="foot-in">
+  <div class="foot-in__side">
+    <div class="foot-in__head">
+      <h2>Try it on from here</h2>
+      <p><a href="#">See the loafer</a></p>
+    </div>
+    <div class="foot-in__answer" aria-live="polite"><strong data-size>42</strong><p data-room></p></div>
+    <div class="foot-in__controls">
+      <label><span data-length></span><input type="range" min="23.5" max="29" step="0.1" value="26.3"></label>
+      <fieldset class="foot-in__widths">
+        <legend>Width of your foot</legend>
+        <label><input type="radio" name="foot-in" value="narrow"><span>Narrow</span></label>
+        <label><input type="radio" name="foot-in" value="regular" checked><span>Regular</span></label>
+        <label><input type="radio" name="foot-in" value="wide"><span>Wide</span></label>
+      </fieldset>
+    </div>
+  </div>
+  <div class="foot-in__scene">
+    <div class="foot-in__shoe"><img src="../../media/craft/loafer-insole.webp" width="420" height="1180" alt="The inside of a loafer, seen from above"></div>
+    <svg class="foot-in__foot" viewBox="0 0 100 260" role="img" aria-label="Your foot inside the shoe"><path d="M49 259C33 259 27 243 28 220C29 194 33 176 30 151C25 127 11 110 11 84C11 64 17 50 31 45L74 50C88 57 93 76 91 99C89 128 76 150 73 180C71 205 74 224 70 240C66 253 60 259 49 259Z"/><ellipse cx="26" cy="25" rx="14" ry="24" transform="rotate(-3 26 25)"/><ellipse cx="47" cy="26" rx="8" ry="20"/><ellipse cx="62" cy="33" rx="7.500" ry="17" transform="rotate(5 62 33)"/><ellipse cx="75" cy="43" rx="7" ry="15" transform="rotate(9 75 43)"/><ellipse cx="86" cy="58" rx="6.500" ry="13" transform="rotate(12 86 58)"/></svg >
+  </div>
+</section>
+
+<script>
+  (() => {
+    const WIDTH = { narrow: [0.355, 0], regular: [0.38, 0], wide: [0.41, 0.5] }; // share of the length, sizes to add
+
+    // European sizes: two for every 3 cm of the shoe inside, which is 1.5 cm longer than the foot
+    const fit = (cm, width) => Math.ceil((cm + 1.5) * 1.5 + WIDTH[width][1] - 0.25);
+
+    document.querySelectorAll('.foot-in').forEach((root) => {
+      const length = root.querySelector('input[type="range"]');
+      const widths = [...root.querySelectorAll('input[type="radio"]')];
+      const size = root.querySelector('[data-size]');
+      const room = root.querySelector('[data-room]');
+      root.classList.add('is-live');
+
+      const update = () => {
+        const cm = Number(length.value);
+        const width = widths.find((input) => input.checked).value;
+        const number = fit(cm, width);
+        const inside = number / 1.5; // cm
+        root.style.setProperty('--shoe', (number / 44).toFixed(4));
+        // At size 44 the inside is 29.3 cm, drawn as 86% of the picture; the foot drawing is 260 by 100
+        const unit = 0.86 / (44 / 1.5);
+        const long = (cm * unit) / (0.352 * 2.6);
+        root.style.setProperty('--long', long.toFixed(4));
+        root.style.setProperty('--wide', (long * WIDTH[width][0] * 2.6).toFixed(4));
+        root.querySelector('[data-length]').textContent = `Your foot is ${cm.toFixed(1)} cm long`;
+        size.textContent = number;
+        const more = { narrow: ' The strap holds a narrow foot in place.', regular: '', wide: number > fit(cm, 'regular') ? ' One size up gives your foot the width it needs.' : ' It is wide enough too.' }[width];
+        room.textContent = `With ${Math.round((inside - cm) * 10)} mm of room in front of your toes.${more}`;
+      };
+      [length, ...widths].forEach((input) => input.addEventListener('input', update));
+      update();
+    });
+  })();
+</script>

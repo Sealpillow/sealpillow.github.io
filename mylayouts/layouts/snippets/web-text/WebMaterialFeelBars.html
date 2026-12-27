@@ -1,0 +1,245 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* How it feels: choose a material and its texture fills the panel, while five plain bars
+     show how it behaves: soft, warm, light, strong, easy to clean.
+     Each material holds its scores out of 10 in data-feel, in the same order as the bars. */
+  .feel {
+    --bg: #ebe7e0;
+    --ink: #1d1813;
+  }
+
+  .feel {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .feel,
+  .feel *,
+  .feel *::before,
+  .feel *::after {
+    box-sizing: border-box;
+  }
+
+  .feel h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .feel h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .feel p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .feel ol,
+  .feel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .feel img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .feel a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .feel a:hover {
+    text-decoration: none;
+  }
+
+  .feel :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .feel {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    min-height: min(100vh, 820px);
+  }
+
+  .feel .feel__swatch {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+  }
+
+  .feel .feel__swatch img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    clip-path: circle(0 at 100% 50%);
+    transition: clip-path 0s 0.8s;
+  }
+
+  .feel .feel__swatch img.is-on {
+    z-index: 1;
+    clip-path: circle(150% at 100% 50%);
+    transition: clip-path 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .feel .feel__side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 40px;
+    padding: clamp(32px, 5vw, 80px) clamp(20px, 5vw, 80px);
+  }
+
+  .feel .feel__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    margin: 20px 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .feel .feel__choices label {
+    position: relative;
+    cursor: pointer;
+  }
+
+  .feel .feel__choices input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+  }
+
+  .feel .feel__choices span {
+    display: block;
+    padding: 10px 0;
+    font-size: 18px;
+    opacity: 0.6;
+    border-bottom: 1px solid transparent;
+  }
+
+  .feel .feel__choices input:checked + span {
+    opacity: 1;
+    border-color: currentColor;
+  }
+
+  .feel .feel__choices input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .feel .feel__bars li {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+  }
+
+  .feel .feel__bars i {
+    display: block;
+    height: 14px;
+    background: currentColor;
+    transform: scaleX(calc(var(--score, 5) / 10));
+    transform-origin: 0 50%;
+    transition: transform 0.7s cubic-bezier(0.3, 0.8, 0.3, 1.1);
+  }
+
+  .feel .feel__note {
+    min-height: 4.5em;
+  }
+
+  @media (max-width: 767px) {
+    .feel {
+      grid-template-columns: 1fr;
+    }
+
+    .feel .feel__bars li {
+      grid-template-columns: 110px 1fr;
+      padding: 7px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .feel .feel__swatch img,
+    .feel .feel__swatch img.is-on,
+    .feel .feel__bars i {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="feel">
+  <div class="feel__swatch">
+    <img src="../../media/craft/suede.jpg" alt="Folded tan suede" class="is-on">
+    <img src="../../media/craft/fleece.jpg" alt="Curly cream fleece">
+    <img src="../../media/craft/linen.jpg" alt="Dark woven linen">
+    <img src="../../media/craft/knits.jpg" alt="Knitted wool in grey, navy and red">
+  </div>
+  <div class="feel__side">
+    <div>
+      <h2>How does it feel?</h2>
+      <fieldset class="feel__choices">
+        <label><input type="radio" name="feel-material" data-feel="9,6,6,5,2" data-note="Like the inside of a peach. Keep it out of the rain, or spray it first." checked><span>Suede</span></label>
+        <label><input type="radio" name="feel-material" data-feel="10,10,5,4,3" data-note="Warm the moment you put it on. We line winter boots with it."><span>Shearling</span></label>
+        <label><input type="radio" name="feel-material" data-feel="4,2,9,8,9" data-note="Crisp at first, softer every wash. Best in hot weather."><span>Linen</span></label>
+        <label><input type="radio" name="feel-material" data-feel="8,9,6,6,5" data-note="Springy, warm, and happy to be worn two days running."><span>Wool</span></label>
+      </fieldset>
+    </div>
+    <ul class="feel__bars">
+      <li>Soft <i></i></li>
+      <li>Warm <i></i></li>
+      <li>Light <i></i></li>
+      <li>Strong <i></i></li>
+      <li>Easy to clean <i></i></li>
+    </ul>
+    <div>
+      <p class="feel__note" aria-live="polite"></p>
+      <a href="#">Shop by material</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.feel').forEach((root) => {
+      const choices = [...root.querySelectorAll('[data-feel]')];
+      const pictures = [...root.querySelectorAll('.feel__swatch img')];
+      const bars = [...root.querySelectorAll('.feel__bars i')];
+      const note = root.querySelector('.feel__note');
+
+      const show = () => {
+        const now = choices.findIndex((choice) => choice.checked);
+        pictures.forEach((picture, i) => picture.classList.toggle('is-on', i === now));
+        choices[now].dataset.feel.split(',').forEach((score, i) => bars[i].style.setProperty('--score', score));
+        note.textContent = choices[now].dataset.note;
+      };
+      root.addEventListener('change', show);
+      show();
+    });
+  })();
+</script>

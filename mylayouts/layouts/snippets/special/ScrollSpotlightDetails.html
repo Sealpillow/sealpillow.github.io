@@ -1,0 +1,276 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Spotlight: the product waits in a dark room. A single light travels over it as the page
+     scrolls, stopping on each detail, and then the room lights come on.
+     On each stop, data-x and data-y are the detail and data-size is how wide the light is,
+     all in % of the picture. --room is how dark it gets, from 0 to 1. */
+  .spotlight {
+    --bg: #0c0c0e;
+    --ink: #fff;
+    --room: 0.94;
+    --length: 420;
+  }
+
+  .spotlight {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .spotlight,
+  .spotlight *,
+  .spotlight *::before,
+  .spotlight *::after {
+    box-sizing: border-box;
+  }
+
+  .spotlight h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .spotlight h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .spotlight p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .spotlight ol,
+  .spotlight ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .spotlight img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .spotlight a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .spotlight a:hover {
+    text-decoration: none;
+  }
+
+  .spotlight :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .spotlight .spotlight__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .spotlight .spotlight__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .spotlight:not(.is-live) .spotlight__steps {
+    margin-top: 32px;
+  }
+
+  .spotlight:not(.is-live) .spotlight__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .spotlight.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .spotlight.is-live .spotlight__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .spotlight .spotlight__view img {
+    width: 100%;
+  }
+
+  .spotlight:not(.is-live) .spotlight__view {
+    margin-top: 32px;
+  }
+
+  .spotlight.is-live .spotlight__view {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100vw, 193vh);
+    transform: translate(-50%, -50%);
+  }
+
+  .spotlight.is-live .spotlight__view::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), transparent 0, rgba(12, 12, 14, calc(var(--dark, 1) * 0.3)) calc(var(--size, 10%) * 0.75), rgba(12, 12, 14, calc(var(--dark, 1) * var(--room))) var(--size, 10%));
+  }
+
+  .spotlight.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 1;
+    max-width: 8em;
+    color: var(--tone, #fff);
+  }
+
+  .spotlight.is-live .spotlight__steps {
+    position: absolute;
+    bottom: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 1;
+    display: block;
+    width: min(320px, 80vw);
+    height: 120px;
+    color: var(--tone, #fff);
+  }
+
+  .spotlight.is-live .spotlight__step {
+    position: absolute;
+    bottom: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s, visibility 0.35s;
+  }
+
+  .spotlight.is-live .spotlight__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  @media (max-width: 767px) {
+    .spotlight.is-live .spotlight__view {
+      width: 215vw;
+    }
+
+    .spotlight.is-live .spotlight__view::before {
+      content: "";
+      position: absolute;
+      inset: -60vh 0;
+      z-index: -1;
+      background: #cfcfd0;
+      opacity: calc(1 - var(--dark, 1));
+    }
+
+    .spotlight.is-live .spotlight__view::after {
+      box-shadow: 0 0 0 60vh rgba(12, 12, 14, calc(var(--dark, 1) * var(--room)));
+    }
+  }
+</style>
+
+<section class="spotlight">
+  <div class="spotlight__stage">
+    <h2>Look closer</h2>
+    <div class="spotlight__view">
+      <img src="../../media/product-landscape-2.jpg" alt="Pair of dark brown suede loafers seen from above">
+    </div>
+    <ol class="spotlight__steps">
+      <li class="spotlight__step" data-x="41.5" data-y="55" data-size="15">
+        <h3>A small metal bit</h3>
+        <p>Set by hand, one on each shoe, so they mirror each other.</p>
+      </li>
+      <li class="spotlight__step" data-x="57" data-y="70" data-size="17">
+        <h3>A raised seam</h3>
+        <p>It runs round the toe and gives the shoe its shape.</p>
+      </li>
+      <li class="spotlight__step" data-x="42" data-y="30" data-size="16">
+        <h3>A soft lining</h3>
+        <p>Made to be worn without socks.</p>
+      </li>
+      <li class="spotlight__step" data-x="50" data-y="45" data-size="70">
+        <h3>The suede loafer</h3>
+        <p>Quiet from a distance. <a href="#">See the loafer</a></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.spotlight').forEach((root) => {
+      const view = root.querySelector('.spotlight__view');
+      const steps = [...root.querySelectorAll('.spotlight__step')];
+      const stops = steps.map(({ dataset }) => [dataset.x, dataset.y, dataset.size].map(Number));
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        const time = part(p, 0.02, 0.92) * (stops.length - 1);
+        const i = Math.min(Math.floor(time), stops.length - 2);
+        const t = ease(part(time - i, 0.45, 1)); // rest on a detail, then move
+        const [x, y, size] = stops[i].map((n, k) => n + (stops[i + 1][k] - n) * t);
+        const lights = i === stops.length - 2 ? t : 0;
+        view.style.setProperty('--x', `${x}%`);
+        view.style.setProperty('--y', `${y}%`);
+        view.style.setProperty('--size', `${size}%`);
+        view.style.setProperty('--dark', 1 - lights);
+        root.style.setProperty('--tone', lights > 0.6 ? '#141416' : '#fff');
+        const now = i + (t > 0.5 ? 1 : 0);
+        steps.forEach((step, k) => step.classList.toggle('is-on', k === now));
+        const small = window.innerWidth < 768;
+        if (small) { // on phones the picture slides so the detail stays in the middle
+          const slide = clamp(50 - x, -26, 26);
+          view.style.transform = `translate(calc(-50% + ${slide}%), -50%)`;
+        } else view.style.transform = '';
+      });
+    });
+  })();
+</script>

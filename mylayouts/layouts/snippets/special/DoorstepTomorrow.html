@@ -1,0 +1,303 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Fast delivery: a closed front door and the time left to order. Pressing the door opens it, and
+     the bag is standing on the mat in the daylight, with the real date it arrives.
+     CUTOFF in the script is the hour orders close. Weekends and the days in CLOSED are left out. */
+  .doorstep {
+    --bg: #d8d2c6;
+    --ink: #221f1a;
+    --door: #2f4f4a;
+    --h: min(78vh, 760px);
+  }
+
+  .doorstep {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .doorstep,
+  .doorstep *,
+  .doorstep *::before,
+  .doorstep *::after {
+    box-sizing: border-box;
+  }
+
+  .doorstep h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .doorstep h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .doorstep p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .doorstep ol,
+  .doorstep ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .doorstep img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .doorstep a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .doorstep a:hover {
+    text-decoration: none;
+  }
+
+  .doorstep :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .doorstep {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: 0 clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(var(--bg) 88%, #8f7a5f 88%, #a68f70);
+  }
+
+  .doorstep .doorstep__text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    padding: clamp(28px, 7vh, 72px) 0 calc(12vh + 28px);
+  }
+
+  .doorstep .doorstep__text h2 {
+    max-width: 7em;
+  }
+
+  .doorstep .doorstep__when strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: clamp(28px, 3vw, 46px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .doorstep .doorstep__frame {
+    position: relative;
+    align-self: end;
+    justify-self: center;
+    width: calc(var(--h) * 0.52);
+    height: var(--h);
+    margin-bottom: 12vh;
+    padding: 14px 14px 0;
+    background: #f3efe7;
+    box-shadow: 0 0 0 1px rgba(60, 50, 40, 0.18), 0 10px 30px rgba(60, 50, 40, 0.2);
+  }
+
+  .doorstep .doorstep__out {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(#bfe0ee, #f6ecd2 62%, #c9c2b2 62%, #ded7c8);
+  }
+
+  .doorstep .doorstep__out::after {
+    content: "";
+    position: absolute;
+    right: 9%;
+    bottom: 3%;
+    left: 9%;
+    height: 11%;
+    background: repeating-linear-gradient(90deg, #8a6a42 0 4px, #7a5c38 4px 7px);
+    clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
+  }
+
+  .doorstep .doorstep__out img {
+    position: absolute;
+    bottom: 8%;
+    left: 50%;
+    z-index: 1;
+    width: 72%;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 12px 8px rgba(50, 35, 20, 0.45));
+  }
+
+  .doorstep .doorstep__door {
+    position: absolute;
+    inset: 14px 14px 0;
+    z-index: 2;
+    display: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent 30%), var(--door);
+    cursor: pointer;
+    transform: perspective(1600px) rotateY(0deg);
+    transform-origin: 0 50%;
+    transition: transform 1.1s cubic-bezier(0.5, 0, 0.15, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .doorstep.is-live .doorstep__door {
+    display: block;
+  }
+
+  .doorstep .doorstep__door:hover {
+    transform: perspective(1600px) rotateY(-7deg);
+  }
+
+  .doorstep .doorstep__door[aria-expanded="true"] {
+    transform: perspective(1600px) rotateY(-104deg);
+  }
+
+  .doorstep .doorstep__door i {
+    position: absolute;
+    right: 13%;
+    left: 13%;
+    box-shadow: inset 3px 3px 6px rgba(0, 0, 0, 0.42), inset -2px -2px 4px rgba(255, 255, 255, 0.14);
+  }
+
+  .doorstep .doorstep__door i:nth-of-type(1) {
+    top: 7%;
+    height: 38%;
+  }
+
+  .doorstep .doorstep__door i:nth-of-type(2) {
+    bottom: 7%;
+    height: 32%;
+  }
+
+  .doorstep .doorstep__door b {
+    position: absolute;
+    top: 50.5%;
+    left: 50%;
+    width: 30%;
+    height: 3.4%;
+    border-radius: 3px;
+    background: linear-gradient(#e9cd8a, #a98438);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+    transform: translateX(-50%);
+  }
+
+  .doorstep .doorstep__door em {
+    position: absolute;
+    top: 50%;
+    right: 5%;
+    width: calc(var(--h) * 0.036);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0c4, #b48d3d 60%, #7d5d20);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.45);
+  }
+
+  .doorstep .doorstep__door:focus-visible {
+    outline-color: #fff;
+    outline-offset: -8px;
+  }
+
+  @media (max-width: 767px) {
+    .doorstep {
+      --h: 52vh;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+    }
+
+    .doorstep .doorstep__text {
+      gap: 12px;
+      padding: 28px 0 16px;
+    }
+
+    .doorstep .doorstep__text h2 {
+      max-width: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .doorstep .doorstep__door {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="doorstep">
+  <div class="doorstep__text">
+    <h2>One day, door to door</h2>
+    <p class="doorstep__when" aria-live="polite"><strong data-day>Tomorrow</strong><span data-left>Order before 4 pm. Delivery is free.</span><br><a href="#">See the handbag</a></p>
+  </div>
+  <div class="doorstep__frame">
+    <div class="doorstep__out"><img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag on a doormat"></div>
+    <button class="doorstep__door" type="button" aria-expanded="false" aria-label="Open the door"><i></i><i></i><b></b><em></em></button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const CUTOFF = 16; // orders before this hour leave the same day
+    const CLOSED = ['12-25', '12-26', '01-01']; // no deliveries: month and day
+
+    document.querySelectorAll('.doorstep').forEach((root) => {
+      const door = root.querySelector('.doorstep__door');
+      const day = root.querySelector('[data-day]');
+      const left = root.querySelector('[data-left]');
+      root.classList.add('is-live');
+
+      const off = (date) => date.getDay() % 6 === 0 || CLOSED.includes(`${date.getMonth() + 1}`.padStart(2, '0') + '-' + `${date.getDate()}`.padStart(2, '0'));
+      const times = () => {
+        const now = new Date();
+        const leaves = new Date(now);
+        leaves.setHours(CUTOFF, 0, 0, 0);
+        while (leaves <= now || off(leaves)) leaves.setDate(leaves.getDate() + 1);
+        const arrives = new Date(leaves);
+        do arrives.setDate(arrives.getDate() + 1); while (off(arrives));
+        return { minutes: Math.ceil((leaves - now) / 6e4), leaves, arrives, today: leaves.getDate() === now.getDate() };
+      };
+      const show = () => {
+        const { minutes, leaves, arrives, today } = times();
+        const open = door.getAttribute('aria-expanded') === 'true';
+        const date = arrives.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+        const hours = Math.floor(minutes / 60);
+        const title = open ? date : 'Press the door';
+        const by = today ? `Order in the next ${hours ? `${hours} h ` : ''}${minutes % 60} min. Delivery is free.` : `Order before ${CUTOFF - 12} pm on ${leaves.toLocaleDateString('en-GB', { weekday: 'long' })}. Delivery is free.`;
+        if (day.textContent !== title) day.textContent = title;
+        if (left.textContent !== by) left.textContent = by;
+      };
+      door.addEventListener('click', () => {
+        const open = door.getAttribute('aria-expanded') !== 'true';
+        door.setAttribute('aria-expanded', open);
+        door.setAttribute('aria-label', open ? 'Close the door' : 'Open the door');
+        show();
+      });
+      show();
+      setInterval(show, 20000);
+    });
+  })();
+</script>

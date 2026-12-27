@@ -1,0 +1,291 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Archive: a spool of thread is pulled along the years, and the picture and story change
+     at each one. Drag it, use the arrow keys, or press a year.
+     Each story has its year in data-year; the thread is spaced by the real gaps between them. */
+  .archive {
+    --bg: #ddd8ce;
+    --ink: #1f1b16;
+    --thread: #b3361f;
+    --at: 0;
+  }
+
+  .archive {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .archive,
+  .archive *,
+  .archive *::before,
+  .archive *::after {
+    box-sizing: border-box;
+  }
+
+  .archive h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .archive h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .archive p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .archive ol,
+  .archive ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .archive img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .archive a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .archive a:hover {
+    text-decoration: none;
+  }
+
+  .archive :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .archive {
+    padding: clamp(32px, 5vw, 64px) clamp(20px, 5vw, 80px) clamp(32px, 5vw, 56px);
+  }
+
+  .archive .archive__stories {
+    display: grid;
+  }
+
+  .archive .archive__stories li {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(220px, 1fr);
+    align-items: end;
+    gap: clamp(24px, 4vw, 64px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.45s, visibility 0.45s;
+  }
+
+  .archive .archive__stories li.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .archive .archive__stories img {
+    width: 100%;
+    height: clamp(280px, 56vh, 560px);
+    object-fit: cover;
+  }
+
+  .archive .archive__stories h3.archive__year {
+    margin: 0 0 12px;
+    font-size: clamp(64px, 8.5vw, 132px);
+    line-height: 0.85;
+    letter-spacing: -0.05em;
+  }
+
+  .archive .archive__rail {
+    position: relative;
+    height: 96px;
+    margin: 28px 34px 0;
+  }
+
+  .archive .archive__rail::before {
+    content: "";
+    position: absolute;
+    top: 34px;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.3;
+  }
+
+  .archive .archive__pulled {
+    position: absolute;
+    top: 33px;
+    left: -34px;
+    width: calc(34px + var(--at) * 100%);
+    height: 3px;
+    background: var(--thread);
+  }
+
+  .archive .archive__rail input {
+    position: absolute;
+    top: 0;
+    left: -34px;
+    z-index: 1;
+    width: calc(100% + 68px);
+    height: 68px;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+
+  .archive .archive__spool {
+    position: absolute;
+    top: 0;
+    left: calc(var(--at) * 100%);
+    width: 52px;
+    height: 68px;
+    margin-left: -26px;
+    pointer-events: none;
+  }
+
+  .archive .archive__rail input:focus-visible + .archive__spool {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .archive .archive__rail button {
+    position: absolute;
+    top: 68px;
+    min-width: 44px;
+    padding: 6px 0;
+    border: 0;
+    font: inherit;
+    font-size: 15px;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+    transform: translateX(-50%);
+    opacity: 0.6;
+  }
+
+  .archive .archive__rail button.is-on {
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .archive .archive__stories li {
+      grid-template-columns: 1fr;
+      align-content: start;
+    }
+
+    .archive .archive__stories img {
+      height: 300px;
+    }
+  }
+</style>
+
+<section class="archive">
+  <ol class="archive__stories">
+    <li data-year="1962" class="is-on">
+      <img src="../../media/craft/mill.jpg" alt="Worker beside a loom weaving checked cloth, black and white photo">
+      <div><h3 class="archive__year">1962</h3><p>The mill next door weaves a checked lining. We buy every metre of it.</p></div>
+    </li>
+    <li data-year="1979">
+      <img src="../../media/craft/thread-shears.jpg" alt="Wooden spools and old shears">
+      <div><h3 class="archive__year">1979</h3><p>One pair of shears, sharpened so often that they are now 2 cm shorter.</p></div>
+    </li>
+    <li data-year="1994">
+      <img src="../../media/craft/leather-boots.jpg" alt="Pair of leather boots by a door">
+      <div><h3 class="archive__year">1994</h3><p>The boot arrives. It was meant to last one winter in the shops.</p></div>
+    </li>
+    <li data-year="2011">
+      <img src="../../media/craft/satchel.jpg" alt="Brown leather satchel on a stone wall">
+      <div><h3 class="archive__year">2011</h3><p>The satchel gets a laptop pocket, and loses one for a chequebook.</p></div>
+    </li>
+    <li data-year="2026">
+      <img src="../../media/product-landscape-3.jpg" alt="Navy and white trainer">
+      <div><h3 class="archive__year">2026</h3><p>Same bench, new shoe. <a href="#">See this season</a></p></div>
+    </li>
+  </ol>
+  <div class="archive__rail">
+    <span class="archive__pulled"></span>
+    <input type="range" min="0" max="4" step="any" value="0" aria-label="Year">
+    <svg class="archive__spool" viewBox="0 0 52 68" aria-hidden="true">
+      <path d="M8 12h36v44H8z" fill="var(--thread)"/><path d="M8 20h36M8 28h36M8 36h36M8 44h36" stroke="#000" stroke-opacity="0.18" stroke-width="2"/>
+      <rect y="2" width="52" height="12" rx="4" fill="#8a6a45"/><rect y="54" width="52" height="12" rx="4" fill="#8a6a45"/>
+    </svg >
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.archive').forEach((root) => {
+      const stories = [...root.querySelectorAll('.archive__stories li')];
+      const rail = root.querySelector('.archive__rail');
+      const range = rail.querySelector('input');
+      const years = stories.map((story) => Number(story.dataset.year));
+      const span = years[years.length - 1] - years[0];
+      let settling = 0;
+      Object.assign(range, { min: years[0], max: years[years.length - 1], step: 1, value: years[0] });
+      const buttons = years.map((year) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = year;
+        button.style.left = `${((year - years[0]) / span) * 100}%`;
+        button.addEventListener('click', () => glide(year));
+        return rail.appendChild(button);
+      });
+
+      const nearest = (value) => years.reduce((best, year) => (Math.abs(year - value) < Math.abs(best - value) ? year : best));
+      const show = (value) => {
+        root.style.setProperty('--at', (value - years[0]) / span);
+        const now = years.indexOf(nearest(value));
+        [stories, buttons].forEach((list) => list.forEach((el, i) => el.classList.toggle('is-on', i === now)));
+        range.setAttribute('aria-valuetext', years[now]);
+      };
+      // Let go anywhere and the spool rolls to the nearest year
+      function glide(year) {
+        cancelAnimationFrame(settling);
+        let at = Number(root.style.getPropertyValue('--at')) * span + years[0] || years[0];
+        const step = () => {
+          at += (year - at) * 0.18;
+          if (Math.abs(year - at) < 0.1) at = year;
+          show(at);
+          if (at === year) range.value = year;
+          else settling = requestAnimationFrame(step);
+        };
+        step();
+      }
+      range.addEventListener('input', () => { cancelAnimationFrame(settling); show(Number(range.value)); });
+      range.addEventListener('change', () => glide(nearest(Number(range.value))));
+      range.addEventListener('keydown', (event) => {
+        const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        const now = years.indexOf(nearest(Number(range.value))) + move;
+        if (years[now]) { range.value = years[now]; glide(years[now]); }
+      });
+      show(years[0]);
+    });
+  })();
+</script>

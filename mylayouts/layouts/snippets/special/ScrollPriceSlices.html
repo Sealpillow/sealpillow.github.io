@@ -1,0 +1,314 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* What you pay for: the product is cut into slices, each as tall as its share of the
+     price. Scrolling pulls the slices apart and names the cost beside each one.
+     Write each cost on its line; the slices are sized from those amounts. Update the
+     total below the picture to match.
+     The picture is set once, on the image. Use a transparent or plain-background one. */
+  .price-slices {
+    --bg: #f1ede6;
+    --ink: #231512;
+    --length: 260;
+  }
+
+  .price-slices {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .price-slices,
+  .price-slices *,
+  .price-slices *::before,
+  .price-slices *::after {
+    box-sizing: border-box;
+  }
+
+  .price-slices h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .price-slices h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .price-slices p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .price-slices ol,
+  .price-slices ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .price-slices img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .price-slices a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .price-slices a:hover {
+    text-decoration: none;
+  }
+
+  .price-slices :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .price-slices .price-slices__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .price-slices .price-slices__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .price-slices:not(.is-live) .price-slices__steps {
+    margin-top: 32px;
+  }
+
+  .price-slices:not(.is-live) .price-slices__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .price-slices.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .price-slices.is-live .price-slices__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .price-slices .price-slices__whole {
+    width: min(100%, 360px);
+    margin: 32px 0;
+  }
+
+  .price-slices .price-slices__steps {
+    max-width: 560px;
+  }
+
+  .price-slices .price-slices__line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 24px;
+  }
+
+  .price-slices .price-slices__line b {
+    font-size: 22px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-slices .price-slices__line p {
+    flex-basis: 100%;
+    max-width: 320px;
+  }
+
+  .price-slices.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    max-width: 7em;
+  }
+
+  .price-slices.is-live .price-slices__total {
+    position: absolute;
+    bottom: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    max-width: 260px;
+  }
+
+  .price-slices.is-live .price-slices__whole {
+    display: none;
+  }
+
+  .price-slices.is-live .price-slices__steps {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: var(--size);
+    max-width: none;
+    height: var(--size);
+    --size: min(56vh, 34vw);
+  }
+
+  .price-slices.is-live .price-slices__step {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--tall);
+    transform: translate(-50%, var(--y));
+  }
+
+  .price-slices .price-slices__slice {
+    display: none;
+  }
+
+  .price-slices.is-live .price-slices__slice {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-size: 100% var(--size);
+    background-position: 0 var(--shift);
+  }
+
+  .price-slices.is-live .price-slices__line {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 24px);
+    width: min(300px, 24vw);
+    padding-top: 8px;
+    border-top: 1px solid currentColor;
+    opacity: var(--say, 0);
+    transform: translate(calc((1 - var(--say, 0)) * -24px), -1px);
+  }
+
+  .price-slices.is-live .price-slices__line h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .price-slices.is-live .price-slices__line b {
+    font-size: 18px;
+  }
+
+  .price-slices.is-live .price-slices__line p {
+    font-size: 14px;
+  }
+
+  @media (max-width: 767px) {
+    .price-slices.is-live h2 {
+      font-size: 30px;
+    }
+
+    .price-slices.is-live .price-slices__steps {
+      left: 27%;
+      --size: min(46vw, 40vh);
+    }
+
+    .price-slices.is-live .price-slices__line {
+      left: calc(100% + 10px);
+      width: 42vw;
+    }
+
+    .price-slices.is-live .price-slices__line p {
+      display: none;
+    }
+  }
+</style>
+
+<section class="price-slices">
+  <div class="price-slices__stage">
+    <h2>What you pay for</h2>
+    <img class="price-slices__whole" src="../../media/craft/cut-red-bag.webp" alt="Red leather handbag with a scarf tied to the handle">
+    <ol class="price-slices__steps">
+      <li class="price-slices__step"><div class="price-slices__line"><h3>Leather</h3><b>$38</b><p>Two hides, bought from one tannery.</p></div></li>
+      <li class="price-slices__step"><div class="price-slices__line"><h3>Making</h3><b>$46</b><p>Nine hours of one person's work.</p></div></li>
+      <li class="price-slices__step"><div class="price-slices__line"><h3>Metal parts</h3><b>$21</b><p>The lock, rings and buckles.</p></div></li>
+      <li class="price-slices__step"><div class="price-slices__line"><h3>Getting it here</h3><b>$19</b><p>By sea, not by air.</p></div></li>
+      <li class="price-slices__step"><div class="price-slices__line"><h3>Everything else</h3><b>$35</b><p>Shops, repairs and our own wages.</p></div></li>
+    </ol>
+    <p class="price-slices__total">That comes to $159. <a href="#">See the bag</a></p>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.price-slices').forEach((root) => {
+      const steps = [...root.querySelectorAll('.price-slices__step')];
+      const image = root.querySelector('.price-slices__whole').getAttribute('src');
+      const costs = steps.map((step) => Number(step.querySelector('b').textContent.replace(/[^\d.]/g, '')));
+      const total = costs.reduce((sum, cost) => sum + cost, 0);
+      root.classList.add('is-live');
+      let above = 0;
+      const tops = steps.map((step, i) => {
+        const top = above / total;
+        above += costs[i];
+        const slice = document.createElement('div');
+        slice.className = 'price-slices__slice';
+        slice.style.backgroundImage = `url("${image}")`;
+        slice.style.setProperty('--shift', `calc(var(--size) * ${-top})`);
+        step.style.setProperty('--tall', `${(costs[i] / total) * 100}%`);
+        step.prepend(slice);
+        return top;
+      });
+
+      follow(root, (p) => {
+        const apart = ease(part(p, 0.08, 0.6));
+        const space = window.innerHeight * 0.055 * apart;
+        const size = root.querySelector('.price-slices__steps').offsetHeight;
+        steps.forEach((step, i) => {
+          const y = size * (tops[i] - 0.5) + (i - (steps.length - 1) / 2) * space;
+          step.style.setProperty('--y', `${y}px`);
+          step.style.setProperty('--say', ease(part(p, 0.3 + i * 0.08, 0.48 + i * 0.08)));
+        });
+      });
+    });
+  })();
+</script>

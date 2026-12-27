@@ -1,0 +1,313 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* A small reveal for new arrivals: four matchboxes with a product in each. The sleeve slides off
+     to the side by dragging or pressing it, and stays at the edge so it can be pushed back.
+     --sleeve is the colour of each box. */
+  .matchbox {
+    --bg: #ece8e1;
+    --ink: #201d1a;
+  }
+
+  .matchbox {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .matchbox,
+  .matchbox *,
+  .matchbox *::before,
+  .matchbox *::after {
+    box-sizing: border-box;
+  }
+
+  .matchbox h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .matchbox h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .matchbox p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .matchbox ol,
+  .matchbox ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .matchbox img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .matchbox a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .matchbox a:hover {
+    text-decoration: none;
+  }
+
+  .matchbox :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .matchbox {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: clamp(20px, 4vh, 40px);
+    min-height: max(100vh, 660px);
+    min-height: max(100svh, 660px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .matchbox .matchbox__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 40px;
+  }
+
+  .matchbox .matchbox__boxes {
+    display: grid;
+    grid-template: repeat(2, 1fr) / repeat(2, 1fr);
+    gap: clamp(14px, 2vw, 28px);
+  }
+
+  .matchbox .matchbox__boxes li {
+    position: relative;
+    --go: -1;
+  }
+
+  .matchbox .matchbox__boxes li:nth-child(even) {
+    --go: 1;
+  }
+
+  .matchbox .matchbox__tray {
+    position: absolute;
+    inset: 7px 0;
+    background: linear-gradient(#fffdf8, #f7f1e6);
+    box-shadow: inset 0 0 0 5px #fff, inset 0 12px 20px rgba(70, 50, 30, 0.24), 0 10px 18px -8px rgba(60, 40, 20, 0.35);
+  }
+
+  .matchbox .matchbox__tray img {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    width: auto;
+    max-width: 62%;
+    height: auto;
+    max-height: 72%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 10px 8px rgba(60, 40, 20, 0.3));
+  }
+
+  .matchbox .matchbox__tray p {
+    position: absolute;
+    right: 24px;
+    bottom: 12px;
+    left: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .matchbox .matchbox__boxes li:nth-child(odd) .matchbox__tray p {
+    left: calc(13% + 22px);
+  }
+
+  .matchbox .matchbox__boxes li:nth-child(even) .matchbox__tray p {
+    right: calc(13% + 22px);
+  }
+
+  .matchbox .matchbox__sleeve {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+    padding: clamp(16px, 2vw, 28px) clamp(16px, 2vw, 28px) clamp(24px, 3vw, 36px);
+    border: 0;
+    background: linear-gradient(transparent calc(100% - 13px), rgba(20, 12, 8, 0.72) calc(100% - 13px)), linear-gradient(rgba(255, 255, 255, 0.2), transparent 7%), var(--sleeve);
+    color: var(--type);
+    font: inherit;
+    text-align: left;
+    cursor: grab;
+    touch-action: pan-y;
+    box-shadow: 0 14px 22px -10px rgba(40, 25, 15, 0.55);
+    transform: translateX(calc(var(--at, 0) * var(--go) * 87%));
+    transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .matchbox .matchbox__sleeve.is-held {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  .matchbox .matchbox__sleeve strong {
+    font-size: clamp(34px, 5vw, 76px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .matchbox .matchbox__sleeve span {
+    font-size: 16px;
+  }
+
+  .matchbox .matchbox__sleeve:focus-visible {
+    outline-offset: -8px;
+  }
+
+  .matchbox .matchbox__sleeve[aria-expanded="true"] strong,
+  .matchbox .matchbox__sleeve[aria-expanded="true"] span {
+    opacity: 0;
+  }
+
+  .matchbox .matchbox__sleeve strong,
+  .matchbox .matchbox__sleeve span {
+    transition: opacity 0.3s;
+  }
+
+  .matchbox:not(.is-live) .matchbox__sleeve {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .matchbox .matchbox__boxes {
+      grid-template: repeat(4, minmax(120px, 1fr)) / 1fr;
+    }
+
+    .matchbox .matchbox__tray img {
+      top: 52%;
+      left: 57%;
+      max-width: 42%;
+    }
+
+    .matchbox .matchbox__boxes li:nth-child(even) .matchbox__tray img {
+      left: 43%;
+    }
+
+    .matchbox .matchbox__tray p {
+      top: 12px;
+      right: 18px;
+      left: 18px;
+      bottom: 6px;
+      align-items: start;
+    }
+
+    .matchbox .matchbox__tray a {
+      align-self: end;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .matchbox .matchbox__sleeve {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="matchbox">
+  <div class="matchbox__text">
+    <h2>Four small boxes, four new things</h2>
+    <p><a href="#">See all that is new</a></p>
+  </div>
+  <ul class="matchbox__boxes">
+    <li style="--sleeve: #a52a2a; --type: #ffe9dc">
+      <div class="matchbox__tray"><img src="../../media/craft/cut-sandal.webp" width="569" height="156" alt="Red block-heel sandal"><p><span>Sandal</span><a href="#">€129</a></p></div>
+      <button class="matchbox__sleeve" type="button" aria-expanded="false"><strong>Heat</strong><span>Slide</span></button>
+    </li>
+    <li style="--sleeve: #d9a441; --type: #2b1c05">
+      <div class="matchbox__tray"><img src="../../media/craft/cut-tan-bag.webp" width="257" height="250" alt="Small tan bag with a knot"><p><span>Knot bag</span><a href="#">€219</a></p></div>
+      <button class="matchbox__sleeve" type="button" aria-expanded="false"><strong>Honey</strong><span>Slide</span></button>
+    </li>
+    <li style="--sleeve: #23395b; --type: #e6eefb">
+      <div class="matchbox__tray"><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer"><p><span>Trainer</span><a href="#">€189</a></p></div>
+      <button class="matchbox__sleeve" type="button" aria-expanded="false"><strong>Tide</strong><span>Slide</span></button>
+    </li>
+    <li style="--sleeve: #3f4a3c; --type: #e9efdf">
+      <div class="matchbox__tray"><img src="../../media/craft/cut-slingback.webp" width="379" height="182" alt="Black slingback with small studs"><p><span>Slingback</span><a href="#">€149</a></p></div>
+      <button class="matchbox__sleeve" type="button" aria-expanded="false"><strong>Stars</strong><span>Slide</span></button>
+    </li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.matchbox').forEach((root) => {
+      root.classList.add('is-live');
+
+      root.querySelectorAll('.matchbox__boxes li').forEach((box) => {
+        const sleeve = box.querySelector('.matchbox__sleeve');
+        const tray = box.querySelector('.matchbox__tray');
+        const go = getComputedStyle(box).getPropertyValue('--go') * 1; // the side it slides to
+        let open = false;
+        let held = null;
+        let moved = false;
+
+        const set = (value) => {
+          open = value;
+          sleeve.style.setProperty('--at', open ? 1 : 0);
+          sleeve.setAttribute('aria-expanded', open);
+          tray.inert = !open; // the link inside can't be reached while the box is closed
+        };
+        sleeve.addEventListener('pointerdown', (event) => {
+          if (event.button) return;
+          held = { id: event.pointerId, x: event.clientX, from: open ? 1 : 0, at: open ? 1 : 0 };
+          moved = false;
+        });
+        window.addEventListener('pointermove', (event) => {
+          if (!held || held.id !== event.pointerId) return;
+          const dx = event.clientX - held.x;
+          if (Math.abs(dx) > 6) { moved = true; sleeve.classList.add('is-held'); }
+          if (!moved) return;
+          held.at = Math.min(Math.max(held.from + (dx * go) / (box.offsetWidth * 0.87), 0), 1);
+          sleeve.style.setProperty('--at', held.at);
+        });
+        ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, (event) => {
+          if (!held || held.id !== event.pointerId) return;
+          sleeve.classList.remove('is-held');
+          if (moved) set(held.from ? held.at > 0.75 : held.at > 0.25);
+          held = null;
+        }));
+        sleeve.addEventListener('click', () => {
+          if (moved) moved = false; // that was a drag
+          else set(!open);
+        });
+        set(false);
+      });
+    });
+  })();
+</script>

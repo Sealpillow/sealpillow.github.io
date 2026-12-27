@@ -1,0 +1,241 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Ask the product: real customer questions sit beside the product. Choosing one draws a
+     ring on the part it is about and types out a short answer.
+     On each question, data-x, data-y and data-r are the ring's centre and size, in % of the
+     picture's width and height. The answers stay in the page for search engines. */
+  .ask {
+    --bg: #20342b;
+    --ink: #f7f2e4;
+    --ring: #ffb648;
+  }
+
+  .ask {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ask,
+  .ask *,
+  .ask *::before,
+  .ask *::after {
+    box-sizing: border-box;
+  }
+
+  .ask h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .ask h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .ask p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .ask ol,
+  .ask ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ask img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .ask a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ask a:hover {
+    text-decoration: none;
+  }
+
+  .ask :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .ask {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(280px, 1fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 88px);
+    min-height: min(100vh, 860px);
+    padding: clamp(40px, 6vw, 80px) clamp(20px, 5vw, 80px);
+  }
+
+  .ask .ask__view {
+    position: relative;
+    max-width: 620px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .ask .ask__view img {
+    width: 100%;
+  }
+
+  .ask .ask__ring {
+    position: absolute;
+    top: var(--y, 50%);
+    left: var(--x, 50%);
+    width: var(--r, 0%);
+    aspect-ratio: 1;
+    border: 3px solid var(--ring);
+    border-radius: 50%;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: top 0.6s, left 0.6s, width 0.6s, opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .ask .ask__ring.is-on {
+    opacity: 1;
+  }
+
+  .ask .ask__list {
+    margin-top: 28px;
+  }
+
+  .ask .ask__list li {
+    border-top: 1px solid rgba(247, 242, 228, 0.25);
+  }
+
+  .ask .ask__list li:last-child {
+    border-bottom: 1px solid rgba(247, 242, 228, 0.25);
+  }
+
+  .ask .ask__list button {
+    display: block;
+    width: 100%;
+    padding: 16px 0;
+    border: 0;
+    font: inherit;
+    font-size: 20px;
+    line-height: 1.3;
+    color: inherit;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+  }
+
+  .ask .ask__list button:hover {
+    color: var(--ring);
+  }
+
+  .ask .ask__answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s;
+  }
+
+  .ask .ask__answer > div {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0.35s;
+  }
+
+  .ask .ask__answer p {
+    max-width: 440px;
+    padding-bottom: 20px;
+  }
+
+  .ask .ask__list .is-open .ask__answer {
+    grid-template-rows: 1fr;
+  }
+
+  .ask .ask__list .is-open .ask__answer > div {
+    visibility: visible;
+  }
+
+  @media (max-width: 767px) {
+    .ask {
+      grid-template-columns: 1fr;
+    }
+
+    .ask .ask__view {
+      max-width: 300px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ask .ask__ring,
+    .ask .ask__answer {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="ask">
+  <div class="ask__view">
+    <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag with a scarf round the handle">
+    <span class="ask__ring" aria-hidden="true"></span>
+  </div>
+  <div>
+    <h2>Go on, ask it</h2>
+    <ul class="ask__list">
+      <li data-x="48" data-y="50" data-r="20">
+        <button type="button" aria-expanded="false">Does it close properly?</button>
+        <div class="ask__answer"><div><p>Yes. The lock turns and clicks. A magnet holds it shut even if you forget.</p></div></div>
+      </li>
+      <li data-x="50" data-y="14" data-r="46">
+        <button type="button" aria-expanded="false">Can I take the scarf off?</button>
+        <div class="ask__answer"><div><p>It unties in a second. The handle underneath is the same red leather.</p></div></div>
+      </li>
+      <li data-x="50" data-y="80" data-r="40">
+        <button type="button" aria-expanded="false">Will it show scratches?</button>
+        <div class="ask__answer"><div><p>Hardly. The grain is pressed in, so small marks disappear into it.</p></div></div>
+      </li>
+      <li data-x="14" data-y="60" data-r="34">
+        <button type="button" aria-expanded="false">Is there a long strap?</button>
+        <div class="ask__answer"><div><p>One comes in the box and clips on at both sides. <a href="#">See it worn</a></p></div></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.ask').forEach((root) => {
+      const ring = root.querySelector('.ask__ring');
+      const items = [...root.querySelectorAll('.ask__list li')];
+
+      const open = (item) => {
+        items.forEach((other) => {
+          other.classList.toggle('is-open', other === item);
+          other.querySelector('button').setAttribute('aria-expanded', other === item);
+        });
+        ring.classList.toggle('is-on', Boolean(item));
+        if (item) ['x', 'y', 'r'].forEach((key) => ring.style.setProperty(`--${key}`, `${item.dataset[key]}%`));
+      };
+      items.forEach((item) => item.querySelector('button').addEventListener('click', () => {
+        open(item.classList.contains('is-open') ? null : item);
+      }));
+      open(items[0]);
+    });
+  })();
+</script>

@@ -1,0 +1,142 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky in the middle: three columns, where the middle image stays in the centre of the screen
+     and the columns on both sides scroll past it. The right column starts a little lower. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-middle {
+    --sticky-top: 0px; /* the height of the header, if that is sticky too */
+
+    --gap: clamp(8px, 1.4vw, 24px);
+    --tall: calc((100vw - var(--gap) * 4) / 3 * 1.316); /* height of the middle image */
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap);
+    padding: var(--gap);
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-middle,
+  .stick-middle * {
+    box-sizing: border-box;
+  }
+
+  .stick-middle__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-middle__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-middle__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-middle__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-middle__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .stick-middle__column {
+    display: grid;
+    gap: var(--gap);
+  }
+
+  .stick-middle__column:last-child {
+    margin-top: 14vw;
+  }
+
+  /* after .stick-middle__media, so it wins over position: relative */
+  .stick-middle__media--sticky {
+    position: sticky;
+    top: max(var(--sticky-top), calc(50vh - var(--tall) / 2)); /* centred, but never above the top */
+  }
+
+  /* Phones: nothing sticks. The middle image on top, the others two by two. */
+  @media (max-width: 767.98px) {
+    .stick-middle {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stick-middle__column {
+      display: contents;
+    }
+
+    .stick-middle__media--sticky {
+      position: relative;
+      top: auto;
+      grid-column: 1 / -1;
+      order: -1;
+    }
+  }
+</style>
+
+<section class="stick-middle">
+  <!-- left: scrolls -->
+  <div class="stick-middle__column">
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/craft/suede.jpg" alt="Folds of tan suede" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red leather handbag" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/craft/swatches.jpg" alt="Leather samples in many colours" loading="lazy">
+      </a>
+    </div>
+  </div>
+
+  <!-- middle: sticks -->
+  <div class="stick-middle__media stick-middle__media--small stick-middle__media--sticky">
+    <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-middle__img" src="../../media/portrait-2.jpg" alt="Woman in a grey knitted dress holding a black handbag" loading="lazy">
+    </a>
+  </div>
+
+  <!-- right: scrolls -->
+  <div class="stick-middle__column">
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red block-heel sandal" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/landscape-2.jpg" alt="Pink and white threads tied to a wooden loom" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-middle__media stick-middle__media--small">
+      <a class="stick-middle__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-middle__img" src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag" loading="lazy">
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

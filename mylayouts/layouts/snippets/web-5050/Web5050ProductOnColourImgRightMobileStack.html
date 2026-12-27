@@ -1,0 +1,145 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 50/50: the product on a flat colour on the left, the photo it is worn in on the right.
+     Pick --panel from a colour in the photo. The product needs a transparent background. */
+  .colour-half {
+    --bg: #fff;
+    --ink: #2a2119;
+    --panel: #cdbfa6;
+  }
+
+  .colour-half {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .colour-half,
+  .colour-half *,
+  .colour-half *::before,
+  .colour-half *::after {
+    box-sizing: border-box;
+  }
+
+  .colour-half h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .colour-half h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .colour-half p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .colour-half ol,
+  .colour-half ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colour-half img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .colour-half a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .colour-half a:hover {
+    text-decoration: none;
+  }
+
+  .colour-half :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .colour-half {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .colour-half .colour-half__panel {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 32px;
+    min-height: 0;
+    padding: clamp(28px, 4vw, 64px);
+    background: var(--panel);
+  }
+
+  .colour-half .colour-half__pair {
+    display: flex;
+    justify-content: center;
+    align-self: center;
+    gap: 2%;
+  }
+
+  .colour-half .colour-half__pair img {
+    width: 27%;
+  }
+
+  .colour-half .colour-half__panel h2 {
+    margin-bottom: 4px;
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .colour-half .colour-half__photo {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+  }
+
+  @media (max-width: 767px) {
+    .colour-half {
+      grid-template-columns: 1fr;
+    }
+
+    .colour-half .colour-half__panel {
+      order: 2;
+      padding: 40px 20px 28px;
+    }
+  }
+</style>
+
+<section class="colour-half">
+  <div class="colour-half__panel">
+    <div class="colour-half__pair">
+      <img src="../../media/craft/loafer-left.webp" width="420" height="1180" alt="Brown suede loafers" loading="lazy">
+      <img src="../../media/craft/loafer-right.webp" width="440" height="1180" alt="" loading="lazy">
+    </div>
+    <div>
+      <h2>Suede loafer</h2>
+      <p>Cocoa, €159</p>
+      <a href="#">Shop the loafer</a>
+    </div>
+  </div>
+  <img class="colour-half__photo" src="../../media/portrait-1.jpg" width="1366" height="1672" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+</section>

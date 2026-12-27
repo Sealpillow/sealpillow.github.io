@@ -1,0 +1,265 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Nothing is made until it is asked for: the shelf is empty. One press starts a pair, and it
+     is drawn, cut and sewn in front of the visitor, with real dates counted from today.
+     STAGES in the script has the working days each stage takes; weekends are skipped. The line
+     drawing and the photo are the same size, so one fits over the other. */
+  .when-asked {
+    --bg: #e6ddd3;
+    --ink: #2a221b;
+    --shoe: min(60vw, 96vh, 880px);
+  }
+
+  .when-asked {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .when-asked,
+  .when-asked *,
+  .when-asked *::before,
+  .when-asked *::after {
+    box-sizing: border-box;
+  }
+
+  .when-asked h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .when-asked h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .when-asked p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .when-asked ol,
+  .when-asked ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .when-asked img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .when-asked a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .when-asked a:hover {
+    text-decoration: none;
+  }
+
+  .when-asked :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .when-asked {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px) clamp(24px, 5vh, 48px);
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(#e6ddd3 74%, #d6c9bb 74%, #dfd4c8);
+  }
+
+  .when-asked .when-asked__scene {
+    position: absolute;
+    bottom: 23%;
+    left: 50%;
+    width: var(--shoe);
+    aspect-ratio: 1152 / 464;
+    margin-left: calc(var(--shoe) / -2);
+  }
+
+  .when-asked .when-asked__scene::before {
+    content: "";
+    position: absolute;
+    right: 1%;
+    bottom: -4%;
+    left: 1%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(60, 40, 22, 0.55), transparent);
+    opacity: var(--made, 1);
+    transition: opacity 1s;
+  }
+
+  .when-asked .when-asked__scene img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition: clip-path 1.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s;
+  }
+
+  .when-asked .when-asked__scene img {
+    clip-path: inset(-5% calc(100% - var(--made, 1) * 100%) -5% 0);
+  }
+
+  .when-asked .when-asked__scene .when-asked__lines {
+    clip-path: inset(-5% calc(100% - var(--drawn, 0) * 100%) -5% 0);
+    opacity: calc(var(--drawn, 0) * 0.75);
+  }
+
+  .when-asked .when-asked__text {
+    position: relative;
+    z-index: 2;
+  }
+
+  .when-asked .when-asked__foot {
+    position: relative;
+    z-index: 2;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 16px 32px;
+  }
+
+  .when-asked .when-asked__when strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: clamp(26px, 3vw, 44px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .when-asked .when-asked__foot button {
+    min-height: 50px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 25px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  .when-asked .when-asked__foot button:hover {
+    background: #4b3a2c;
+  }
+
+  .when-asked:not(.is-live) button {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .when-asked {
+      --shoe: 88vw;
+      background: linear-gradient(#e6ddd3 63%, #d6c9bb 63%, #dfd4c8);
+    }
+
+    .when-asked .when-asked__scene {
+      bottom: 35%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .when-asked .when-asked__scene img,
+    .when-asked .when-asked__scene::before {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="when-asked">
+  <div class="when-asked__text">
+    <h2>We make it when you ask</h2>
+    <p><a href="#">See the trainer</a></p>
+  </div>
+  <div class="when-asked__scene">
+    <img class="when-asked__lines" src="../../media/craft/trainer-lines.webp" width="1152" height="464" alt="">
+    <img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer">
+  </div>
+  <div class="when-asked__foot">
+    <p class="when-asked__when" aria-live="polite"><strong data-date>Three weeks from now</strong><span data-what>Your pair is at your door. No stock, and nothing left over.</span></p>
+    <button type="button">Make me a pair</button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Working days from today, what happens, how much is drawn and how much is made (0 to 1)
+    const STAGES = [
+      [1, 'We draw your size on the leather.', 1, 0],
+      [3, 'The upper is cut and sewn.', 1, 0.42],
+      [7, 'The other half joins it, and the sole goes on.', 1, 0.78],
+      [9, 'Laced, brushed and checked by one person.', 0, 1],
+      [12, 'It is at your door.', 0, 1],
+    ];
+    const PACE = 2100; // ms between the stages
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const after = (days) => {
+      const date = new Date();
+      for (let left = days; left > 0;) {
+        date.setDate(date.getDate() + 1);
+        if (date.getDay() % 6) left -= 1; // Saturday and Sunday don't count
+      }
+      return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    };
+
+    document.querySelectorAll('.when-asked').forEach((root) => {
+      const button = root.querySelector('button');
+      const date = root.querySelector('[data-date]');
+      const what = root.querySelector('[data-what]');
+      let timer = 0;
+      root.classList.add('is-live');
+
+      const show = (title, text, drawn, made) => {
+        date.textContent = title;
+        what.textContent = text;
+        root.style.setProperty('--drawn', drawn);
+        root.style.setProperty('--made', made);
+      };
+      const empty = () => {
+        clearTimeout(timer);
+        show('An empty shelf', 'On purpose. Nothing here is made to wait.', 0, 0);
+        button.textContent = 'Make me a pair';
+      };
+      const run = (i) => {
+        const [days, text, drawn, made] = STAGES[i];
+        show(after(days), text, drawn, made);
+        if (i < STAGES.length - 1) timer = setTimeout(() => run(i + 1), PACE);
+        else button.textContent = 'Clear the shelf';
+      };
+      button.addEventListener('click', () => {
+        if (button.textContent !== 'Make me a pair') { empty(); return; }
+        button.textContent = 'Stop';
+        run(still ? STAGES.length - 1 : 0);
+      });
+      empty();
+    });
+  })();
+</script>

@@ -1,0 +1,253 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Repair ticket: pick what is worn on the product, and a paper ticket fills in with the
+     work, the price and how long it takes. Numbered dots on the picture match the list.
+     On each repair, data-price is the cost and data-days the time. Repairs are done together,
+     so the ticket shows the longest one. --x and --y place its dot, in % of the picture. */
+  .repair {
+    --bg: #f0f0f0;
+    --ink: #17181d;
+    --mark: #d5432b;
+    --paper: #ffe9a8;
+  }
+
+  .repair {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .repair,
+  .repair *,
+  .repair *::before,
+  .repair *::after {
+    box-sizing: border-box;
+  }
+
+  .repair h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .repair h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .repair p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .repair ol,
+  .repair ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .repair img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .repair a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .repair a:hover {
+    text-decoration: none;
+  }
+
+  .repair :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .repair {
+    padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 80px);
+  }
+
+  .repair .repair__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(290px, 1fr);
+    gap: 32px clamp(32px, 6vw, 96px);
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .repair .repair__view {
+    position: relative;
+    align-self: center;
+  }
+
+  .repair .repair__view img {
+    width: 100%;
+  }
+
+  .repair .repair__dot {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid var(--mark);
+    border-radius: 50%;
+    font: inherit;
+    font-size: 17px;
+    color: var(--mark);
+    background: #fff;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .repair .repair__dot.is-on {
+    color: #fff;
+    background: var(--mark);
+  }
+
+  .repair .repair__list {
+    margin: 24px 0 28px;
+  }
+
+  .repair .repair__list label {
+    display: grid;
+    grid-template-columns: 24px 1fr auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 50px;
+    border-top: 1px solid rgba(23, 24, 29, 0.2);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .repair .repair__list input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--mark);
+  }
+
+  .repair .repair__ticket {
+    position: relative;
+    padding: 24px 24px 20px;
+    background: var(--paper);
+    clip-path: polygon(0 0, 100% 0, 100% calc(50% - 10px), calc(100% - 10px) 50%, 100% calc(50% + 10px), 100% 100%, 0 100%, 0 calc(50% + 10px), 10px 50%, 0 calc(50% - 10px));
+  }
+
+  .repair .repair__ticket dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 20px;
+    margin: 0 0 10px;
+  }
+
+  .repair .repair__ticket dt,
+  .repair .repair__ticket dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .repair .repair__ticket dd {
+    font-size: 22px;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 767px) {
+    .repair .repair__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="repair">
+  <div class="repair__grid">
+    <div class="repair__view">
+      <h2>Mend it, don't bin it</h2>
+      <img src="../../media/craft/trainer-sketch.jpg" width="1500" height="1022" alt="Pencil drawing of a trainer" style="mix-blend-mode: multiply">
+    </div>
+    <div>
+      <ul class="repair__list">
+        <li style="--x: 12%; --y: 44%"><label><input type="checkbox" data-price="18" data-days="3" checked> Heel lining <span>$18</span></label></li>
+        <li style="--x: 58%; --y: 46%"><label><input type="checkbox" data-price="6" data-days="1"> New laces <span>$6</span></label></li>
+        <li style="--x: 84%; --y: 60%"><label><input type="checkbox" data-price="24" data-days="5"> Suede toe patch <span>$24</span></label></li>
+        <li style="--x: 38%; --y: 70%"><label><input type="checkbox" data-price="35" data-days="8"> New sole <span>$35</span></label></li>
+      </ul>
+      <div class="repair__ticket" aria-live="polite">
+        <dl>
+          <dt>Repairs</dt><dd data-show="count">1</dd>
+          <dt>Ready in</dt><dd data-show="days">3 days</dd>
+          <dt>To pay</dt><dd data-show="price">$18</dd>
+        </dl>
+        <p data-show="note">Much less than a new pair, which is $109.</p>
+        <a href="#">Book the repair</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const NEW_PRICE = 109;
+
+    document.querySelectorAll('.repair').forEach((root) => {
+      const boxes = [...root.querySelectorAll('.repair__list input')];
+      const view = root.querySelector('.repair__view');
+      const slot = (name) => root.querySelector(`[data-show="${name}"]`);
+      const frame = document.createElement('div');
+      frame.style.position = 'relative';
+      const img = view.querySelector('img');
+      img.before(frame);
+      frame.append(img);
+      const dots = boxes.map((box, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'repair__dot';
+        dot.textContent = i + 1;
+        dot.style.cssText = box.closest('li').style.cssText;
+        dot.setAttribute('aria-label', box.parentElement.textContent.trim().replace(/\s+/g, ' '));
+        dot.addEventListener('click', () => { box.checked = !box.checked; show(); });
+        return frame.appendChild(dot);
+      });
+
+      function show() {
+        const picked = boxes.filter((box) => box.checked);
+        const price = picked.reduce((sum, box) => sum + Number(box.dataset.price), 0);
+        const days = Math.max(0, ...picked.map((box) => Number(box.dataset.days)));
+        slot('count').textContent = picked.length || 'None yet';
+        slot('days').textContent = days ? `${days} day${days > 1 ? 's' : ''}` : '-';
+        slot('price').textContent = `$${price}`;
+        slot('note').textContent = picked.length ? `A new pair is $${NEW_PRICE}. You keep $${NEW_PRICE - price}, and the shoes you know.` : 'Nothing worn? Come back in a year.';
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('is-on', boxes[i].checked);
+          dot.setAttribute('aria-pressed', boxes[i].checked);
+        });
+      }
+      root.addEventListener('change', show);
+      show();
+    });
+  })();
+</script>

@@ -1,0 +1,429 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It goes with everything: the shoe stays, the trousers change. The visitor picks a shoe and a
+     cloth, and sets the length, from cropped to long.
+     Each cloth is one picture; its cut (width at the hem and turn-up) is in the [data-cloth]
+     rules. The leg hangs over the opening of the shoe: --at and --leg place it. */
+  .hem-over {
+    --bg: #e3dedb;
+    --ink: #262220;
+    --shoe: min(62vw, 92vh, 900px, (100vw - 350px) / 1.08);
+    --at: 20%;
+    --leg: 0.42;
+    --drop: 0.5;
+  }
+
+  .hem-over {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .hem-over,
+  .hem-over *,
+  .hem-over *::before,
+  .hem-over *::after {
+    box-sizing: border-box;
+  }
+
+  .hem-over h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .hem-over h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .hem-over p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .hem-over ol,
+  .hem-over ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hem-over img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .hem-over a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hem-over a:hover {
+    text-decoration: none;
+  }
+
+  .hem-over :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .hem-over {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px) clamp(24px, 5vh, 44px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .hem-over .hem-over__scene {
+    position: absolute;
+    bottom: 21%;
+    left: max(50% - var(--shoe) * 0.42, 330px + var(--shoe) * 0.06);
+    width: var(--shoe);
+    aspect-ratio: 1152 / 464;
+  }
+
+  .hem-over .hem-over__scene::before {
+    content: "";
+    position: absolute;
+    right: 1%;
+    bottom: -5%;
+    left: 1%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(45, 35, 28, 0.5), transparent);
+  }
+
+  .hem-over .hem-over__scene img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .hem-over .hem-over__sock {
+    position: absolute;
+    bottom: 60%;
+    left: var(--at);
+    z-index: 1;
+    width: 25%;
+    height: 120%;
+    background: linear-gradient(90deg, rgba(60, 45, 30, 0.42), transparent 34%, transparent 62%, rgba(60, 45, 30, 0.5)), repeating-linear-gradient(90deg, #f2ede2 0 5px, #ddd5c5 5px 7px);
+    transform: translateX(-50%);
+  }
+
+  .hem-over .hem-over__leg {
+    position: absolute;
+    bottom: calc(66% + (1 - var(--drop)) * 46%);
+    left: var(--at);
+    z-index: 3;
+    width: calc(var(--shoe) * var(--leg));
+    height: 120vh;
+    transform: translateX(-50%);
+    transition: transform 0.45s cubic-bezier(0.5, 0, 0.6, 1);
+    cursor: ns-resize;
+    touch-action: pan-x;
+    filter: drop-shadow(0 7px 7px rgba(30, 22, 16, 0.34));
+  }
+
+  .hem-over .hem-over__leg.is-away {
+    transform: translate(-50%, -110vh);
+  }
+
+  .hem-over .hem-over__cloth {
+    position: absolute;
+    inset: 0;
+    background: var(--cloth) 50% 100% / cover;
+    border-radius: 0 0 50% 50% / 0 0 14px 14px;
+    clip-path: polygon(var(--top) 0, calc(100% - var(--top)) 0, 100% 100%, 0 100%);
+  }
+
+  .hem-over .hem-over__cloth::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--cuff);
+    background: linear-gradient(rgba(0, 0, 0, 0.42), transparent 9%, rgba(255, 255, 255, 0.16) 20%, rgba(255, 255, 255, 0.12));
+    border-radius: 0 0 50% 50% / 0 0 14px 14px;
+  }
+
+  .hem-over,
+  .hem-over[data-cloth="denim"] {
+    --cloth: url("../../media/craft/cloth-denim.webp");
+    --leg: 0.42;
+    --top: 0%;
+    --cuff: 46px;
+  }
+
+  .hem-over[data-shoe="driver"] {
+    --shoe: min(50vw, 76vh, 680px, (100vw - 350px) / 1.08);
+    --at: 27%;
+  }
+
+  .hem-over[data-shoe="driver"] .hem-over__scene {
+    aspect-ratio: 608 / 208;
+  }
+
+  .hem-over[data-cloth="wool"] {
+    --cloth: url("../../media/craft/cloth-wool.webp");
+    --leg: 0.45;
+    --top: 0%;
+    --cuff: 0px;
+  }
+
+  .hem-over[data-cloth="cord"] {
+    --cloth: url("../../media/craft/cloth-cord.webp");
+    --leg: 0.52;
+    --top: 9%;
+    --cuff: 0px;
+  }
+
+  .hem-over[data-cloth="cotton"] {
+    --cloth: url("../../media/craft/cloth-cotton.webp");
+    --leg: 0.39;
+    --top: -4%;
+    --cuff: 34px;
+  }
+
+  .hem-over .hem-over__text {
+    position: relative;
+    z-index: 4;
+    max-width: 20em;
+  }
+
+  .hem-over .hem-over__text h2 {
+    max-width: 5em;
+  }
+
+  .hem-over .hem-over__foot {
+    position: relative;
+    z-index: 4;
+    grid-row: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 8px 40px;
+    font-size: 16px;
+  }
+
+  .hem-over:not(.is-live) .hem-over__foot {
+    display: none;
+  }
+
+  .hem-over .hem-over__cloths {
+    display: flex;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .hem-over .hem-over__cloths legend,
+  .hem-over .hem-over__cloths input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hem-over .hem-over__cloths span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .hem-over .hem-over__cloths span:hover,
+  .hem-over .hem-over__cloths input:checked + span {
+    text-decoration: underline;
+  }
+
+  .hem-over .hem-over__cloths input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .hem-over .hem-over__pick {
+    display: flex;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+    pointer-events: auto;
+  }
+
+  .hem-over .hem-over__pick legend,
+  .hem-over .hem-over__pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .hem-over .hem-over__pick span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .hem-over .hem-over__pick span:hover,
+  .hem-over .hem-over__pick input:checked + span {
+    text-decoration: underline;
+  }
+
+  .hem-over .hem-over__pick input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .hem-over:not(.is-live) .hem-over__pick {
+    display: none;
+  }
+
+  .hem-over .hem-over__length {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .hem-over .hem-over__length input {
+    width: clamp(140px, 18vw, 240px);
+    height: 44px;
+    margin: 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  @media (max-width: 767px) {
+    .hem-over,
+    .hem-over[data-shoe="driver"] {
+      --shoe: 90vw;
+    }
+
+    .hem-over .hem-over__scene {
+      bottom: 26%;
+      left: 5vw;
+    }
+
+    .hem-over .hem-over__text {
+      max-width: none;
+      margin: calc(-1 * clamp(28px, 7vh, 72px)) -20px 0;
+      padding: clamp(28px, 7vh, 72px) 20px 10px;
+      background: var(--bg);
+    }
+
+    .hem-over .hem-over__text h2 {
+      max-width: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hem-over .hem-over__leg {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="hem-over" data-cloth="denim" data-shoe="trainer">
+  <div class="hem-over__text">
+    <h2>One shoe, all your trousers</h2>
+    <fieldset class="hem-over__pick">
+      <legend>Product</legend>
+      <label><input type="radio" name="hem-over-shoe" value="trainer" checked><span>Trainer</span></label>
+      <label><input type="radio" name="hem-over-shoe" value="driver"><span>Driving shoe</span></label>
+    </fieldset>
+    <p><a href="#">See the shoe</a></p>
+  </div>
+  <div class="hem-over__scene">
+    <span class="hem-over__sock"></span>
+    <img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer worn under a trouser leg">
+    <div class="hem-over__leg"><div class="hem-over__cloth"></div></div>
+  </div>
+  <div class="hem-over__foot">
+    <fieldset class="hem-over__cloths">
+      <legend>Trousers</legend>
+      <label><input type="radio" name="hem-over" value="denim" checked><span>Denim</span></label>
+      <label><input type="radio" name="hem-over" value="wool"><span>Pinstripe</span></label>
+      <label><input type="radio" name="hem-over" value="cord"><span>Corduroy</span></label>
+      <label><input type="radio" name="hem-over" value="cotton"><span>Chino</span></label>
+    </fieldset>
+    <label class="hem-over__length">Length<input type="range" min="0" max="100" value="50"></label>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.hem-over').forEach((root) => {
+      const leg = root.querySelector('.hem-over__leg');
+      const length = root.querySelector('.hem-over__length input');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let timer = 0;
+      let held = null;
+      root.classList.add('is-live');
+
+      const set = () => root.style.setProperty('--drop', length.value / 100);
+      length.addEventListener('input', set);
+
+      // One pair is pulled up, the next one comes down
+      root.querySelectorAll('.hem-over__cloths input').forEach((input) => input.addEventListener('change', () => {
+        clearTimeout(timer);
+        if (still) { root.dataset.cloth = input.value; return; }
+        leg.classList.add('is-away');
+        timer = setTimeout(() => {
+          root.dataset.cloth = input.value;
+          leg.classList.remove('is-away');
+        }, 460);
+      }));
+
+      const img = root.querySelector('.hem-over__scene img');
+      const pictures = { trainer: [img.getAttribute('src'), 1152, 464], driver: ['../../media/craft/cut-driver.webp', 608, 208] };
+      root.querySelectorAll('.hem-over__pick input').forEach((input) => input.addEventListener('change', () => {
+        const [src, width, height] = pictures[input.value];
+        Object.assign(img, { src, width, height, alt: `${input.nextElementSibling.textContent} worn under a trouser leg` });
+        root.dataset.shoe = input.value;
+      }));
+
+      // The hem can also be dragged up and down
+      leg.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        held = { id: event.pointerId, y: event.clientY, from: Number(length.value) };
+        event.preventDefault();
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held || held.id !== event.pointerId) return;
+        const reach = leg.parentElement.clientHeight * 0.46;
+        length.value = held.from + ((event.clientY - held.y) / reach) * 100;
+        set();
+      });
+      ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, () => { held = null; }));
+      set();
+    });
+  })();
+</script>

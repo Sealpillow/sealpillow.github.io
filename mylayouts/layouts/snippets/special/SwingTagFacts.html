@@ -1,0 +1,326 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Swing tags: three paper tags hang from the top of the page on string and sway like real
+     ones. Push them with the cursor, drag them, or press one to turn it over and read it.
+     Change the front and back of each tag. --string is how long its string is. */
+  .swing-tags {
+    --bg: #3b4a63;
+    --ink: #fff;
+    --paper: #f6ecd9;
+    --print: #2a2118;
+  }
+
+  .swing-tags {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .swing-tags,
+  .swing-tags *,
+  .swing-tags *::before,
+  .swing-tags *::after {
+    box-sizing: border-box;
+  }
+
+  .swing-tags h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .swing-tags h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .swing-tags p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .swing-tags ol,
+  .swing-tags ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .swing-tags img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .swing-tags a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .swing-tags a:hover {
+    text-decoration: none;
+  }
+
+  .swing-tags :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .swing-tags {
+    min-height: min(100vh, 820px);
+    overflow: hidden;
+  }
+
+  .swing-tags h2 {
+    position: absolute;
+    bottom: clamp(24px, 6vh, 56px);
+    left: clamp(20px, 5vw, 80px);
+    max-width: 9em;
+  }
+
+  .swing-tags .swing-tags__more {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: clamp(24px, 6vh, 56px);
+  }
+
+  .swing-tags .swing-tags__row {
+    display: flex;
+    justify-content: center;
+    gap: clamp(24px, 6vw, 110px);
+    padding: 0 20px 200px;
+  }
+
+  .swing-tags .swing-tags__tag {
+    position: relative;
+    width: min(230px, 27vw);
+    padding-top: var(--string);
+    transform: rotate(var(--angle, 0rad));
+    transform-origin: 50% 0;
+  }
+
+  .swing-tags .swing-tags__tag::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: calc(var(--string) + 22px);
+    margin-left: -1px;
+    background: #d9c9a6;
+  }
+
+  .swing-tags .swing-tags__tag button {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 5 / 8;
+    padding: 0;
+    border: 0;
+    font: inherit;
+    color: var(--print);
+    text-align: left;
+    background: none;
+    cursor: grab;
+    perspective: 900px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .swing-tags .swing-tags__tag button:active {
+    cursor: grabbing;
+  }
+
+  .swing-tags .swing-tags__side {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 18px;
+    background: radial-gradient(circle at 50% 22px, var(--bg) 0 7px, #b08a4e 7px 11px, transparent 11.5px), var(--paper);
+    clip-path: polygon(16% 0, 84% 0, 100% 10%, 100% 100%, 0 100%, 0 10%);
+    backface-visibility: hidden;
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .swing-tags .swing-tags__side--back {
+    transform: rotateY(180deg);
+  }
+
+  .swing-tags .swing-tags__tag.is-turned .swing-tags__side {
+    transform: rotateY(-180deg);
+  }
+
+  .swing-tags .swing-tags__tag.is-turned .swing-tags__side--back {
+    transform: rotateY(0);
+  }
+
+  .swing-tags .swing-tags__side strong {
+    font-size: clamp(38px, 5vw, 76px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+
+  .swing-tags .swing-tags__side span {
+    margin-top: 10px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  .swing-tags .swing-tags__tag :focus-visible {
+    outline-color: #fff;
+  }
+
+  @media (max-width: 767px) {
+    .swing-tags .swing-tags__row {
+      gap: 12px;
+      padding: 0 12px 210px;
+    }
+
+    .swing-tags .swing-tags__tag {
+      width: 33%;
+    }
+
+    .swing-tags .swing-tags__side {
+      padding: 10px;
+    }
+
+    .swing-tags .swing-tags__side strong {
+      font-size: 34px;
+    }
+
+    .swing-tags .swing-tags__side span {
+      font-size: 13px;
+    }
+
+    .swing-tags .swing-tags__more {
+      left: 20px;
+      right: auto;
+      bottom: 18px;
+    }
+
+    .swing-tags h2 {
+      bottom: 74px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .swing-tags .swing-tags__side {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="swing-tags">
+  <div class="swing-tags__row">
+    <div class="swing-tags__tag" style="--string: clamp(90px, 16vh, 150px)">
+      <button type="button" aria-pressed="false">
+        <span class="swing-tags__side"><strong>9 h</strong><span>to make one bag</span></span>
+        <span class="swing-tags__side swing-tags__side--back"><span>One person makes the whole bag, so there is always somebody to thank. Or to blame.</span></span>
+      </button>
+    </div>
+    <div class="swing-tags__tag" style="--string: clamp(140px, 27vh, 250px)">
+      <button type="button" aria-pressed="false">
+        <span class="swing-tags__side"><strong>1</strong><span>hide, with no joins</span></span>
+        <span class="swing-tags__side swing-tags__side--back"><span>The front and back are cut side by side, so the grain runs on around the corners.</span></span>
+      </button>
+    </div>
+    <div class="swing-tags__tag" style="--string: clamp(70px, 11vh, 110px)">
+      <button type="button" aria-pressed="false">
+        <span class="swing-tags__side"><strong>&infin;</strong><span>free stitching repairs</span></span>
+        <span class="swing-tags__side swing-tags__side--back"><span>If a seam opens, bring it back. We keep your thread colour on file.</span></span>
+      </button>
+    </div>
+  </div>
+  <h2>Read the small print</h2>
+  <a class="swing-tags__more" href="#">See the bag</a>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.swing-tags').forEach((root) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const tags = [...root.querySelectorAll('.swing-tags__tag')].map((el, i) => ({ el, angle: 0.12 * (i % 2 ? -1 : 1), speed: 0, held: false }));
+      let running = false;
+      let last = 0;
+
+      // Each tag is a pendulum: gravity pulls it back and the air slows it
+      const tick = (now) => {
+        const time = Math.min((now - last) / 1000, 0.033);
+        last = now;
+        tags.forEach((tag) => {
+          if (!tag.held) {
+            const length = tag.el.offsetHeight / 520;
+            tag.speed += (-9 / length) * Math.sin(tag.angle) * time;
+            tag.speed *= 1 - 0.75 * time;
+            tag.angle = Math.min(Math.max(tag.angle + tag.speed * time, -1.1), 1.1);
+          }
+          tag.el.style.setProperty('--angle', `${tag.angle}rad`);
+        });
+        if (running) requestAnimationFrame(tick);
+      };
+
+      tags.forEach((tag) => {
+        const button = tag.el.querySelector('button');
+        let from = 0;
+        let moved = 0;
+        const turn = () => button.setAttribute('aria-pressed', tag.el.classList.toggle('is-turned'));
+        const angleTo = (event) => {
+          const box = root.getBoundingClientRect();
+          const pin = box.left + tag.el.offsetLeft + tag.el.offsetWidth / 2;
+          return Math.atan2(pin - event.clientX, Math.max(event.clientY - box.top, 60));
+        };
+        button.addEventListener('pointerenter', (event) => {
+          if (event.pointerType === 'mouse' && !event.buttons) tag.speed -= Math.min(Math.max(event.movementX, -30), 30) * 0.06;
+        });
+        button.addEventListener('pointerdown', (event) => {
+          if (still) return;
+          button.setPointerCapture(event.pointerId);
+          tag.held = true;
+          moved = 0;
+          from = angleTo(event) - tag.angle;
+        });
+        button.addEventListener('pointermove', (event) => {
+          if (!tag.held) return;
+          const next = Math.min(Math.max(angleTo(event) - from, -1), 1);
+          tag.speed = (next - tag.angle) * 22;
+          moved += Math.abs(next - tag.angle);
+          tag.angle = next;
+        });
+        ['pointerup', 'pointercancel'].forEach((name) => button.addEventListener(name, () => { tag.held = false; }));
+        button.addEventListener('click', () => {
+          if (moved < 0.04) {
+            turn();
+            tag.speed += 0.5;
+          }
+          moved = 0;
+        });
+      });
+
+      if (still) return;
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && !running) {
+          running = true;
+          last = performance.now();
+          requestAnimationFrame(tick);
+        } else if (!entry.isIntersecting) running = false;
+      }).observe(root);
+    });
+  })();
+</script>

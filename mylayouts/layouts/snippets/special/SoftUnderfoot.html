@@ -1,0 +1,325 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It is soft underfoot: the layers of the sole fill the bottom of the page. Pressing them leaves a
+     dent that fills up slowly, and the shoe can be lifted and dropped to see it sink in.
+     LAYERS in the script has the colours and thicknesses, from the top down. */
+  .soft {
+    --bg: #e4e6e0;
+    --ink: #262a24;
+  }
+
+  .soft {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .soft,
+  .soft *,
+  .soft *::before,
+  .soft *::after {
+    box-sizing: border-box;
+  }
+
+  .soft h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .soft h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .soft p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .soft ol,
+  .soft ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .soft img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .soft a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .soft a:hover {
+    text-decoration: none;
+  }
+
+  .soft :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .soft {
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .soft .soft__text {
+    position: relative;
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .soft .soft__text a {
+    pointer-events: auto;
+  }
+
+  .soft .soft__sink {
+    position: absolute;
+    top: clamp(28px, 7vh, 72px);
+    right: clamp(20px, 5vw, 80px);
+    display: none;
+    text-align: right;
+  }
+
+  .soft .soft__sink strong {
+    display: block;
+    font-size: clamp(40px, 5vw, 80px);
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .soft .soft__layers {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 46%;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+
+  .soft .soft__names {
+    position: absolute;
+    bottom: 0;
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    height: 40%;
+    pointer-events: none;
+  }
+
+  .soft .soft__names li {
+    position: absolute;
+    top: var(--y);
+    left: 0;
+    font-size: 16px;
+    white-space: nowrap;
+    color: var(--on, inherit);
+  }
+
+  .soft .soft__shoe {
+    position: absolute;
+    bottom: 40%;
+    left: 50%;
+    z-index: 2;
+    width: min(50vw, 80vh, 640px);
+    margin: 0 0 0 calc(min(50vw, 80vh, 640px) / -2);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+  }
+
+  .soft .soft__shoe:active {
+    cursor: grabbing;
+  }
+
+  .soft .soft__shoe img {
+    width: 100%;
+    pointer-events: none;
+  }
+
+  .soft.is-live .soft__sink {
+    display: block;
+  }
+
+  .soft:not(.is-live) .soft__layers {
+    display: none;
+  }
+
+  .soft:not(.is-live)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 0;
+    height: 40%;
+    background: linear-gradient(#8a5a36 9%, #ecdcb8 9% 58%, #c99d63 58% 80%, #3b3a37 80%);
+  }
+
+  @media (max-width: 767px) {
+    .soft .soft__sink {
+      top: auto;
+      bottom: 74%;
+    }
+
+    .soft .soft__shoe {
+      width: 78vw;
+      margin-left: -39vw;
+    }
+  }
+</style>
+
+<section class="soft">
+  <div class="soft__text">
+    <h2>Soft underfoot</h2>
+    <p><a href="#">See the driving shoe</a></p>
+  </div>
+  <p class="soft__sink"><strong><span data-sink>0</span> mm</strong>deep. Press the layers, or drop the shoe.</p>
+  <canvas class="soft__layers" aria-hidden="true"></canvas>
+  <button class="soft__shoe" type="button" aria-label="Driving shoe: press to drop it on the sole"><img src="../../media/craft/cut-driver.webp" width="608" height="208" alt=""></button>
+  <ul class="soft__names">
+    <li style="--y: 24%">Memory foam, 9 mm</li>
+    <li style="--y: 65%">Cork, 4 mm</li>
+    <li style="--y: 85%; --on: #f0ede6">Rubber, 4 mm</li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    // Colour, where it starts (0 is the surface, 1 the bottom) and how much it gives
+    const LAYERS = [['#8a5a36', 0, 1], ['#ecdcb8', 0.09, 1], ['#c99d63', 0.58, 0.34], ['#3b3a37', 0.8, 0.06]];
+    const STEP = 8; // px between the points of the surface
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.soft').forEach((root) => {
+      const canvas = root.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const shoe = root.querySelector('.soft__shoe');
+      const sink = root.querySelector('[data-sink]');
+      let W = 0, H = 0, top = 0;
+      let dent = [];       // how deep the surface is at each point, in px
+      let finger = null;   // { x, depth }
+      let held = null;
+      let lift = 0;        // how high the shoe is above the surface
+      let speed = 0;
+      let blow = 0;        // the extra depth just after it lands
+      let running = false;
+      root.classList.add('is-live');
+
+      const size = () => {
+        const scale = Math.min(devicePixelRatio, 2);
+        W = canvas.offsetWidth;
+        H = canvas.offsetHeight;
+        top = H * (6 / 46); // room above the surface
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        dent = Array(Math.ceil(W / STEP) + 1).fill(0);
+        wake();
+      };
+      const soft = (d, half, edge) => 1 / (1 + Math.exp((Math.abs(d) - half) / edge));
+
+      const draw = () => {
+        ctx.clearRect(0, 0, W, H);
+        LAYERS.forEach(([colour, from, gives]) => {
+          ctx.fillStyle = colour;
+          ctx.beginPath();
+          ctx.moveTo(0, H);
+          dent.forEach((d, i) => ctx.lineTo(i * STEP, top + from * (H - top) + d * gives));
+          ctx.lineTo(W, H);
+          ctx.fill();
+        });
+      };
+      const frame = () => {
+        const w = shoe.offsetWidth;
+        const middle = shoe.offsetLeft + w / 2;
+        if (!held) {
+          if (lift > 0) {
+            speed += 1.5;
+            lift -= speed;
+            if (lift <= 0) { blow = Math.min(speed * 1.7, 44); lift = 0; speed = 0; }
+          }
+          blow *= 0.93;
+        }
+        let busy = Boolean(held || finger) || lift > 0 || blow > 0.4;
+        dent = dent.map((d, i) => {
+          const x = i * STEP;
+          let want = 0;
+          if (lift <= 0 && !held) want = (13 + blow) * soft(x - middle, w * 0.44, 10);
+          if (finger) want = Math.max(want, finger.depth * Math.exp(-(((x - finger.x) / 46) ** 2)));
+          const next = d + (want - d) * (want > d ? 0.35 : 0.045); // goes in fast, comes back slowly
+          if (Math.abs(want - next) > 0.15) busy = true;
+          return next;
+        });
+        if (finger) finger.depth = Math.min(finger.depth + 1.6, H * 0.3);
+        draw();
+        const under = dent[Math.round(middle / STEP)] || 0;
+        shoe.style.transform = `translateY(${lift > 0 || held ? -lift : under + 5}px)`;
+        sink.textContent = Math.min(Math.round(Math.max(...dent) / (H * 0.036)), 9);
+        running = busy;
+        if (running) requestAnimationFrame(frame);
+      };
+      const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+      // Press the layers
+      const press = (event) => { finger = { x: event.clientX - canvas.getBoundingClientRect().left, depth: finger ? finger.depth : 14 }; wake(); };
+      canvas.addEventListener('pointerdown', press);
+      canvas.addEventListener('pointermove', (event) => { if (finger) press(event); });
+      ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, () => {
+        finger = null;
+        if (held) { speed = 0; held = null; wake(); }
+      }));
+
+      // Lift the shoe and let go
+      let dragged = false;
+      shoe.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        held = { id: event.pointerId, y: event.clientY, from: lift };
+        dragged = false;
+        wake();
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held || held.id !== event.pointerId) return;
+        lift = Math.min(Math.max(held.from + held.y - event.clientY, 0), root.offsetHeight * 0.3);
+        if (lift > 6) dragged = true;
+      });
+      shoe.addEventListener('click', () => {
+        if (dragged) { dragged = false; return; }
+        lift = still ? 0 : root.offsetHeight * 0.18;
+        if (still) blow = 26;
+        speed = 0;
+        wake();
+      });
+      new ResizeObserver(size).observe(root);
+    });
+  })();
+</script>

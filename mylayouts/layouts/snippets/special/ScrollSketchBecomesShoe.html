@@ -1,0 +1,272 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sketch becomes shoe: one shoe, pinned. Scrolling wipes the pencil drawing into flat
+     colour, then into the finished photo, with a short line for each stage.
+     Needs three pictures of the same thing at the same size and position: drawing, flat
+     colour, photo. Set --bg to the photo's background colour so its edges disappear. */
+  .sketch-shoe {
+    --bg: #f0f0f0;
+    --ink: #14151c;
+    --length: 320;
+  }
+
+  .sketch-shoe {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sketch-shoe,
+  .sketch-shoe *,
+  .sketch-shoe *::before,
+  .sketch-shoe *::after {
+    box-sizing: border-box;
+  }
+
+  .sketch-shoe h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sketch-shoe h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .sketch-shoe p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .sketch-shoe ol,
+  .sketch-shoe ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sketch-shoe img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sketch-shoe a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sketch-shoe a:hover {
+    text-decoration: none;
+  }
+
+  .sketch-shoe :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .sketch-shoe .sketch-shoe__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .sketch-shoe .sketch-shoe__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .sketch-shoe:not(.is-live) .sketch-shoe__steps {
+    margin-top: 32px;
+  }
+
+  .sketch-shoe:not(.is-live) .sketch-shoe__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .sketch-shoe.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .sketch-shoe .sketch-shoe__stage {
+    background: var(--bg);
+  }
+
+  .sketch-shoe .sketch-shoe__line {
+    display: none;
+  }
+
+  .sketch-shoe.is-live h2 {
+    position: absolute;
+    top: clamp(28px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    max-width: 9em;
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__steps {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__step img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(112vw, 150vh);
+    max-width: none;
+    transform: translate(-50%, -48%);
+    clip-path: inset(0 0 0 var(--from, 0%));
+    mix-blend-mode: multiply;
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__step:nth-child(n + 2) img {
+    mix-blend-mode: normal;
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__text {
+    position: absolute;
+    bottom: clamp(28px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    max-width: 340px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .sketch-shoe.is-live .is-on .sketch-shoe__text {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .sketch-shoe.is-live .sketch-shoe__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1;
+    display: block;
+    width: 1px;
+    background: var(--ink);
+    opacity: 0;
+  }
+
+  @media (max-width: 767px) {
+    .sketch-shoe.is-live .sketch-shoe__step img {
+      width: 150vw;
+      transform: translate(-50%, -55%);
+    }
+  }
+</style>
+
+<section class="sketch-shoe">
+  <div class="sketch-shoe__stage">
+    <h2>From pencil to pavement</h2>
+    <ol class="sketch-shoe__steps">
+      <li class="sketch-shoe__step">
+        <img src="../../media/craft/trainer-sketch.jpg" alt="Pencil drawing of a low trainer from the side">
+        <div class="sketch-shoe__text">
+          <h3>The drawing</h3>
+          <p>Lines only. If the shape works here, it will work anywhere.</p>
+        </div>
+      </li>
+      <li class="sketch-shoe__step">
+        <img src="../../media/craft/trainer-flat.jpg" alt="The same trainer in flat blocks of navy and white">
+        <div class="sketch-shoe__text">
+          <h3>The colours</h3>
+          <p>Navy and off-white, tried as flat blocks before any leather is cut.</p>
+        </div>
+      </li>
+      <li class="sketch-shoe__step">
+        <img src="../../media/product-landscape-3.jpg" alt="The finished navy and white trainer">
+        <div class="sketch-shoe__text">
+          <h3>The shoe</h3>
+          <p>Suede, smooth leather and a grained sole. <a href="#">See the trainer</a></p>
+        </div>
+      </li>
+    </ol>
+    <span class="sketch-shoe__line" aria-hidden="true"></span>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.sketch-shoe').forEach((root) => {
+      const steps = [...root.querySelectorAll('.sketch-shoe__step')];
+      const images = steps.map((step) => step.querySelector('img'));
+      const line = root.querySelector('.sketch-shoe__line');
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        // Each wipe crosses the screen from right to left
+        const wipes = [1, ease(part(p, 0.12, 0.44)), ease(part(p, 0.58, 0.9))];
+        let edge = -1;
+        images.forEach((img, i) => {
+          const box = img.getBoundingClientRect();
+          const x = window.innerWidth * (1 - wipes[i]);
+          const from = i ? clamp((x - box.left) / box.width) : 0;
+          img.style.setProperty('--from', `${from * 100}%`);
+          if (i && wipes[i] > 0 && wipes[i] < 1) edge = x;
+        });
+        line.style.opacity = edge < 0 ? 0 : 0.5;
+        line.style.transform = `translateX(${Math.max(edge, 0)}px)`;
+        const now = wipes[2] > 0.5 ? 2 : wipes[1] > 0.5 ? 1 : 0;
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

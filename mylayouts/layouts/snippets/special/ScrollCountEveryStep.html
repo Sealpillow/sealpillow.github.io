@@ -1,0 +1,307 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Count every step: one huge number climbs from 1 to the last operation as the page
+     scrolls. A tick fills for each one, and the job being counted is named beside it.
+     data-from on a stage is the step it starts on. data-total on the section is the last. */
+  .step-count {
+    --bg: #f3c33b;
+    --ink: #1c1605;
+    --length: 440;
+  }
+
+  .step-count {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .step-count,
+  .step-count *,
+  .step-count *::before,
+  .step-count *::after {
+    box-sizing: border-box;
+  }
+
+  .step-count h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .step-count h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .step-count p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .step-count ol,
+  .step-count ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .step-count img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .step-count a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .step-count a:hover {
+    text-decoration: none;
+  }
+
+  .step-count :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .step-count .step-count__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .step-count .step-count__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .step-count:not(.is-live) .step-count__steps {
+    margin-top: 32px;
+  }
+
+  .step-count:not(.is-live) .step-count__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .step-count.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .step-count.is-live .step-count__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .step-count__count,
+  .step-count .step-count__ticks {
+    display: none;
+  }
+
+  .step-count.is-live .step-count__stage {
+    padding: clamp(24px, 6vh, 64px) clamp(20px, 5vw, 80px);
+  }
+
+  .step-count.is-live h2 {
+    max-width: 12em;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  .step-count.is-live .step-count__count {
+    position: absolute;
+    bottom: calc(clamp(24px, 6vh, 64px) + 52px);
+    left: calc(clamp(20px, 5vw, 80px) - 0.04em);
+    display: block;
+    font-size: min(44vw, 74vh);
+    line-height: 0.74;
+    letter-spacing: -0.06em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step-count.is-live .step-count__steps {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    right: clamp(20px, 5vw, 80px);
+    bottom: calc(clamp(24px, 6vh, 64px) + 52px);
+    display: block;
+    width: min(30vw, 400px);
+  }
+
+  .step-count.is-live .step-count__step {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .step-count.is-live .step-count__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .step-count.is-live .step-count__step img {
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    margin-bottom: 18px;
+    object-fit: cover;
+  }
+
+  .step-count.is-live .step-count__step p {
+    min-height: 4.5em;
+  }
+
+  .step-count.is-live .step-count__ticks {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    display: flex;
+    justify-content: space-between;
+    height: 24px;
+  }
+
+  .step-count .step-count__ticks i {
+    width: 1px;
+    height: 8px;
+    margin-top: auto;
+    background: currentColor;
+    transition: height 0.25s;
+  }
+
+  .step-count .step-count__ticks i.is-done {
+    height: 24px;
+  }
+
+  @media (max-width: 767px) {
+    .step-count.is-live .step-count__count {
+      top: 136px;
+      bottom: auto;
+      font-size: 46vw;
+    }
+
+    .step-count.is-live .step-count__steps {
+      top: calc(160px + 36vw);
+      right: 20px;
+      left: 20px;
+      width: auto;
+    }
+
+    .step-count.is-live .step-count__step img {
+      aspect-ratio: 3 / 2;
+    }
+  }
+</style>
+
+<section class="step-count" data-total="86">
+  <div class="step-count__stage">
+    <h2>It takes 86 steps to make a pair. Here is every one of them.</h2>
+    <span class="step-count__count" aria-hidden="true">1</span>
+    <ol class="step-count__steps">
+      <li class="step-count__step" data-from="1">
+        <img src="../../media/craft/pencils.jpg" alt="Pencils on brown paper">
+        <h3>Steps 1 to 14</h3>
+        <p>Drawing, measuring, and drawing it again.</p>
+      </li>
+      <li class="step-count__step" data-from="15">
+        <img src="../../media/craft/suede.jpg" alt="Folded tan suede">
+        <h3>Steps 15 to 32</h3>
+        <p>Choosing the leather and cutting the pieces.</p>
+      </li>
+      <li class="step-count__step" data-from="33">
+        <img src="../../media/craft/thread-shears.jpg" alt="Spools of thread and shears">
+        <h3>Steps 33 to 61</h3>
+        <p>Sewing the upper. Nobody hurries this part.</p>
+      </li>
+      <li class="step-count__step" data-from="62">
+        <img src="../../media/craft/cobbler.jpg" alt="Hands trimming a blue shoe">
+        <h3>Steps 62 to 85</h3>
+        <p>Shaping, soling, trimming and polishing.</p>
+      </li>
+      <li class="step-count__step" data-from="86">
+        <img src="../../media/craft/leather-boots.jpg" alt="A finished pair of leather boots">
+        <h3>Step 86</h3>
+        <p>Putting them on. That one is yours. <a href="#">See the boots</a></p>
+      </li>
+    </ol>
+    <div class="step-count__ticks" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.step-count').forEach((root) => {
+      const total = Number(root.dataset.total) || 86;
+      const steps = [...root.querySelectorAll('.step-count__step')];
+      const starts = steps.map((step) => Number(step.dataset.from));
+      const count = root.querySelector('.step-count__count');
+      const row = root.querySelector('.step-count__ticks');
+      const ticks = Array.from({ length: total }, () => row.appendChild(document.createElement('i')));
+      let shown = 0;
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        const number = 1 + Math.round(part(p, 0.02, 0.9) * (total - 1));
+        if (number === shown) return;
+        shown = number;
+        count.textContent = number;
+        ticks.forEach((tick, i) => tick.classList.toggle('is-done', i < number));
+        const now = starts.reduce((last, start, i) => (number >= start ? i : last), 0);
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

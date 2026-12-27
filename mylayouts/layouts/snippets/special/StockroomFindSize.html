@@ -1,0 +1,326 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It is here in your size: the stockroom, with one column of shoeboxes for each size. Pressing a
+     size takes a box from the top of its column and opens it at the front.
+     data-left on each column is how many are left. Zero gives the date they are back. */
+  .stock {
+    --bg: #dde0dc;
+    --ink: #22261f;
+    --box: #b5472f;
+    --lid: #9c3a25;
+  }
+
+  .stock {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .stock,
+  .stock *,
+  .stock *::before,
+  .stock *::after {
+    box-sizing: border-box;
+  }
+
+  .stock h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .stock h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .stock p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .stock ol,
+  .stock ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .stock img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .stock a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .stock a:hover {
+    text-decoration: none;
+  }
+
+  .stock :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .stock {
+    display: grid;
+    grid-template: auto 1fr / 1fr 1.25fr;
+    gap: 0 clamp(24px, 5vw, 80px);
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .stock .stock__front {
+    grid-column: 1;
+    align-self: end;
+    position: relative;
+  }
+
+  .stock .stock__open {
+    position: relative;
+    width: min(100%, 460px);
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.3s;
+  }
+
+  .stock .stock__open img {
+    position: relative;
+    z-index: 1;
+    width: 86%;
+    margin: 0 auto -5%;
+    transition: transform 0.6s 0.25s cubic-bezier(0.2, 0.9, 0.2, 1.05);
+  }
+
+  .stock .stock__case {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: clamp(90px, 17vh, 150px);
+    padding: 0 24px;
+    background: linear-gradient(rgba(0, 0, 0, 0.22), transparent 16%), var(--box);
+    color: #fff1ea;
+    box-shadow: 0 22px 26px -14px rgba(40, 20, 10, 0.55);
+  }
+
+  .stock .stock__case b {
+    font-size: clamp(48px, 5.4vw, 84px);
+    font-weight: 400;
+    letter-spacing: -0.04em;
+  }
+
+  .stock .stock__case span {
+    font-size: 16px;
+    text-align: right;
+  }
+
+  .stock .stock__open.is-shut {
+    opacity: 0;
+    transform: translate(26vw, -16vh) scale(0.4);
+    transition: none;
+  }
+
+  .stock .stock__open.is-shut img {
+    transform: translateY(70%);
+    transition: none;
+  }
+
+  .stock .stock__open.is-empty img {
+    opacity: 0;
+  }
+
+  .stock .stock__open.is-empty .stock__case {
+    background: none;
+    color: inherit;
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+
+  .stock .stock__say {
+    min-height: 3em;
+    margin-top: 22px;
+    font-size: 18px;
+  }
+
+  .stock .stock__wall {
+    grid-row: 1 / 3;
+    grid-column: 2;
+    display: flex;
+    align-items: end;
+    gap: clamp(4px, 0.7vw, 10px);
+    border-bottom: 10px solid #a9aca4;
+  }
+
+  .stock .stock__wall li {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .stock .stock__wall button {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 4px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .stock .stock__wall i {
+    display: grid;
+    place-items: center;
+    height: clamp(40px, 8.6vh, 76px);
+    background: linear-gradient(var(--lid) 24%, rgba(0, 0, 0, 0.18) 24%, transparent 32%), var(--box);
+    color: #fff1ea;
+    font-size: 18px;
+    font-style: normal;
+    transition: transform 0.35s, opacity 0.35s;
+  }
+
+  .stock .stock__wall button:hover i:last-child {
+    transform: translateY(-6px);
+  }
+
+  .stock .stock__wall li.is-on i {
+    background: linear-gradient(#2b3028 24%, rgba(0, 0, 0, 0.3) 24%, transparent 32%), #3b4237;
+  }
+
+  .stock .stock__wall li.is-on i:last-child {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+
+  .stock .stock__wall li[data-left="0"] i {
+    background: none;
+    color: inherit;
+    box-shadow: inset 0 0 0 1px rgba(34, 38, 31, 0.5);
+  }
+
+  .stock .stock__wall li[data-left="0"].is-on i:last-child {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 767px) {
+    .stock {
+      grid-template: auto auto 1fr / 1fr;
+      gap: 20px;
+    }
+
+    .stock .stock__wall {
+      grid-row: 2;
+      grid-column: 1;
+      min-height: 34vh;
+      gap: 4px;
+    }
+
+    .stock .stock__wall i {
+      height: 5.2vh;
+      min-height: 0;
+      font-size: 16px;
+    }
+
+    .stock .stock__wall button {
+      min-height: 44px;
+    }
+
+    .stock .stock__open {
+      width: min(100%, 300px);
+    }
+
+    .stock .stock__case {
+      height: 11vh;
+    }
+
+    .stock .stock__say {
+      margin-top: 12px;
+      font-size: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .stock .stock__open,
+    .stock .stock__open img,
+    .stock .stock__wall i {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="stock">
+  <div>
+    <h2>Yes, we have your size</h2>
+    <p><a href="#">See the sandal</a></p>
+  </div>
+  <div class="stock__front">
+    <div class="stock__open">
+      <img src="../../media/craft/cut-sandal.webp" width="569" height="156" alt="Red block-heel sandal">
+      <p class="stock__case"><b data-size>38</b><span>Block-heel sandal<br>€129</span></p>
+    </div>
+    <p class="stock__say" aria-live="polite">Three left in 38. Press another size.</p>
+  </div>
+  <ul class="stock__wall" aria-label="Sizes">
+    <li data-left="2"><button type="button" aria-label="Size 35, 2 left"><i>35</i><i>35</i></button></li>
+    <li data-left="4"><button type="button" aria-label="Size 36, 4 left"><i>36</i><i>36</i><i>36</i><i>36</i></button></li>
+    <li data-left="7"><button type="button" aria-label="Size 37, 7 left"><i>37</i><i>37</i><i>37</i><i>37</i><i>37</i><i>37</i><i>37</i></button></li>
+    <li class="is-on" data-left="3"><button type="button" aria-label="Size 38, 3 left"><i>38</i><i>38</i><i>38</i></button></li>
+    <li data-left="6"><button type="button" aria-label="Size 39, 6 left"><i>39</i><i>39</i><i>39</i><i>39</i><i>39</i><i>39</i></button></li>
+    <li data-left="0"><button type="button" aria-label="Size 40, none left"><i>40</i></button></li>
+    <li data-left="1"><button type="button" aria-label="Size 41, 1 left"><i>41</i></button></li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    const NUMBERS = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+    const BACK_IN = 18; // days until an empty size is in again
+
+    document.querySelectorAll('.stock').forEach((root) => {
+      const open = root.querySelector('.stock__open');
+      const size = root.querySelector('[data-size]');
+      const say = root.querySelector('.stock__say');
+      const columns = [...root.querySelectorAll('.stock__wall li')];
+
+      const take = (column) => {
+        const left = Number(column.dataset.left);
+        const number = column.querySelector('i').textContent;
+        columns.forEach((el) => {
+          el.classList.toggle('is-on', el === column);
+          el.firstElementChild.setAttribute('aria-pressed', el === column);
+        });
+        size.textContent = number;
+        open.classList.toggle('is-empty', !left);
+        open.classList.add('is-shut'); // back to the wall, then forward
+        void open.offsetWidth;
+        open.classList.remove('is-shut');
+        const date = new Date(Date.now() + BACK_IN * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+        say.textContent = left > 1 ? `${NUMBERS[left] || left} left in ${number}.` : left ? `The last one in ${number}.` : `${number} is back on ${date}. We can keep one for you.`;
+      };
+      columns.forEach((column) => column.firstElementChild.addEventListener('click', () => take(column)));
+    });
+  })();
+</script>

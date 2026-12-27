@@ -1,0 +1,313 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Flexi 3:2 slider over a band of colour: every slide is an image with its title on the colour and
+     its text below it. The band stays in place and takes the colour of the slide, data-tone. */
+  .band-slide {
+    --bg: #fff;
+    --ink: #2c1f14;
+    --tone: #dcc19a;
+    --edge: 56%;
+    --side: clamp(20px, 5vw, 80px);
+  }
+
+  .band-slide {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .band-slide,
+  .band-slide *,
+  .band-slide *::before,
+  .band-slide *::after {
+    box-sizing: border-box;
+  }
+
+  .band-slide h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .band-slide h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .band-slide p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .band-slide ol,
+  .band-slide ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .band-slide img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .band-slide a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .band-slide a:hover {
+    text-decoration: none;
+  }
+
+  .band-slide :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .band-slide {
+    padding: clamp(40px, 6vw, 100px) 0;
+  }
+
+  .band-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--edge);
+    background: var(--tone);
+    transition: background-color 0.5s;
+  }
+
+  .band-slide .band-slide__track {
+    display: flex;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .band-slide .band-slide__track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .band-slide .band-slide__track > * {
+    flex: 0 0 100%;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+
+  .band-slide .band-slide__track.is-held {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .band-slide .band-slide__nav {
+    display: none;
+    align-items: center;
+  }
+
+  .band-slide.is-live .band-slide__nav {
+    display: flex;
+  }
+
+  .band-slide .band-slide__nav button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .band-slide .band-slide__nav button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  .band-slide .band-slide__nav svg {
+    width: 24px;
+  }
+
+  .band-slide .band-slide__track {
+    position: relative;
+  }
+
+  .band-slide .band-slide__slide {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: 1fr auto;
+    gap: 0 clamp(24px, 4vw, 72px);
+    padding: 0 var(--side);
+  }
+
+  .band-slide .band-slide__slide > img {
+    grid-row: 1 / 3;
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+  }
+
+  .band-slide .band-slide__slide h2 {
+    max-width: 8em;
+    font-size: clamp(30px, 3.4vw, 52px);
+  }
+
+  .band-slide .band-slide__text {
+    max-width: 380px;
+    padding-bottom: 60px;
+  }
+
+  .band-slide .band-slide__text a {
+    margin-top: 8px;
+  }
+
+  .band-slide .band-slide__nav {
+    position: absolute;
+    bottom: clamp(28px, 5.2vw, 88px);
+    left: calc(var(--side) + (100% - var(--side) * 2 - clamp(24px, 4vw, 72px)) * 0.6 + clamp(24px, 4vw, 72px) - 12px);
+  }
+
+  @media (max-width: 1023px) {
+    .band-slide {
+      --edge: 42%;
+    }
+  }
+  @media (max-width: 767px) {
+    .band-slide {
+      --edge: 250px;
+      padding: 40px 0 24px;
+    }
+
+    .band-slide .band-slide__slide {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto 1fr;
+      gap: 24px;
+    }
+
+    .band-slide .band-slide__slide > img {
+      grid-row: 2;
+    }
+
+    .band-slide .band-slide__text {
+      max-width: none;
+      padding: 0;
+    }
+
+    .band-slide .band-slide__nav {
+      position: relative;
+      bottom: auto;
+      left: auto;
+      justify-content: flex-end;
+      margin-top: 4px;
+      padding: 0 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .band-slide::before {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="band-slide">
+  <div class="band-slide__track" role="group" aria-label="Three bags and boots for the season">
+    <div class="band-slide__slide" data-tone="#d9b3a0">
+      <h2>Packed since Thursday</h2>
+      <img src="../../media/craft/holdall.jpg" width="960" height="640" alt="Red-brown leather holdall under a tree">
+      <div class="band-slide__text"><p>Room for two days, or three if you are honest about the shoes.</p><a href="#">Shop travel</a></div>
+    </div>
+    <div class="band-slide__slide" data-tone="#b9c0b0">
+      <h2>To work and back again</h2>
+      <img src="../../media/craft/satchel.jpg" width="960" height="572" alt="Brown leather satchel on a stone wall">
+      <div class="band-slide__text"><p>Two pockets in front, one long strap, and leather that looks better every year.</p><a href="#">Shop work bags</a></div>
+    </div>
+    <div class="band-slide__slide" data-tone="#dcc19a">
+      <h2>By the door, always ready</h2>
+      <img src="../../media/craft/leather-boots.jpg" width="960" height="640" alt="Tan leather boots on a pale carpet by the door">
+      <div class="band-slide__text"><p>Boots that go on without thinking and dry off by themselves.</p><a href="#">Shop boots</a></div>
+    </div>
+  </div>
+  <div class="band-slide__nav">
+    <button type="button" data-step="-1" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M20 12H4M10 6l-6 6 6 6"/></svg ></button>
+    <button type="button" data-step="1" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg ></button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.band-slide').forEach((root) => {
+      const track = root.querySelector('.band-slide__track');
+      const slides = [...track.children];
+      const buttons = [...root.querySelectorAll('[data-step]')];
+      const count = root.querySelector('[data-count]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let current = -1;
+      let held = null;
+      let timer = 0;
+      root.classList.add('is-live');
+
+      const show = () => {
+        const i = Math.min(Math.max(Math.round(track.scrollLeft / track.clientWidth), 0), slides.length - 1);
+        if (i === current) return;
+        current = i;
+        root.style.setProperty('--tone', slides[i].dataset.tone);
+        if (count) count.textContent = i + 1;
+        buttons.forEach((button) => { button.disabled = !slides[i + Number(button.dataset.step)]; });
+      };
+      const go = (i) => {
+        const to = Math.min(Math.max(i, 0), slides.length - 1);
+        track.scrollTo({ left: to * track.clientWidth, behavior: still ? 'auto' : 'smooth' });
+      };
+
+      track.addEventListener('scroll', show, { passive: true });
+      window.addEventListener('resize', () => { track.scrollLeft = current * track.clientWidth; });
+      buttons.forEach((button) => button.addEventListener('click', () => go(current + Number(button.dataset.step))));
+
+      // Dragging with a mouse. Touch and trackpads scroll the track by themselves.
+      track.addEventListener('dragstart', (event) => event.preventDefault());
+      track.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'mouse' || event.button) return;
+        clearTimeout(timer);
+        held = { x: event.clientX, left: track.scrollLeft, from: current, moved: 0 };
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held) return;
+        held.moved = event.clientX - held.x;
+        if (Math.abs(held.moved) < 5) return;
+        track.classList.add('is-held');
+        track.scrollLeft = held.left - held.moved;
+      });
+      ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, () => {
+        if (!held) return;
+        const { from, moved } = held;
+        held = null;
+        if (Math.abs(moved) < 5) return;
+        track.addEventListener('click', (event) => event.preventDefault(), { capture: true, once: true }); // no link after a drag
+        go(Math.abs(moved) > 60 ? from - Math.sign(moved) : from);
+        timer = setTimeout(() => track.classList.remove('is-held'), 600);
+      }));
+      show();
+    });
+  })();
+</script>

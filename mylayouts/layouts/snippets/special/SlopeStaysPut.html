@@ -1,0 +1,343 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It grips: raise the slope and the shoes stay where they are. A thin mark shows where smooth
+     soles usually start to slip.
+     The places along the way are in PLACES in the script, by angle. */
+  .slope {
+    --bg: #dfe3e6;
+    --ink: #1d2326;
+    --ramp: #b9c1c6;
+    --angle: 0deg;
+    --base: 23vh;
+  }
+
+  .slope {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .slope,
+  .slope *,
+  .slope *::before,
+  .slope *::after {
+    box-sizing: border-box;
+  }
+
+  .slope h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .slope h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .slope p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .slope ol,
+  .slope ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .slope img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .slope a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .slope a:hover {
+    text-decoration: none;
+  }
+
+  .slope :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .slope {
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .slope .slope__text {
+    position: relative;
+    z-index: 3;
+  }
+
+  .slope .slope__value {
+    position: absolute;
+    top: clamp(28px, 7vh, 72px);
+    right: clamp(20px, 5vw, 80px);
+    z-index: 3;
+    text-align: right;
+  }
+
+  .slope .slope__value strong {
+    display: block;
+    font-size: clamp(56px, 8vw, 128px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .slope .slope__plane {
+    position: absolute;
+    bottom: var(--base);
+    left: 6vw;
+    width: 130vw;
+    height: 0;
+    transform: rotate(calc(-1 * var(--angle)));
+    transform-origin: 0 0;
+  }
+
+  .slope .slope__plane::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60vw;
+    width: 200vw;
+    height: 160vh;
+    background: linear-gradient(var(--ramp), #cfd5d9 60vh);
+  }
+
+  .slope .slope__row {
+    position: absolute;
+    bottom: -2px;
+    left: 3vw;
+    z-index: 1;
+    display: flex;
+    align-items: end;
+    gap: 2.2vw;
+  }
+
+  .slope .slope__row li {
+    position: relative;
+    width: min(19vw, 340px);
+  }
+
+  .slope .slope__row li::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -7px;
+    left: 0;
+    z-index: -1;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(20, 28, 34, 0.55), transparent);
+  }
+
+  .slope .slope__row img {
+    width: 100%;
+  }
+
+  .slope .slope__mark {
+    position: absolute;
+    bottom: var(--base);
+    left: 6vw;
+    z-index: 2;
+    width: 88vw;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 72%, var(--ink) 72%);
+    opacity: 0.55;
+    transform: rotate(-16deg);
+    transform-origin: 0 0;
+  }
+
+  .slope .slope__mark span {
+    position: absolute;
+    right: 0;
+    bottom: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .slope .slope__control {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: clamp(20px, 5vh, 44px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 4;
+    display: grid;
+    gap: 2px;
+    font-size: 16px;
+  }
+
+  .slope:not(.is-live) .slope__control,
+  .slope:not(.is-live) .slope__value {
+    display: none;
+  }
+
+  .slope:not(.is-live) {
+    --angle: 24deg;
+  }
+
+  .slope .slope__control input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: grab;
+  }
+
+  .slope .slope__control input::-webkit-slider-runnable-track {
+    height: 1px;
+    background: currentColor;
+  }
+
+  .slope .slope__control input::-moz-range-track {
+    height: 1px;
+    background: currentColor;
+  }
+
+  .slope .slope__control input::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .slope .slope__control input::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  @media (max-width: 767px) {
+    .slope {
+      --base: 30vh;
+    }
+
+    .slope .slope__row {
+      left: 0;
+      gap: 3vw;
+    }
+
+    .slope .slope__row li {
+      width: 34vw;
+    }
+
+    .slope .slope__row li:nth-child(n + 3) {
+      display: none;
+    }
+
+    .slope .slope__mark span {
+      width: 6.5em;
+      line-height: 1.25;
+      text-align: right;
+      white-space: normal;
+    }
+
+    .slope .slope__value {
+      top: 150px;
+      right: 20px;
+    }
+
+    .slope .slope__mark {
+      background: linear-gradient(90deg, transparent 80%, var(--ink) 80%);
+    }
+  }
+</style>
+
+<section class="slope">
+  <div class="slope__text">
+    <h2>Stays where you put it</h2>
+    <p><a href="#">See the soles</a></p>
+  </div>
+  <p class="slope__value"><strong>0°</strong><span data-place>A kitchen floor</span></p>
+  <div class="slope__mark"><span>Smooth soles slip here</span></div>
+  <div class="slope__plane">
+    <ul class="slope__row">
+      <li><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer"></li>
+      <li><img src="../../media/craft/cut-penny.webp" width="379" height="120" alt="Black slip-on loafer"></li>
+      <li><img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="Black leather driving shoe"></li>
+    </ul>
+  </div>
+  <label class="slope__control">Raise the slope<input type="range" min="0" max="25" value="0" step="0.5"></label>
+</section>
+
+<script>
+  (() => {
+    const PLACES = [[0, 'A kitchen floor'], [4, 'A ramp into a car park'], [9, 'A steep street'], [16, 'A wet grass bank'], [22, 'The roof of a house']];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.slope').forEach((root) => {
+      const input = root.querySelector('input');
+      const value = root.querySelector('.slope__value strong');
+      const place = root.querySelector('[data-place]');
+      let shown = 0;
+      let running = false;
+      let touched = false;
+      root.classList.add('is-live');
+
+      const draw = () => {
+        root.style.setProperty('--angle', `${shown}deg`);
+        value.textContent = `${Math.round(shown)}°`;
+        const name = PLACES.filter(([from]) => shown >= from - 0.2).pop()[1];
+        if (place.textContent !== name) place.textContent = name;
+        input.setAttribute('aria-valuetext', `${Math.round(shown)} degrees, ${name}`);
+      };
+      const frame = () => {
+        const goal = Number(input.value);
+        shown += (goal - shown) * 0.14;
+        if (Math.abs(goal - shown) < 0.05) { shown = goal; running = false; }
+        draw();
+        if (running) requestAnimationFrame(frame);
+      };
+      const go = () => {
+        if (still) { shown = Number(input.value); draw(); return; }
+        if (running) return;
+        running = true;
+        requestAnimationFrame(frame);
+      };
+      input.addEventListener('input', () => { touched = true; go(); });
+
+      // A small rise when it comes into view, to show what the slider does
+      new IntersectionObserver(([entry], watcher) => {
+        if (!entry.isIntersecting) return;
+        watcher.disconnect();
+        if (!touched) { input.value = 8; go(); }
+      }, { threshold: 0.6 }).observe(root);
+      draw();
+    });
+  })();
+</script>

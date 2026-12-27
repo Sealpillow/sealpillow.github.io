@@ -1,0 +1,870 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Gift box that opens out: one press unties the bow, lifts the lid and drops all four sides
+     like petals, while the present rises in the middle. Drag to look around the box.
+     Four occasions are included. Each has its colours in a [data-theme] rule, its message and
+     present in the HTML, and what falls around it in FALLING in the script. Delete the ones
+     you don't need; with only one left, delete the <fieldset> too.
+     Without the script the box is shown open. */
+  .gift-out {
+    --h: min(27vh, 36vw, 250px);
+    --d: calc(var(--h) * 0.66);
+  }
+
+  .gift-out {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .gift-out,
+  .gift-out *,
+  .gift-out *::before,
+  .gift-out *::after {
+    box-sizing: border-box;
+  }
+
+  .gift-out h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .gift-out h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .gift-out p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .gift-out ol,
+  .gift-out ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gift-out img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .gift-out a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .gift-out a:hover {
+    text-decoration: none;
+  }
+
+  .gift-out :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @property --tilt {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: 52deg;
+  }
+
+  @property --turn {
+    syntax: "<angle>";
+    inherits: true;
+    initial-value: -45deg;
+  }
+
+  .gift-out {
+    --tilt: 52deg;
+    --turn: -45deg;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    justify-items: center;
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: clamp(28px, 7vh, 72px) 20px clamp(20px, 4vh, 40px);
+    overflow: hidden;
+    overflow: clip;
+    text-align: center;
+    transition: --tilt 1.5s cubic-bezier(0.4, 0, 0.2, 1), --turn 1.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.7s, color 0.7s;
+  }
+
+  .gift-out,
+  .gift-out[data-theme="valentine"] {
+    --bg: #f6d9d8;
+    --glow: #fff1ee;
+    --ink: #4d0f1e;
+    --box: #a81f3c;
+    --inside: #f9e4e2;
+    --motif-ink: #a81f3c;
+    --ribbon: #fbeee8;
+    --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 27C9 19 13 12 17 13q2 .5 3 3 1-2.500 3-3c4-1 8 6-3 14z'/%3E%3C/svg%3E");
+  }
+
+  .gift-out[data-theme="anniversary"] {
+    --bg: #ebe0cf;
+    --glow: #fffaf0;
+    --ink: #2a2023;
+    --box: #2a2226;
+    --inside: #f7efe2;
+    --motif-ink: #c29a55;
+    --ribbon: #d8b36c;
+    --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.600'%3E%3Ccircle cx='17' cy='20' r='6'/%3E%3Ccircle cx='24' cy='20' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .gift-out[data-theme="christmas"] {
+    --bg: #15402f;
+    --glow: #2f7355;
+    --ink: #f8f1e2;
+    --box: #f4ebd9;
+    --inside: #fbf5e9;
+    --motif-ink: #c39a4a;
+    --ribbon: #b5202f;
+    --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 11q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9z'/%3E%3C/svg%3E");
+  }
+
+  .gift-out[data-theme="birthday"] {
+    --bg: #f8d271;
+    --glow: #fff0c2;
+    --ink: #1d2a55;
+    --box: #2d55bd;
+    --inside: #fdf0cf;
+    --motif-ink: #ef6a4c;
+    --ribbon: #fbe9d8;
+    --motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='10' cy='10' r='3.500'/%3E%3Ccircle cx='30' cy='30' r='3.500'/%3E%3C/svg%3E");
+  }
+
+  .gift-out::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 56%, var(--glow), transparent min(46vw, 46vh));
+    opacity: 0.55;
+    transition: opacity 1s;
+  }
+
+  .gift-out.is-open::before {
+    opacity: 1;
+  }
+
+  .gift-out .gift-out__head {
+    position: relative;
+    z-index: 4;
+    display: grid;
+  }
+
+  .gift-out .gift-out__head h2 {
+    grid-area: 1 / 1;
+    font-size: clamp(36px, 5vw, 76px);
+  }
+
+  .gift-out.is-live .gift-out__head h2 {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.35s, transform 0.35s, visibility 0.35s;
+  }
+
+  .gift-out.is-live .gift-out__head h2.is-on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-duration: 0.8s;
+    transition-delay: var(--after, 0.2s);
+  }
+
+  .gift-out:not(.is-live) .gift-out__head h2:nth-child(n + 2),
+  .gift-out:not(.is-live) .gift-out__present:not(:first-of-type) {
+    display: none;
+  }
+
+  .gift-out .gift-out__fall {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .gift-out .gift-out__fall--front {
+    z-index: 3;
+  }
+
+  .gift-out .gift-out__scene {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: calc(var(--h) * 2);
+    perspective: 1600px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .gift-out.is-live .gift-out__scene {
+    cursor: grab;
+  }
+
+  .gift-out.is-live:not(.is-open) .gift-out__world {
+    cursor: pointer;
+  }
+
+  .gift-out .gift-out__world {
+    position: relative;
+    width: var(--h);
+    height: var(--h);
+    margin-top: calc(var(--h) * 0.42);
+    transform-style: preserve-3d;
+    transform: rotateX(calc(var(--tilt) + var(--look-y, 0deg))) rotateZ(calc(var(--turn) + var(--look-x, 0deg)));
+  }
+
+  .gift-out.is-live:not(.is-open) {
+    --tilt: 60deg;
+    --turn: -33deg;
+  }
+
+  .gift-out .gift-out__world img {
+    max-width: none;
+    pointer-events: none;
+  }
+
+  .gift-out .gift-out__ground {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 5, 10, 0.55);
+    filter: blur(24px);
+    transform: translateZ(-2px);
+    transition: inset 1s 0.6s;
+  }
+
+  .gift-out.is-open .gift-out__ground {
+    inset: calc(var(--d) * -0.7);
+    opacity: 0.26;
+  }
+
+  .gift-out .gift-out__base {
+    position: absolute;
+    inset: 0;
+    background: var(--inside);
+  }
+
+  .gift-out .gift-out__paper {
+    position: absolute;
+    inset: -9%;
+    background: url("../../media/craft/tissue.webp") center / cover;
+    clip-path: polygon(0 12%, 17% 9%, 24% 0, 41% 11%, 55% 1%, 68% 10%, 86% 3%, 90% 20%, 100% 33%, 91% 48%, 99% 66%, 89% 79%, 92% 97%, 74% 90%, 60% 100%, 45% 91%, 29% 99%, 21% 88%, 4% 93%, 9% 74%, 0 58%, 10% 43%, 1% 28%);
+    transform: translateZ(3px);
+    transition: transform 1.1s cubic-bezier(0.2, 1.3, 0.4, 1) 0.75s;
+  }
+
+  .gift-out .gift-out__paper + .gift-out__paper {
+    transform: translateZ(6px) rotate(38deg) scale(0.9);
+    filter: brightness(0.97);
+  }
+
+  .gift-out.is-live:not(.is-open) .gift-out__paper {
+    transform: translateZ(3px) scale(0.6);
+  }
+
+  .gift-out .gift-out__side {
+    position: absolute;
+    transform-style: preserve-3d;
+    transition: transform 0.6s ease-in-out;
+  }
+
+  .gift-out.is-open .gift-out__side {
+    transition: transform 1.05s linear(0, 0.03 12%, 0.22 28%, 1 52%, 0.9 64%, 1 76%, 0.97 86%, 1) calc(0.6s + var(--i) * 0.07s);
+  }
+
+  .gift-out .gift-out__side:nth-child(1 of .gift-out__side) {
+    --i: 3;
+    bottom: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--d);
+    transform-origin: 50% 100%;
+    --up: rotateX(-90deg);
+    --shade: 0.04;
+  }
+
+  .gift-out .gift-out__side:nth-child(2 of .gift-out__side) {
+    --i: 1;
+    top: 0;
+    right: 100%;
+    width: var(--d);
+    height: 100%;
+    transform-origin: 100% 50%;
+    --up: rotateY(90deg);
+    --shade: 0.24;
+  }
+
+  .gift-out .gift-out__side:nth-child(3 of .gift-out__side) {
+    --i: 2;
+    top: 0;
+    left: 100%;
+    width: var(--d);
+    height: 100%;
+    transform-origin: 0 50%;
+    --up: rotateY(-90deg);
+    --shade: 0.24;
+  }
+
+  .gift-out .gift-out__side:nth-child(4 of .gift-out__side) {
+    --i: 0;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: var(--d);
+    transform-origin: 50% 0;
+    --up: rotateX(90deg);
+    --shade: 0.06;
+  }
+
+  .gift-out.is-live:not(.is-open) .gift-out__side {
+    transform: var(--up);
+  }
+
+  .gift-out .gift-out__side i,
+  .gift-out .gift-out__side b {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .gift-out .gift-out__side i {
+    background: var(--inside);
+    box-shadow: inset 0 0 0 5px var(--inside), inset 0 0 0 6px var(--motif-ink);
+  }
+
+  .gift-out .gift-out__side i::before,
+  .gift-out .gift-out__lid span:first-child::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    background: var(--motif-ink);
+    opacity: 0.5;
+    -webkit-mask: var(--motif) 50% 50% / 38px round;
+    mask: var(--motif) 50% 50% / 38px round;
+  }
+
+  .gift-out .gift-out__side b {
+    background: linear-gradient(rgba(0, 0, 0, var(--shade)), rgba(0, 0, 0, var(--shade))), var(--box);
+    transform: rotateY(180deg);
+  }
+
+  .gift-out .gift-out__side b::after,
+  .gift-out .gift-out__lid span::after {
+    content: "";
+    position: absolute;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.35) 28%, rgba(0, 0, 0, 0.05) 60%, rgba(0, 0, 0, 0.2)), var(--ribbon);
+  }
+
+  .gift-out .gift-out__side:nth-child(1 of .gift-out__side) b::after,
+  .gift-out .gift-out__side:nth-child(4 of .gift-out__side) b::after {
+    inset: 0 42%;
+  }
+
+  .gift-out .gift-out__side:nth-child(2 of .gift-out__side) b::after,
+  .gift-out .gift-out__side:nth-child(3 of .gift-out__side) b::after {
+    inset: 42% 0;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2) 28%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.3));
+  }
+
+  .gift-out .gift-out__lid {
+    display: none;
+  }
+
+  .gift-out.is-live .gift-out__lid {
+    position: absolute;
+    inset: -2.5%;
+    display: block;
+    transform-style: preserve-3d;
+    transform: translateZ(calc(var(--d) + 2px));
+    opacity: 1;
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) 0.55s, opacity 0.25s 0.55s, visibility 0s 0.55s;
+  }
+
+  .gift-out.is-live.is-open .gift-out__lid {
+    transform: translateZ(calc(var(--d) * 4.2)) rotateX(24deg) rotateY(-16deg);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 1s cubic-bezier(0.5, 0, 0.7, 0.5) 0.3s, opacity 0.35s 0.8s, visibility 0s 1.3s;
+  }
+
+  .gift-out .gift-out__lid span {
+    position: absolute;
+    background: linear-gradient(rgba(0, 0, 0, var(--dim, 0)), rgba(0, 0, 0, var(--dim, 0))), color-mix(in srgb, var(--box), #fff 6%);
+  }
+
+  .gift-out .gift-out__lid span::after {
+    inset: 0 42%;
+    transition: transform 0.35s 0.15s;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(1) {
+    inset: 0;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(1)::before {
+    opacity: 0.22;
+    background: var(--ribbon);
+  }
+
+  .gift-out .gift-out__lid span:nth-child(2) {
+    inset: 0;
+    background: none;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(2)::after {
+    inset: 42% 0;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.16), rgba(255, 255, 255, 0.35) 28%, rgba(0, 0, 0, 0.05) 60%, rgba(0, 0, 0, 0.2));
+  }
+
+  .gift-out .gift-out__lid span:nth-child(3) {
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: calc(var(--d) * 0.24);
+    transform: rotateX(-90deg);
+    transform-origin: 50% 0;
+    --dim: 0.05;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(4) {
+    top: 0;
+    right: 100%;
+    width: calc(var(--d) * 0.24);
+    height: 100%;
+    transform: rotateY(-90deg);
+    transform-origin: 100% 50%;
+    --dim: 0.2;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(5) {
+    top: 0;
+    left: 100%;
+    width: calc(var(--d) * 0.24);
+    height: 100%;
+    transform: rotateY(90deg);
+    transform-origin: 0 50%;
+    --dim: 0.2;
+  }
+
+  .gift-out .gift-out__lid span:nth-child(4)::after,
+  .gift-out .gift-out__lid span:nth-child(5)::after {
+    inset: 42% 0;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.25), rgba(255, 255, 255, 0.2) 28%, rgba(0, 0, 0, 0.12) 60%, rgba(0, 0, 0, 0.3));
+  }
+
+  .gift-out .gift-out__bow,
+  .gift-out .gift-out__present {
+    position: absolute;
+    bottom: 50%;
+    left: 50%;
+    transform-origin: 50% 100%;
+    --face: rotateZ(calc(-1 * (var(--turn) + var(--look-x, 0deg)))) rotateX(calc(-1 * (var(--tilt) + var(--look-y, 0deg))));
+  }
+
+  .gift-out .gift-out__bow {
+    width: calc(var(--h) * 0.86);
+    height: calc(var(--h) * 0.52);
+    margin: 0 0 -4% calc(var(--h) * -0.43);
+    transform: translateZ(3px) var(--face);
+    overflow: visible;
+    color: var(--ribbon);
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.25));
+  }
+
+  .gift-out .gift-out__bow g {
+    transform-box: view-box;
+    transform-origin: 100px 74px;
+    transition: transform 0.4s ease-in 0.6s;
+  }
+
+  .gift-out.is-open .gift-out__bow g {
+    transition-delay: 0s;
+  }
+
+  .gift-out.is-open .gift-out__bow .gift-out__loops {
+    transform: scale(0.15, 0.1);
+  }
+
+  .gift-out.is-open .gift-out__bow .gift-out__tails {
+    transform: scale(1.5, 0.7);
+  }
+
+  .gift-out .gift-out__scene:hover .gift-out__loops {
+    animation: gift-out-nudge 0.7s ease-in-out;
+  }
+
+  @keyframes gift-out-nudge { 30% { transform: rotate(-4deg) scale(1.04); } 65% { transform: rotate(3deg); } }
+  .gift-out .gift-out__present {
+    width: calc(var(--h) * var(--size));
+    margin-left: calc(var(--h) * var(--size) / -2);
+    transform: translate(calc(var(--h) * -0.09), calc(var(--h) * 0.09)) translateZ(10px) var(--face);
+  }
+
+  .gift-out .gift-out__present img {
+    display: block;
+    width: 100%;
+  }
+
+  .gift-out .gift-out__shade {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: calc(var(--h) * 1.25);
+    height: calc(var(--h) * 0.42);
+    margin: calc(var(--h) * -0.21) 0 0 calc(var(--h) * -0.625);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(45, 15, 20, 0.55), rgba(45, 15, 20, 0.2) 60%, transparent);
+    transform: translate(calc(var(--h) * -0.09), calc(var(--h) * 0.09)) translateZ(8px) rotateZ(calc(-1 * (var(--turn) + var(--look-x, 0deg))));
+    transition: opacity 0.6s 0.8s;
+  }
+
+  .gift-out.is-live:not(.is-open) .gift-out__shade {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  .gift-out.is-live .gift-out__present img {
+    opacity: 0;
+    transform: translateY(20%) scale(0.35);
+    transform-origin: 50% 100%;
+    transition: opacity 0.25s, transform 0.4s;
+  }
+
+  .gift-out.is-live.is-open .gift-out__present.is-on img {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s 0.7s, transform 1.3s cubic-bezier(0.2, 1.5, 0.35, 1) 0.7s;
+  }
+
+  .gift-out .gift-out__foot {
+    position: relative;
+    z-index: 5;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+  }
+
+  .gift-out .gift-out__open {
+    display: none;
+    min-height: 50px;
+    padding: 0 30px;
+    border: 0;
+    border-radius: 25px;
+    background: var(--ink);
+    color: var(--bg);
+    font: inherit;
+    font-size: 17px;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+
+  .gift-out.is-live .gift-out__open {
+    display: block;
+  }
+
+  .gift-out .gift-out__open:hover {
+    transform: scale(1.04);
+  }
+
+  .gift-out .gift-out__themes {
+    display: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .gift-out.is-live .gift-out__themes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .gift-out .gift-out__themes legend,
+  .gift-out .gift-out__themes input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .gift-out .gift-out__themes span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 15px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .gift-out .gift-out__themes span:hover,
+  .gift-out .gift-out__themes input:checked + span {
+    text-decoration: underline;
+  }
+
+  .gift-out .gift-out__themes input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  @media (max-width: 767px) {
+    .gift-out .gift-out__themes span {
+      padding: 0 9px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gift-out,
+    .gift-out *,
+    .gift-out *::before,
+    .gift-out *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<section class="gift-out" data-theme="valentine">
+  <canvas class="gift-out__fall" aria-hidden="true"></canvas>
+  <div class="gift-out__head" aria-live="polite">
+    <h2 data-for="valentine">Be mine, again</h2>
+    <h2 data-for="anniversary">Still you, always</h2>
+    <h2 data-for="christmas">Merry everything</h2>
+    <h2 data-for="birthday">Make a wish</h2>
+    <h2 data-for="closed">This one is for you</h2>
+  </div>
+
+  <div class="gift-out__scene">
+    <div class="gift-out__world">
+      <span class="gift-out__ground"></span>
+      <span class="gift-out__base"></span>
+      <span class="gift-out__paper"></span>
+      <span class="gift-out__paper"></span>
+      <span class="gift-out__shade"></span>
+      <div class="gift-out__side"><i></i><b></b></div>
+      <div class="gift-out__side"><i></i><b></b></div>
+      <div class="gift-out__side"><i></i><b></b></div>
+      <div class="gift-out__side"><i></i><b></b></div>
+      <p class="gift-out__present" data-for="valentine" style="--size: 1.25"><img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag with a scarf round the handle"></p>
+      <p class="gift-out__present" data-for="anniversary" style="--size: 1.5"><img src="../../media/craft/cut-slingback.webp" width="379" height="182" alt="Black slingback heel with small studs"></p>
+      <p class="gift-out__present" data-for="christmas" style="--size: 1.7"><img src="../../media/craft/cut-sandal.webp" width="569" height="156" alt="Red block-heel sandal"></p>
+      <p class="gift-out__present" data-for="birthday" style="--size: 1.8"><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer"></p>
+      <div class="gift-out__lid" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span>
+        <svg class="gift-out__bow" viewBox="0 0 200 121">
+          <g class="gift-out__tails" fill="currentColor"><path d="M97 70Q84 98 50 108L58 113 57 121Q92 112 106 76z"/><path d="M103 70q13 28 47 38l-8 5 1 8Q108 112 94 76z"/><path fill="#000" opacity="0.12" d="M97 70Q84 98 50 108L58 113 57 121Q92 112 106 76zM103 70q13 28 47 38l-8 5 1 8Q108 112 94 76z"/></g>
+          <g class="gift-out__loops" fill="currentColor"><path d="M100 74C80 20 28 2 13 22S36 86 100 74zM100 74C120 20 172 2 187 22S164 86 100 74z"/><path fill="#000" opacity="0.26" d="M94 69C76 42 44 28 36 38S58 74 94 69zM106 69C124 42 156 28 164 38S142 74 106 69z"/><path fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.4" d="M24 21Q46 14 74 42M176 21Q154 14 126 42"/></g>
+          <rect x="86" y="57" width="28" height="29" rx="10" fill="currentColor"/><path fill="#000" opacity="0.14" d="M92 60q5 12 0 24M100 59q3 13 0 26M108 60q-3 12 0 24" stroke="#000" stroke-width="2"/>
+        </svg >
+      </div>
+    </div>
+  </div>
+
+  <div class="gift-out__foot">
+    <button class="gift-out__open" type="button">Open it</button>
+    <fieldset class="gift-out__themes">
+      <legend>Occasion</legend>
+      <label><input type="radio" name="gift-out" value="valentine" checked><span>Valentine</span></label>
+      <label><input type="radio" name="gift-out" value="anniversary"><span>Anniversary</span></label>
+      <label><input type="radio" name="gift-out" value="christmas"><span>Christmas</span></label>
+      <label><input type="radio" name="gift-out" value="birthday"><span>Birthday</span></label>
+    </fieldset>
+  </div>
+  <canvas class="gift-out__fall gift-out__fall--front" aria-hidden="true"></canvas>
+</section>
+
+<script>
+  (() => {
+    // What falls around the present: a shape and its colours
+    const FALLING = {
+      valentine: { shape: 'petal', colours: ['#c22c4b', '#e0607a', '#f2a3ae', '#a81f3c'] },
+      anniversary: { shape: 'fleck', colours: ['#c9a05a', '#e3c58a', '#b98a3e', '#f3e2bd'] },
+      christmas: { shape: 'snow', colours: ['#ffffff', '#f6f2e6', '#dcebe3'] },
+      birthday: { shape: 'paper', colours: ['#ef6a4c', '#2d55bd', '#ffffff', '#3f9e7a'] },
+    };
+    const DRAW = {
+      petal(ctx, r) { ctx.beginPath(); ctx.moveTo(0, r); ctx.bezierCurveTo(-r * 1.3, r * 0.2, -r * 0.9, -r, 0, -r * 0.65); ctx.bezierCurveTo(r * 0.9, -r, r * 1.3, r * 0.2, 0, r); ctx.fill(); },
+      fleck(ctx, r) { ctx.beginPath(); ctx.moveTo(0, -r * 0.7); ctx.lineTo(r * 0.4, 0); ctx.lineTo(0, r * 0.7); ctx.lineTo(-r * 0.4, 0); ctx.fill(); },
+      snow(ctx, r) { ctx.beginPath(); ctx.arc(0, 0, r * 0.42, 0, 7); ctx.fill(); },
+      paper(ctx, r) { ctx.fillRect(-r * 0.4, -r * 0.8, r * 0.8, r * 1.6); },
+    };
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.gift-out').forEach((root) => {
+      const scene = root.querySelector('.gift-out__scene');
+      const button = root.querySelector('.gift-out__open');
+      const layers = [...root.querySelectorAll('.gift-out__fall')].map((canvas) => ({ canvas, ctx: canvas.getContext('2d'), bits: [] }));
+      const themed = [...root.querySelectorAll('[data-for]')];
+      const isOpen = () => root.classList.contains('is-open');
+      let running = false;
+      let timer = 0;
+
+      const show = () => {
+        const key = isOpen() ? root.dataset.theme : 'closed';
+        themed.forEach((el) => {
+          const own = el.dataset.for;
+          el.classList.toggle('is-on', el.matches('h2') ? own === key : own === root.dataset.theme);
+        });
+        root.style.setProperty('--after', isOpen() ? '0.95s' : '0.3s');
+        button.textContent = isOpen() ? 'Wrap it again' : 'Open it';
+      };
+
+      // Petals, snow or paper: a burst from the box, then a slow fall
+      const bit = (W, H, burst) => {
+        const a = Math.random() * Math.PI * 2;
+        const push = burst ? 3 + Math.random() * 9 : 0;
+        return {
+          x: burst ? W / 2 : Math.random() * W,
+          y: burst ? H * 0.52 : -30,
+          vx: Math.cos(a) * push * 1.25,
+          vy: burst ? Math.sin(a) * push * 0.7 - 6 : 0,
+          size: 6 + Math.random() * 8,
+          turn: a,
+          spin: (Math.random() - 0.5) * 0.07,
+          flip: a,
+          sway: Math.random() * 7,
+          fall: 0.7 + Math.random() * 0.9,
+          colour: FALLING[root.dataset.theme].colours[Math.floor(Math.random() * FALLING[root.dataset.theme].colours.length)],
+          shape: FALLING[root.dataset.theme].shape,
+        };
+      };
+
+      let last = 0;
+      const frame = (now) => {
+        const W = root.clientWidth;
+        const H = root.clientHeight;
+        const step = clamp((now - last) / 16.7, 0.2, 3);
+        last = now;
+        let left = 0;
+        layers.forEach(({ canvas, ctx, bits }, n) => {
+          const scale = Math.min(devicePixelRatio, 2);
+          if (canvas.width !== Math.round(W * scale) || canvas.height !== Math.round(H * scale)) {
+            canvas.width = Math.round(W * scale);
+            canvas.height = Math.round(H * scale);
+          }
+          ctx.setTransform(scale, 0, 0, scale, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          if (isOpen() && Math.random() < (n ? 0.008 : 0.05) * step) bits.push(bit(W, H));
+          bits.forEach((b) => {
+            b.vx *= 0.965 ** step;
+            b.vy += (b.fall - b.vy) * 0.035 * step;
+            b.sway += 0.025 * step;
+            b.x += (b.vx + Math.sin(b.sway) * 0.5) * step;
+            b.y += b.vy * step;
+            b.turn += b.spin * step;
+            b.flip += 0.045 * step;
+            ctx.save();
+            ctx.translate(b.x, b.y);
+            ctx.rotate(b.turn);
+            if (b.shape !== 'snow') ctx.scale(1, 0.25 + 0.75 * Math.abs(Math.cos(b.flip)));
+            ctx.fillStyle = b.colour;
+            DRAW[b.shape](ctx, b.size);
+            ctx.restore();
+          });
+          for (let i = bits.length - 1; i >= 0; i -= 1) if (bits[i].y > H + 30) bits.splice(i, 1);
+          left += bits.length;
+        });
+        if (running && (left || isOpen())) requestAnimationFrame(frame);
+        else running = false;
+      };
+      const start = () => {
+        if (running || still.matches) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      };
+      const burst = (wait) => {
+        clearTimeout(timer);
+        if (still.matches) return;
+        timer = setTimeout(() => {
+          if (!isOpen()) return;
+          layers.forEach(({ bits }, n) => { for (let i = 0; i < (n ? 10 : 60); i += 1) bits.push(bit(root.clientWidth, root.clientHeight, true)); });
+          start();
+        }, wait);
+      };
+
+      const straighten = () => {
+        root.style.setProperty('--look-x', '0deg');
+        root.style.setProperty('--look-y', '0deg');
+        look = { x: 0, y: 0 };
+      };
+      const toggle = (open) => {
+        root.classList.toggle('is-open', open);
+        straighten();
+        show();
+        if (open) burst(750);
+      };
+
+      let look = { x: 0, y: 0 };
+      let held = null;
+      let moved = false;
+      button.addEventListener('click', () => toggle(!isOpen()));
+      scene.addEventListener('click', (event) => {
+        if (!moved && !isOpen() && event.target.closest('.gift-out__world')) toggle(true);
+      });
+      root.querySelectorAll('.gift-out__themes input').forEach((input) => input.addEventListener('change', () => {
+        root.dataset.theme = input.value;
+        layers.forEach(({ bits }) => { bits.length = 0; });
+        show();
+        if (isOpen()) burst(300);
+      }));
+
+      // Dragging looks around the box
+      scene.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        held = { id: event.pointerId, x: event.clientX, y: event.clientY, look: { ...look } };
+        moved = false;
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held || event.pointerId !== held.id) return;
+        const x = event.clientX - held.x;
+        const y = event.clientY - held.y;
+        if (!moved && Math.hypot(x, y) < 7) return;
+        moved = true;
+        look.x = clamp(held.look.x - x * 0.25, -80, 80);
+        if (event.pointerType !== 'touch') look.y = clamp(held.look.y - y * 0.15, -24, 14);
+        root.style.setProperty('--look-x', `${look.x}deg`);
+        root.style.setProperty('--look-y', `${look.y}deg`);
+      });
+      ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, () => { held = null; }));
+
+      // Rest while off the screen
+      new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) running = false;
+        else if (isOpen()) start();
+      }).observe(root);
+
+      root.classList.add('is-live');
+      show();
+    });
+  })();
+</script>

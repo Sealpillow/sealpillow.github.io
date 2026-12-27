@@ -1,0 +1,143 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Flexi 1:1:2: two narrow images and one wide one, all the same height, with a caption under each.
+     --row is that height. */
+  .three-row {
+    --bg: #fff;
+    --ink: #1d1d1d;
+    --row: 44vw;
+    --gap: clamp(8px, 1.2vw, 20px);
+  }
+
+  .three-row {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .three-row,
+  .three-row *,
+  .three-row *::before,
+  .three-row *::after {
+    box-sizing: border-box;
+  }
+
+  .three-row h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .three-row h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .three-row p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .three-row ol,
+  .three-row ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .three-row img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .three-row a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .three-row a:hover {
+    text-decoration: none;
+  }
+
+  .three-row :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .three-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: var(--gap);
+    padding: clamp(40px, 6vw, 100px) clamp(20px, 3vw, 48px);
+  }
+
+  .three-row figure {
+    min-width: 0;
+    margin: 0;
+  }
+
+  .three-row figure img {
+    width: 100%;
+    height: var(--row);
+    object-fit: cover;
+    object-position: var(--at, 50% 50%);
+  }
+
+  .three-row figcaption {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .three-row figcaption a {
+    margin: -6px 0;
+    padding: 6px 0;
+  }
+
+  @media (max-width: 767px) {
+    .three-row {
+      --row: 68vw;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px 8px;
+      padding: 40px 20px;
+    }
+
+    .three-row figure:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .three-row figure:last-child img {
+      height: 62vw;
+    }
+  }
+</style>
+
+<section class="three-row">
+  <figure>
+    <img src="../../media/craft/cobbler.jpg" width="683" height="1024" alt="Hands trimming the sole of a shoe" loading="lazy">
+    <figcaption>Cut by hand</figcaption>
+  </figure>
+  <figure>
+    <img src="../../media/craft/swatches.jpg" width="960" height="1280" alt="Leather samples in many colours" loading="lazy">
+    <figcaption>Dyed in small lots</figcaption>
+  </figure>
+  <figure>
+    <img src="../../media/craft/holdall.jpg" width="960" height="640" alt="Red-brown leather holdall under a tree" loading="lazy">
+    <figcaption>Ready for the weekend. <a href="#">Shop travel</a></figcaption>
+  </figure>
+</section>

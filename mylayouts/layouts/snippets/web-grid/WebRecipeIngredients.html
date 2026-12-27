@@ -1,0 +1,214 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Recipe: what goes into the product, set out like a page from a cookbook. Ingredients
+     with amounts on the left, a round picture of each on the right, and a short method.
+     Pointing at an ingredient brings its picture forward. Change the list and pictures in
+     pairs; they are matched by order. */
+  .recipe {
+    --bg: #fbf6ec;
+    --ink: #2a1c12;
+    --accent: #a23b1e;
+  }
+
+  .recipe {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .recipe,
+  .recipe *,
+  .recipe *::before,
+  .recipe *::after {
+    box-sizing: border-box;
+  }
+
+  .recipe h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .recipe h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .recipe p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .recipe ol,
+  .recipe ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recipe img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .recipe a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .recipe a:hover {
+    text-decoration: none;
+  }
+
+  .recipe :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .recipe {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .recipe .recipe__grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 1.4fr);
+    gap: 40px clamp(40px, 7vw, 120px);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .recipe .recipe__grid > p {
+    max-width: 400px;
+    margin-top: 14px;
+  }
+
+  .recipe .recipe__items {
+    margin-top: 28px;
+  }
+
+  .recipe .recipe__items li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    padding: 11px 0;
+    border-top: 1px solid rgba(42, 28, 18, 0.2);
+    font-size: 18px;
+    line-height: 1.35;
+    cursor: default;
+  }
+
+  .recipe .recipe__items b {
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .recipe .recipe__plates {
+    position: relative;
+    align-self: center;
+    aspect-ratio: 1.2;
+  }
+
+  .recipe .recipe__plates img {
+    position: absolute;
+    top: var(--y);
+    left: var(--x);
+    width: var(--w);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    transition: transform 0.5s cubic-bezier(0.3, 0.8, 0.3, 1.2), opacity 0.3s;
+  }
+
+  .recipe .recipe__plates.is-picking img {
+    opacity: 0.35;
+  }
+
+  .recipe .recipe__plates.is-picking img.is-on {
+    z-index: 1;
+    opacity: 1;
+    transform: scale(1.12);
+  }
+
+  .recipe .recipe__method {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px clamp(24px, 4vw, 64px);
+    padding-top: 32px;
+    border-top: 1px solid;
+  }
+
+  @media (max-width: 767px) {
+    .recipe .recipe__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .recipe .recipe__method {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .recipe .recipe__plates img {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="recipe">
+  <div class="recipe__grid">
+    <div>
+      <h2>One pair of winter boots</h2>
+      <ul class="recipe__items">
+        <li><b>3 pieces</b>tan suede, brushed one way</li>
+        <li><b>14 m</b>waxed thread, brown</li>
+        <li><b>2 cups</b>of fleece, for the lining</li>
+        <li><b>6</b>buttons, and one spare</li>
+        <li><b>A pinch</b>of patience</li>
+      </ul>
+    </div>
+    <div class="recipe__plates">
+      <img src="../../media/craft/suede.jpg" alt="Tan suede" style="--x: 0%; --y: 6%; --w: 46%">
+      <img src="../../media/craft/threads.jpg" alt="Spools of thread" style="--x: 50%; --y: 0%; --w: 30%">
+      <img src="../../media/craft/fleece.jpg" alt="Curly fleece" style="--x: 66%; --y: 36%; --w: 34%">
+      <img src="../../media/craft/buttons.jpg" alt="A pile of old buttons" style="--x: 38%; --y: 56%; --w: 25%">
+      <img src="../../media/craft/cobbler.jpg" alt="Hands at work on a shoe" style="--x: 10%; --y: 68%; --w: 26%">
+    </div>
+    <ol class="recipe__method">
+      <li><h3>Prepare</h3><p>Leave the suede flat overnight so it relaxes. Cut in the morning.</p></li>
+      <li><h3>Combine</h3><p>Sew the outside, then the lining. Fold one into the other.</p></li>
+      <li><h3>Rest</h3><p>Leave on the last for two days. Serve with thick socks. <a href="#">See the boots</a></p></li>
+    </ol>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.recipe').forEach((root) => {
+      const plates = root.querySelector('.recipe__plates');
+      const pictures = [...plates.children];
+      const items = [...root.querySelectorAll('.recipe__items li')];
+      const pick = (now) => {
+        plates.classList.toggle('is-picking', now >= 0);
+        pictures.forEach((picture, i) => picture.classList.toggle('is-on', i === now));
+      };
+      items.forEach((item, i) => {
+        item.addEventListener('pointerenter', () => pick(i));
+        item.addEventListener('pointerleave', () => pick(-1));
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,160 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Flexi 2:1 in two rows: large left and small right, then the other way round, so the four
+     images turn around one point. Text sits under the two small ones. */
+  .mirrored {
+    --bg: #f3efe8;
+    --ink: #2a1f18;
+    --gap: clamp(8px, 1.6vw, 28px);
+  }
+
+  .mirrored {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .mirrored,
+  .mirrored *,
+  .mirrored *::before,
+  .mirrored *::after {
+    box-sizing: border-box;
+  }
+
+  .mirrored h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .mirrored h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .mirrored p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .mirrored ol,
+  .mirrored ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mirrored img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .mirrored a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .mirrored a:hover {
+    text-decoration: none;
+  }
+
+  .mirrored :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .mirrored {
+    display: grid;
+    gap: clamp(32px, 4.5vw, 72px);
+    padding: clamp(40px, 6vw, 100px) clamp(20px, 3vw, 48px);
+  }
+
+  .mirrored .mirrored__row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    align-items: end;
+    gap: var(--gap);
+  }
+
+  .mirrored .mirrored__row:nth-child(even) {
+    grid-template-columns: 1fr 2fr;
+    align-items: start;
+  }
+
+  .mirrored .mirrored__large {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .mirrored .mirrored__small img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .mirrored .mirrored__small p {
+    max-width: 24em;
+    margin-top: 14px;
+  }
+
+  .mirrored .mirrored__small a {
+    margin: -6px 0;
+    padding: 6px 0;
+  }
+
+  @media (max-width: 767px) {
+    .mirrored .mirrored__row,
+    .mirrored .mirrored__row:nth-child(even) {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .mirrored .mirrored__small {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: end;
+      gap: 16px;
+    }
+
+    .mirrored .mirrored__small p {
+      margin: 0;
+    }
+
+    .mirrored .mirrored__row:nth-child(even) .mirrored__small {
+      order: 2;
+    }
+  }
+</style>
+
+<section class="mirrored">
+  <div class="mirrored__row">
+    <img class="mirrored__large" src="../../media/craft/holdall.jpg" width="960" height="640" alt="Red-brown leather holdall under a tree" loading="lazy">
+    <div class="mirrored__small">
+      <img src="../../media/craft/thread-shears.jpg" width="960" height="639" alt="Reels of thread and a pair of shears" loading="lazy">
+      <p>Every seam is sewn twice where the handles meet the bag.</p>
+    </div>
+  </div>
+  <div class="mirrored__row">
+    <div class="mirrored__small">
+      <img src="../../media/craft/suede.jpg" width="1024" height="683" alt="Folds of tan suede" loading="lazy">
+      <p>The leather darkens with use. <a href="#">Shop leather bags</a></p>
+    </div>
+    <img class="mirrored__large" src="../../media/craft/satchel.jpg" width="960" height="572" alt="Brown leather satchel on a stone wall" loading="lazy">
+  </div>
+</section>

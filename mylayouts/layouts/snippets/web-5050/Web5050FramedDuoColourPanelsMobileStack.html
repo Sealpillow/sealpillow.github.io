@@ -1,0 +1,129 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* 50/50: two flat colours side by side, each with a picture in the middle like a framed print and
+     a caption underneath. --panel on each half sets its colour. */
+  .framed {
+    --bg: #fff;
+    --ink: #241c1b;
+  }
+
+  .framed {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .framed,
+  .framed *,
+  .framed *::before,
+  .framed *::after {
+    box-sizing: border-box;
+  }
+
+  .framed h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .framed h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .framed p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .framed ol,
+  .framed ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .framed img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .framed a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .framed a:hover {
+    text-decoration: none;
+  }
+
+  .framed :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .framed {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .framed .framed__half {
+    display: grid;
+    align-content: center;
+    margin: 0;
+    padding: clamp(40px, 8vw, 130px) 18%;
+    background: var(--panel);
+  }
+
+  .framed .framed__half img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: var(--at, 50% 50%);
+  }
+
+  .framed .framed__half figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  @media (max-width: 767px) {
+    .framed {
+      grid-template-columns: 1fr;
+    }
+
+    .framed .framed__half {
+      padding: 48px 20%;
+    }
+  }
+</style>
+
+<section class="framed">
+  <figure class="framed__half" style="--panel: #c5c8c6; --at: 62% 50%">
+    <img src="../../media/craft/mill.jpg" width="1400" height="863" alt="Black and white photo of a weaver beside a large loom" loading="lazy">
+    <figcaption><span>The mill, then</span></figcaption>
+  </figure>
+  <figure class="framed__half" style="--panel: #dcbfb9">
+    <img src="../../media/landscape-2.jpg" width="1356" height="904" alt="Pink and white threads tied to a wooden loom" loading="lazy">
+    <figcaption><span>The loom, now</span><a href="#">Read more</a></figcaption>
+  </figure>
+</section>

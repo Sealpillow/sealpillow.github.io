@@ -1,0 +1,293 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Bottom sheet: the product fills a phone screen, with a sheet of details at the bottom.
+     Drag it up, or tap its handle, to go from name and price to all the details. The
+     product shrinks to stay in view above it.
+     --peek and --open are how much of the sheet shows, in px and in % of the height. */
+  .sheet {
+    --bg: #efeae3;
+    --ink: #201812;
+    --sheet: #fff;
+    --peek: 148px;
+    --open: 74%;
+    --up: 0;
+  }
+
+  .sheet {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet,
+  .sheet *,
+  .sheet *::before,
+  .sheet *::after {
+    box-sizing: border-box;
+  }
+
+  .sheet h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sheet h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .sheet p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .sheet ol,
+  .sheet ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sheet img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sheet a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sheet a:hover {
+    text-decoration: none;
+  }
+
+  .sheet :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .sheet {
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .sheet h2 {
+    position: absolute;
+    top: 24px;
+    left: 20px;
+    right: 20px;
+    font-size: 32px;
+    opacity: calc(1 - var(--up) * 2);
+  }
+
+  .sheet .sheet__product {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: var(--peek);
+    left: 0;
+    display: grid;
+    place-items: center;
+    transform: translateY(calc(var(--up) * -31%)) scale(calc(1 - var(--up) * 0.52));
+  }
+
+  .sheet .sheet__product img {
+    width: 78%;
+    filter: drop-shadow(0 26px 18px rgba(50, 30, 10, 0.25));
+  }
+
+  .sheet .sheet__sheet {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--open);
+    padding: 0 20px;
+    background: var(--sheet);
+    border-radius: 22px 22px 0 0;
+    box-shadow: 0 -10px 30px rgba(40, 24, 10, 0.12);
+    transform: translateY(calc((1 - var(--up)) * (100% - var(--peek))));
+  }
+
+  .sheet .sheet__sheet.is-settling {
+    transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.3, 1);
+  }
+
+  .sheet .sheet__handle {
+    display: block;
+    width: 100%;
+    padding: 12px 0 14px;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .sheet .sheet__handle::before {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 0 auto 18px;
+    background: currentColor;
+    border-radius: 3px;
+    opacity: 0.25;
+  }
+
+  .sheet .sheet__handle strong,
+  .sheet .sheet__handle b {
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .sheet .sheet__handle > span {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .sheet .sheet__handle em {
+    display: block;
+    margin-top: 4px;
+    font-size: 16px;
+    font-style: normal;
+    opacity: 0.7;
+  }
+
+  .sheet .sheet__body {
+    height: calc(100% - 108px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sheet .sheet__body li {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 14px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(32, 24, 18, 0.15);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .sheet .sheet__body li b {
+    font-weight: 400;
+    opacity: 0.65;
+  }
+
+  .sheet .sheet__buy.sheet__buy {
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    margin: 10px 0 24px;
+    padding: 0;
+    border-radius: 26px;
+    color: #fff;
+    text-decoration: none;
+    background: var(--ink);
+  }
+</style>
+
+<section class="sheet">
+  <h2>Small bag, big pockets</h2>
+  <div class="sheet__product">
+    <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag with a scarf round the handle">
+  </div>
+  <div class="sheet__sheet">
+    <button class="sheet__handle" type="button" aria-expanded="false" aria-controls="sheet-body">
+      <span><strong>The Monday bag</strong><b>$159</b></span>
+      <em>Grained leather, red</em>
+    </button>
+    <div class="sheet__body" id="sheet-body">
+      <ul>
+        <li><b>Size</b>28 x 19 cm. Fits a tablet and a paperback.</li>
+        <li><b>Leather</b>Grain pressed in, so scratches hardly show.</li>
+        <li><b>Inside</b>One zip pocket, two open ones, a key loop.</li>
+        <li><b>Straps</b>Short handles, and a long strap in the box.</li>
+        <li><b>Care</b>A dry cloth. Cream twice a year.</li>
+        <li><b>Made in</b>Nine hours, by one person.</li>
+      </ul>
+      <a class="sheet__buy" href="#">Add to bag</a>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.sheet').forEach((root) => {
+      const sheet = root.querySelector('.sheet__sheet');
+      const product = root.querySelector('.sheet__product');
+      const handle = root.querySelector('.sheet__handle');
+      const body = root.querySelector('.sheet__body');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let up = 0;
+      let start = null;
+      let speed = 0;
+      let dragged = false;
+
+      const set = (value) => {
+        up = Math.min(Math.max(value, 0), 1);
+        root.style.setProperty('--up', up);
+      };
+      const settle = (open) => {
+        sheet.classList.toggle('is-settling', !calm);
+        product.style.transition = calm ? '' : 'transform 0.4s cubic-bezier(0.25, 0.8, 0.3, 1)';
+        set(open ? 1 : 0);
+        handle.setAttribute('aria-expanded', open);
+        body.inert = !open;
+      };
+
+      handle.addEventListener('pointerdown', (event) => {
+        handle.setPointerCapture(event.pointerId);
+        start = { y: event.clientY, up, last: event.clientY };
+        dragged = false;
+        speed = 0;
+      });
+      handle.addEventListener('pointermove', (event) => {
+        if (!start) return;
+        if (Math.abs(event.clientY - start.y) > 6 && !dragged) {
+          dragged = true;
+          sheet.classList.remove('is-settling');
+          product.style.transition = 'none';
+        }
+        if (!dragged) return;
+        speed = event.clientY - start.last;
+        start.last = event.clientY;
+        set(start.up - (event.clientY - start.y) / (sheet.offsetHeight - 148));
+      });
+      ['pointerup', 'pointercancel'].forEach((name) => handle.addEventListener(name, () => {
+        if (start && dragged) settle(Math.abs(speed) > 4 ? speed < 0 : up > 0.5); // a flick wins over the position
+        start = null;
+      }));
+      handle.addEventListener('click', () => {
+        if (!dragged) settle(up < 0.5);
+        dragged = false;
+      });
+      root.addEventListener('keydown', (event) => event.key === 'Escape' && settle(false));
+      settle(false);
+    });
+  })();
+</script>

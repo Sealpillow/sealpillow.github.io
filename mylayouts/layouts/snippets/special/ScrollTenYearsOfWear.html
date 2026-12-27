@@ -1,0 +1,318 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Ten years of wear: one full-screen picture ages as the page scrolls. The leather
+     darkens and warms while a ruler of years slides past, with a note for certain years.
+     The ageing is done with CSS filters between --new and --old, so one photo is enough.
+     data-year on a note is when it shows. data-years on the section is the last year. */
+  .ten-years {
+    --bg: #1b130e;
+    --ink: #fff;
+    --length: 380;
+  }
+
+  .ten-years {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .ten-years,
+  .ten-years *,
+  .ten-years *::before,
+  .ten-years *::after {
+    box-sizing: border-box;
+  }
+
+  .ten-years h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .ten-years h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .ten-years p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .ten-years ol,
+  .ten-years ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ten-years img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .ten-years a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .ten-years a:hover {
+    text-decoration: none;
+  }
+
+  .ten-years :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  /* Without the script, or with reduced motion: a plain list of the steps */
+  .ten-years .ten-years__stage {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .ten-years .ten-years__steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 32px;
+  }
+
+  .ten-years:not(.is-live) .ten-years__steps {
+    margin-top: 32px;
+  }
+
+  .ten-years:not(.is-live) .ten-years__steps img {
+    width: 100%;
+    margin-bottom: 14px;
+  }
+
+  /* Pinned to the screen, switched on by the script. No parent may have overflow
+     hidden, auto or scroll, or the pinning stops working. */
+  .ten-years.is-live {
+    height: calc(var(--length) * 1vh + 100vh);
+  }
+
+  .ten-years.is-live .ten-years__stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    padding: 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .ten-years .ten-years__view img {
+    width: 100%;
+  }
+
+  .ten-years:not(.is-live) .ten-years__view {
+    margin-top: 32px;
+  }
+
+  .ten-years .ten-years__years {
+    display: none;
+  }
+
+  .ten-years.is-live .ten-years__view {
+    position: absolute;
+    inset: 0;
+  }
+
+  .ten-years.is-live .ten-years__view img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 60%;
+  }
+
+  .ten-years.is-live .ten-years__view img:first-child {
+    filter: brightness(1.32) saturate(0.6) contrast(0.86) hue-rotate(6deg);
+  }
+
+  .ten-years.is-live .ten-years__view img:last-child {
+    filter: brightness(0.86) saturate(1.3) contrast(1.12) sepia(0.12);
+    opacity: var(--age, 0);
+  }
+
+  .ten-years .ten-years__view img:last-child:not(:first-child) {
+    display: none;
+  }
+
+  .ten-years.is-live .ten-years__view img:last-child {
+    display: block;
+  }
+
+  .ten-years.is-live .ten-years__view::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(20, 12, 6, 0.55), transparent 38%, transparent 52%, rgba(20, 12, 6, 0.72));
+  }
+
+  .ten-years.is-live h2 {
+    position: absolute;
+    top: clamp(24px, 6vh, 64px);
+    left: clamp(20px, 5vw, 80px);
+    z-index: 1;
+    max-width: 10em;
+  }
+
+  .ten-years.is-live .ten-years__steps {
+    position: absolute;
+    bottom: 150px;
+    left: clamp(20px, 5vw, 80px);
+    z-index: 1;
+    display: block;
+    width: min(380px, 84vw);
+    height: 110px;
+  }
+
+  .ten-years.is-live .ten-years__step {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s;
+  }
+
+  .ten-years.is-live .ten-years__step.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .ten-years.is-live .ten-years__years {
+    position: absolute;
+    bottom: clamp(20px, 4vh, 40px);
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    transform: translateX(calc(var(--at, 0) * var(--gap) * -1));
+    --gap: clamp(90px, 13vw, 200px);
+  }
+
+  .ten-years .ten-years__years li {
+    flex: none;
+    width: var(--gap);
+    margin-left: calc(var(--gap) / -2);
+    margin-right: calc(var(--gap) / 2);
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    opacity: 0.55;
+    transition: opacity 0.3s;
+  }
+
+  .ten-years .ten-years__years li::before {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 22px;
+    margin: 0 auto 8px;
+    background: currentColor;
+  }
+
+  .ten-years .ten-years__years li.is-on {
+    opacity: 1;
+  }
+
+  .ten-years .ten-years__years li.is-on::before {
+    width: 3px;
+  }
+</style>
+
+<section class="ten-years" data-years="10">
+  <div class="ten-years__stage">
+    <h2>Leather only gets better</h2>
+    <div class="ten-years__view">
+      <img src="../../media/craft/holdall.jpg" alt="Brown leather holdall resting on the ground outdoors">
+    </div>
+    <ol class="ten-years__steps">
+      <li class="ten-years__step" data-year="0">
+        <h3>The day it arrives</h3>
+        <p>Pale, stiff and a little too neat.</p>
+      </li>
+      <li class="ten-years__step" data-year="2">
+        <h3>After two years</h3>
+        <p>The handles have darkened where you hold them.</p>
+      </li>
+      <li class="ten-years__step" data-year="5">
+        <h3>After five years</h3>
+        <p>It has softened, and it stands the way you carry it.</p>
+      </li>
+      <li class="ten-years__step" data-year="9">
+        <h3>After ten years</h3>
+        <p>Nobody else has one like it. <a href="#">See the holdall</a></p>
+      </li>
+    </ol>
+    <ul class="ten-years__years" aria-hidden="true"></ul>
+  </div>
+</section>
+
+<script>
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const clamp = (n, min = 0, max = 1) => Math.min(Math.max(n, min), max);
+    const part = (p, from, to) => clamp((p - from) / (to - from)); // how far p is between two points
+    const ease = (t) => t * t * (3 - 2 * t);
+
+    // Calls draw(0 to 1) as the section scrolls past
+    const follow = (root, draw) => {
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const room = root.offsetHeight - window.innerHeight;
+        draw(clamp(-root.getBoundingClientRect().top / room));
+      };
+      const ask = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+      window.addEventListener('scroll', ask, { passive: true });
+      window.addEventListener('resize', ask);
+      update();
+    };
+
+    document.querySelectorAll('.ten-years').forEach((root) => {
+      const years = Number(root.dataset.years) || 10;
+      const steps = [...root.querySelectorAll('.ten-years__step')];
+      const view = root.querySelector('.ten-years__view');
+      const ruler = root.querySelector('.ten-years__years');
+      view.append(view.querySelector('img').cloneNode());
+      view.lastElementChild.alt = '';
+      const marks = Array.from({ length: years + 1 }, (_, i) => {
+        const mark = document.createElement('li');
+        mark.textContent = i;
+        return ruler.appendChild(mark);
+      });
+      root.classList.add('is-live');
+
+      follow(root, (p) => {
+        const year = part(p, 0.04, 0.92) * years;
+        view.style.setProperty('--age', year / years);
+        ruler.style.setProperty('--at', year);
+        marks.forEach((mark, i) => mark.classList.toggle('is-on', i === Math.round(year)));
+        const now = steps.reduce((last, step, i) => (year >= Number(step.dataset.year) - 0.05 ? i : last), 0);
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+      });
+    });
+  })();
+</script>

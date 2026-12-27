@@ -1,0 +1,226 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Lab results: four tests the product went through, each acted out by a small moving
+     drawing with its result counting up beneath it.
+     Change the numbers in data-count and the words. The drawings move only while on screen,
+     and stay still for visitors who prefer less motion. */
+  .lab-tests {
+    --bg: #fff;
+    --ink: #14181f;
+    --mark: #2456d6;
+  }
+
+  .lab-tests {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .lab-tests,
+  .lab-tests *,
+  .lab-tests *::before,
+  .lab-tests *::after {
+    box-sizing: border-box;
+  }
+
+  .lab-tests h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .lab-tests h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .lab-tests p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .lab-tests ol,
+  .lab-tests ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lab-tests img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .lab-tests a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .lab-tests a:hover {
+    text-decoration: none;
+  }
+
+  .lab-tests :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .lab-tests {
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .lab-tests .lab-tests__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+    gap: 16px 48px;
+    margin-bottom: clamp(32px, 4vw, 56px);
+  }
+
+  .lab-tests .lab-tests__top p {
+    max-width: 360px;
+  }
+
+  .lab-tests .lab-tests__tests {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(20px, 2.4vw, 40px);
+  }
+
+  .lab-tests .lab-tests__tests svg {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    margin-bottom: 20px;
+    background: #eef1f6;
+    overflow: hidden;
+  }
+
+  .lab-tests .lab-tests__number {
+    display: block;
+    margin-bottom: 4px;
+    font-size: clamp(34px, 3.6vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lab-tests .lab-tests__tests g,
+  .lab-tests .lab-tests__tests path,
+  .lab-tests .lab-tests__tests line {
+    transform-box: fill-box;
+  }
+
+  .lab-tests.is-live .lab-tests__bend {
+    transform-origin: 0 100%;
+    animation: lab-bend 1.4s ease-in-out infinite alternate;
+  }
+
+  .lab-tests.is-live .lab-tests__rain {
+    animation: lab-rain 0.8s linear infinite;
+  }
+
+  .lab-tests.is-live .lab-tests__pull {
+    animation: lab-pull 1.8s ease-in-out infinite alternate;
+  }
+
+  .lab-tests.is-live .lab-tests__hang {
+    transform-origin: 50% 0;
+    animation: lab-hang 2.4s ease-in-out infinite alternate;
+  }
+
+  @keyframes lab-bend { to { transform: rotate(-34deg); } }
+  @keyframes lab-rain { to { transform: translateY(60px); } }
+  @keyframes lab-pull { to { transform: translateX(96px); } }
+  @keyframes lab-hang { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+  @media (max-width: 767px) {
+    .lab-tests .lab-tests__tests {
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 16px;
+    }
+  }
+</style>
+
+<section class="lab-tests">
+  <div class="lab-tests__top">
+    <h2>We tried to break it first</h2>
+    <p>Every new design spends three weeks in the test room before it reaches a shop.</p>
+  </div>
+  <ul class="lab-tests__tests">
+    <li>
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M24 150H176" stroke-opacity="0.25"/><path d="M34 142V104q0-10 10-8q26 8 44 16l24 14V142Z" fill="#fff"/>
+        <g class="lab-tests__bend"><path d="M112 126q34 4 48 8q8 3 8 8H112Z" fill="#fff"/></g><path d="M34 142H112" stroke="var(--mark)" stroke-width="8"/>
+      </svg >
+      <strong class="lab-tests__number" data-count="50000">50,000</strong>
+      <h3>Bends</h3><p>About three years of walking to work.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <g class="lab-tests__rain" stroke="var(--mark)"><path d="M40 -46v18M80 -26v18M120 -50v18M160 -30v18M40 14v18M80 34v18M120 10v18M160 30v18M40 74v18M80 94v18M120 70v18M160 90v18"/></g>
+        <path d="M24 168V150H176V168Z" fill="#fff"/><path d="M0 170H200V200H0Z" fill="#eef1f6" stroke="none"/><path d="M46 150v-26h108v26Z" fill="#fff"/><path d="M80 124v-10q0-8 8-8h24q8 0 8 8v10"/><path d="M24 168H176"/>
+      </svg >
+      <strong class="lab-tests__number" data-count="8">8</strong>
+      <h3>Hours of rain</h3><p>Dry inside, and dry again outside by morning.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M0 70H200V130H0Z" fill="#fff" stroke="none"/><path d="M0 70H200M0 130H200" stroke-opacity="0.25"/><path d="M10 100H190" stroke-width="12" stroke-dasharray="2 10" stroke-linecap="butt"/>
+        <g class="lab-tests__pull"><rect x="30" y="86" width="30" height="28" rx="6" fill="var(--mark)" stroke="none"/><path d="M36 114l-4 30h22l-6-30" fill="#fff"/></g>
+      </svg >
+      <strong class="lab-tests__number" data-count="10000">10,000</strong>
+      <h3>Zips</h3><p>Open, shut, and never once stuck.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M40 24H160" stroke-width="8"/><g class="lab-tests__hang"><path d="M100 24v18M74 82q0-40 26-40t26 40"/><path d="M58 82h84l10 60H48Z" fill="#fff"/><path d="M100 142v10"/><path d="M80 152h40l8 32H72Z" fill="var(--mark)" stroke="none"/></g>
+      </svg >
+      <strong class="lab-tests__number" data-count="25">25</strong>
+      <h3>Kilos, for a week</h3><p>The handles stretched by less than a millimetre.</p>
+    </li>
+  </ul>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.lab-tests').forEach((root) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const numbers = [...root.querySelectorAll('[data-count]')];
+      let counted = false;
+
+      const count = () => {
+        const start = performance.now();
+        const tick = (now) => {
+          const t = Math.min((now - start) / 1400, 1);
+          numbers.forEach((el) => { el.textContent = Math.round(el.dataset.count * (1 - (1 - t) ** 3)).toLocaleString('en'); });
+          if (t < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      };
+
+      new IntersectionObserver(([entry]) => {
+        root.classList.toggle('is-live', entry.isIntersecting);
+        if (entry.isIntersecting && !counted) {
+          counted = true;
+          count();
+        }
+      }, { threshold: 0.3 }).observe(root.querySelector('.lab-tests__tests'));
+    });
+  })();
+</script>

@@ -1,0 +1,350 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One strap fits every way of carrying it: the bag hangs from a peg. Pulling it down makes the
+     strap longer, and it settles at the closest of three marks: hand, shoulder or hip.
+     WAYS in the script has the length and the text of each mark. */
+  .strap {
+    --bg: #dfe3e8;
+    --ink: #20262e;
+    --leather: #b98a48;
+    --bag: min(34vh, 24vw, 300px);
+  }
+
+  .strap {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .strap,
+  .strap *,
+  .strap *::before,
+  .strap *::after {
+    box-sizing: border-box;
+  }
+
+  .strap h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .strap h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .strap p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .strap ol,
+  .strap ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .strap img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .strap a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .strap a:hover {
+    text-decoration: none;
+  }
+
+  .strap :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .strap {
+    min-height: max(100vh, 640px);
+    min-height: max(100svh, 640px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .strap .strap__text {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .strap .strap__text h2 {
+    max-width: 7em;
+  }
+
+  .strap .strap__text a {
+    pointer-events: auto;
+  }
+
+  .strap .strap__say {
+    position: absolute;
+    bottom: clamp(28px, 7vh, 72px);
+    left: clamp(20px, 5vw, 80px);
+    max-width: 17em;
+  }
+
+  .strap .strap__say strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: clamp(56px, 8vw, 128px);
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .strap .strap__strap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .strap .strap__bag {
+    position: absolute;
+    top: 0;
+    left: calc(60% - var(--bag) / 2);
+    z-index: 1;
+    width: var(--bag);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    transform: translateY(26vh);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .strap .strap__bag:active {
+    cursor: grabbing;
+  }
+
+  .strap .strap__bag img {
+    width: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 20px 18px rgba(40, 45, 60, 0.28));
+  }
+
+  .strap .strap__marks {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    pointer-events: none;
+  }
+
+  .strap .strap__marks legend,
+  .strap .strap__marks input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .strap .strap__marks label {
+    position: absolute;
+    top: var(--y);
+    right: 0;
+    left: calc(60% + var(--bag) * 0.62);
+    height: 0;
+  }
+
+  .strap .strap__marks span {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    left: 0;
+    display: flex;
+    align-items: end;
+    min-height: 44px;
+    padding: 0 clamp(20px, 5vw, 80px) 8px 0;
+    border-bottom: 1px solid currentColor;
+    font-size: 18px;
+    opacity: 0.5;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.3s;
+  }
+
+  .strap .strap__marks span:hover,
+  .strap .strap__marks input:checked + span {
+    opacity: 1;
+  }
+
+  .strap .strap__marks input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .strap:not(.is-live) .strap__marks {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .strap {
+      --bag: 46vw;
+    }
+
+    .strap .strap__bag {
+      left: 8vw;
+    }
+
+    .strap .strap__marks label {
+      left: 62vw;
+    }
+
+    .strap .strap__marks span {
+      font-size: 16px;
+      padding-right: 0;
+    }
+
+    .strap .strap__say {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 16px;
+      align-items: end;
+      right: 20px;
+      max-width: none;
+    }
+
+    .strap .strap__say strong {
+      margin: 0;
+    }
+  }
+</style>
+
+<section class="strap">
+  <div class="strap__text">
+    <h2>One strap, three ways to carry</h2>
+    <p><a href="#">See the knot bag</a></p>
+  </div>
+  <svg class="strap__strap" aria-hidden="true"></svg >
+  <button class="strap__bag" type="button" tabindex="-1" aria-hidden="true"><img src="../../media/craft/cut-tan-bag.webp" width="257" height="250" alt=""></button>
+  <fieldset class="strap__marks">
+    <legend>How to carry it</legend>
+    <label><input type="radio" name="strap" value="0" checked><span>Hand</span></label>
+    <label><input type="radio" name="strap" value="1"><span>Shoulder</span></label>
+    <label><input type="radio" name="strap" value="2"><span>Hip</span></label>
+  </fieldset>
+  <p class="strap__say" aria-live="polite"><strong><span data-cm>24</span> cm</strong><span data-say>Short enough for the hand or the crook of your arm.</span></p>
+</section>
+
+<script>
+  (() => {
+    // Length in cm, and where the top of the bag hangs (share of the height)
+    const WAYS = [
+      [24, 0.2, 'Short enough for the hand or the crook of your arm.'],
+      [52, 0.36, 'Over one shoulder, and tucked under your arm.'],
+      [110, 0.55, 'Across the body, so both hands are free.'],
+    ];
+    const SIDES = [0.085, 0.915, 0.36]; // where the strap meets the bag: left, right, and how far down
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.strap').forEach((root) => {
+      const svg = root.querySelector('.strap__strap');
+      const bag = root.querySelector('.strap__bag');
+      const cm = root.querySelector('[data-cm]');
+      const say = root.querySelector('[data-say]');
+      const inputs = [...root.querySelectorAll('.strap__marks input')];
+      let way = 0;
+      let at = 0;       // where the top of the bag is, in px
+      let speed = 0;
+      let held = null;
+      let running = false;
+      root.classList.add('is-live');
+      svg.innerHTML = '<path data-back fill="none" stroke="#8d6430" stroke-width="9"/><circle r="11" fill="#20262e"/><path data-front fill="none" stroke="var(--leather)" stroke-width="9" stroke-linejoin="round"/><path data-thread fill="none" stroke="#f0d8a8" stroke-width="1" stroke-dasharray="5 4"/>';
+      const [back, front, thread] = svg.querySelectorAll('path');
+      const peg = svg.querySelector('circle');
+
+      // On a phone the peg sits below the heading and the marks are closer together
+      const phone = matchMedia('(max-width: 767px)');
+      const spot = (i) => (phone.matches ? 0.31 + (WAYS[i][1] - 0.2) * 0.7 : WAYS[i][1]) * root.offsetHeight;
+      const length = () => { // cm between the marks
+        const i = at < spot(1) ? 0 : 1;
+        const t = Math.min(Math.max((at - spot(i)) / (spot(i + 1) - spot(i)), -0.3), 1.2);
+        return Math.round(WAYS[i][0] + (WAYS[i + 1][0] - WAYS[i][0]) * t);
+      };
+      const draw = () => {
+        const w = bag.offsetWidth;
+        const x = bag.offsetLeft;
+        const y = at + bag.offsetHeight * SIDES[2];
+        const cx = x + w / 2;
+        const top = root.offsetHeight * (phone.matches ? 0.215 : 0.07);
+        bag.style.transform = `translateY(${at}px)`;
+        peg.setAttribute('cx', cx);
+        peg.setAttribute('cy', top + 9);
+        const line = `M${x + w * SIDES[0]} ${y}L${cx - 14} ${top + 8}Q${cx} ${top - 14} ${cx + 14} ${top + 8}L${x + w * SIDES[1]} ${y}`;
+        front.setAttribute('d', line);
+        thread.setAttribute('d', line);
+        back.setAttribute('d', '');
+        cm.textContent = length();
+      };
+      const frame = () => {
+        if (!held) {
+          speed = (speed + (spot(way) - at) * 0.05) * 0.8;
+          at += speed;
+        }
+        draw();
+        running = Boolean(held) || Math.abs(speed) > 0.05 || Math.abs(spot(way) - at) > 0.3;
+        if (running) requestAnimationFrame(frame);
+        else { at = spot(way); draw(); }
+      };
+      const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+      const choose = (i) => {
+        way = i;
+        inputs[i].checked = true;
+        say.textContent = WAYS[i][2];
+        if (still) { at = spot(i); draw(); } else wake();
+      };
+
+      inputs.forEach((input, i) => input.addEventListener('change', () => choose(i)));
+      bag.addEventListener('pointerdown', (event) => { if (!event.button) { held = { id: event.pointerId, y: event.clientY - at }; speed = 0; wake(); } });
+      window.addEventListener('pointermove', (event) => {
+        if (held && held.id === event.pointerId) at = Math.min(Math.max(event.clientY - held.y, spot(0) - 20), spot(2) + 30);
+      });
+      ['pointerup', 'pointercancel'].forEach((name) => window.addEventListener(name, (event) => {
+        if (!held || held.id !== event.pointerId) return;
+        held = null;
+        const gap = WAYS.map((_, i) => Math.abs(spot(i) - at));
+        choose(gap.indexOf(Math.min(...gap)));
+      }));
+      new ResizeObserver(() => {
+        root.querySelectorAll('.strap__marks label').forEach((label, i) => label.style.setProperty('--y', `${spot(i) + bag.offsetHeight * 0.5}px`));
+        at = spot(way);
+        draw();
+      }).observe(root);
+    });
+  })();
+</script>

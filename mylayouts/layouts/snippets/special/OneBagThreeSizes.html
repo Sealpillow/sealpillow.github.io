@@ -1,0 +1,341 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* One bag in three sizes: pulling the corner makes the bag larger or smaller, and it settles on
+     the closest real size. The phone beside it never changes, so the eye has something to measure by.
+     SIZES in the script has the width in cm of each one; everything is drawn to the same scale. */
+  .sizes {
+    --bg: #ead9d3;
+    --ink: #2c1d1c;
+    --cm: min(1.32vw, 1.9vh, 19px);
+    --at: 26;
+  }
+
+  .sizes {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sizes,
+  .sizes *,
+  .sizes *::before,
+  .sizes *::after {
+    box-sizing: border-box;
+  }
+
+  .sizes h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sizes h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .sizes p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .sizes ol,
+  .sizes ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sizes img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sizes a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sizes a:hover {
+    text-decoration: none;
+  }
+
+  .sizes :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .sizes {
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+    background: linear-gradient(var(--bg) 78%, #d9c0b8 78%);
+  }
+
+  .sizes .sizes__text {
+    position: relative;
+    z-index: 2;
+  }
+
+  .sizes .sizes__text h2 {
+    max-width: 7em;
+  }
+
+  .sizes .sizes__say {
+    position: absolute;
+    bottom: calc(22% + 24px);
+    left: clamp(20px, 5vw, 80px);
+    width: 15em;
+  }
+
+  .sizes .sizes__say strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: clamp(48px, 6.4vw, 104px);
+    font-weight: 400;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  .sizes .sizes__pick {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+  }
+
+  .sizes .sizes__pick legend,
+  .sizes .sizes__pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sizes .sizes__pick span {
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .sizes .sizes__pick span:hover,
+  .sizes .sizes__pick input:checked + span {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .sizes .sizes__pick input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .sizes:not(.is-live) .sizes__pick {
+    display: none;
+  }
+
+  .sizes .sizes__pick {
+    position: absolute;
+    bottom: clamp(16px, 5vh, 48px);
+    left: clamp(20px, 5vw, 80px);
+  }
+
+  .sizes .sizes__scene {
+    position: absolute;
+    bottom: 14%;
+    left: 40%;
+    display: flex;
+    align-items: end;
+    gap: calc(var(--cm) * 3);
+  }
+
+  .sizes .sizes__bag {
+    position: relative;
+    width: calc(var(--at) * var(--cm));
+  }
+
+  .sizes .sizes__bag::after,
+  .sizes .sizes__phone::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: -2%;
+    left: 0;
+    z-index: -1;
+    height: 7%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(50, 20, 20, 0.45), transparent);
+  }
+
+  .sizes .sizes__scene {
+    isolation: isolate;
+  }
+
+  .sizes .sizes__bag img {
+    width: 100%;
+  }
+
+  .sizes .sizes__grip {
+    position: absolute;
+    top: 20%;
+    right: -30px;
+    display: none;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: #fff8f5;
+    color: inherit;
+    cursor: nesw-resize;
+    touch-action: none;
+  }
+
+  .sizes .sizes__grip svg {
+    width: 24px;
+  }
+
+  .sizes.is-live .sizes__grip {
+    display: grid;
+  }
+
+  .sizes .sizes__phone {
+    position: relative;
+    width: calc(7.2 * var(--cm));
+    height: calc(14.8 * var(--cm));
+    border-radius: calc(var(--cm) * 1);
+    background: linear-gradient(115deg, #44494f, #1d2125 60%);
+    box-shadow: inset 0 0 0 2px #6b7178;
+  }
+
+  @media (max-width: 767px) {
+    .sizes {
+      --cm: min(1.86vw, 1.15vh);
+      background: linear-gradient(var(--bg) 62%, #d9c0b8 62%);
+    }
+
+    .sizes .sizes__scene {
+      bottom: 33%;
+      left: 20px;
+      gap: calc(var(--cm) * 4);
+    }
+
+    .sizes .sizes__say {
+      bottom: 84px;
+    }
+  }
+</style>
+
+<section class="sizes">
+  <div class="sizes__text">
+    <h2>One bag, as big as your day</h2>
+    <p><a href="#">See all three</a></p>
+  </div>
+  <p class="sizes__say" aria-live="polite"><strong data-name>Medium</strong><span data-say>26 cm. A book, a bottle and a jumper.</span></p>
+  <div class="sizes__scene">
+    <div class="sizes__bag">
+      <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="Red leather handbag beside a phone">
+      <button class="sizes__grip" type="button" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 18 18 6M11 6h7v7M13 18H6v-7"/></svg ></button>
+    </div>
+    <div class="sizes__phone" aria-hidden="true"></div>
+  </div>
+  <fieldset class="sizes__pick">
+    <legend>Size</legend>
+    <label><input type="radio" name="sizes" value="0"><span>Mini</span></label>
+    <label><input type="radio" name="sizes" value="1" checked><span>Medium</span></label>
+    <label><input type="radio" name="sizes" value="2"><span>Large</span></label>
+  </fieldset>
+</section>
+
+<script>
+  (() => {
+    const SIZES = [
+      ['Mini', 17, '17 cm. Your phone, keys and a card. Nothing you will not use.'],
+      ['Medium', 26, '26 cm. A book, a bottle and a jumper.'],
+      ['Large', 35, '35 cm. A laptop, and lunch as well.'],
+    ];
+
+    document.querySelectorAll('.sizes').forEach((root) => {
+      const bag = root.querySelector('.sizes__bag');
+      const grip = root.querySelector('.sizes__grip');
+      const name = root.querySelector('[data-name]');
+      const say = root.querySelector('[data-say]');
+      const inputs = [...root.querySelectorAll('.sizes__pick input')];
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let size = 1;
+      let at = SIZES[size][1]; // width now, in cm
+      let speed = 0;
+      let held = null;
+      let running = false;
+      root.classList.add('is-live');
+
+      const label = (i) => {
+        if (name.textContent === SIZES[i][0]) return;
+        [name.textContent, , say.textContent] = SIZES[i];
+      };
+      const near = () => SIZES.reduce((best, s, i) => (Math.abs(s[1] - at) < Math.abs(SIZES[best][1] - at) ? i : best), 0);
+      const draw = () => root.style.setProperty('--at', at.toFixed(2));
+      const frame = () => {
+        if (!held) {
+          speed = (speed + (SIZES[size][1] - at) * 0.07) * 0.76;
+          at += speed;
+        }
+        draw();
+        running = Boolean(held) || Math.abs(speed) > 0.01 || Math.abs(SIZES[size][1] - at) > 0.02;
+        if (running) requestAnimationFrame(frame);
+      };
+      const wake = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+      const choose = (i) => {
+        size = i;
+        inputs[i].checked = true;
+        label(i);
+        if (still) { at = SIZES[i][1]; draw(); } else wake();
+      };
+
+      inputs.forEach((input, i) => input.addEventListener('change', () => choose(i)));
+      grip.addEventListener('pointerdown', (event) => {
+        if (event.button) return;
+        held = { id: event.pointerId, x: event.clientX, y: event.clientY, from: at, cm: bag.offsetWidth / at };
+        speed = 0;
+        wake();
+      });
+      window.addEventListener('pointermove', (event) => {
+        if (!held || held.id !== event.pointerId) return;
+        const pull = Math.max(event.clientX - held.x, held.y - event.clientY, -Math.hypot(event.clientX - held.x, event.clientY - held.y));
+        const back = Math.min(event.clientX - held.x, held.y - event.clientY);
+        at = Math.min(Math.max(held.from + (Math.abs(back) > Math.abs(pull) ? back : pull) / held.cm, 14), 37);
+        label(near());
+      });
+      ['pointerup', 'pointercancel'].forEach((type) => window.addEventListener(type, (event) => {
+        if (!held || held.id !== event.pointerId) return;
+        held = null;
+        choose(near());
+      }));
+    });
+  })();
+</script>

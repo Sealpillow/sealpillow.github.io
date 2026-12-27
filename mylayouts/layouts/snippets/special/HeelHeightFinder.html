@@ -1,0 +1,303 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Heel height finder: drag the handle up a ruler to the height you like. The nearest
+     shoe steps forward on a platform that rises to that height.
+     On each shoe, data-height is its heel in cm. Add as many as you like, in any order.
+     --max is the top of the ruler, in cm. */
+  .heel-height {
+    --bg: #f4d9d5;
+    --ink: #2b1013;
+    --step: #d98c88;
+    --max: 10;
+    --height: 5;
+  }
+
+  .heel-height {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .heel-height,
+  .heel-height *,
+  .heel-height *::before,
+  .heel-height *::after {
+    box-sizing: border-box;
+  }
+
+  .heel-height h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .heel-height h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .heel-height p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .heel-height ol,
+  .heel-height ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .heel-height img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .heel-height a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .heel-height a:hover {
+    text-decoration: none;
+  }
+
+  .heel-height :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .heel-height {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 24px clamp(24px, 5vw, 80px);
+    padding: clamp(40px, 6vw, 96px) clamp(20px, 5vw, 80px);
+  }
+
+  .heel-height .heel-height__words {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .heel-height .heel-height__now {
+    margin-top: auto;
+    font-size: clamp(72px, 11vw, 168px);
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .heel-height .heel-height__now small {
+    font-size: 0.25em;
+    letter-spacing: 0;
+  }
+
+  .heel-height .heel-height__names {
+    display: grid;
+    min-height: 84px;
+    margin-top: 20px;
+  }
+
+  .heel-height .heel-height__names li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s;
+  }
+
+  .heel-height .heel-height__names li.is-on {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .heel-height .heel-height__scene {
+    position: relative;
+    height: clamp(420px, 66vh, 640px);
+  }
+
+  .heel-height .heel-height__shoes img {
+    position: absolute;
+    bottom: calc(60px + var(--height) * var(--unit));
+    left: 0;
+    width: 82%;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .heel-height .heel-height__shoes img.is-on {
+    opacity: 1;
+  }
+
+  .heel-height .heel-height__scene {
+    --unit: calc((100% - 260px) / var(--max));
+    container-type: size;
+  }
+
+  .heel-height .heel-height__shoes img {
+    --unit: calc((100cqh - 280px) / var(--max));
+  }
+
+  .heel-height .heel-height__block {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 84%;
+    height: calc(61px + var(--height) * (100cqh - 280px) / var(--max));
+    background: var(--step);
+  }
+
+  .heel-height .heel-height__ruler {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 64px;
+  }
+
+  .heel-height .heel-height__marks {
+    position: absolute;
+    top: 220px;
+    right: 0;
+    bottom: 60px;
+    width: 100%;
+  }
+
+  .heel-height .heel-height__marks i {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--n) / var(--max) * 100%);
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .heel-height .heel-height__marks i:nth-child(5n + 1) {
+    width: 34px;
+  }
+
+  .heel-height .heel-height__knob {
+    position: absolute;
+    right: 0;
+    bottom: calc(60px + var(--height) * (100cqh - 280px) / var(--max));
+    width: 60px;
+    height: 44px;
+    background: var(--ink);
+    border-radius: 22px;
+    transform: translateY(50%);
+    pointer-events: none;
+  }
+
+  .heel-height .heel-height__knob::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 44' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M24 18l6-6 6 6M24 26l6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .heel-height .heel-height__range {
+    position: absolute;
+    top: 198px;
+    right: 0;
+    bottom: 38px;
+    width: 64px;
+    height: calc(100% - 236px);
+    margin: 0;
+    opacity: 0;
+    writing-mode: vertical-lr;
+    direction: rtl;
+    cursor: ns-resize;
+    touch-action: none;
+  }
+
+  .heel-height .heel-height__range:focus-visible + .heel-height__knob {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 767px) {
+    .heel-height {
+      grid-template-columns: 1fr;
+    }
+
+    .heel-height .heel-height__now {
+      margin-top: 20px;
+    }
+
+    .heel-height .heel-height__scene {
+      height: 400px;
+    }
+
+    .heel-height .heel-height__shoes img {
+      width: 76%;
+    }
+
+    .heel-height .heel-height__block {
+      width: 78%;
+    }
+  }
+</style>
+
+<section class="heel-height">
+  <div class="heel-height__words">
+    <h2>How high today?</h2>
+    <p class="heel-height__now" aria-hidden="true"><span>5</span> <small>cm</small></p>
+    <ul class="heel-height__names" aria-live="polite">
+      <li><h3>Studded ballet flat</h3><p>For all day, and the walk home. <a href="#">See the flat</a></p></li>
+      <li class="is-on"><h3>Block-heel sandal</h3><p>Some height, no wobble. <a href="#">See the sandal</a></p></li>
+      <li><h3>Studded slingback</h3><p>For sitting down looking good. <a href="#">See the slingback</a></p></li>
+    </ul>
+  </div>
+  <div class="heel-height__scene">
+    <div class="heel-height__shoes">
+      <img src="../../media/craft/cut-flat.webp" data-height="1" alt="">
+      <img class="is-on" src="../../media/craft/cut-sandal.webp" data-height="5" alt="">
+      <img src="../../media/craft/cut-slingback.webp" data-height="8" alt="">
+    </div>
+    <span class="heel-height__block"></span>
+    <div class="heel-height__ruler">
+      <div class="heel-height__marks" aria-hidden="true"></div>
+      <input class="heel-height__range" type="range" min="0" max="10" step="0.5" value="5" aria-label="Heel height in centimetres">
+      <span class="heel-height__knob"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.heel-height').forEach((root) => {
+      const range = root.querySelector('.heel-height__range');
+      const number = root.querySelector('.heel-height__now span');
+      const shoes = [...root.querySelectorAll('[data-height]')];
+      const names = [...root.querySelectorAll('.heel-height__names li')];
+      const max = Number(range.max);
+      root.style.setProperty('--max', max);
+      root.querySelector('.heel-height__marks').innerHTML = Array.from({ length: max + 1 }, (_, i) => `<i style="--n: ${i}"></i>`).join('');
+
+      const show = () => {
+        const height = Number(range.value);
+        root.style.setProperty('--height', height);
+        number.textContent = height;
+        const away = shoes.map((shoe) => Math.abs(Number(shoe.dataset.height) - height));
+        const nearest = away.indexOf(Math.min(...away));
+        [shoes, names].forEach((list) => list.forEach((el, i) => el.classList.toggle('is-on', i === nearest)));
+      };
+      range.addEventListener('input', show);
+      show();
+    });
+  })();
+</script>

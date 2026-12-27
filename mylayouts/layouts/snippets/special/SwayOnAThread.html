@@ -1,0 +1,233 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* They are light: each bag hangs from one thread and sways as the cursor passes. A heavier one
+     moves less. Touching a bag gives it a gentle push and shows what it weighs.
+     data-grams is the weight: it is shown, and it sets how far the bag sways. One to four bags
+     fit; --x, --y and --w place them. */
+  .sway {
+    --bg: #e7e4ee;
+    --ink: #22202e;
+  }
+
+  .sway {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sway,
+  .sway *,
+  .sway *::before,
+  .sway *::after {
+    box-sizing: border-box;
+  }
+
+  .sway h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .sway h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .sway p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .sway ol,
+  .sway ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .sway img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .sway a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .sway a:hover {
+    text-decoration: none;
+  }
+
+  .sway :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .sway {
+    display: grid;
+    align-content: end;
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .sway .sway__weight {
+    font-size: clamp(88px, 15vw, 240px);
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+  }
+
+  .sway .sway__weight {
+    font-size: clamp(88px, 15vw, 240px);
+    line-height: 0.82;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sway .sway__weight small {
+    margin-left: 0.1em;
+    font-size: 0.32em;
+    letter-spacing: 0;
+  }
+
+  .sway .sway__copy {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 40px;
+    margin-top: 28px;
+  }
+
+  .sway .sway__copy h2 {
+    font-size: clamp(22px, 2vw, 30px);
+    letter-spacing: -0.01em;
+  }
+
+  .sway .sway__bag {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: min(var(--w) * 1vw, var(--w) * 14px);
+    height: var(--y);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transform-origin: 50% -10vh;
+    will-change: transform;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .sway .sway__bag::before {
+    content: "";
+    position: absolute;
+    top: -20vh;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: var(--ink);
+    opacity: 0.6;
+  }
+
+  .sway .sway__bag img {
+    position: absolute;
+    top: calc(100% - 2px);
+    left: 0;
+    width: 100%;
+    filter: drop-shadow(0 22px 18px rgba(40, 30, 70, 0.22));
+  }
+
+  @media (max-width: 767px) {
+    .sway .sway__bag {
+      left: var(--mx);
+      width: calc(var(--w) * 2vw);
+      height: var(--my);
+    }
+  }
+</style>
+
+<section class="sway">
+  <button class="sway__bag" type="button" data-grams="310" style="--x: 9%; --y: 17vh; --w: 19; --mx: 4%; --my: 9vh"><img src="../../media/craft/cut-tan-bag.webp" width="257" height="250" alt="Small tan bag with a knot"></button>
+  <button class="sway__bag" type="button" data-grams="420" style="--x: 41%; --y: 31vh; --w: 21; --mx: 54%; --my: 17vh"><img src="../../media/craft/cut-drawstring.webp" width="291" height="244" alt="Black drawstring bag with a chain"></button>
+  <button class="sway__bag" type="button" data-grams="580" style="--x: 68%; --y: 12vh; --w: 26; --mx: 23%; --my: 39vh"><img src="../../media/craft/cut-duffle.webp" width="399" height="268" alt="Black canvas duffle bag"></button>
+  <p class="sway__weight" aria-live="polite"><span data-shown>310</span><small>g</small></p>
+  <div class="sway__copy">
+    <h2>You will forget you are carrying it.</h2>
+    <p><a href="#">See the light ones</a></p>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    document.querySelectorAll('.sway').forEach((root) => {
+      const shown = root.querySelector('[data-shown]');
+      const bags = [...root.querySelectorAll('.sway__bag')].map((el, i) => ({ el, grams: Number(el.dataset.grams), angle: 2.6 - i * 1.7, speed: 0 }));
+      let last = 0;
+      let running = false;
+
+      const frame = (now) => {
+        const k = Math.min((now - last) / 16.7, 3);
+        last = now;
+        let moving = false;
+        bags.forEach((bag) => {
+          bag.speed += (-bag.angle * 0.0026 - bag.speed * 0.007) * k;
+          bag.angle += bag.speed * k;
+          bag.el.style.transform = `rotate(${bag.angle}deg)`;
+          if (Math.abs(bag.angle) + Math.abs(bag.speed) * 20 > 0.03) moving = true;
+        });
+        running = running && moving;
+        if (running) requestAnimationFrame(frame);
+      };
+      const start = () => {
+        if (running || still) return;
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      };
+      const push = (bag, force) => {
+        bag.speed = Math.min(Math.max(bag.speed + (force * 110) / bag.grams, -0.34), 0.34);
+        start();
+      };
+
+      bags.forEach((bag) => {
+        let from = null;
+        const show = () => { shown.textContent = bag.grams; };
+        bag.el.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') { from = event.clientX; show(); } });
+        // The air of a passing cursor carries the bag along
+        bag.el.addEventListener('pointermove', (event) => {
+          if (from !== null) push(bag, Math.min(Math.max(from - event.clientX, -30), 30) * 0.004);
+          from = event.clientX;
+        });
+        bag.el.addEventListener('pointerleave', () => { from = null; });
+        bag.el.addEventListener('focus', show);
+        bag.el.addEventListener('click', () => { show(); push(bag, bag.angle > 0 ? -0.55 : 0.55); });
+      });
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting) start();
+        else running = false;
+      }).observe(root);
+    });
+  })();
+</script>

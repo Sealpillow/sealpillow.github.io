@@ -1,0 +1,207 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Detail rail: the product stays at the top of a phone screen while a row of cards is
+     swiped below. The picture glides in close to whichever detail the card is about.
+     On each card, data-x and data-y are the detail in % of the picture and data-zoom how
+     close. The first card shows the whole product. */
+  .rail-zoom {
+    --bg: #f0f0f0;
+    --ink: #12131a;
+  }
+
+  .rail-zoom {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .rail-zoom,
+  .rail-zoom *,
+  .rail-zoom *::before,
+  .rail-zoom *::after {
+    box-sizing: border-box;
+  }
+
+  .rail-zoom h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .rail-zoom h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .rail-zoom p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .rail-zoom ol,
+  .rail-zoom ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-zoom img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .rail-zoom a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .rail-zoom a:hover {
+    text-decoration: none;
+  }
+
+  .rail-zoom :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .rail-zoom {
+    max-width: 480px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+
+  .rail-zoom h2 {
+    padding: 28px 20px 0;
+    font-size: 32px;
+  }
+
+  .rail-zoom .rail-zoom__view {
+    height: 88vw;
+    max-height: 420px;
+    margin-top: 16px;
+    overflow: hidden;
+  }
+
+  .rail-zoom .rail-zoom__view img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: translate(var(--mx, 0%), var(--my, 0%)) scale(var(--near, 1));
+  }
+
+  .rail-zoom .rail-zoom__rail {
+    display: flex;
+    gap: 10px;
+    padding: 0 11%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .rail-zoom .rail-zoom__rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rail-zoom .rail-zoom__rail li {
+    flex: 0 0 100%;
+    min-height: 150px;
+    padding: 20px;
+    background: #fff;
+    scroll-snap-align: center;
+  }
+
+  .rail-zoom .rail-zoom__dots {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 14px 0 22px;
+  }
+
+  .rail-zoom .rail-zoom__dots button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    background: radial-gradient(circle, currentColor 4px, transparent 4.6px);
+    color: inherit;
+    opacity: 0.3;
+    cursor: pointer;
+  }
+
+  .rail-zoom .rail-zoom__dots button.is-on {
+    opacity: 1;
+  }
+</style>
+
+<section class="rail-zoom">
+  <h2>Swipe for the details</h2>
+  <div class="rail-zoom__view">
+    <img src="../../media/product-landscape-3.jpg" width="2000" height="1363" alt="Navy and white trainer from the side">
+  </div>
+  <ol class="rail-zoom__rail" tabindex="0" aria-label="Details of the trainer">
+    <li data-x="50" data-y="50" data-zoom="1.15"><h3>The court trainer</h3><p>Low, light, and quiet about it. $109.</p></li>
+    <li data-x="18" data-y="41" data-zoom="3"><h3>Heel</h3><p>White leather over a collar padded at the ankle.</p></li>
+    <li data-x="54" data-y="37" data-zoom="3"><h3>Laces</h3><p>Flat cotton. Flat laces stay tied for longer.</p></li>
+    <li data-x="82" data-y="53" data-zoom="3"><h3>Toe</h3><p>A suede wrap where shoes wear out first.</p></li>
+    <li data-x="38" data-y="69" data-zoom="3.2"><h3>Sole</h3><p>Ribbed under the arch, for grip on stairs. <a href="#">See the trainer</a></p></li>
+  </ol>
+  <div class="rail-zoom__dots"></div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.rail-zoom').forEach((root) => {
+      const rail = root.querySelector('.rail-zoom__rail');
+      const view = root.querySelector('.rail-zoom__view');
+      const img = view.querySelector('img');
+      const cards = [...rail.children];
+      const dotRow = root.querySelector('.rail-zoom__dots');
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dots = cards.map((card, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', card.querySelector('h3').textContent);
+        dot.addEventListener('click', () => rail.scrollTo({ left: i * step(), behavior: calm ? 'auto' : 'smooth' }));
+        return dotRow.appendChild(dot);
+      });
+      function step() { return cards[1].offsetLeft - cards[0].offsetLeft; }
+
+      // The camera position is mixed from the two cards nearest the middle
+      const draw = () => {
+        const at = Math.min(Math.max(rail.scrollLeft / step(), 0), cards.length - 1);
+        const i = Math.min(Math.floor(at), cards.length - 2);
+        const t = calm ? Math.round(at - i) : at - i;
+        const [x, y, zoom] = ['x', 'y', 'zoom'].map((key) => {
+          const from = Number(cards[i].dataset[key]);
+          return from + (Number(cards[i + 1].dataset[key]) - from) * t;
+        });
+        // The picture is fitted inside its box, so % of the picture is not % of the box
+        const ratio = img.naturalWidth / img.naturalHeight || 2000 / 1363;
+        const wide = Math.min(1, (view.clientHeight * ratio) / view.clientWidth);
+        const tall = Math.min(1, view.clientWidth / ratio / view.clientHeight);
+        img.style.setProperty('--near', zoom);
+        img.style.setProperty('--mx', `${(50 - x) * zoom * wide}%`);
+        img.style.setProperty('--my', `${(50 - y) * zoom * tall}%`);
+        dots.forEach((dot, k) => dot.classList.toggle('is-on', k === Math.round(at)));
+      };
+      rail.addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true });
+      window.addEventListener('resize', draw);
+      draw();
+    });
+  })();
+</script>

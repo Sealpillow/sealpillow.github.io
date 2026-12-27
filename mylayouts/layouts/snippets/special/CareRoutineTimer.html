@@ -1,0 +1,290 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Care routine: a follow-along guide with a timer. Press start and each step runs for its
+     own time while the shoe goes from dusty to clean; pause, or jump to any step.
+     data-seconds on a step is how long it runs (kept short here to try it out), and
+     data-look is the CSS filter the shoe has once that step is done. */
+  .care {
+    --bg: #e6e9dc;
+    --ink: #1d2414;
+    --mark: #52692a;
+  }
+
+  .care {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .care,
+  .care *,
+  .care *::before,
+  .care *::after {
+    box-sizing: border-box;
+  }
+
+  .care h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .care h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .care p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .care ol,
+  .care ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .care img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .care a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .care a:hover {
+    text-decoration: none;
+  }
+
+  .care :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .care {
+    padding: clamp(40px, 6vw, 88px) clamp(20px, 5vw, 80px);
+  }
+
+  .care .care__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 96px);
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+
+  .care .care__dial {
+    position: relative;
+    width: min(100%, 540px);
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+
+  .care .care__dial svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .care .care__dial img {
+    position: absolute;
+    top: 46%;
+    left: 13%;
+    width: 74%;
+    filter: brightness(1.9) contrast(0.5) sepia(0.35);
+    transform: translateY(-50%);
+    transition: filter 1.2s;
+  }
+
+  .care .care__time {
+    position: absolute;
+    bottom: 19%;
+    left: 0;
+    width: 100%;
+    font-size: clamp(30px, 3.6vw, 48px);
+    line-height: 1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .care .care__steps {
+    margin: 28px 0;
+  }
+
+  .care .care__steps button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 20px;
+    width: 100%;
+    padding: 14px 0;
+    border: 0;
+    border-top: 1px solid rgba(29, 36, 20, 0.25);
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    background: none;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+
+  .care .care__steps button:hover,
+  .care .care__steps .is-on button {
+    opacity: 1;
+  }
+
+  .care .care__steps strong {
+    font-size: 22px;
+    font-weight: 400;
+  }
+
+  .care .care__steps em {
+    font-style: normal;
+  }
+
+  .care .care__steps span {
+    grid-column: 1;
+    max-width: 400px;
+    margin-top: 4px;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  .care .care__play {
+    min-width: 150px;
+    min-height: 48px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 24px;
+    font: inherit;
+    font-size: 17px;
+    color: #fff;
+    background: var(--mark);
+    cursor: pointer;
+  }
+
+  .care .care__play:hover {
+    background: var(--ink);
+  }
+
+  @media (max-width: 767px) {
+    .care .care__grid {
+      grid-template-columns: 1fr;
+    }
+
+    .care .care__dial {
+      width: 78%;
+    }
+  }
+</style>
+
+<section class="care">
+  <div class="care__grid">
+    <div class="care__dial">
+      <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" stroke="currentColor" stroke-opacity="0.15" stroke-width="1.2"/>
+        <circle class="care__ring" cx="50" cy="50" r="48" stroke="var(--mark)" stroke-width="1.8" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"/>
+      </svg >
+      <img src="../../media/craft/cut-driver.webp" width="608" height="208" alt="Black leather driving shoe">
+      <p class="care__time" aria-hidden="true"></p>
+    </div>
+    <div>
+      <h2>Clean shoes in four songs</h2>
+      <ol class="care__steps">
+        <li data-seconds="12" data-look="brightness(1.5) contrast(0.68) sepia(0.15)"><button type="button"><strong>Brush</strong><em>3 min</em><span>Dry brush, heel to toe. Get into the seams.</span></button></li>
+        <li data-seconds="8" data-look="brightness(1.25) contrast(0.8)"><button type="button"><strong>Wipe</strong><em>2 min</em><span>A damp cloth, never a wet one.</span></button></li>
+        <li data-seconds="14" data-look="brightness(1.05) contrast(0.98)"><button type="button"><strong>Feed</strong><em>4 min</em><span>A pea of cream, rubbed in small circles.</span></button></li>
+        <li data-seconds="10" data-look="none"><button type="button"><strong>Shine</strong><em>3 min</em><span>Soft cloth, long strokes, until you see a window in it.</span></button></li>
+      </ol>
+      <button class="care__play" type="button">Start</button>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    document.querySelectorAll('.care').forEach((root) => {
+      const steps = [...root.querySelectorAll('.care__steps li')];
+      const play = root.querySelector('.care__play');
+      const ring = root.querySelector('.care__ring');
+      const time = root.querySelector('.care__time');
+      const shoe = root.querySelector('.care__dial img');
+      let now = 0;
+      let spent = 0; // seconds into this step
+      let last = 0;
+      let running = false;
+
+      const draw = () => {
+        const seconds = Number(steps[now].dataset.seconds);
+        const left = Math.max(Math.ceil(seconds - spent), 0);
+        time.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+        ring.style.strokeDashoffset = 1 - Math.min(spent / seconds, 1);
+        steps.forEach((step, i) => step.classList.toggle('is-on', i === now));
+        shoe.style.filter = now ? steps[now - 1].dataset.look : '';
+      };
+
+      const tick = (stamp) => {
+        if (!running) return;
+        spent += Math.min((stamp - last) / 1000, 0.5);
+        last = stamp;
+        if (spent >= Number(steps[now].dataset.seconds)) {
+          if (now === steps.length - 1) {
+            running = false;
+            draw();
+            shoe.style.filter = steps[now].dataset.look;
+            time.textContent = 'Done';
+            play.textContent = 'Start again';
+            return;
+          }
+          now += 1;
+          spent = 0;
+        }
+        draw();
+        requestAnimationFrame(tick);
+      };
+
+      const run = (on) => {
+        if (on && !running) {
+          last = performance.now();
+          requestAnimationFrame(tick);
+        }
+        running = on;
+        play.textContent = on ? 'Pause' : 'Carry on';
+      };
+
+      play.addEventListener('click', () => {
+        if (play.textContent === 'Start again') { now = 0; spent = 0; }
+        run(!running);
+      });
+      steps.forEach((step, i) => step.querySelector('button').addEventListener('click', () => {
+        now = i;
+        spent = 0;
+        draw();
+        run(true);
+      }));
+      draw();
+    });
+  })();
+</script>

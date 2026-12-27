@@ -1,0 +1,119 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky split, the other way round: the large image fills the screen and stays, while a column of
+     small ones scrolls past it. Works with two small images or more. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-large {
+    --sticky-top: 0px; /* the height of the header, if that is sticky too */
+
+    display: grid;
+    grid-template-columns: 65.92% 34.08%;
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-large,
+  .stick-large * {
+    box-sizing: border-box;
+  }
+
+  .stick-large__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-large__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-large__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-large__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-large__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* after .stick-large__media, so it wins over position: relative */
+  .stick-large__media--sticky {
+    position: sticky;
+    top: var(--sticky-top);
+    height: min(100vh - var(--sticky-top), 80vw); /* 80vw: not too tall on an upright tablet */
+    height: min(100svh - var(--sticky-top), 80vw);
+  }
+
+  /* The part of the image to keep when the screen is wide */
+  .stick-large__media--sticky .stick-large__img {
+    object-position: 50% 12%;
+  }
+
+  /* Phones: nothing sticks. The large image, then the small ones left and right in turn. */
+  @media (max-width: 767.98px) {
+    .stick-large {
+      grid-template-columns: 1fr;
+    }
+
+    .stick-large__media--sticky {
+      position: relative;
+      height: auto;
+      aspect-ratio: 414 / 530;
+    }
+
+    .stick-large__media--small {
+      width: 60%;
+    }
+
+    .stick-large__media--small:nth-child(odd) {
+      margin-left: auto;
+    }
+  }
+</style>
+
+<section class="stick-large">
+  <!-- large, left: sticks -->
+  <div class="stick-large__media stick-large__media--large stick-large__media--sticky">
+    <a class="stick-large__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-large__img" src="../../media/portrait-2.jpg" alt="Woman in a grey knitted dress holding a black handbag" loading="lazy">
+    </a>
+  </div>
+
+  <!-- small ones, right: scroll -->
+  <div class="stick-large__column">
+    <div class="stick-large__media stick-large__media--small">
+      <a class="stick-large__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-large__img" src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red leather handbag" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-large__media stick-large__media--small">
+      <a class="stick-large__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-large__img" src="../../media/c_newarrival_pw_productimage_2.webp" alt="Red block-heel sandal" loading="lazy">
+      </a>
+    </div>
+    <div class="stick-large__media stick-large__media--small">
+      <a class="stick-large__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+        <img class="stick-large__img" src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag" loading="lazy">
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

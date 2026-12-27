@@ -1,0 +1,137 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky split that swaps sides: the small image sticks on the right, then on the left, then on the
+     right again. Every row is its own section, so each one lets go before the next takes over. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-swap {
+    --sticky-top: 0px; /* the height of the header, if that is sticky too */
+
+    display: grid;
+    grid-template-columns: 65.92% 34.08%;
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-swap,
+  .stick-swap * {
+    box-sizing: border-box;
+  }
+
+  .stick-swap__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-swap__media--large { aspect-ratio: 949 / 1162; }
+  .stick-swap__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-swap__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-swap__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-swap__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* The small image comes first in these rows, so the columns swap as well */
+  .stick-swap--left {
+    grid-template-columns: 34.08% 65.92%;
+  }
+
+  /* after .stick-swap__media, so it wins over position: relative */
+  .stick-swap__media--sticky {
+    position: sticky;
+    top: var(--sticky-top);
+  }
+
+  /* Phones: nothing sticks. The small image on top, right and left in turn. */
+  @media (max-width: 767.98px) {
+    .stick-swap,
+    .stick-swap--left {
+      grid-template-columns: 1fr;
+    }
+
+    .stick-swap__media--small {
+      order: -1;
+      width: 60%;
+      margin-left: auto;
+    }
+
+    .stick-swap--left .stick-swap__media--small {
+      margin-left: 0;
+    }
+
+    .stick-swap__media--sticky {
+      position: static;
+    }
+
+    .stick-swap__media--large {
+      aspect-ratio: 414 / 530;
+    }
+  }
+</style>
+
+<!-- right sticks -->
+<section class="stick-swap">
+  <div class="stick-swap__media stick-swap__media--large">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+    </a>
+  </div>
+  <div class="stick-swap__media stick-swap__media--small stick-swap__media--sticky">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/c_newarrival_pm_productimage_4.webp" alt="Black driving shoe" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- left sticks -->
+<section class="stick-swap stick-swap--left">
+  <div class="stick-swap__media stick-swap__media--small stick-swap__media--sticky">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/c_newarrival_pw_productimage_3.webp" alt="Red leather handbag" loading="lazy">
+    </a>
+  </div>
+  <div class="stick-swap__media stick-swap__media--large">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/portrait-2.jpg" alt="Woman in a grey knitted dress holding a black handbag" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- right sticks -->
+<section class="stick-swap">
+  <div class="stick-swap__media stick-swap__media--large">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/landscape-1.jpg" alt="Woman in a white shirt floating in dark blue water" loading="lazy">
+    </a>
+  </div>
+  <div class="stick-swap__media stick-swap__media--small stick-swap__media--sticky">
+    <a class="stick-swap__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-swap__img" src="../../media/c_newarrival_pm_productimage_3.webp" alt="Black duffle bag" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

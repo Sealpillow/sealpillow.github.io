@@ -1,0 +1,101 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sticky split, left: the small image on the left stays at the top of the screen while the large
+     one on the right scrolls past, and lets go when both end on the same line. */
+  /* overflow-x: hidden on html, body or any parent stops sticky from working. clip does not. */
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
+
+  .stick-left {
+    --sticky-top: 0px; /* the height of the header, if that is sticky too */
+
+    display: grid;
+    grid-template-columns: 34.08% 65.92%;
+    align-items: start; /* needed: a stretched column has no room to stick */
+  }
+
+  .stick-left,
+  .stick-left * {
+    box-sizing: border-box;
+  }
+
+  .stick-left__media {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #f0f0f0;
+  }
+
+  .stick-left__media--large { aspect-ratio: 949 / 1162; }
+  .stick-left__media--small { aspect-ratio: 491 / 646; }
+
+  .stick-left__link {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .stick-left__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -4px;
+  }
+
+  .stick-left__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* after .stick-left__media, so it wins over position: relative */
+  .stick-left__media--sticky {
+    position: sticky;
+    top: var(--sticky-top);
+  }
+
+  /* Phones: nothing sticks. The small image on top and on the left, the large one below. */
+  @media (max-width: 767.98px) {
+    .stick-left {
+      grid-template-columns: 1fr;
+    }
+
+    .stick-left__media--small {
+      order: -1;
+      width: 60%;
+      margin-right: auto;
+    }
+
+    .stick-left__media--sticky {
+      position: static;
+    }
+
+    .stick-left__media--large {
+      aspect-ratio: 414 / 530;
+    }
+  }
+</style>
+
+<section class="stick-left">
+  <!-- small, left: sticks -->
+  <div class="stick-left__media stick-left__media--small stick-left__media--sticky">
+    <a class="stick-left__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-left__img" src="../../media/c_newarrival_pm_productimage_4.webp" alt="Black driving shoe" loading="lazy">
+    </a>
+  </div>
+
+  <!-- large, right: scrolls -->
+  <div class="stick-left__media stick-left__media--large">
+    <a class="stick-left__link js-shop-the-collection" data-pid="PRODUCT_ID" href="$url('Product-Show', 'pid', 'PRODUCT_ID')$">
+      <img class="stick-left__img" src="../../media/portrait-1.jpg" alt="Man in a navy jacket and jeans sitting on stone steps" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<!-- DEMO ONLY: empty space, so there is something to scroll to. Leave it out on a real page. -->
+<div style="height: 60vh"></div>

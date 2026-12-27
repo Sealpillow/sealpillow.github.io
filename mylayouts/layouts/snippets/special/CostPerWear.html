@@ -1,0 +1,384 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It is worth the price: choose the days you would wear it and for how many years, and the
+     price turns into a price per wear. The number gets smaller, and the shoe takes its place.
+     PRODUCTS in the script has the price, picture and width of each; data-sign is the currency. */
+  .per-wear {
+    --bg: #e3e7dc;
+    --ink: #20281c;
+    --much: 1;
+  }
+
+  .per-wear {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .per-wear,
+  .per-wear *,
+  .per-wear *::before,
+  .per-wear *::after {
+    box-sizing: border-box;
+  }
+
+  .per-wear h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .per-wear h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .per-wear p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .per-wear ol,
+  .per-wear ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .per-wear img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .per-wear a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .per-wear a:hover {
+    text-decoration: none;
+  }
+
+  .per-wear :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .per-wear {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: max(100vh, 620px);
+    min-height: max(100svh, 620px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px) clamp(24px, 5vh, 48px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .per-wear .per-wear__number {
+    position: absolute;
+    bottom: 27%;
+    left: clamp(20px, 5vw, 80px);
+    z-index: 2;
+    transform: scale(calc(0.24 + 0.76 * var(--much)));
+    transform-origin: 0 100%;
+    transition: transform 0.8s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .per-wear .per-wear__number {
+    font-size: clamp(130px, 21vw, 340px);
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .per-wear .per-wear__product {
+    position: absolute;
+    right: clamp(20px, 5vw, 80px);
+    bottom: 27%;
+    width: calc(min(66vw, 104vh, 940px) * var(--size, 1));
+    transform: scale(calc(1 - 0.6 * var(--much)));
+    transform-origin: 100% 100%;
+    transition: transform 0.8s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+
+  .per-wear .per-wear__product::before {
+    content: "";
+    position: absolute;
+    right: 2%;
+    bottom: -5%;
+    left: 2%;
+    height: 14%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(30, 40, 20, 0.45), transparent);
+  }
+
+  .per-wear .per-wear__product img {
+    position: relative;
+    width: 100%;
+  }
+
+  .per-wear .per-wear__foot {
+    position: relative;
+    z-index: 3;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr auto minmax(200px, 280px);
+    align-items: end;
+    gap: 16px clamp(24px, 4vw, 64px);
+  }
+
+  .per-wear:not(.is-live) fieldset,
+  .per-wear:not(.is-live) .per-wear__years {
+    display: none;
+  }
+
+  .per-wear .per-wear__pick {
+    display: flex;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+    pointer-events: auto;
+  }
+
+  .per-wear .per-wear__pick legend,
+  .per-wear .per-wear__pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .per-wear .per-wear__pick span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .per-wear .per-wear__pick span:hover,
+  .per-wear .per-wear__pick input:checked + span {
+    text-decoration: underline;
+  }
+
+  .per-wear .per-wear__pick input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .per-wear:not(.is-live) .per-wear__pick {
+    display: none;
+  }
+
+  .per-wear .per-wear__days {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .per-wear .per-wear__days legend {
+    padding: 0 0 6px;
+    font-size: 16px;
+  }
+
+  .per-wear .per-wear__days input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .per-wear .per-wear__days span {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid rgba(32, 40, 28, 0.4);
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+  }
+
+  .per-wear .per-wear__days span:hover {
+    border-color: var(--ink);
+  }
+
+  .per-wear .per-wear__days input:checked + span {
+    background: var(--ink);
+    color: #fff;
+  }
+
+  .per-wear .per-wear__days input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+
+  .per-wear .per-wear__days input:checked:focus-visible + span {
+    outline-color: var(--ink);
+  }
+
+  .per-wear .per-wear__years {
+    font-size: 16px;
+  }
+
+  .per-wear .per-wear__years input {
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 6px 0 0;
+    accent-color: var(--ink);
+    cursor: pointer;
+  }
+
+  @media (max-width: 767px) {
+    .per-wear .per-wear__number {
+      bottom: 41%;
+    }
+
+    .per-wear .per-wear__number {
+      font-size: 40vw;
+    }
+
+    .per-wear .per-wear__product {
+      bottom: 41%;
+      width: calc(86vw * var(--size-phone, 1));
+    }
+
+    .per-wear .per-wear__product {
+      margin-bottom: calc((0.24 + 0.76 * var(--much)) * 34vw + 14px);
+    }
+
+    .per-wear .per-wear__foot {
+      grid-template-columns: 1fr;
+    }
+
+    .per-wear .per-wear__days span {
+      width: 42px;
+      height: 42px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .per-wear .per-wear__number,
+    .per-wear .per-wear__product {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="per-wear" data-sign="€">
+  <div class="per-wear__text">
+    <h2>What it really costs</h2>
+    <fieldset class="per-wear__pick">
+      <legend>Product</legend>
+      <label><input type="radio" name="per-wear" value="trainer" checked><span>Trainer</span></label>
+      <label><input type="radio" name="per-wear" value="sandal"><span>Sandal</span></label>
+      <label><input type="radio" name="per-wear" value="bag"><span>Handbag</span></label>
+      <label><input type="radio" name="per-wear" value="oxford"><span>Lace-up</span></label>
+    </fieldset>
+    <p><a href="#">See the product</a></p>
+  </div>
+  <div class="per-wear__product"><img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer"></div>
+  <p class="per-wear__number" aria-hidden="true">€189</p>
+  <div class="per-wear__foot">
+    <p data-line aria-live="polite">€189, on the day you buy it.</p>
+    <fieldset class="per-wear__days">
+      <legend>Days you would wear it</legend>
+      <label><input type="checkbox" aria-label="Monday"><span aria-hidden="true">M</span></label>
+      <label><input type="checkbox" aria-label="Tuesday"><span aria-hidden="true">T</span></label>
+      <label><input type="checkbox" aria-label="Wednesday"><span aria-hidden="true">W</span></label>
+      <label><input type="checkbox" aria-label="Thursday"><span aria-hidden="true">T</span></label>
+      <label><input type="checkbox" aria-label="Friday"><span aria-hidden="true">F</span></label>
+      <label><input type="checkbox" aria-label="Saturday"><span aria-hidden="true">S</span></label>
+      <label><input type="checkbox" aria-label="Sunday"><span aria-hidden="true">S</span></label>
+    </fieldset>
+    <label class="per-wear__years"><span data-years>For 1 year</span><input type="range" min="1" max="8" value="1"></label>
+  </div>
+</section>
+
+<script>
+  (() => {
+    // Price, picture, its width and height, and how wide it is shown (1 is the widest)
+    const PRODUCTS = {
+      trainer: [189, '../../media/craft/cut-trainer.webp', 1152, 464, 1, 1],
+      sandal: [129, '../../media/craft/cut-sandal.webp', 569, 156, 0.66, 0.86],
+      bag: [249, '../../media/craft/cut-red-bag.webp', 371, 369, 0.42, 0.5],
+      oxford: [159, '../../media/craft/cut-oxford.webp', 379, 137, 0.5, 0.86],
+    };
+
+    document.querySelectorAll('.per-wear').forEach((root) => {
+      let price = PRODUCTS.trainer[0];
+      const img = root.querySelector('.per-wear__product img');
+      const sign = root.dataset.sign;
+      const days = [...root.querySelectorAll('.per-wear__days input')];
+      const years = root.querySelector('.per-wear__years input');
+      const number = root.querySelector('.per-wear__number');
+      const line = root.querySelector('[data-line]');
+      const label = root.querySelector('[data-years]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = price;
+      let goal = price;
+      let running = false;
+      root.classList.add('is-live');
+
+      const money = (n) => sign + (n >= 100 ? Math.round(n) : n.toFixed(2));
+      const count = () => {
+        shown = goal + (shown - goal) * 0.84;
+        if (Math.abs(shown - goal) < 0.005 || still) { shown = goal; running = false; }
+        number.textContent = money(shown);
+        if (running) requestAnimationFrame(count);
+      };
+
+      const update = () => {
+        const week = days.filter((day) => day.checked).length;
+        const wears = Math.max(week * 52 * years.value, 1);
+        const time = `${years.value} year${years.value > 1 ? 's' : ''}`;
+        goal = price / wears;
+        label.textContent = `For ${time}`;
+        line.textContent = week
+          ? `${money(goal)} each time. That is ${sign}${price} over ${wears.toLocaleString('en')} wears.`
+          : `${sign}${price}, on the day you buy it.`;
+        // 1 for the full price, 0 for the lowest it can get
+        root.style.setProperty('--much', (Math.log(goal * wearsMost / price) / Math.log(wearsMost)).toFixed(3));
+        if (running) return;
+        running = true;
+        count();
+      };
+      const wearsMost = 7 * 52 * Number(years.max);
+      root.querySelectorAll('.per-wear__pick input').forEach((input) => input.addEventListener('change', () => {
+        const [cost, src, w, h, size, phone] = PRODUCTS[input.value];
+        price = cost;
+        Object.assign(img, { src, width: w, height: h, alt: input.nextElementSibling.textContent });
+        root.style.setProperty('--size', size);
+        root.style.setProperty('--size-phone', phone);
+        update();
+      }));
+      [...days, years].forEach((input) => input.addEventListener('input', update));
+      update();
+    });
+  })();
+</script>

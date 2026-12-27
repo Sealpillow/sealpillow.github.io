@@ -1,0 +1,384 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* It is flexible: drag the heel up and the shoe bends at the ball of the foot, as it does when
+     walking. Let go and the sole comes back flat.
+     PICTURES in the script holds the shoes to choose from. The picture is drawn in thin upright strips along the curve. The toe has to point right;
+     FLEX says where the bend begins and ends, from heel (0) to toe (1). */
+  .bend {
+    --bg: #e9e6dc;
+    --ink: #25231c;
+  }
+
+  .bend {
+    position: relative;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bend,
+  .bend *,
+  .bend *::before,
+  .bend *::after {
+    box-sizing: border-box;
+  }
+
+  .bend h2 {
+    margin: 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-wrap: balance;
+  }
+
+  .bend h3 {
+    margin: 0 0 8px;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: inherit;
+  }
+
+  .bend p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  .bend ol,
+  .bend ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bend img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .bend a {
+    display: inline-block;
+    padding: 10px 0;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bend a:hover {
+    text-decoration: none;
+  }
+
+  .bend :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .bend {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: max(100vh, 600px);
+    min-height: max(100svh, 600px);
+    padding: clamp(28px, 7vh, 72px) clamp(20px, 5vw, 80px) clamp(24px, 5vh, 56px);
+    overflow: hidden;
+    overflow: clip;
+  }
+
+  .bend .bend__scene {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    touch-action: pan-x;
+  }
+
+  .bend .bend__scene img {
+    width: min(60vw, 900px);
+  }
+
+  .bend .bend__scene canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bend:not(.is-live) canvas,
+  .bend:not(.is-live) .bend__grip,
+  .bend:not(.is-live) .bend__value,
+  .bend.is-live .bend__scene img {
+    display: none;
+  }
+
+  .bend .bend__text,
+  .bend .bend__foot {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .bend .bend__text a,
+  .bend .bend__foot a {
+    pointer-events: auto;
+  }
+
+  .bend .bend__pick {
+    display: flex;
+    margin: 0 0 0 -12px;
+    padding: 0;
+    border: 0;
+    pointer-events: auto;
+  }
+
+  .bend .bend__pick legend,
+  .bend .bend__pick input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bend .bend__pick span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+    text-underline-offset: 6px;
+    cursor: pointer;
+  }
+
+  .bend .bend__pick span:hover,
+  .bend .bend__pick input:checked + span {
+    text-decoration: underline;
+  }
+
+  .bend .bend__pick input:focus-visible + span {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+
+  .bend:not(.is-live) .bend__pick {
+    display: none;
+  }
+
+  .bend .bend__foot {
+    grid-row: 3;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .bend .bend__value {
+    font-size: clamp(56px, 8vw, 128px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bend .bend__value {
+    font-size: clamp(56px, 8vw, 128px);
+    line-height: 0.9;
+  }
+
+  .bend .bend__foot p:last-child {
+    max-width: 17em;
+    text-align: right;
+  }
+
+  .bend .bend__grip {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: 56px;
+    height: 56px;
+    margin: -28px 0 0 -28px;
+    padding: 0;
+    border: 1px solid rgba(37, 35, 28, 0.35);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.75);
+    color: var(--ink);
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .bend .bend__grip:active {
+    cursor: grabbing;
+  }
+
+  .bend .bend__grip svg {
+    display: block;
+    width: 24px;
+    margin: auto;
+  }
+</style>
+
+<section class="bend">
+  <div class="bend__text">
+    <h2>Bends when you do</h2>
+    <fieldset class="bend__pick">
+      <legend>Product</legend>
+      <label><input type="radio" name="bend" value="trainer" checked><span>Trainer</span></label>
+      <label><input type="radio" name="bend" value="driver"><span>Driving shoe</span></label>
+    </fieldset>
+    <p><a href="#">See both</a></p>
+  </div>
+  <div class="bend__scene">
+    <img src="../../media/craft/cut-trainer.webp" width="1152" height="464" alt="Navy and white trainer">
+    <canvas aria-hidden="true"></canvas>
+    <button class="bend__grip" type="button" role="slider" aria-label="Lift the heel" aria-valuemin="0" aria-valuemax="50" aria-valuenow="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 4v16M7 9l5-5 5 5M7 15l5 5 5-5"/></svg ></button>
+  </div>
+  <div class="bend__foot">
+    <p class="bend__value" aria-hidden="true">0°</p>
+    <p data-note>Lift the heel.</p>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const FLEX = [0.52, 0.86];
+    const PICTURES = { trainer: '../../media/craft/cut-trainer.webp', driver: '../../media/craft/cut-driver.webp' };
+    const MOST = 50; // degrees
+    const STEP = 40; // how far a foot bends in an ordinary step
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+    document.querySelectorAll('.bend').forEach((root) => {
+      const scene = root.querySelector('.bend__scene');
+      const canvas = root.querySelector('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = root.querySelector('.bend__scene img');
+      const grip = root.querySelector('.bend__grip');
+      const value = root.querySelector('.bend__value');
+      const note = root.querySelector('[data-note]');
+      let bend = 0;
+      let speed = 0;
+      let held = null;
+      let running = false;
+      let last = 0;
+      let size = { W: 1, H: 1, w: 1, h: 1 };
+      root.classList.add('is-live');
+
+      const measure = () => {
+        const W = scene.clientWidth;
+        const H = scene.clientHeight;
+        const w = Math.min(W * (W < 768 ? 0.84 : 0.52), H * 0.84, 860);
+        const scale = Math.min(devicePixelRatio, 2);
+        size = { W, H, w, h: (w * img.naturalHeight) / img.naturalWidth };
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        draw();
+      };
+
+      const draw = () => {
+        const { W, H, w, h } = size;
+        const n = Math.round(w / 2.5);
+        const dx = w / n;
+        const sw = img.naturalWidth / n;
+        const mid = W * (W < 768 ? 0.5 : 0.56);
+        let x = mid + w / 2;
+        let y = H * (W < 768 ? 0.62 : 0.76);
+        ctx.clearRect(0, 0, W, H);
+
+        const lift = clamp(bend / MOST, 0, 1);
+        const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.5);
+        shade.addColorStop(0, `rgba(50, 40, 20, ${0.4 - lift * 0.18})`);
+        shade.addColorStop(1, 'rgba(50, 40, 20, 0)');
+        ctx.save();
+        ctx.translate(mid + lift * w * 0.12, y);
+        ctx.scale(1, 0.07);
+        ctx.fillStyle = shade;
+        ctx.fillRect(-w, -w, w * 2, w * 2);
+        ctx.restore();
+
+        // From the toe back: flat, then turning, then straight again
+        const strips = [];
+        for (let i = n - 1; i >= 0; i -= 1) {
+          const u = clamp((FLEX[1] - i / n) / (FLEX[1] - FLEX[0]), 0, 1);
+          const a = (bend * Math.PI / 180) * u * u * (3 - 2 * u);
+          x -= Math.cos(a) * dx;
+          y -= Math.sin(a) * dx;
+          strips.push({ i, x, y, a });
+        }
+        strips.reverse().forEach((s) => {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.a);
+          ctx.drawImage(img, s.i * sw, 0, Math.min(sw * 1.5, img.naturalWidth - s.i * sw), img.naturalHeight, 0, -h, Math.min(dx * 1.5, w - s.i * dx), h);
+          ctx.restore();
+        });
+        const heel = strips[0];
+        grip.style.transform = `translate(${Math.max(heel.x + Math.sin(heel.a) * h * 0.5 - 44, 34)}px, ${heel.y - Math.cos(heel.a) * h * 0.5}px)`;
+
+        const shown = Math.max(Math.round(bend), 0);
+        value.textContent = `${shown}°`;
+        grip.setAttribute('aria-valuenow', shown);
+        const line = shown >= STEP ? 'That is a full step, from the first day.' : shown > 3 ? 'Keep going.' : note.dataset.done ? 'And flat again.' : 'Lift the heel.';
+        if (shown >= STEP) note.dataset.done = 'yes';
+        if (note.textContent !== line) note.textContent = line;
+      };
+
+      // Let go: a soft spring back to flat
+      const frame = (now) => {
+        const k = Math.min((now - last) / 16.7, 2);
+        last = now;
+        speed += (-bend * 0.03 - speed * 0.2) * k;
+        bend += speed * k;
+        if (Math.abs(bend) < 0.05 && Math.abs(speed) < 0.05) { bend = 0; running = false; }
+        draw();
+        if (running) requestAnimationFrame(frame);
+      };
+      const release = () => {
+        if (!held) return;
+        held = null;
+        if (still) { bend = 0; draw(); return; }
+        running = true;
+        speed = 0;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      };
+
+      const hold = (event) => {
+        if (event.button || held) return;
+        held = { id: event.pointerId, y: event.clientY, bend };
+        running = false;
+      };
+      grip.addEventListener('pointerdown', hold);
+      scene.addEventListener('pointerdown', (event) => { if (event.pointerType === 'mouse') hold(event); });
+      window.addEventListener('pointermove', (event) => {
+        if (!held || event.pointerId !== held.id) return;
+        bend = clamp(held.bend + ((held.y - event.clientY) / size.w) * 110, 0, MOST);
+        draw();
+      });
+      window.addEventListener('pointerup', release);
+      window.addEventListener('pointercancel', release);
+      grip.addEventListener('keydown', (event) => {
+        const move = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5, Home: -MOST, End: MOST }[event.key];
+        if (!move) return;
+        event.preventDefault();
+        running = false;
+        bend = clamp(bend + move, 0, MOST);
+        draw();
+      });
+
+      root.querySelectorAll('.bend__pick input').forEach((input) => input.addEventListener('change', () => {
+        img.src = PICTURES[input.value];
+        img.decode().then(measure, () => {});
+      }));
+
+      const begin = () => new ResizeObserver(measure).observe(scene);
+      if (img.complete && img.naturalWidth) begin();
+      else img.addEventListener('load', begin, { once: true });
+    });
+  })();
+</script>
