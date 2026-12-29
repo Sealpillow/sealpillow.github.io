@@ -1,13 +1,12 @@
-"""Refresh the products, prices and discounts inside the colour quizzes.
+"""Refresh the products, prices and discounts inside the colour quiz.
 
 Reads the PEDRO Singapore shop pages, then rewrites the product list in
-quiz-colour-consultation.html and quiz-colour-magazine.html, both in
-myportfolio/editorials/. The shop is read once for both, and nothing else in the
-pages changes. A page that has been deleted is skipped. It reports what is new, gone, repriced, and on or off sale. It also picks
-up PEDRO's photos of someone wearing each product, where there is one.
+myportfolio/editorials/quiz-colour-magazine.html. Nothing else in the page changes.
+It reports what is new, gone, repriced, and on or off sale. It also picks up PEDRO's
+photos of someone wearing each product, where there is one.
 
 Usage (from anywhere):
-    python myportfolio/tools/refresh_quiz_products.py            # update the quizzes
+    python myportfolio/tools/refresh_quiz_products.py            # update the quiz
     python myportfolio/tools/refresh_quiz_products.py --dry-run  # only report
 
 Takes a few minutes: the shop asks for 5 seconds between requests.
@@ -31,7 +30,7 @@ import urllib.request
 from collections import Counter
 from pathlib import Path
 
-PAGES = [Path(__file__).resolve().parent.parent / 'editorials' / f for f in ('quiz-colour-consultation.html', 'quiz-colour-magazine.html')]
+PAGES = [Path(__file__).resolve().parent.parent / 'editorials' / f for f in ('quiz-colour-magazine.html',)]
 SHOP = 'https://www.pedroshoes.com/sg/'
 IMAGES = 'https://www.pedroshoes.com/dw/image/v2/BCWJ_PRD/on/demandware.static/-/Sites-pd-products/default/'
 DELAY = 5            # seconds between requests, from the shop's robots.txt
