@@ -1,0 +1,733 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Sakura along a river: rows of cherry trees in bloom, petals that fall, land and float away.
+     Everything is drawn by the script, so there are no pictures to load. The cursor stirs the
+     air, and a press shakes petals loose. Settings are at the top of the script. */
+  .sakura {
+    --ink: #4b2336;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: max(100vh, 560px);
+    min-height: max(100svh, 560px);
+    padding: clamp(36px, 9vh, 96px) 20px 20px;
+    overflow: hidden;
+    overflow: clip;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+    color: var(--ink);
+    background: linear-gradient(#cfe3ee, #fdeef0 55%, #f3cfd9);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sakura,
+  .sakura * {
+    box-sizing: border-box;
+  }
+
+  .sakura__view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  /* One canvas per layer. Only the water and the petals are drawn again for every frame. */
+  .sakura__view canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .sakura__text {
+    position: relative;
+    max-width: 560px;
+    pointer-events: none;
+  }
+
+  .sakura__heading {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 68px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .sakura__link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-underline-offset: 4px;
+    pointer-events: auto;
+  }
+
+  .sakura__controls {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: none;
+    gap: 8px;
+  }
+
+  .sakura.is-live .sakura__controls {
+    display: flex;
+  }
+
+  .sakura__controls button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: rgba(255, 246, 248, 0.88);
+    cursor: pointer;
+  }
+
+  .sakura__controls button:hover {
+    background: #fff;
+  }
+
+  .sakura :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>
+
+<section class="sakura">
+  <div class="sakura__view" role="img" aria-label="Cherry trees in full bloom on both sides of a river, with petals falling onto the water"></div>
+  <div class="sakura__text">
+    <h2 class="sakura__heading">In bloom for one week only</h2>
+    <a class="sakura__link" href="#">See the spring collection</a>
+  </div>
+  <div class="sakura__controls">
+    <button type="button" data-gust>Gust of wind</button>
+    <button type="button" data-pause>Pause</button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const PETALS = 280;     // falling at the same time on a wide screen, fewer on a phone
+    const WIND = 26;        // steady breeze to the right, in px per second
+    const HORIZON = 0.6;    // height of the horizon, 0 is the top
+    const BLOSSOM = ['#cf7f9f', '#dd98b2', '#eab0c4', '#f3c5d3', '#f9d9e2', '#fdeaef', '#fff7f9']; // shade to sun
+    const BARK = ['#2b1c20', '#402c2f', '#573f3f', '#755852', '#97796d', '#b89c8c']; // shade to sun
+
+    const TAU = Math.PI * 2;
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+    // The same seed always grows the same tree
+    const random = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const sheet = (w, h) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w));
+      canvas.height = Math.max(1, Math.round(h));
+      return [canvas, canvas.getContext('2d')];
+    };
+
+    // Small pictures that are stamped many times: a soft tuft and a whole flower per colour, and petals
+    const tufts = BLOSSOM.map((colour, i) => {
+      const [canvas, c] = sheet(24, 24);
+      const r = random(i + 5);
+      c.fillStyle = colour;
+      for (let k = 0; k < 5; k += 1) {
+        c.beginPath();
+        c.ellipse(12 + (r() - 0.5) * 9, 12 + (r() - 0.5) * 9, 4 + r() * 3, 3 + r() * 2, r() * 3, 0, TAU);
+        c.fill();
+      }
+      return canvas;
+    });
+    const petalPath = (c, s) => { // a petal with its notch, s is half its length
+      c.beginPath();
+      c.moveTo(0, s);
+      c.bezierCurveTo(-s * 0.95, s * 0.45, -s * 0.8, -s * 0.75, -s * 0.24, -s);
+      c.lineTo(0, -s * 0.72);
+      c.lineTo(s * 0.24, -s);
+      c.bezierCurveTo(s * 0.8, -s * 0.75, s * 0.95, s * 0.45, 0, s);
+    };
+    const flowers = BLOSSOM.slice(3).map((colour) => {
+      const [canvas, c] = sheet(48, 48);
+      c.translate(24, 24);
+      for (let k = 0; k < 5; k += 1) {
+        c.save();
+        c.rotate((k * TAU) / 5);
+        c.translate(0, -12);
+        petalPath(c, 11);
+        c.fillStyle = colour;
+        c.fill();
+        c.strokeStyle = 'rgba(200, 110, 145, 0.28)';
+        c.lineWidth = 0.8;
+        c.stroke();
+        c.restore();
+      }
+      c.fillStyle = '#c9587f';
+      for (let k = 0; k < 7; k += 1) c.fillRect(Math.cos(k) * 5 - 1, Math.sin(k * 1.7) * 5 - 1, 2, 2);
+      return canvas;
+    });
+    const petals = [['#fff4f7', '#f4bccd'], ['#fbdde6', '#eba3ba'], ['#f6c9d6', '#dd8ca8']].map(([tip, base]) => {
+      const [canvas, c] = sheet(64, 64);
+      c.translate(32, 32);
+      petalPath(c, 28);
+      const fill = c.createLinearGradient(0, -28, 0, 28);
+      fill.addColorStop(0, tip);
+      fill.addColorStop(1, base);
+      c.fillStyle = fill;
+      c.fill();
+      return canvas;
+    });
+
+    // Bark: a dark shape first, then short strokes along the limb, lighter where the sun reaches it
+    const wood = (c, limbs, r, size) => {
+      const outline = (line) => {
+        const edge = (side) => line.map(([x, y, w, a]) => [x - Math.sin(a) * w * 0.5 * side, y + Math.cos(a) * w * 0.5 * side]);
+        const points = [...edge(1), ...edge(-1).reverse()];
+        c.beginPath();
+        points.forEach(([x, y], i) => {
+          const [nx, ny] = points[(i + 1) % points.length];
+          if (i) c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); else c.moveTo(x, y);
+        });
+        c.closePath();
+      };
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.fillStyle = BARK[0];
+      c.strokeStyle = BARK[0];
+      c.lineWidth = Math.max(size * 0.0012, 0.5);
+      limbs.forEach(({ line }) => { outline(line); c.fill(); c.stroke(); });
+      [...limbs].sort((a, b) => a.level - b.level).forEach(({ line, level }) => {
+        const thick = line[0][2];
+        const [x0, y0] = line[0];
+        const [x1, y1] = line[line.length - 1];
+        const long = Math.hypot(x1 - x0, y1 - y0);
+        const spot = () => { // a random place on the limb: u is across it, -1 to 1
+          const t = r();
+          const i = Math.min(Math.floor(t * (line.length - 1)), line.length - 2);
+          const f = t * (line.length - 1) - i;
+          const [x, y, w, a] = line[i].map((n, k) => mix(n, line[i + 1][k], f));
+          const u = r() * 2 - 1;
+          return { t, u, w, a, x: x - Math.sin(a) * w * 0.45 * u, y: y + Math.cos(a) * w * 0.45 * u };
+        };
+        if (thick < 7) { // twigs only get a light side
+          c.strokeStyle = BARK[2];
+          c.lineWidth = Math.max(thick * 0.3, 0.4);
+          c.beginPath();
+          line.forEach(([x, y, w, a], i) => c[i ? 'lineTo' : 'moveTo'](x + Math.sin(a) * w * 0.15 * Math.sign(Math.sin(a) || 1), y - Math.abs(Math.cos(a)) * w * 0.15));
+          c.stroke();
+          return;
+        }
+        const fine = Math.max(thick * 0.045, 0.8);
+        const amount = Math.min((long / fine) * 5, 1500);
+        for (let round = 0; round < 3; round += 1) { // three layers, one path per tone: that is fast
+          const paths = BARK.map(() => new Path2D());
+          for (let k = 0; k < amount / 3; k += 1) {
+            const { t, u, w, a, x, y } = spot();
+            if (level && t < 0.14 && r() > t * 6) continue; // grows out of its parent
+            const sun = (Math.sin(a) * 0.8 - Math.cos(a) * 0.6) * u; // from the upper left
+            const shade = level ? 0 : t * 0.22; // the crown throws its shadow on the trunk
+            const tone = clamp(Math.floor((0.4 + sun * 0.42 - shade + (r() - 0.5) * 0.42) * BARK.length), 0, BARK.length - 1);
+            const reach = Math.max(w * mix(0.06, 0.2, r()), 1);
+            const turn = a + (r() - 0.5) * 0.4;
+            paths[tone].moveTo(x - Math.cos(turn) * reach, y - Math.sin(turn) * reach);
+            paths[tone].lineTo(x + Math.cos(turn) * reach, y + Math.sin(turn) * reach);
+          }
+          c.lineWidth = fine * [1.5, 1.1, 0.7][round];
+          paths.forEach((path, tone) => { c.strokeStyle = BARK[tone]; c.stroke(path); });
+        }
+        // The short bands across the bark that every cherry tree has
+        if (level < 2 && level !== 0.5) for (let k = 0; k < (long / thick) * 9; k += 1) {
+          const { u, w, a, x, y } = spot();
+          const half = w * mix(0.06, 0.2, r()) * (1.1 - Math.abs(u));
+          [['rgba(30, 18, 20, 0.6)', 1.1], ['rgba(196, 170, 158, 0.55)', 0]].forEach(([colour, low]) => {
+            c.strokeStyle = colour;
+            c.lineWidth = fine * 0.8;
+            c.beginPath();
+            c.moveTo(x + Math.sin(a) * half - Math.cos(a) * fine * low, y - Math.cos(a) * half - Math.sin(a) * fine * low);
+            c.lineTo(x - Math.sin(a) * half - Math.cos(a) * fine * low, y + Math.cos(a) * half - Math.sin(a) * fine * low);
+            c.stroke();
+          });
+        }
+      });
+    };
+
+    // One cherry tree, `size` px high, standing at the bottom centre of its own canvas
+    const grow = (seed, size, close) => {
+      const r = random(seed);
+      const [canvas, c] = sheet(size * 1.9, size * 1.12);
+      const limbs = [];
+      const puffs = [];
+      const LENGTH = [0.25, 0.33, 0.21, 0.13, 0.08];
+      // A limb leaves in the direction of its parent and then bends to its own, `aim`
+      const limb = (x, y, angle, aim, width, level) => {
+        const steps = level < 2 ? 18 : 9;
+        const length = size * LENGTH[level] * mix(0.85, 1.15, r());
+        const line = [];
+        let bend = 0;
+        for (let k = 0; k <= steps; k += 1) {
+          const t = k / steps;
+          if (level > 1 && k && y > size * 0.75) break; // no bare ends under the blossom
+          const thick = level ? mix(1, 0.36, t) : mix(1, 0.8, t) + 0.9 * Math.exp(-t * 9);
+          line.push([x, y, width * thick * mix(0.93, 1.07, r()), angle]);
+          if (level > 1 ? k % 3 === 1 : level && t > 0.5 && k % 3 === 0) if (y < size * (level > 2 ? 0.74 : 0.68)) puffs.push([x, y, size * mix(0.036, 0.066, r()), level]);
+          bend = bend * 0.72 + (r() - 0.5) * (level ? 0.17 : 0.2);
+          if (level) aim += Math.cos(aim) * 0.022; // the weight of the blossom
+          if (level && y > size * 0.66) aim -= Math.cos(aim) * 0.2;
+          angle += (aim - angle) * 0.17 + bend;
+          x += (Math.cos(angle) * length) / steps;
+          y += (Math.sin(angle) * length) / steps;
+        }
+        limbs.push({ line, level });
+        const at = (t) => line[Math.min(Math.round(t * steps), line.length - 1)];
+        if (level === 0) {
+          const lean = r() < 0.5 ? -1 : 1;
+          [[0.74, 1.02, 0.6], [0.88, -0.86, 0.66], [1, 0.16, 0.62]].forEach(([t, side, part]) => {
+            const from = at(t);
+            limb(from[0], from[1], from[3], -Math.PI / 2 + lean * side * mix(0.85, 1.15, r()), from[2] * part, 1);
+          });
+        } else if (level < 4) {
+          const count = [0, 5, 3, 2][level];
+          let side = r() < 0.5 ? -1 : 1;
+          for (let k = 0; k < count; k += 1) {
+            const from = at(mix(0.34, 1, k / (count - 1)));
+            limb(from[0], from[1], from[3], from[3] + side * mix(0.4, 0.95, r()), from[2] * 0.68, level + 1);
+            side = -side;
+          }
+        }
+      };
+      limb(size * 0.95, size * 1.1, -Math.PI / 2 + (r() - 0.5) * 0.5, -Math.PI / 2 + (r() - 0.5) * 0.3, size * 0.06, 0);
+      [-1, -0.55, 0.1, 0.6, 1].forEach((side) => { // roots
+        const line = [];
+        for (let k = 0; k <= 6; k += 1) {
+          const t = k / 6;
+          line.push([size * (0.95 + side * (0.022 + 0.062 * t * t + 0.018 * t)), size * (1.045 + 0.06 * Math.sqrt(t)), size * (0.01 + 0.028 * Math.sin(Math.PI * Math.min(t * 0.9 + 0.12, 1)) * (1 - t * 0.5)), Math.PI / 2 - side * mix(0.2, 1.1, t)]);
+        }
+        limbs.push({ line, level: 0.5 });
+      });
+
+      const top = Math.min(...puffs.map((p) => p[1]));
+      const bottom = Math.max(...puffs.map((p) => p[1]));
+      const grain = Math.max(size * 0.0125, 2.2);
+      const bloom = (front) => puffs.forEach(([x, y, radius, level]) => {
+        if (front && level < 4 && r() < 0.34) return; // gaps where the branches show
+        const amount = Math.round((radius / grain) ** 2 * (front ? 2.1 : 1.5));
+        for (let k = 0; k < amount; k += 1) {
+          const a = r() * TAU;
+          const d = Math.sqrt(r()) * radius * (front ? 1 : 1.2);
+          const px = x + Math.cos(a) * d;
+          const py = y + Math.sin(a) * d * 0.8;
+          // Light comes from the upper left, for every puff and for the tree as a whole
+          const light = 0.5 - (Math.sin(a) * 0.62 + Math.cos(a) * 0.3) * (d / radius) * 0.5 - ((py - top) / (bottom - top) - 0.5) * 0.5 + (r() - 0.5) * 0.4 + (front ? 0.14 : -0.3);
+          const tone = clamp(Math.round(light * (BLOSSOM.length - 1)), 0, BLOSSOM.length - 1);
+          const s = grain * mix(0.8, 1.7, r());
+          if (close && front && tone > 2 && r() < 0.16) c.drawImage(flowers[tone - 3], px - s, py - s, s * 2, s * 2);
+          else c.drawImage(tufts[tone], px - s / 2, py - s / 2, s, s);
+        }
+      });
+      bloom(false);
+      wood(c, limbs, r, size);
+      bloom(true);
+      return canvas;
+    };
+
+    document.querySelectorAll('.sakura').forEach((root) => {
+      const view = root.querySelector('.sakura__view');
+      const pause = root.querySelector('[data-pause]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chance = random(77);
+      let W = 0;
+      let H = 0;
+      let scale = 1;
+      let scene = null;
+      let list = [];
+      let gust = 0;
+      let clock = 0;
+      let last = 0;
+      let frame = 0;
+      let paused = still;
+      let seen = true;
+      const air = { x: -999, y: -999, vx: 0, vy: 0 };
+      if (!still) root.classList.add('is-live');
+
+      // The ground at depth s: 0 is the horizon, 1 the lower edge of the screen
+      const groundY = (s) => scene.hy + (H - scene.hy) * s;
+      const place = (x, s) => scene.cx + (x - scene.cx) * s;
+
+      const build = () => {
+        const phone = W < 768;
+        const hy = H * HORIZON;
+        const cx = W * 0.5;
+        const river = phone ? W * 0.62 : W * 0.34; // half its width at the front
+        const bank = river + Math.min(W * 0.13, 200);
+        const tall = Math.min(H * 0.98, W * (phone ? 1.3 : 0.66));
+        scene = { hy, cx, river, bank, tall };
+        const [back, b] = sheet(W * scale, H * scale);
+        const [mirror, m] = sheet(W / 2, H / 2); // small, so the reflection turns out soft
+        b.scale(scale, scale);
+        m.scale(0.5, 0.5);
+        const r = random(11);
+
+        const sky = b.createLinearGradient(0, 0, 0, hy);
+        [[0, '#a9cfe3'], [0.45, '#d3e5ec'], [0.78, '#f7e9e6'], [1, '#fdf1e6']].forEach(([at, colour]) => sky.addColorStop(at, colour));
+        b.fillStyle = sky;
+        b.fillRect(0, 0, W, hy + 2);
+        const sun = b.createRadialGradient(cx, hy * 0.86, 0, cx, hy * 0.86, W * 0.42);
+        sun.addColorStop(0, 'rgba(255, 250, 236, 0.95)');
+        sun.addColorStop(1, 'rgba(255, 246, 236, 0)');
+        b.fillStyle = sun;
+        b.fillRect(0, 0, W, hy + 2);
+        [['#c5d3df', 0.17, 1.3], ['#b7c5d0', 0.1, 2.9]].forEach(([colour, high, turn]) => { // hills
+          b.fillStyle = colour;
+          b.beginPath();
+          b.moveTo(0, hy + 2);
+          for (let x = 0; x <= W; x += 8) {
+            const u = x / W;
+            b.lineTo(x, hy - H * high * (0.45 + 0.3 * Math.sin(u * 5 + turn) + 0.18 * Math.sin(u * 11 + turn * 2) + 0.03 * Math.sin(u * 47)));
+          }
+          b.lineTo(W, hy + 2);
+          b.fill();
+        });
+        const mist = b.createLinearGradient(0, hy - H * 0.13, 0, hy);
+        mist.addColorStop(0, 'rgba(253, 240, 236, 0)');
+        mist.addColorStop(1, 'rgba(253, 240, 236, 0.9)');
+        b.fillStyle = mist;
+        b.fillRect(0, hy - H * 0.13, W, H * 0.13 + 2);
+
+        // Grass, with fallen petals that get denser under the trees
+        const grass = b.createLinearGradient(0, hy, 0, H);
+        [[0, '#dfe0c4'], [0.25, '#b4c38f'], [1, '#6f8d55']].forEach(([at, colour]) => grass.addColorStop(at, colour));
+        b.fillStyle = grass;
+        b.fillRect(0, hy, W, H - hy);
+        for (let k = 0; k < 5200; k += 1) {
+          const s = r() ** 1.3;
+          const x = place(cx + (r() < 0.5 ? -1 : 1) * (river + r() * W * 0.9 / Math.max(s, 0.25)), s);
+          const y = groundY(s);
+          if (k % 3) {
+            const size = mix(1.2, 8, s) * mix(0.6, 1.3, r());
+            b.globalAlpha = 0.85;
+            b.drawImage(tufts[3 + Math.floor(r() * 4)], x, y, size, size * 0.5);
+          } else {
+            b.globalAlpha = 0.5;
+            b.strokeStyle = r() < 0.5 ? '#8aa564' : '#587744';
+            b.lineWidth = mix(0.5, 1.6, s);
+            b.beginPath();
+            b.moveTo(x, y);
+            b.lineTo(x + (r() - 0.3) * 8 * s, y - mix(2, 16, s) * r());
+            b.stroke();
+          }
+        }
+        b.globalAlpha = 1;
+
+        // The water takes the colours of the sky, upside down
+        const water = m.createLinearGradient(0, hy, 0, H);
+        [[0, '#fbeeea'], [0.3, '#dfe4e6'], [1, '#8fb3c4']].forEach(([at, colour]) => water.addColorStop(at, colour));
+        m.fillStyle = water;
+        m.fillRect(0, hy, W, H - hy);
+
+        const blade = (to, x, y, s, reach) => { // one blade of grass or one fallen petal
+          if (r() < 0.3) {
+            const size = mix(1.4, 9, s) * mix(0.6, 1.2, r());
+            to.drawImage(tufts[3 + Math.floor(r() * 4)], x, y - size * 0.3, size, size * 0.5);
+            return;
+          }
+          to.strokeStyle = ['#8aa564', '#6f8f52', '#a3b87a'][Math.floor(r() * 3)];
+          to.lineWidth = mix(0.6, 2, s);
+          to.beginPath();
+          to.moveTo(x, y + 2 * s);
+          to.lineTo(x + (r() - 0.4) * 10 * s, y - mix(2, 13, s) * reach * (0.4 + r() * 0.6));
+          to.stroke();
+        };
+        const foot = (to, tree) => { // grass that covers the lowest part of the trunk
+          const x = cx + tree.side * bank * tree.s;
+          const w = tall * tree.s * 0.1;
+          for (let k = 0; k < 90 + 260 * tree.s; k += 1) blade(to, x + (r() + r() - 1) * w, groundY(tree.s) + mix(-0.008, 0.026, r()) * tall * tree.s, tree.s, 1.3);
+        };
+
+        const kinds = [21, 34, 58].map((seed) => grow(seed, 420 * Math.min(scale, 1.5), false));
+        const near = [grow(94, tall * scale, true), grow(143, tall * scale, true)];
+        const trees = [0.1, 0.135, 0.18, 0.24, 0.32, 0.43, 0.6].flatMap((s, i) => [-1, 1].map((side, k) => ({
+          s: s * (k ? 1.08 : 1), side, image: kinds[(i + k * 2) % 3], flip: (i + k) % 2 ? -1 : 1, haze: clamp(0.62 - s * 1.1, 0, 0.6),
+        })));
+        const draw = (to, tree, turned) => {
+          const { s, side, image, flip, haze } = tree;
+          const high = tall * s * 1.12;
+          const wide = (high * 1.9) / 1.12;
+          let picture = image;
+          if (haze) { // far trees fade into the air
+            const [copy, h] = sheet(image.width / 2, image.height / 2);
+            h.drawImage(image, 0, 0, copy.width, copy.height);
+            h.globalCompositeOperation = 'source-atop';
+            h.fillStyle = `rgba(253, 236, 236, ${haze})`;
+            h.fillRect(0, 0, copy.width, copy.height);
+            picture = copy;
+          }
+          to.save();
+          to.translate(cx + side * bank * s, groundY(s));
+          to.scale(flip, turned ? -1 : 1);
+          to.drawImage(picture, -wide / 2, -high * 0.985, wide, high);
+          to.restore();
+        };
+        const front = [{ s: 1, side: -1, image: near[0], flip: 1, haze: 0 }, { s: 0.86, side: 1, image: near[1], flip: 1, haze: 0 }];
+        [...trees, ...front.slice().reverse()].forEach((tree) => draw(m, tree, true));
+        const tint = m.createLinearGradient(0, hy, 0, H);
+        tint.addColorStop(0, 'rgba(252, 238, 236, 0.35)');
+        tint.addColorStop(1, 'rgba(120, 160, 180, 0.42)');
+        m.fillStyle = tint;
+        m.fillRect(0, hy, W, H - hy);
+
+        trees.forEach((tree) => {
+          const x = cx + tree.side * bank * tree.s;
+          const w = tall * tree.s * 0.55;
+          b.fillStyle = 'rgba(74, 84, 62, 0.16)';
+          b.beginPath();
+          b.ellipse(x + w * 0.2, groundY(tree.s), w, w * 0.09, 0, 0, TAU);
+          b.fill();
+        });
+        // The river is a hole in the picture: the moving water lies underneath
+        b.save();
+        b.globalCompositeOperation = 'destination-out';
+        b.globalAlpha = 1;
+        b.fillStyle = '#000';
+        b.beginPath();
+        b.moveTo(cx - 3, hy);
+        b.lineTo(cx + 3, hy);
+        for (let k = 1; k <= 12; k += 1) b.lineTo(cx + river * (k / 12) + Math.sin(k * 2.1) * 9 * (k / 12), groundY(k / 12));
+        for (let k = 12; k >= 1; k -= 1) b.lineTo(cx - river * (k / 12) + Math.sin(k * 1.7) * 9 * (k / 12), groundY(k / 12));
+        b.fill();
+        b.restore();
+        // Grass and petals along the water's edge, so it isn't a straight line
+        for (let k = 0; k < 2600; k += 1) {
+          const s = 0.02 + r() ** 1.2;
+          const x = place(cx + (r() < 0.5 ? -1 : 1) * (river + (r() - 0.3) * 26), s);
+          blade(b, x, groundY(s), s, 1.5);
+        }
+        trees.forEach((tree) => {
+          draw(b, tree, false);
+          foot(b, tree);
+        });
+        front.forEach((tree) => {
+          b.fillStyle = 'rgba(50, 62, 44, 0.2)';
+          b.beginPath();
+          b.ellipse(cx + tree.side * bank * tree.s, groundY(tree.s), tall * 0.34, tall * 0.025, 0, 0, TAU);
+          b.fill();
+        });
+        front.forEach((tree) => {
+          const high = tall * tree.s * 1.12;
+          const wide = (high * 1.9) / 1.12;
+          const grass = tree.image.getContext('2d'); // drawn on the picture of the tree itself
+          const size = tree.image.width / wide;
+          grass.setTransform(size, 0, 0, size, (wide / 2 - cx - tree.side * bank * tree.s) * size, (high * 0.985 - groundY(tree.s)) * size);
+          foot(grass, tree);
+          Object.assign(tree.image.style, {
+            width: `${wide}px`,
+            height: `${high}px`,
+            left: `${cx + tree.side * bank * tree.s - wide / 2}px`,
+            top: `${groundY(tree.s) - high * 0.985}px`,
+            transformOrigin: '50% 98.5%',
+            willChange: 'transform',
+          });
+        });
+        const [stream, flow] = sheet(W * scale, (H - hy) * scale);
+        Object.assign(stream.style, { top: `${hy}px`, height: `${H - hy}px` });
+        const [falling, open] = sheet(W * scale, H * scale);
+        view.replaceChildren(stream, back, near[1], near[0], falling);
+        Object.assign(scene, { mirror, front, water: flow, sky: open });
+      };
+
+      const fresh = (p, anywhere) => { // a new petal, somewhere in the crowns or in the air
+        p.s = mix(0.28, 1, chance() ** 0.8);
+        if (chance() < 0.07) p.s = mix(1.5, 2.3, chance()); // a few right in front of us
+        p.x = mix(-0.15, 1.05, chance()) * W;
+        p.y = anywhere ? chance() * H : mix(-0.12, 0.34, chance()) * H;
+        p.vx = 0;
+        p.vy = 0;
+        p.turn = chance() * TAU;
+        p.spin = (chance() - 0.5) * 2.4;
+        p.flip = chance() * TAU;
+        p.tumble = mix(1.2, 3.6, chance());
+        p.sway = chance() * TAU;
+        p.fall = mix(34, 62, chance());
+        p.image = petals[Math.floor(chance() * 3)];
+        p.rest = 0;
+        p.age = anywhere ? 1 : 0;
+        return p;
+      };
+
+      const step = (dt) => {
+        clock += dt;
+        gust *= Math.exp(-dt * 0.7);
+        air.vx *= Math.exp(-dt * 5);
+        air.vy *= Math.exp(-dt * 5);
+        const breeze = WIND * (1 + 0.7 * Math.sin(clock * 0.31) + 0.4 * Math.sin(clock * 0.83)) + gust * 520;
+        for (let i = list.length - 1; i >= 0; i -= 1) {
+          const p = list[i];
+          const { s } = p;
+          p.age += dt;
+          if (p.rest) {
+            p.rest -= dt;
+            if (p.floats) { // carried towards us by the river
+              p.depth = Math.min(p.depth + dt * 0.022, 1.1);
+              p.x = place(p.home, p.depth);
+              p.y = groundY(p.depth);
+              p.turn += dt * 0.12;
+            }
+            if (p.rest <= 0) { if (p.extra) list.splice(i, 1); else fresh(p); }
+            continue;
+          }
+          const dx = p.x - air.x;
+          const dy = p.y - air.y;
+          const pull = Math.exp(-(dx * dx + dy * dy) / 26000);
+          p.vx += (air.vx * 0.9 * pull - p.vx * 1.6) * dt * 3;
+          p.vy += (air.vy * 0.7 * pull - p.vy * 1.6) * dt * 3;
+          p.x += (breeze * s + Math.sin(clock * 1.3 + p.sway) * 26 * s + p.vx) * dt;
+          p.y += (p.fall * s * (1 + 0.45 * Math.sin(p.flip)) + p.vy - gust * 90 * s) * dt;
+          p.turn += p.spin * dt * (1 + gust * 3);
+          p.flip += p.tumble * dt * (1 + gust * 2);
+          if (s <= 1 && p.y > groundY(s)) { // landed
+            p.floats = Math.abs(p.x - scene.cx) < scene.river * s;
+            p.depth = s;
+            p.home = scene.cx + (p.x - scene.cx) / s;
+            p.rest = mix(5, 10, chance());
+          } else if (p.y > H + 60 || p.x > W + 120 || p.x < -W * 0.25) {
+            if (p.extra) list.splice(i, 1); else { fresh(p); if (breeze > 90) p.x -= W * 0.25; }
+          }
+        }
+      };
+
+      const paint = () => {
+        const { hy, cx, river, mirror, front, water, sky } = scene;
+        let c = water;
+        c.setTransform(scale, 0, 0, scale, 0, -hy * scale);
+        c.globalAlpha = 1; // the last petal may have left it faded, and the water would fade too
+        c.clearRect(0, hy, W, H - hy);
+
+        // Water: the reflection in thin strips that shift a little, as ripples do
+        for (let y = hy; y < H;) {
+          const s = (y - hy) / (H - hy);
+          const high = 1.5 + s * 1.5;
+          const shift = (Math.sin(y * mix(0.5, 0.15, s) - clock * 1.6) + Math.sin(y * 0.06 - clock * 0.9)) * (0.4 + s * 3.4);
+          c.drawImage(mirror, 0, y / 2, W / 2, high / 2, shift - 6 * s, y, W + 12 * s, high + 0.6);
+          y += high;
+        }
+        c.strokeStyle = '#fff';
+        for (let k = 0; k < 34; k += 1) { // glints
+          const s = ((k * 0.618) % 1) ** 1.4 * 0.96 + 0.03;
+          const x = place(cx + Math.sin(k * 7.3) * river * 0.86, s);
+          const long = (10 + (k % 5) * 9) * s * 2.2;
+          c.globalAlpha = 0.34 * (0.5 + 0.5 * Math.sin(clock * 1.1 + k * 2.4));
+          c.lineWidth = 0.5 + s * 1.2;
+          c.beginPath();
+          c.moveTo(x - long, groundY(s));
+          c.lineTo(x + long, groundY(s));
+          c.stroke();
+        }
+        c.globalAlpha = 1;
+
+        const petal = (p, lift = 0) => {
+          const lying = p.rest > 0;
+          const size = 20 * (lying ? p.depth : p.s) * (W < 768 ? 0.82 : 1);
+          c.globalAlpha = Math.min(1, p.age * 2, lying ? p.rest : 1) * (p.s > 1.4 ? 0.8 : 1);
+          c.setTransform(scale, 0, 0, scale, p.x * scale, (p.y - lift) * scale);
+          if (lying) c.scale(1, 0.42);
+          c.rotate(p.turn);
+          c.scale(1, lying ? 1 : Math.cos(p.flip) * 0.85 + 0.15);
+          c.drawImage(p.image, -size / 2, -size / 2, size, size);
+        };
+        list.forEach((p) => { if (p.rest && p.floats) petal(p, hy); });
+        c = sky;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = 1;
+        c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+        list.forEach((p) => { if (!(p.rest && p.floats)) petal(p); });
+        front.forEach((tree, i) => { // the two closest trees move in the wind
+          const lean = Math.sin(clock * 0.7 + i * 2) * 0.003 + gust * (0.012 + Math.sin(clock * 6 + i) * 0.006);
+          tree.image.style.transform = `skewX(${-lean}rad)`;
+        });
+      };
+
+      const loop = (now) => {
+        frame = 0;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        step(dt);
+        paint();
+        if (!paused && seen) frame = requestAnimationFrame(loop);
+      };
+      const run = () => {
+        if (frame || paused || !seen) return;
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      };
+
+      const fit = () => {
+        const box = view.getBoundingClientRect();
+        // A phone's address bar changes the height a little: no need to draw everything again
+        if (scene && Math.round(box.width) === W && Math.abs(box.height - H) < 110) return;
+        W = Math.round(box.width);
+        H = Math.round(box.height);
+        scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3e6 / (W * H))); // no more than 3 million pixels
+        build();
+        const amount = Math.round(clamp(W / 1300, 0.42, 1.25) * PETALS);
+        list = Array.from({ length: amount }, () => fresh({}, true));
+        for (let k = 0; k < 160; k += 1) step(0.05); // start in the middle of it
+        paint();
+      };
+
+      // Petals shaken loose around one point
+      const shake = (x, y, amount) => {
+        for (let k = 0; k < amount && list.length < 520; k += 1) {
+          const p = fresh({ extra: true });
+          const a = chance() * TAU;
+          const d = Math.sqrt(chance()) * 110;
+          p.s = mix(0.5, 1, chance());
+          p.x = x + Math.cos(a) * d;
+          p.y = y + Math.sin(a) * d * 0.7;
+          p.vx = Math.cos(a) * 90;
+          p.vy = Math.sin(a) * 60 - 30;
+          list.push(p);
+        }
+      };
+
+      root.addEventListener('pointermove', (event) => {
+        const box = view.getBoundingClientRect();
+        air.x = event.clientX - box.left;
+        air.y = event.clientY - box.top;
+        air.vx = clamp(air.vx + event.movementX * 16, -900, 900);
+        air.vy = clamp(air.vy + event.movementY * 16, -900, 900);
+      });
+      view.addEventListener('click', (event) => {
+        const box = view.getBoundingClientRect();
+        if (!paused) shake(event.clientX - box.left, Math.min(event.clientY - box.top, H * 0.5), 34);
+      });
+      root.querySelector('[data-gust]').addEventListener('click', () => {
+        gust = 1;
+        for (let k = 0; k < 5; k += 1) shake(W * (0.05 + chance() * 0.8), H * (0.08 + chance() * 0.3), 26);
+        if (paused) pause.click();
+      });
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.textContent = paused ? 'Play' : 'Pause';
+        run();
+      });
+      new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }).observe(root);
+      let wait = 0;
+      window.addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 160); });
+      fit();
+      run();
+    });
+  })();
+</script>

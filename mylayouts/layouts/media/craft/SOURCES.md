@@ -23,7 +23,7 @@ The photos in the table are CC0 or public domain: free to use, no credit needed.
 
 ## Made from our own product photos
 
-Not CC0. The `cut-*.webp` pictures are product photos from `media/` with the background removed. `trainer-sketch.jpg` and `trainer-flat.jpg` are a drawing and a flat-colour version of the trainer photo.
+Not CC0. The `cut-*.webp` pictures are product photos from `media/` with the background removed. `trainer-sketch.jpg` and `trainer-flat.jpg` are a drawing and a flat-colour version of the trainer photo. `cut-red-bag-top.webp` is the top view of the red bag, turned so that its front is at the bottom.
 
 The `loafer-*.webp` pictures are cut from `product-landscape-2.jpg`: the two shoes, and the left one split into its pieces. `sandal-undyed.webp` is a recoloured copy of the red sandal, and `sandal-shading.webp` is its light and shade in grey, for adding any colour. `loafer-insole.webp` is the sole of the loafer with a drawn heel. `trainer-lines.webp` is a line drawing of the trainer.
 

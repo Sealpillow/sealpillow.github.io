@@ -1,0 +1,804 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Maples along a river in autumn: red, orange and gold trees, a small wooden bridge, and leaves
+     that spin down, land and float away. Everything is drawn by the script, so there are no
+     pictures to load. The cursor stirs the air, and a press shakes leaves loose. Settings are at
+     the top of the script. */
+  .maple {
+    --ink: #40190f;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: max(100vh, 560px);
+    min-height: max(100svh, 560px);
+    padding: clamp(36px, 9vh, 96px) 20px 20px;
+    overflow: hidden;
+    overflow: clip;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+    color: var(--ink);
+    background: linear-gradient(#c3d3d6, #fdeccb 55%, #e9b277);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .maple,
+  .maple * {
+    box-sizing: border-box;
+  }
+
+  .maple__view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  /* One canvas per layer. Only the water and the leaves are drawn again for every frame. */
+  .maple__view canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .maple__text {
+    position: relative;
+    max-width: 560px;
+    pointer-events: none;
+  }
+
+  .maple__heading {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 68px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .maple__link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-underline-offset: 4px;
+    pointer-events: auto;
+  }
+
+  .maple__controls {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: none;
+    gap: 8px;
+  }
+
+  .maple.is-live .maple__controls {
+    display: flex;
+  }
+
+  .maple__controls button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--ink);
+    background: rgba(255, 248, 236, 0.9);
+    cursor: pointer;
+  }
+
+  .maple__controls button:hover {
+    background: #fff;
+  }
+
+  .maple :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>
+
+<section class="maple">
+  <div class="maple__view" role="img" aria-label="Maple trees in red, orange and gold on both sides of a river with a small wooden bridge, and leaves falling onto the water"></div>
+  <div class="maple__text">
+    <h2 class="maple__heading">A walk under the maples</h2>
+    <a class="maple__link" href="#">See the autumn collection</a>
+  </div>
+  <div class="maple__controls">
+    <button type="button" data-gust>Gust of wind</button>
+    <button type="button" data-pause>Pause</button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const LEAVES = 270;     // falling at the same time on a wide screen, fewer on a phone
+    const WIND = 30;        // steady breeze to the right, in px per second
+    const HORIZON = 0.6;    // height of the horizon, 0 is the top
+    const COLOURS = [       // three kinds of maple, each from shade to sun
+      ['#6d1518', '#8f1f1b', '#b02c1f', '#cb3f24', '#e0572e', '#ee7a45', '#f8a869'],
+      ['#8a3413', '#ad4715', '#cc5d18', '#e2771f', '#f0922f', '#f8b04c', '#fdcd7c'],
+      ['#9a6212', '#b97a17', '#d3941f', '#e6ad2f', '#f2c348', '#f9d76d', '#fdea9f'],
+    ];
+    const BARK = ['#231a17', '#3a2d28', '#54443c', '#705e54', '#917e70', '#b6a391']; // shade to sun
+
+    const TAU = Math.PI * 2;
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+    // The same seed always grows the same tree
+    const random = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const sheet = (w, h) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w));
+      canvas.height = Math.max(1, Math.round(h));
+      return [canvas, canvas.getContext('2d')];
+    };
+
+    // A maple leaf with seven pointed lobes, s is the length of the middle one
+    const LOBES = [[-128, 0.42], [-82, 0.74], [-40, 0.94], [0, 1], [40, 0.94], [82, 0.74], [128, 0.42]];
+    const leafPath = (c, s) => {
+      const at = (angle, length) => [Math.sin((angle * TAU) / 360) * length * s, -Math.cos((angle * TAU) / 360) * length * s];
+      c.beginPath();
+      c.moveTo(0, s * 0.16);
+      LOBES.forEach(([angle, length], i) => {
+        const next = LOBES[i + 1];
+        c.quadraticCurveTo(...at(angle - 15, length * 0.62), ...at(angle, length));
+        if (next) c.quadraticCurveTo(...at(angle + 15, length * 0.62), ...at((angle + next[0]) / 2, 0.3));
+        else c.quadraticCurveTo(...at(angle + 15, length * 0.62), 0, s * 0.16);
+      });
+      c.closePath();
+    };
+    const leafPicture = (size, light, dark) => {
+      const [canvas, c] = sheet(size, size);
+      const s = size * 0.47;
+      c.translate(size / 2, size * 0.54);
+      c.strokeStyle = dark;
+      c.lineCap = 'round';
+      c.lineWidth = size * 0.035;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.quadraticCurveTo(s * 0.04, s * 0.5, s * 0.2, s * 0.86); // the stalk
+      c.stroke();
+      leafPath(c, s);
+      const fill = c.createRadialGradient(0, 0, 0, 0, 0, s);
+      fill.addColorStop(0, dark);
+      fill.addColorStop(0.55, light);
+      fill.addColorStop(1, light);
+      c.fillStyle = fill;
+      c.fill();
+      c.globalAlpha = 0.45;
+      c.lineWidth = size * 0.016;
+      LOBES.forEach(([angle, length]) => { // veins
+        c.beginPath();
+        c.moveTo(0, 0);
+        c.lineTo(Math.sin((angle * TAU) / 360) * length * s * 0.8, -Math.cos((angle * TAU) / 360) * length * s * 0.8);
+        c.stroke();
+      });
+      return canvas;
+    };
+    // Small pictures that are stamped many times: a tuft of leaves and one whole leaf per colour
+    const tufts = COLOURS.map((tones) => tones.map((colour, i) => {
+      const [canvas, c] = sheet(24, 24);
+      const r = random(i + 5);
+      c.fillStyle = colour;
+      for (let k = 0; k < 5; k += 1) {
+        c.save();
+        c.translate(12 + (r() - 0.5) * 11, 12 + (r() - 0.5) * 11);
+        c.rotate(r() * TAU);
+        c.scale(1, mix(0.55, 1, r()));
+        leafPath(c, mix(6, 8.5, r()));
+        c.fill();
+        c.restore();
+      }
+      return canvas;
+    }));
+    const single = COLOURS.map((tones) => tones.map((colour, i) => leafPicture(40, colour, tones[Math.max(i - 2, 0)])));
+    const falling = [[0, 3], [0, 4], [0, 5], [1, 3], [1, 4], [1, 5], [2, 4]].map(([kind, tone]) => leafPicture(72, COLOURS[kind][tone], COLOURS[kind][tone - 2]));
+
+    // Bark: a dark shape first, then short strokes along the limb, lighter where the sun reaches it
+    const wood = (c, limbs, r, size) => {
+      const outline = (line) => {
+        const edge = (side) => line.map(([x, y, w, a]) => [x - Math.sin(a) * w * 0.5 * side, y + Math.cos(a) * w * 0.5 * side]);
+        const points = [...edge(1), ...edge(-1).reverse()];
+        c.beginPath();
+        points.forEach(([x, y], i) => {
+          const [nx, ny] = points[(i + 1) % points.length];
+          if (i) c.quadraticCurveTo(x, y, (x + nx) / 2, (y + ny) / 2); else c.moveTo(x, y);
+        });
+        c.closePath();
+      };
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      c.fillStyle = BARK[0];
+      c.strokeStyle = BARK[0];
+      c.lineWidth = Math.max(size * 0.0012, 0.5);
+      limbs.forEach(({ line }) => { outline(line); c.fill(); c.stroke(); });
+      [...limbs].sort((a, b) => a.level - b.level).forEach(({ line, level }) => {
+        const thick = line[0][2];
+        const [x0, y0] = line[0];
+        const [x1, y1] = line[line.length - 1];
+        const long = Math.hypot(x1 - x0, y1 - y0);
+        const spot = () => { // a random place on the limb: u is across it, -1 to 1
+          const t = r();
+          const i = Math.min(Math.floor(t * (line.length - 1)), line.length - 2);
+          const f = t * (line.length - 1) - i;
+          const [x, y, w, a] = line[i].map((n, k) => mix(n, line[i + 1][k], f));
+          const u = r() * 2 - 1;
+          return { t, u, w, a, x: x - Math.sin(a) * w * 0.45 * u, y: y + Math.cos(a) * w * 0.45 * u };
+        };
+        if (thick < 7) { // twigs only get a light side
+          c.strokeStyle = BARK[2];
+          c.lineWidth = Math.max(thick * 0.3, 0.4);
+          c.beginPath();
+          line.forEach(([x, y, w, a], i) => c[i ? 'lineTo' : 'moveTo'](x + Math.sin(a) * w * 0.15 * Math.sign(Math.sin(a) || 1), y - Math.abs(Math.cos(a)) * w * 0.15));
+          c.stroke();
+          return;
+        }
+        const fine = Math.max(thick * 0.045, 0.8);
+        const amount = Math.min((long / fine) * 5, 1500);
+        for (let round = 0; round < 3; round += 1) { // three layers, one path per tone: that is fast
+          const paths = BARK.map(() => new Path2D());
+          for (let k = 0; k < amount / 3; k += 1) {
+            const { t, u, w, a, x, y } = spot();
+            if (level && t < 0.14 && r() > t * 6) continue; // grows out of its parent
+            const sun = (Math.sin(a) * 0.8 - Math.cos(a) * 0.6) * u; // from the upper left
+            const shade = level ? 0 : t * 0.22; // the crown throws its shadow on the trunk
+            const tone = clamp(Math.floor((0.4 + sun * 0.42 - shade + (r() - 0.5) * 0.42) * BARK.length), 0, BARK.length - 1);
+            const reach = Math.max(w * mix(0.06, 0.2, r()), 1);
+            const turn = a + (r() - 0.5) * 0.4;
+            paths[tone].moveTo(x - Math.cos(turn) * reach, y - Math.sin(turn) * reach);
+            paths[tone].lineTo(x + Math.cos(turn) * reach, y + Math.sin(turn) * reach);
+          }
+          c.lineWidth = fine * [1.5, 1.1, 0.7][round];
+          paths.forEach((path, tone) => { c.strokeStyle = BARK[tone]; c.stroke(path); });
+        }
+      });
+    };
+
+    // One maple, `size` px high, standing at the bottom centre of its own canvas
+    const grow = (seed, size, close, kind) => {
+      const tones = COLOURS[kind].length;
+      const r = random(seed);
+      const [canvas, c] = sheet(size * 1.9, size * 1.12);
+      const limbs = [];
+      const puffs = [];
+      const LENGTH = [0.21, 0.32, 0.23, 0.14, 0.085];
+      // A limb leaves in the direction of its parent and then bends to its own, `aim`
+      const limb = (x, y, angle, aim, width, level) => {
+        const steps = level < 2 ? 18 : 9;
+        const length = size * LENGTH[level] * mix(0.85, 1.15, r());
+        const line = [];
+        let bend = 0;
+        for (let k = 0; k <= steps; k += 1) {
+          const t = k / steps;
+          if (level > 1 && k && y > size * 0.75) break; // no bare ends under the leaves
+          const thick = level ? mix(1, 0.36, t) : mix(1, 0.8, t) + 0.9 * Math.exp(-t * 9);
+          line.push([x, y, width * thick * mix(0.93, 1.07, r()), angle]);
+          if (level > 1 ? k % 3 === 1 : level && t > 0.5 && k % 3 === 0) if (y < size * (level > 2 ? 0.74 : 0.68)) puffs.push([x, y, size * mix(0.04, 0.072, r()), level]);
+          bend = bend * 0.72 + (r() - 0.5) * (level ? 0.17 : 0.2);
+          if (level) aim += Math.cos(aim) * (level > 1 ? 0.045 : 0.026); // maples spread out in flat layers
+          if (level && y > size * 0.66) aim -= Math.cos(aim) * 0.2;
+          angle += (aim - angle) * 0.17 + bend;
+          x += (Math.cos(angle) * length) / steps;
+          y += (Math.sin(angle) * length) / steps;
+        }
+        limbs.push({ line, level });
+        const at = (t) => line[Math.min(Math.round(t * steps), line.length - 1)];
+        if (level === 0) {
+          const lean = r() < 0.5 ? -1 : 1;
+          [[0.74, 1.02, 0.6], [0.88, -0.86, 0.66], [1, 0.16, 0.62]].forEach(([t, side, part]) => {
+            const from = at(t);
+            limb(from[0], from[1], from[3], -Math.PI / 2 + lean * side * mix(0.85, 1.15, r()), from[2] * part, 1);
+          });
+        } else if (level < 4) {
+          const count = [0, 5, 3, 2][level];
+          let side = r() < 0.5 ? -1 : 1;
+          for (let k = 0; k < count; k += 1) {
+            const from = at(mix(0.34, 1, k / (count - 1)));
+            limb(from[0], from[1], from[3], from[3] + side * mix(0.4, 0.95, r()), from[2] * 0.68, level + 1);
+            side = -side;
+          }
+        }
+      };
+      limb(size * 0.95, size * 1.1, -Math.PI / 2 + (r() - 0.5) * 0.5, -Math.PI / 2 + (r() - 0.5) * 0.3, size * 0.06, 0);
+      [-1, -0.55, 0.1, 0.6, 1].forEach((side) => { // roots
+        const line = [];
+        for (let k = 0; k <= 6; k += 1) {
+          const t = k / 6;
+          line.push([size * (0.95 + side * (0.022 + 0.062 * t * t + 0.018 * t)), size * (1.045 + 0.06 * Math.sqrt(t)), size * (0.01 + 0.028 * Math.sin(Math.PI * Math.min(t * 0.9 + 0.12, 1)) * (1 - t * 0.5)), Math.PI / 2 - side * mix(0.2, 1.1, t)]);
+        }
+        limbs.push({ line, level: 0.5 });
+      });
+
+      const top = Math.min(...puffs.map((p) => p[1]));
+      const bottom = Math.max(...puffs.map((p) => p[1]));
+      const grain = Math.max(size * 0.0125, 2.2);
+      const crown = (front) => puffs.forEach(([x, y, radius, level]) => {
+        if (front && level < 4 && r() < 0.34) return; // gaps where the branches show
+        const amount = Math.round((radius / grain) ** 2 * (front ? 1.7 : 1.3));
+        for (let k = 0; k < amount; k += 1) {
+          const a = r() * TAU;
+          const d = Math.sqrt(r()) * radius * (front ? 1 : 1.2);
+          const px = x + Math.cos(a) * d;
+          const py = y + Math.sin(a) * d * 0.62;
+          // Light comes from the upper left, for every puff and for the tree as a whole
+          const light = 0.5 - (Math.sin(a) * 0.62 + Math.cos(a) * 0.3) * (d / radius) * 0.5 - ((py - top) / (bottom - top) - 0.5) * 0.5 + (r() - 0.5) * 0.4 + (front ? 0.14 : -0.3);
+          const tone = clamp(Math.round(light * (tones - 1)), 0, tones - 1);
+          const s = grain * mix(0.8, 1.7, r());
+          if (close && front && r() < 0.2) { // whole leaves on the closest trees
+            c.save();
+            c.translate(px, py);
+            c.rotate(Math.PI + (r() - 0.5) * 2); // they hang down
+            c.drawImage(single[kind][tone], -s * 0.85, -s * 0.85, s * 1.7, s * 1.7);
+            c.restore();
+          } else c.drawImage(tufts[kind][tone], px - s * 0.65, py - s * 0.65, s * 1.3, s * 1.3);
+        }
+      });
+      crown(false);
+      wood(c, limbs, r, size);
+      crown(true);
+      return canvas;
+    };
+
+    document.querySelectorAll('.maple').forEach((root) => {
+      const view = root.querySelector('.maple__view');
+      const pause = root.querySelector('[data-pause]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chance = random(77);
+      let W = 0;
+      let H = 0;
+      let scale = 1;
+      let scene = null;
+      let list = [];
+      let gust = 0;
+      let clock = 0;
+      let last = 0;
+      let frame = 0;
+      let paused = still;
+      let seen = true;
+      const air = { x: -999, y: -999, vx: 0, vy: 0 };
+      if (!still) root.classList.add('is-live');
+
+      // The ground at depth s: 0 is the horizon, 1 the lower edge of the screen
+      const groundY = (s) => scene.hy + (H - scene.hy) * s;
+      const place = (x, s) => scene.cx + (x - scene.cx) * s;
+
+      const build = () => {
+        const phone = W < 768;
+        const hy = H * HORIZON;
+        const cx = W * 0.5;
+        const river = phone ? W * 0.62 : W * 0.34; // half its width at the front
+        const bank = river + Math.min(W * 0.13, 200);
+        const tall = Math.min(H * 0.98, W * (phone ? 1.3 : 0.66));
+        scene = { hy, cx, river, bank, tall };
+        const [back, b] = sheet(W * scale, H * scale);
+        const [mirror, m] = sheet(W / 2, H / 2); // small, so the reflection turns out soft
+        b.scale(scale, scale);
+        m.scale(0.5, 0.5);
+        const r = random(11);
+
+        const sky = b.createLinearGradient(0, 0, 0, hy);
+        [[0, '#a8c3cc'], [0.4, '#d6d9cc'], [0.75, '#f8e3b8'], [1, '#ffe9bd']].forEach(([at, colour]) => sky.addColorStop(at, colour));
+        b.fillStyle = sky;
+        b.fillRect(0, 0, W, hy + 2);
+        const sun = b.createRadialGradient(cx, hy * 0.86, 0, cx, hy * 0.86, W * 0.42);
+        sun.addColorStop(0, 'rgba(255, 243, 205, 1)');
+        sun.addColorStop(1, 'rgba(255, 236, 190, 0)');
+        b.fillStyle = sun;
+        b.fillRect(0, 0, W, hy + 2);
+        [['#cdc4b4', 0.19, 1.3], ['#cfa582', 0.12, 2.9]].forEach(([colour, high, turn], layer) => { // hills, the closest one covered in trees
+          const ridge = (u) => hy - H * high * (0.45 + 0.3 * Math.sin(u * 5 + turn) + 0.18 * Math.sin(u * 11 + turn * 2) + 0.03 * Math.sin(u * 47));
+          b.fillStyle = colour;
+          b.beginPath();
+          b.moveTo(0, hy + 2);
+          for (let x = 0; x <= W; x += 8) b.lineTo(x, ridge(x / W));
+          b.lineTo(W, hy + 2);
+          b.fill();
+          b.globalAlpha = 0.42;
+          if (layer) for (let k = 0; k < W * 1.6; k += 1) {
+            const x = r() * W;
+            const y = mix(ridge(x / W), hy, r() ** 1.5);
+            b.drawImage(tufts[Math.floor(r() * 3)][2 + Math.floor(r() * 4)], x - 5, y - 4, 10, 8);
+          }
+          b.globalAlpha = 1;
+        });
+        const mist = b.createLinearGradient(0, hy - H * 0.13, 0, hy);
+        mist.addColorStop(0, 'rgba(255, 234, 200, 0)');
+        mist.addColorStop(1, 'rgba(255, 234, 200, 0.92)');
+        b.fillStyle = mist;
+        b.fillRect(0, hy - H * 0.13, W, H * 0.13 + 2);
+
+        // Grass, covered in fallen leaves
+        const grass = b.createLinearGradient(0, hy, 0, H);
+        [[0, '#ecd9a6'], [0.25, '#c2b26a'], [1, '#747639']].forEach(([at, colour]) => grass.addColorStop(at, colour));
+        b.fillStyle = grass;
+        b.fillRect(0, hy, W, H - hy);
+        for (let k = 0; k < 6400; k += 1) {
+          const s = r() ** 1.3;
+          const x = place(cx + (r() < 0.5 ? -1 : 1) * (river + r() * W * 0.9 / Math.max(s, 0.25)), s);
+          const y = groundY(s);
+          if (k % 3) {
+            const size = mix(1.2, 8, s) * mix(0.6, 1.3, r());
+            b.globalAlpha = 0.85;
+            b.drawImage(s > 0.4 ? single[Math.floor(r() * 3)][1 + Math.floor(r() * 5)] : tufts[Math.floor(r() * 3)][1 + Math.floor(r() * 5)], x, y, size * 1.5, size * 0.8);
+          } else {
+            b.globalAlpha = 0.5;
+            b.strokeStyle = r() < 0.5 ? '#a39b4e' : '#676a33';
+            b.lineWidth = mix(0.5, 1.6, s);
+            b.beginPath();
+            b.moveTo(x, y);
+            b.lineTo(x + (r() - 0.3) * 8 * s, y - mix(2, 16, s) * r());
+            b.stroke();
+          }
+        }
+        b.globalAlpha = 1;
+
+        // The water takes the colours of the sky, upside down
+        const water = m.createLinearGradient(0, hy, 0, H);
+        [[0, '#ffe6b8'], [0.3, '#d9cfae'], [1, '#54858a']].forEach(([at, colour]) => water.addColorStop(at, colour));
+        m.fillStyle = water;
+        m.fillRect(0, hy, W, H - hy);
+
+        const blade = (to, x, y, s, reach) => { // one blade of grass or one fallen leaf
+          if (r() < 0.3) {
+            const size = mix(1.4, 9, s) * mix(0.6, 1.2, r());
+            to.drawImage(single[Math.floor(r() * 3)][1 + Math.floor(r() * 5)], x, y - size * 0.4, size * 1.5, size * 0.85);
+            return;
+          }
+          to.strokeStyle = ['#a59c50', '#80803e', '#c0b368'][Math.floor(r() * 3)];
+          to.lineWidth = mix(0.6, 2, s);
+          to.beginPath();
+          to.moveTo(x, y + 2 * s);
+          to.lineTo(x + (r() - 0.4) * 10 * s, y - mix(2, 13, s) * reach * (0.4 + r() * 0.6));
+          to.stroke();
+        };
+        const foot = (to, tree) => { // grass that covers the lowest part of the trunk
+          const x = cx + tree.side * bank * tree.s;
+          const w = tall * tree.s * 0.1;
+          for (let k = 0; k < 90 + 260 * tree.s; k += 1) blade(to, x + (r() + r() - 1) * w, groundY(tree.s) + mix(-0.008, 0.026, r()) * tall * tree.s, tree.s, 1.3);
+        };
+
+        const kinds = [21, 34, 58].map((seed, kind) => grow(seed, 420 * Math.min(scale, 1.5), false, kind));
+        const near = [grow(94, tall * scale, true, 0), grow(143, tall * scale, true, 1)];
+        const trees = [0.1, 0.135, 0.18, 0.24, 0.32, 0.43, 0.6].flatMap((s, i) => [-1, 1].map((side, k) => ({
+          s: s * (k ? 1.08 : 1), side, kind: (i + k * 2) % 3, image: kinds[(i + k * 2) % 3], flip: (i + k) % 2 ? -1 : 1, haze: clamp(0.62 - s * 1.1, 0, 0.6),
+        })));
+        const draw = (to, tree, turned) => {
+          const { s, side, image, flip, haze } = tree;
+          const high = tall * s * 1.12;
+          const wide = (high * 1.9) / 1.12;
+          let picture = image;
+          if (haze) { // far trees fade into the air
+            const [copy, h] = sheet(image.width / 2, image.height / 2);
+            h.drawImage(image, 0, 0, copy.width, copy.height);
+            h.globalCompositeOperation = 'source-atop';
+            h.fillStyle = `rgba(255, 230, 192, ${haze})`;
+            h.fillRect(0, 0, copy.width, copy.height);
+            picture = copy;
+          }
+          to.save();
+          to.translate(cx + side * bank * s, groundY(s));
+          to.scale(flip, turned ? -1 : 1);
+          to.drawImage(picture, -wide / 2, -high * 0.985, wide, high);
+          to.restore();
+        };
+        const front = [{ s: 1, side: -1, kind: 0, image: near[0], flip: 1, haze: 0 }, { s: 0.86, side: 1, kind: 1, image: near[1], flip: 1, haze: 0 }];
+        // A small arched bridge, standing between the trees at depth 0.28
+        const bridge = (to, turned) => {
+          const s = 0.28;
+          const half = (river + W * 0.035) * s;
+          const rise = half * 0.34;
+          const rail = half * 0.2;
+          const arc = (lift, u) => [u * half, -rise * (1 - u * u) - lift];
+          const line = (lift, width, colour) => {
+            to.strokeStyle = colour;
+            to.lineWidth = Math.max(width, 0.7);
+            to.beginPath();
+            for (let k = 0; k <= 24; k += 1) to.lineTo(...arc(lift, k / 12 - 1));
+            to.stroke();
+          };
+          const post = (u, from, top, width, colour) => {
+            const [x, y] = arc(0, u);
+            to.fillStyle = colour;
+            to.fillRect(x - width / 2, y - top, width, top - from);
+          };
+          to.save();
+          to.translate(cx, groundY(s));
+          to.scale(1, turned ? -1 : 1);
+          to.lineCap = 'butt';
+          [-0.42, 0.42].forEach((u) => { // legs in the water
+            const [, y] = arc(0, u);
+            post(u, y - 5, 0, half * 0.05, '#2e1c15');
+          });
+          line(-half * 0.035, half * 0.08, '#2e1c15');
+          line(0, half * 0.035, '#8f5b3c');
+          line(half * 0.02, half * 0.014, '#e0ab78');
+          line(rail * 0.5, half * 0.018, '#5a3626');
+          for (let k = 0; k <= 8; k += 1) {
+            const u = k / 4 - 1;
+            const end = k % 4 === 0;
+            post(u, 0, rail * (end ? 1.25 : 1), half * (end ? 0.045 : 0.026), '#4a2b1e');
+            post(u - 0.006, 0, rail * (end ? 1.25 : 1), half * 0.009, '#b67c55'); // light from the left
+          }
+          line(rail, half * 0.034, '#6d412c');
+          line(rail + half * 0.012, half * 0.012, '#e0ab78');
+          to.restore();
+        };
+        const behind = trees.filter((tree) => tree.s < 0.28);
+        const before = trees.filter((tree) => tree.s >= 0.28);
+        behind.forEach((tree) => draw(m, tree, true));
+        bridge(m, true);
+        [...before, ...front.slice().reverse()].forEach((tree) => draw(m, tree, true));
+        const tint = m.createLinearGradient(0, hy, 0, H);
+        tint.addColorStop(0, 'rgba(255, 230, 190, 0.3)');
+        tint.addColorStop(1, 'rgba(48, 88, 98, 0.4)');
+        m.fillStyle = tint;
+        m.fillRect(0, hy, W, H - hy);
+
+        trees.forEach((tree) => {
+          const x = cx + tree.side * bank * tree.s;
+          const w = tall * tree.s * 0.55;
+          b.fillStyle = 'rgba(84, 62, 24, 0.2)';
+          b.beginPath();
+          b.ellipse(x + w * 0.2, groundY(tree.s), w, w * 0.09, 0, 0, TAU);
+          b.fill();
+        });
+        // A carpet of leaves around every trunk, in the colours of that tree
+        [...trees, ...front].forEach((tree) => {
+          for (let k = 0; k < 120 + 520 * tree.s; k += 1) {
+            const a = r() * TAU;
+            const d = r() ** 0.75 * tall * tree.s * 0.52;
+            const size = mix(3, 13, tree.s) * mix(0.6, 1.2, r());
+            const y = groundY(tree.s) + Math.sin(a) * d * 0.13;
+            b.drawImage(single[tree.kind][1 + Math.floor(r() * 5)], cx + tree.side * bank * tree.s + Math.cos(a) * d, y, size, size * 0.52);
+          }
+        });
+        // The river is a hole in the picture: the moving water lies underneath
+        b.save();
+        b.globalCompositeOperation = 'destination-out';
+        b.globalAlpha = 1;
+        b.fillStyle = '#000';
+        b.beginPath();
+        b.moveTo(cx - 3, hy);
+        b.lineTo(cx + 3, hy);
+        for (let k = 1; k <= 12; k += 1) b.lineTo(cx + river * (k / 12) + Math.sin(k * 2.1) * 9 * (k / 12), groundY(k / 12));
+        for (let k = 12; k >= 1; k -= 1) b.lineTo(cx - river * (k / 12) + Math.sin(k * 1.7) * 9 * (k / 12), groundY(k / 12));
+        b.fill();
+        b.restore();
+        // Grass and leaves along the water's edge, so it isn't a straight line
+        for (let k = 0; k < 2600; k += 1) {
+          const s = 0.02 + r() ** 1.2;
+          const x = place(cx + (r() < 0.5 ? -1 : 1) * (river + (r() - 0.3) * 26), s);
+          blade(b, x, groundY(s), s, 1.5);
+        }
+        const plant = (tree) => {
+          draw(b, tree, false);
+          foot(b, tree);
+        };
+        behind.forEach(plant);
+        bridge(b, false);
+        before.forEach(plant);
+        front.forEach((tree) => {
+          b.fillStyle = 'rgba(62, 44, 20, 0.24)';
+          b.beginPath();
+          b.ellipse(cx + tree.side * bank * tree.s, groundY(tree.s), tall * 0.34, tall * 0.025, 0, 0, TAU);
+          b.fill();
+        });
+        front.forEach((tree) => {
+          const high = tall * tree.s * 1.12;
+          const wide = (high * 1.9) / 1.12;
+          const grass = tree.image.getContext('2d'); // drawn on the picture of the tree itself
+          const size = tree.image.width / wide;
+          grass.setTransform(size, 0, 0, size, (wide / 2 - cx - tree.side * bank * tree.s) * size, (high * 0.985 - groundY(tree.s)) * size);
+          foot(grass, tree);
+          Object.assign(tree.image.style, {
+            width: `${wide}px`,
+            height: `${high}px`,
+            left: `${cx + tree.side * bank * tree.s - wide / 2}px`,
+            top: `${groundY(tree.s) - high * 0.985}px`,
+            transformOrigin: '50% 98.5%',
+            willChange: 'transform',
+          });
+        });
+        const [stream, flow] = sheet(W * scale, (H - hy) * scale);
+        Object.assign(stream.style, { top: `${hy}px`, height: `${H - hy}px` });
+        const [above, open] = sheet(W * scale, H * scale);
+        view.replaceChildren(stream, back, near[1], near[0], above);
+        Object.assign(scene, { mirror, front, water: flow, sky: open });
+      };
+
+      const fresh = (p, anywhere) => { // a new leaf, somewhere in the crowns or in the air
+        p.s = mix(0.28, 1, chance() ** 0.8);
+        if (chance() < 0.07) p.s = mix(1.5, 2.3, chance()); // a few right in front of us
+        p.x = mix(-0.15, 1.05, chance()) * W;
+        p.y = anywhere ? chance() * H : mix(-0.12, 0.34, chance()) * H;
+        p.vx = 0;
+        p.vy = 0;
+        p.turn = chance() * TAU;
+        p.spin = (chance() < 0.5 ? -1 : 1) * mix(0.8, 3.4, chance()); // maple leaves spin
+        p.flip = chance() * TAU;
+        p.tumble = mix(0.9, 2.6, chance());
+        p.sway = chance() * TAU;
+        p.fall = mix(38, 74, chance());
+        p.image = falling[Math.floor(chance() * falling.length)];
+        p.rest = 0;
+        p.age = anywhere ? 1 : 0;
+        return p;
+      };
+
+      const step = (dt) => {
+        clock += dt;
+        gust *= Math.exp(-dt * 0.7);
+        air.vx *= Math.exp(-dt * 5);
+        air.vy *= Math.exp(-dt * 5);
+        const breeze = WIND * (1 + 0.7 * Math.sin(clock * 0.31) + 0.4 * Math.sin(clock * 0.83)) + gust * 520;
+        for (let i = list.length - 1; i >= 0; i -= 1) {
+          const p = list[i];
+          const { s } = p;
+          p.age += dt;
+          if (p.rest) {
+            p.rest -= dt;
+            if (p.floats) { // carried towards us by the river
+              p.depth = Math.min(p.depth + dt * 0.022, 1.1);
+              p.x = place(p.home, p.depth);
+              p.y = groundY(p.depth);
+              p.turn += dt * 0.12;
+            }
+            if (p.rest <= 0) { if (p.extra) list.splice(i, 1); else fresh(p); }
+            continue;
+          }
+          const dx = p.x - air.x;
+          const dy = p.y - air.y;
+          const pull = Math.exp(-(dx * dx + dy * dy) / 26000);
+          p.vx += (air.vx * 0.9 * pull - p.vx * 1.6) * dt * 3;
+          p.vy += (air.vy * 0.7 * pull - p.vy * 1.6) * dt * 3;
+          p.x += (breeze * s + Math.sin(clock * 1.7 + p.sway) * 44 * s + p.vx) * dt;
+          p.y += (p.fall * s * (1 + 0.45 * Math.sin(p.flip)) + p.vy - gust * 90 * s) * dt;
+          p.turn += p.spin * dt * (1 + gust * 3);
+          p.flip += p.tumble * dt * (1 + gust * 2);
+          if (s <= 1 && p.y > groundY(s)) { // landed
+            p.floats = Math.abs(p.x - scene.cx) < scene.river * s;
+            p.depth = s;
+            p.home = scene.cx + (p.x - scene.cx) / s;
+            p.rest = mix(5, 10, chance());
+          } else if (p.y > H + 60 || p.x > W + 120 || p.x < -W * 0.25) {
+            if (p.extra) list.splice(i, 1); else { fresh(p); if (breeze > 90) p.x -= W * 0.25; }
+          }
+        }
+      };
+
+      const paint = () => {
+        const { hy, cx, river, mirror, front, water, sky } = scene;
+        let c = water;
+        c.setTransform(scale, 0, 0, scale, 0, -hy * scale);
+        c.globalAlpha = 1; // the last leaf may have left it faded, and the water would fade too
+        c.clearRect(0, hy, W, H - hy);
+
+        // Water: the reflection in thin strips that shift a little, as ripples do
+        for (let y = hy; y < H;) {
+          const s = (y - hy) / (H - hy);
+          const high = 1.5 + s * 1.5;
+          const shift = (Math.sin(y * mix(0.5, 0.15, s) - clock * 1.6) + Math.sin(y * 0.06 - clock * 0.9)) * (0.4 + s * 3.4);
+          c.drawImage(mirror, 0, y / 2, W / 2, high / 2, shift - 6 * s, y, W + 12 * s, high + 0.6);
+          y += high;
+        }
+        c.strokeStyle = '#fff';
+        for (let k = 0; k < 34; k += 1) { // glints
+          const s = ((k * 0.618) % 1) ** 1.4 * 0.96 + 0.03;
+          const x = place(cx + Math.sin(k * 7.3) * river * 0.86, s);
+          const long = (10 + (k % 5) * 9) * s * 2.2;
+          c.globalAlpha = 0.34 * (0.5 + 0.5 * Math.sin(clock * 1.1 + k * 2.4));
+          c.lineWidth = 0.5 + s * 1.2;
+          c.beginPath();
+          c.moveTo(x - long, groundY(s));
+          c.lineTo(x + long, groundY(s));
+          c.stroke();
+        }
+        c.globalAlpha = 1;
+
+        const leaf = (p, lift = 0) => {
+          const lying = p.rest > 0;
+          const size = 29 * (lying ? p.depth : p.s) * (W < 768 ? 0.82 : 1);
+          c.globalAlpha = Math.min(1, p.age * 2, lying ? p.rest : 1) * (p.s > 1.4 ? 0.8 : 1);
+          c.setTransform(scale, 0, 0, scale, p.x * scale, (p.y - lift) * scale);
+          if (lying) c.scale(1, 0.42);
+          c.rotate(p.turn);
+          c.scale(1, lying ? 1 : Math.cos(p.flip) * 0.8 + 0.2);
+          c.drawImage(p.image, -size / 2, -size / 2, size, size);
+        };
+        list.forEach((p) => { if (p.rest && p.floats) leaf(p, hy); });
+        c = sky;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = 1;
+        c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+        list.forEach((p) => { if (!(p.rest && p.floats)) leaf(p); });
+        front.forEach((tree, i) => { // the two closest trees move in the wind
+          const lean = Math.sin(clock * 0.7 + i * 2) * 0.003 + gust * (0.012 + Math.sin(clock * 6 + i) * 0.006);
+          tree.image.style.transform = `skewX(${-lean}rad)`;
+        });
+      };
+
+      const loop = (now) => {
+        frame = 0;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        step(dt);
+        paint();
+        if (!paused && seen) frame = requestAnimationFrame(loop);
+      };
+      const run = () => {
+        if (frame || paused || !seen) return;
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      };
+
+      const fit = () => {
+        const box = view.getBoundingClientRect();
+        // A phone's address bar changes the height a little: no need to draw everything again
+        if (scene && Math.round(box.width) === W && Math.abs(box.height - H) < 110) return;
+        W = Math.round(box.width);
+        H = Math.round(box.height);
+        scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3e6 / (W * H))); // no more than 3 million pixels
+        build();
+        const amount = Math.round(clamp(W / 1300, 0.42, 1.25) * LEAVES);
+        list = Array.from({ length: amount }, () => fresh({}, true));
+        for (let k = 0; k < 160; k += 1) step(0.05); // start in the middle of it
+        paint();
+      };
+
+      // Leaves shaken loose around one point
+      const shake = (x, y, amount) => {
+        for (let k = 0; k < amount && list.length < 520; k += 1) {
+          const p = fresh({ extra: true });
+          const a = chance() * TAU;
+          const d = Math.sqrt(chance()) * 110;
+          p.s = mix(0.5, 1, chance());
+          p.x = x + Math.cos(a) * d;
+          p.y = y + Math.sin(a) * d * 0.7;
+          p.vx = Math.cos(a) * 90;
+          p.vy = Math.sin(a) * 60 - 30;
+          list.push(p);
+        }
+      };
+
+      root.addEventListener('pointermove', (event) => {
+        const box = view.getBoundingClientRect();
+        air.x = event.clientX - box.left;
+        air.y = event.clientY - box.top;
+        air.vx = clamp(air.vx + event.movementX * 16, -900, 900);
+        air.vy = clamp(air.vy + event.movementY * 16, -900, 900);
+      });
+      view.addEventListener('click', (event) => {
+        const box = view.getBoundingClientRect();
+        if (!paused) shake(event.clientX - box.left, Math.min(event.clientY - box.top, H * 0.5), 34);
+      });
+      root.querySelector('[data-gust]').addEventListener('click', () => {
+        gust = 1;
+        for (let k = 0; k < 5; k += 1) shake(W * (0.05 + chance() * 0.8), H * (0.08 + chance() * 0.3), 26);
+        if (paused) pause.click();
+      });
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.textContent = paused ? 'Play' : 'Pause';
+        run();
+      });
+      new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }).observe(root);
+      let wait = 0;
+      window.addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 160); });
+      fit();
+      run();
+    });
+  })();
+</script>

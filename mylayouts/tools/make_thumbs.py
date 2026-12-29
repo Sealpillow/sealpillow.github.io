@@ -130,6 +130,10 @@ POSES = {
     'special/StickyProductOverLargeImg.html': {'scroll': 500},
     'special/StickyImgStoryScrolls.html': {'scroll': 760},
     'special/StickySplitSticksOnMobile.html': {'scroll': 520},
+    'special/SakuraRiverPetals.html': {'wait': 2500},
+    'special/MapleRiverLeaves.html': {'wait': 2500},
+    'special/SnowyPinesLights.html': {'wait': 6500},
+    'special/BagFitTopAndFront.html': {'click': '[data-name="Water bottle"]', 'wait': 900},
 }
 POSE_MS = 900                               # let the posed state finish animating
 

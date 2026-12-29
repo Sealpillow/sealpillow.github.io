@@ -1,0 +1,761 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Snow falling at dusk on a clearing between pines, with a small cabin at the end of a path.
+     String lights come on from the bottom of the trees up, and now and then a load of snow slides
+     off a branch. A press on a tree shakes snow loose, and the cursor stirs the flakes. Everything
+     is drawn by the script, so there are no pictures to load. Settings are at the top of it. */
+  .pines {
+    --ink: #fff4e4;
+    --button: #1d2c4c;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: max(100vh, 560px);
+    min-height: max(100svh, 560px);
+    padding: clamp(36px, 9vh, 96px) 20px 20px;
+    overflow: hidden;
+    overflow: clip;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    text-align: center;
+    color: var(--ink);
+    background: linear-gradient(#22375f, #7d86b3 45%, #aebfe0);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .pines,
+  .pines * {
+    box-sizing: border-box;
+  }
+
+  .pines__view {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  /* One canvas per layer. Only the lights and the snow are drawn again for every frame. */
+  .pines__view canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .pines__text {
+    position: relative;
+    max-width: 560px;
+    pointer-events: none;
+  }
+
+  .pines__heading {
+    margin: 0;
+    font-size: clamp(32px, 4.4vw, 68px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .pines__link {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 0;
+    font-size: 16px;
+    color: inherit;
+    text-underline-offset: 4px;
+    pointer-events: auto;
+  }
+
+  .pines__controls {
+    position: absolute;
+    right: 20px;
+    bottom: 20px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .pines:not(.is-live) [data-pause] {
+    display: none;
+  }
+
+  .pines__controls button {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 22px;
+    font: inherit;
+    font-size: 16px;
+    color: var(--button);
+    background: rgba(255, 246, 230, 0.92);
+    cursor: pointer;
+  }
+
+  .pines__controls button:hover {
+    background: #fff;
+  }
+
+  .pines :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+</style>
+
+<section class="pines">
+  <div class="pines__view" role="img" aria-label="Snow falling at dusk on a clearing between pine trees, with string lights on the trees and a small cabin with lit windows"></div>
+  <div class="pines__text">
+    <h2 class="pines__heading">Come in from the cold</h2>
+    <a class="pines__link" href="#">See the gift collection</a>
+  </div>
+  <div class="pines__controls">
+    <button type="button" data-lights>Lights off</button>
+    <button type="button" data-pause>Pause</button>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const FLAKES = 420;     // falling at the same time on a wide screen, fewer on a phone
+    const WIND = 14;        // steady breeze to the right, in px per second
+    const HORIZON = 0.62;   // height of the horizon, 0 is the top
+    const SLIDE = 9;        // seconds between two loads of snow that slide off by themselves
+    const NEEDLES = ['#0c1f20', '#14302d', '#1f463d', '#31604f', '#4d8068']; // shade to light
+    const SNOW = ['#6480ba', '#a3b8e0', '#e9f0fc'];
+    const BULB = '255, 196, 96'; // colour of the lights: red, green, blue
+
+    const TAU = Math.PI * 2;
+    const mix = (a, b, t) => a + (b - a) * t;
+    const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+    // The same seed always grows the same tree
+    const random = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const sheet = (w, h) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w));
+      canvas.height = Math.max(1, Math.round(h));
+      return [canvas, canvas.getContext('2d')];
+    };
+    // A soft round spot: stops are [place, opacity]
+    const spot = (colour, stops) => {
+      const [canvas, c] = sheet(64, 64);
+      const fill = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+      stops.forEach(([at, alpha]) => fill.addColorStop(at, `rgba(${colour}, ${alpha})`));
+      c.fillStyle = fill;
+      c.fillRect(0, 0, 64, 64);
+      return canvas;
+    };
+    const flake = spot('255, 255, 255', [[0, 1], [0.45, 0.95], [1, 0]]);
+    const powder = spot('236, 243, 255', [[0, 0.75], [0.5, 0.35], [1, 0]]);
+    const glow = spot(BULB, [[0, 0.95], [0.16, 0.55], [0.45, 0.16], [1, 0]]);
+    const bulb = spot('255, 244, 214', [[0, 1], [0.55, 1], [1, 0]]);
+
+    // One pine, `size` px high, at the bottom centre of its own canvas. It is drawn from the
+    // lowest branches up, so every layer lies over the one below.
+    const shape = { top: 0.03, long: 0.88, wide: 0.27 };
+    const pine = (seed, size, close, snowy) => {
+      const r = random(seed);
+      const w = random(seed + 1); // the snow has its own numbers, so the branches stay the same
+      const [canvas, c] = sheet(size * 0.76, size * 1.04);
+      const cx = size * 0.38;
+      c.lineCap = 'round';
+      const trunk = c.createLinearGradient(cx - size * 0.02, 0, cx + size * 0.02, 0);
+      trunk.addColorStop(0, '#6b4c40');
+      trunk.addColorStop(1, '#23181a');
+      c.fillStyle = trunk;
+      c.beginPath();
+      c.moveTo(cx - size * 0.002, size * 0.05);
+      c.lineTo(cx + size * 0.002, size * 0.05);
+      c.lineTo(cx + size * 0.024, size);
+      c.lineTo(cx - size * 0.024, size);
+      c.fill();
+      const tiers = close ? 30 : 17;
+      for (let i = tiers - 1; i >= 0; i -= 1) {
+        const t = (i + 0.5) / tiers;
+        const y = size * (shape.top + shape.long * t);
+        const reach = size * shape.wide * t ** 0.82 * mix(0.86, 1.1, r());
+        const count = Math.round(5 + t * (close ? 9 : 6));
+        const branches = Array.from({ length: count }, (_, k) => {
+          const turn = ((k + r() * 0.8 + 0.1) / count) * Math.PI;
+          return { u: Math.cos(turn), near: Math.sin(turn), long: reach * mix(0.8, 1.12, r()) };
+        }).sort((a, b) => a.near - b.near);
+        branches.forEach(({ u, near, long }) => {
+          const x0 = cx;
+          const y0 = y - long * 0.12;
+          const x1 = cx + u * long * 0.55;
+          const y1 = y + long * (0.02 + near * 0.2);
+          const x2 = cx + u * long;
+          const y2 = y + long * (0.2 + near * 0.34);
+          const at = (k) => {
+            const a = 1 - k;
+            return [a * a * x0 + 2 * a * k * x1 + k * k * x2, a * a * y0 + 2 * a * k * y1 + k * k * y2,
+              Math.atan2(a * (y1 - y0) + k * (y2 - y1), a * (x1 - x0) + k * (x2 - x1))];
+          };
+          const paths = NEEDLES.map(() => new Path2D());
+          const steps = Math.max(6, Math.round(long / (size * (close ? 0.0052 : 0.011))));
+          for (let k = 1; k <= steps; k += 1) {
+            const f = k / steps;
+            const [x, y3, angle] = at(f);
+            [-1, 1].forEach((side) => {
+              const way = angle + side * mix(0.35, 1.05, r()) * (1.15 - f * 0.6);
+              const length = size * 0.03 * mix(0.6, 1.1, r()) * (1.15 - f * 0.55) * (0.55 + t * 0.55);
+              const light = 0.42 - u * 0.2 + (f - 0.5) * 0.45 + (Math.sin(way) < 0 ? 0.12 : -0.1) + (r() - 0.5) * 0.4;
+              const path = paths[clamp(Math.floor(light * NEEDLES.length), 0, NEEDLES.length - 1)];
+              path.moveTo(x, y3);
+              path.lineTo(x + Math.cos(way) * length, y3 + Math.sin(way) * length + length * 0.18);
+            });
+          }
+          c.lineWidth = Math.max(size * 0.0026, 0.7);
+          paths.forEach((path, tone) => { c.strokeStyle = NEEDLES[tone]; c.stroke(path); });
+          if (!snowy || w() < (close ? 0.3 : 0.12)) return; // some branches stay green
+          const from = mix(0.12, 0.45, w()); // the snow lies on a part of the branch
+          const to = mix(0.72, 0.97, w());
+          const lumps = Math.max(3, Math.round((long * (to - from)) / (size * 0.011)));
+          const heap = [];
+          for (let k = 0; k <= lumps; k += 1) {
+            const f = mix(from, to, k / lumps);
+            const [x, y3, angle] = at(f);
+            heap.push([x, y3, angle, size * mix(0.006, 0.0165, w() ** 1.4) * (0.45 + 0.75 * Math.sin((Math.PI * (k + 0.6)) / (lumps + 1.2))) * (0.5 + t * 0.55)]);
+          }
+          [[0.35, 1.05, 0], [-0.25, 0.92, 1], [-0.62, 0.6, 2]].forEach(([lift, part, tone]) => {
+            c.fillStyle = SNOW[tone];
+            c.beginPath();
+            heap.forEach(([x, y3, angle, radius]) => {
+              c.moveTo(x + radius * 2, y3 + lift * radius);
+              c.ellipse(x - (tone === 2 ? radius * 0.25 : 0), y3 + lift * radius, radius * part * 1.35, radius * part * 0.85, angle * 0.6, 0, TAU);
+            });
+            c.fill();
+          });
+        });
+      }
+      return canvas;
+    };
+    // Where the lights hang on a tree: rows that sag, [x, y] as parts of its height, lowest first
+    const garland = (seed) => {
+      const r = random(seed);
+      const bulbs = [];
+      for (let row = 8; row >= 0; row -= 1) {
+        const t = 0.13 + row * 0.1;
+        const half = shape.wide * t ** 0.82 * 0.98;
+        const count = Math.max(2, Math.round(half / 0.025));
+        const tilt = row % 2 ? 0.022 : -0.022;
+        for (let k = 0; k <= count; k += 1) {
+          const u = (k / count) * 2 - 1;
+          bulbs.push([u * half + (r() - 0.5) * 0.006, shape.top + shape.long * t + half * (0.16 + 0.34 * Math.sqrt(1 - u * u)) + u * tilt + (r() - 0.5) * 0.005, r() * TAU]);
+        }
+      }
+      return bulbs;
+    };
+
+    document.querySelectorAll('.pines').forEach((root) => {
+      const view = root.querySelector('.pines__view');
+      const pause = root.querySelector('[data-pause]');
+      const button = root.querySelector('[data-lights]');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const chance = random(77);
+      let W = 0;
+      let H = 0;
+      let scale = 1;
+      let scene = null;
+      let flakes = [];
+      let pieces = []; // snow that slides off a tree
+      let clock = 0;
+      let last = 0;
+      let frame = 0;
+      let next = 5;
+      let on = true;
+      let lit = still ? 1 : -0.25; // 0 to 1 while the lights come on, from the bottom up
+      let paused = still;
+      let seen = true;
+      const air = { x: -999, y: -999, vx: 0, vy: 0 };
+      if (!still) root.classList.add('is-live');
+
+      // The ground at depth s: 0 is the horizon, 1 the lower edge of the screen
+      const groundY = (s) => scene.hy + (H - scene.hy) * s;
+
+      const build = () => {
+        const phone = W < 768;
+        const hy = H * HORIZON;
+        const cx = W * 0.5;
+        const tall = Math.min(H * 0.97, W * (phone ? 1.35 : 0.68));
+        scene = { hy, cx, tall };
+        const [back, b] = sheet(W * scale, H * scale);
+        b.scale(scale, scale);
+        const r = random(11);
+
+        // Dusk: deep blue above, the last pink light at the horizon
+        const sky = b.createLinearGradient(0, 0, 0, hy);
+        [[0, '#1d3158'], [0.38, '#47598c'], [0.68, '#9a90b8'], [0.88, '#e3b3b4'], [1, '#f6cfae']].forEach(([at, colour]) => sky.addColorStop(at, colour));
+        b.fillStyle = sky;
+        b.fillRect(0, 0, W, hy + 2);
+        for (let k = 0; k < 130; k += 1) { // the first stars
+          const y = r() ** 1.6 * hy * 0.55;
+          b.globalAlpha = (1 - y / (hy * 0.6)) * mix(0.25, 0.9, r());
+          const size = mix(1.4, 3.4, r() ** 3);
+          b.drawImage(flake, r() * W, y, size, size);
+        }
+        b.globalAlpha = 1;
+        // Mountains: light on the left of every ridge, blue on the right
+        [[0.26, '#c9b4cc', '#8f93bd', 3], [0.15, '#d9c6d3', '#7c8abb', 8]].forEach(([high, light, dark, seed]) => {
+          const peak = random(seed);
+          let points = [[0, 0.4 + peak() * 0.3], [0.17, 0.75 + peak() * 0.3], [0.36, 0.45 + peak() * 0.2], [0.5, 0.28], [0.68, 0.6 + peak() * 0.2], [0.84, 0.95], [1, 0.5]];
+          for (let turn = 0; turn < 5; turn += 1) {
+            points = points.flatMap((p, i) => {
+              const q = points[i + 1];
+              return q ? [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (peak() - 0.5) * 0.24 / 1.75 ** turn]] : [p];
+            });
+          }
+          const px = ([u, v]) => [u * W, hy - H * high * v];
+          const fill = b.createLinearGradient(0, hy - H * high, 0, hy);
+          fill.addColorStop(0, light);
+          fill.addColorStop(1, '#c3b1cb');
+          b.fillStyle = fill;
+          b.beginPath();
+          b.moveTo(0, hy + 2);
+          points.forEach((p) => b.lineTo(...px(p)));
+          b.lineTo(W, hy + 2);
+          b.fill();
+          // The right side of every peak lies in the shade, behind a jagged edge that runs down from the top
+          const every = 2 ** 5;
+          for (let i = 0; i < points.length; i += every) {
+            const v = points[i][1];
+            const after = points[i + every];
+            if (!after || after[1] >= v || (i && points[i - every][1] > v)) continue;
+            const [x, y] = px(points[i]);
+            const shade = b.createLinearGradient(x, 0, after[0] * W, 0); // fades out towards the valley
+            shade.addColorStop(0, dark);
+            shade.addColorStop(1, `${dark}00`);
+            b.fillStyle = shade;
+            b.globalAlpha = 0.7;
+            b.beginPath();
+            for (let k = i; k <= i + every; k += 1) b.lineTo(...px(points[k]));
+            b.lineTo(after[0] * W, hy);
+            for (let k = 14; k >= 0; k -= 1) {
+              const f = k / 14;
+              b.lineTo(x + (hy - y) * f * 0.12 + (peak() - 0.5) * (hy - y) * 0.16 * Math.min(f * 4, 1), mix(y, hy, f));
+            }
+            b.fill();
+            b.fillStyle = dark;
+            for (let k = 0; k < 7; k += 1) { // a few gullies on the sunny side
+              const f = mix(0.12, 0.7, peak());
+              const gx = x - (hy - y) * f * mix(0.1, 0.9, peak());
+              const gy = mix(y, hy, f + 0.12);
+              const long = (hy - y) * mix(0.14, 0.3, peak());
+              b.globalAlpha = 0.3;
+              b.beginPath();
+              b.moveTo(gx, gy);
+              b.lineTo(gx - long * 0.34, gy + long);
+              b.lineTo(gx - long * 0.08, gy + long * 0.8);
+              b.fill();
+            }
+          }
+          b.globalAlpha = 1;
+        });
+        const mist = b.createLinearGradient(0, hy - H * 0.12, 0, hy);
+        mist.addColorStop(0, 'rgba(240, 200, 190, 0)');
+        mist.addColorStop(1, 'rgba(244, 208, 192, 0.85)');
+        b.fillStyle = mist;
+        b.fillRect(0, hy - H * 0.12, W, H * 0.12 + 2);
+
+        // Snow on the ground, in soft drifts
+        const ground = b.createLinearGradient(0, hy, 0, H);
+        [[0, '#ecd3d6'], [0.16, '#cfcfe6'], [0.5, '#b3c3e4'], [1, '#8ea6d4']].forEach(([at, colour]) => ground.addColorStop(at, colour));
+        b.fillStyle = ground;
+        b.fillRect(0, hy, W, H - hy);
+        for (let k = 0; k < 13; k += 1) {
+          const s = ((k + 0.6) / 13) ** 1.35;
+          const turn = r() * TAU;
+          const wave = (x) => groundY(s) + Math.sin((x / W) * mix(9, 4, s) + turn) * 26 * s + Math.sin((x / W) * 13 + turn * 2) * 7 * s;
+          const deep = mix(8, 90, s);
+          [['255, 250, 252', 0.42, 0], ['96, 122, 184', 0.2, -deep * 0.55]].forEach(([colour, alpha, lift]) => {
+            const fill = b.createLinearGradient(0, groundY(s) + lift - 20 * s, 0, groundY(s) + lift + deep);
+            fill.addColorStop(0, `rgba(${colour}, ${lift ? 0 : alpha})`);
+            fill.addColorStop(lift ? 0.6 : 1, `rgba(${colour}, ${lift ? alpha : 0})`);
+            if (lift) fill.addColorStop(1, `rgba(${colour}, 0)`);
+            b.fillStyle = fill;
+            b.beginPath();
+            for (let x = 0; x <= W; x += 12) b.lineTo(x, wave(x) + lift);
+            b.lineTo(W, wave(W) + lift + deep);
+            for (let x = W; x >= 0; x -= 12) b.lineTo(x, wave(x) + lift + deep);
+            b.fill();
+          });
+        }
+
+        // The cabin, `w` px wide, with its door at the end of the path
+        const home = { s: 0.17, w: clamp(W * 0.15, 92, 230) };
+        home.x = cx + home.w * 0.12;
+        home.y = groundY(home.s);
+        home.door = home.x - home.w * 0.285;
+        const path = (s) => {
+          const f = clamp((s - home.s) / (1 - home.s), 0, 1.2);
+          return mix(home.door, cx - W * 0.03, f) + Math.sin(f * 5.2) * W * 0.055 * (0.35 + f);
+        };
+        const lane = (s) => (W * (phone ? 0.13 : 0.052) + 14) * s;
+        [[1.3, '#7f97cb', 0.35, 0], [1, '#7189c1', 0.55, 0], [0.8, '#8fa6d6', 0.6, 3]].forEach(([part, colour, alpha, low]) => {
+          b.globalAlpha = alpha;
+          b.fillStyle = colour;
+          b.beginPath();
+          for (let k = 0; k <= 40; k += 1) { const s = mix(home.s, 1.06, k / 40); b.lineTo(path(s) - lane(s) * part, groundY(s) + low * s); }
+          for (let k = 40; k >= 0; k -= 1) { const s = mix(home.s, 1.06, k / 40); b.lineTo(path(s) + lane(s) * part, groundY(s) + low * s); }
+          b.fill();
+        });
+        for (let k = 0; k < 30; k += 1) { // footprints
+          const s = home.s + 0.02 + (k / 30) ** 1.5 * 0.85;
+          b.globalAlpha = 0.55;
+          b.fillStyle = '#5a72ae';
+          b.beginPath();
+          b.ellipse(path(s) + (k % 2 ? 1 : -1) * lane(s) * 0.3, groundY(s), 7 * s, 4.2 * s, 0, 0, TAU);
+          b.fill();
+        }
+        b.globalAlpha = 1;
+
+        const kinds = [21, 34, 58].map((seed) => pine(seed, 400 * Math.min(scale, 1.3), false, true));
+        const hazes = [0.66, 0.46, 0.26, 0.1].map((haze) => kinds.map((image) => { // far trees fade into the air
+          const [copy, h] = sheet(image.width, image.height);
+          h.drawImage(image, 0, 0);
+          h.globalCompositeOperation = 'source-atop';
+          h.fillStyle = `rgba(196, 184, 214, ${haze})`;
+          h.fillRect(0, 0, copy.width, copy.height);
+          return copy;
+        }));
+        const shadow = (x, y, w, alpha) => {
+          const fill = b.createRadialGradient(0, 0, 0, 0, 0, w);
+          fill.addColorStop(0, `rgba(58, 80, 142, ${alpha})`);
+          fill.addColorStop(1, 'rgba(58, 80, 142, 0)');
+          b.save();
+          b.translate(x, y);
+          b.scale(1, 0.16);
+          b.fillStyle = fill;
+          b.fillRect(-w, -w, w * 2, w * 2);
+          b.restore();
+        };
+        const forest = [];
+        for (let k = 0; k < (phone ? 34 : 90); k += 1) { // the edge of the wood, all along the horizon
+          forest.push({ s: 0.004 + r() * 0.03, x: r() * W, high: tall * mix(0.055, 0.13, r()), kind: Math.floor(r() * 3), flip: 1 });
+        }
+        for (let k = 0; k < (phone ? 60 : 110); k += 1) {
+          const s = 0.015 + r() ** 2.1 * 0.5;
+          const open = W * (0.1 + 0.34 * s) + home.w * (s < 0.3 ? 0.42 : 0.2);
+          const x = cx + (k % 2 ? 1 : -1) * mix(open, W * 0.56, r());
+          forest.push({ s, x, high: tall * (0.1 + s * 0.88) * mix(0.75, 1.15, r()), kind: Math.floor(r() * 3), flip: r() < 0.5 ? -1 : 1 });
+        }
+        forest.push({ s: home.s, home: true });
+        forest.sort((p, q) => p.s - q.s).forEach((tree) => {
+          if (tree.home) { cabin(b, home, r); return; }
+          const { s, x, high, kind, flip } = tree;
+          const y = groundY(s);
+          const wide = high * 0.76;
+          shadow(x + wide * 0.12, y, wide * 0.62, 0.42);
+          b.save();
+          b.translate(x, y);
+          b.scale(flip, 1);
+          b.drawImage(hazes[s < 0.05 ? 0 : s < 0.12 ? 1 : s < 0.25 ? 2 : 3][kind], -wide / 2, -high * 0.985, wide, high * 1.04);
+          b.restore();
+        });
+        for (let k = 0; k < 260; k += 1) { // single crystals that catch the light
+          const s = r() ** 0.8;
+          b.globalAlpha = mix(0.2, 0.9, r());
+          b.drawImage(flake, r() * W, groundY(s), 1 + 2.2 * s, 1 + 2.2 * s);
+        }
+        b.globalAlpha = 1;
+
+        // The two closest trees: a green one, and one covered in snow that can slide off
+        const front = [{ s: 0.985, x: cx - W * (phone ? 0.45 : 0.39), seed: 94 }, { s: 0.84, x: cx + W * (phone ? 0.43 : 0.37), seed: 143 }].map((tree) => {
+          const high = tall * tree.s;
+          const y = groundY(tree.s);
+          const bare = pine(tree.seed, high * scale, true, false);
+          const snowy = pine(tree.seed, high * scale, true, true);
+          const [cover, k] = sheet(snowy.width, snowy.height);
+          k.drawImage(snowy, 0, 0);
+          const [image, c] = sheet(snowy.width, snowy.height);
+          c.drawImage(snowy, 0, 0);
+          shadow(tree.x + high * 0.06, y, high * 0.42, 0.62);
+          b.fillStyle = '#dbe5f7'; // a small heap of snow around the trunk
+          b.beginPath();
+          b.ellipse(tree.x, y + high * 0.008, high * 0.075, high * 0.016, 0, 0, TAU);
+          b.fill();
+          Object.assign(image.style, {
+            width: `${high * 0.76}px`,
+            height: `${high * 1.04}px`,
+            left: `${tree.x - high * 0.38}px`,
+            top: `${y - high}px`,
+            transformOrigin: '50% 96%',
+            willChange: 'transform',
+          });
+          return { ...tree, high, y, bare, snowy, cover, image, c, k, bulbs: garland(tree.seed), away: 0, shaken: 0 };
+        });
+        const [above, open] = sheet(W * scale, H * scale);
+        view.replaceChildren(back, front[1].image, front[0].image, above);
+        Object.assign(scene, { front, home, open });
+      };
+
+      const cabin = (b, { x, y, w }, r) => {
+        const p = (u, v) => [x + u * w, y - v * w];
+        const area = (colour, ...points) => {
+          b.fillStyle = colour;
+          b.beginPath();
+          points.forEach(([u, v]) => b.lineTo(...p(u, v)));
+          b.fill();
+        };
+        const pane = (u, v, wide, high) => {
+          area('#2c1a18', [u - 0.012, v - 0.012], [u + wide + 0.012, v - 0.012], [u + wide + 0.012, v + high + 0.012], [u - 0.012, v + high + 0.012]);
+          area('#ffd98c', [u, v], [u + wide, v], [u + wide, v + high], [u, v + high]);
+          area('#fff0c2', [u, v], [u + wide * 0.7, v], [u, v + high * 0.8]);
+          area('#5a3424', [u + wide * 0.46, v], [u + wide * 0.54, v], [u + wide * 0.54, v + high], [u + wide * 0.46, v + high]);
+          area('#5a3424', [u, v + high * 0.46], [u + wide, v + high * 0.46], [u + wide, v + high * 0.55], [u, v + high * 0.55]);
+          area('#eef3fd', [u - 0.02, v - 0.03], [u + wide + 0.02, v - 0.03], [u + wide + 0.02, v - 0.008], [u - 0.02, v - 0.008]);
+        };
+        area('#4b3a3f', [0.2, 0.5], [0.28, 0.5], [0.28, 0.76], [0.2, 0.76]); // chimney
+        area('#eef3fd', [0.185, 0.75], [0.295, 0.75], [0.285, 0.79], [0.195, 0.79]);
+        area('#432a25', [-0.02, 0], [0.55, 0.02], [0.55, 0.31], [-0.02, 0.32]);
+        area('#6a4333', [-0.55, 0.01], [-0.02, 0], [-0.02, 0.32], [-0.285, 0.62], [-0.55, 0.31]);
+        b.lineWidth = Math.max(w * 0.006, 0.6); // logs
+        for (let k = 1; k < 13; k += 1) {
+          const v = k * 0.047;
+          const cut = Math.max(v - 0.32, 0) * 0.88;
+          b.strokeStyle = 'rgba(36, 18, 16, 0.55)';
+          b.beginPath();
+          b.moveTo(...p(-0.55 + cut, v));
+          b.lineTo(...p(-0.02 - cut, v));
+          if (v < 0.3) { b.moveTo(...p(-0.02, v)); b.lineTo(...p(0.55, v + 0.01)); }
+          b.stroke();
+        }
+        area('#2f1c19', [-0.35, 0.005], [-0.215, 0.002], [-0.215, 0.24], [-0.35, 0.24]); // door
+        area('#ffdf9a', [-0.32, 0.13], [-0.245, 0.13], [-0.245, 0.21], [-0.32, 0.21]);
+        pane(-0.5, 0.11, 0.1, 0.12);
+        pane(-0.165, 0.11, 0.1, 0.12);
+        pane(0.09, 0.11, 0.12, 0.12);
+        pane(0.33, 0.115, 0.12, 0.12);
+        area('#8fa5d6', [-0.285, 0.6], [0.33, 0.58], [0.62, 0.235], [0.02, 0.235]); // roof under thick snow
+        area('#dfe8f8', [-0.285, 0.67], [0.33, 0.65], [0.625, 0.275], [0.03, 0.275]);
+        area('#f8fbff', [-0.285, 0.675], [0.33, 0.655], [0.4, 0.57], [-0.2, 0.585]);
+        area('#a9bbe2', [-0.285, 0.6], [-0.63, 0.225], [-0.6, 0.215], [-0.285, 0.55], [0.03, 0.215], [0.05, 0.25]);
+        area('#f8fbff', [-0.285, 0.68], [-0.65, 0.265], [-0.63, 0.222], [-0.285, 0.605], [0.035, 0.24], [0.045, 0.285]);
+        b.fillStyle = '#e4ecfa'; // snow against the walls
+        for (let k = 0; k < 12; k += 1) {
+          b.beginPath();
+          b.ellipse(...p(-0.56 + k * 0.104, -0.005), w * mix(0.05, 0.09, r()), w * mix(0.012, 0.03, k === 2 || k === 3 ? 0 : r()), 0, 0, TAU);
+          b.fill();
+        }
+        b.globalCompositeOperation = 'lighter'; // light that falls out of the windows
+        [[-0.45, 0.17, 0.5, 0.5], [-0.115, 0.17, 0.5, 0.5], [0.15, 0.17, 0.5, 0.5], [0.39, 0.17, 0.5, 0.5], [-0.28, -0.06, 1.3, 0.34], [0.26, -0.05, 1.1, 0.28]].forEach(([u, v, wide, high]) => {
+          const [gx, gy] = p(u, v);
+          b.globalAlpha = 0.55;
+          b.drawImage(glow, gx - (wide * w) / 2, gy - (high * w) / 2, wide * w, high * w);
+        });
+        b.globalAlpha = 1;
+        b.globalCompositeOperation = 'source-over';
+      };
+
+      const fresh = (p, anywhere) => {
+        p.s = mix(0.16, 1, chance());
+        if (chance() < 0.06) p.s = mix(1.6, 3, chance()); // a few right in front of us
+        p.x = mix(-0.1, 1.05, chance()) * W;
+        p.y = anywhere ? chance() * H : -12 - chance() * 60;
+        p.vx = 0;
+        p.vy = 0;
+        p.sway = chance() * TAU;
+        p.fall = mix(38, 66, chance());
+        p.size = mix(3.6, 6.8, chance()) * p.s;
+        return p;
+      };
+
+      // A load of snow slides off tree `i` at the point x, y of the screen
+      const slide = (tree, x, y) => {
+        const { k, high } = tree;
+        const cut = high * 0.075;
+        const [px, py] = [(x - tree.x + high * 0.38) * scale, (y - tree.y + high) * scale];
+        k.save();
+        k.globalCompositeOperation = 'destination-out';
+        for (let n = 0; n < 54; n += 1) { // many small dabs, so the edge is uneven
+          const a = chance() * TAU;
+          const d = chance() ** 0.7 * cut * 1.35 * scale;
+          const size = mix(0.16, 0.42, chance()) * cut * scale;
+          k.drawImage(flake, px + Math.cos(a) * d * 1.5 - size, py + Math.sin(a) * d * 0.8 - size * 0.7, size * 2, size * 1.4);
+        }
+        k.restore();
+        tree.away = 26; // seconds until the snow is back
+        tree.shaken = 1;
+        dress(tree);
+        for (let n = 0; n < 46 && pieces.length < 360; n += 1) {
+          const lump = n < 20;
+          pieces.push({
+            x: x + (chance() - 0.5) * cut * 2.6,
+            y: y + (chance() - 0.5) * cut,
+            vx: (chance() - 0.5) * (lump ? 26 : 60),
+            vy: lump ? chance() * 30 : -chance() * 20,
+            size: lump ? mix(5, 15, chance()) * (high / 800) : mix(18, 56, chance()) * (high / 800),
+            lump,
+            age: 0,
+            life: lump ? 6 : mix(1.2, 2.6, chance()),
+            floor: tree.y + (chance() - 0.3) * high * 0.03,
+          });
+        }
+      };
+      const dress = ({ c, bare, cover }) => {
+        c.clearRect(0, 0, bare.width, bare.height);
+        c.drawImage(bare, 0, 0);
+        c.drawImage(cover, 0, 0);
+      };
+
+      const step = (dt) => {
+        clock += dt;
+        lit = clamp(lit + (on ? dt / 2.6 : -dt / 0.7), on ? -1 : 0, 1);
+        air.vx *= Math.exp(-dt * 4);
+        air.vy *= Math.exp(-dt * 4);
+        const breeze = WIND * (1 + 0.9 * Math.sin(clock * 0.27) + 0.5 * Math.sin(clock * 0.71));
+        flakes.forEach((p) => {
+          const dx = p.x - air.x;
+          const dy = p.y - air.y;
+          const pull = Math.exp(-(dx * dx + dy * dy) / 22000);
+          p.vx += (air.vx * pull - p.vx * 1.4) * dt * 3;
+          p.vy += (air.vy * 0.8 * pull - p.vy * 1.4) * dt * 3;
+          p.x += (breeze * p.s + Math.sin(clock * 0.9 + p.sway) * 16 * p.s + p.vx) * dt;
+          p.y += (p.fall * mix(0.45, 1, Math.min(p.s, 1.6)) + p.vy) * dt;
+          if (p.y > (p.s > 1 ? H + 20 : groundY(p.s)) || p.x > W + 60 || p.x < -W * 0.15) fresh(p);
+        });
+        for (let i = pieces.length - 1; i >= 0; i -= 1) {
+          const p = pieces[i];
+          p.age += dt;
+          if (p.lump) p.vy += 420 * dt; else { p.vy += 26 * dt; p.size += 22 * dt; }
+          p.x += (p.vx + breeze * 0.6) * dt;
+          p.y += p.vy * dt;
+          if (p.lump && p.y > p.floor) { // it lands and leaves a little cloud
+            if (chance() < 0.6) pieces.push({ x: p.x, y: p.floor, vx: (chance() - 0.5) * 50, vy: -14, size: p.size * 2.6, age: 0, life: 0.9 });
+            p.age = p.life;
+          }
+          if (p.age >= p.life) pieces.splice(i, 1);
+        }
+        scene.front.forEach((tree) => {
+          tree.shaken *= Math.exp(-dt * 1.6);
+          if (!tree.away) return;
+          const before = Math.floor(tree.away * 2);
+          tree.away = Math.max(tree.away - dt, 0);
+          if (tree.away && Math.floor(tree.away * 2) === before) return;
+          tree.k.globalAlpha = tree.away ? 0.07 : 1; // twice a second a little snow comes back
+          if (tree.away < 16) { tree.k.drawImage(tree.snowy, 0, 0); dress(tree); }
+        });
+        if (clock > next) {
+          next = clock + SLIDE * mix(0.8, 1.3, chance());
+          const tree = scene.front[chance() < 0.5 ? 0 : 1];
+          const t = mix(0.4, 0.8, chance());
+          slide(tree, tree.x + (chance() - 0.5) * shape.wide * tree.high * t * 1.3, tree.y - tree.high * (1 - shape.top - shape.long * t));
+        }
+      };
+
+      const paint = () => {
+        const { front, home, open: c } = scene;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.globalAlpha = 1;
+        c.clearRect(0, 0, c.canvas.width, c.canvas.height);
+        c.setTransform(scale, 0, 0, scale, 0, 0);
+        const stamp = (image, x, y, w, h = w) => c.drawImage(image, x - w / 2, y - h / 2, w, h);
+
+        for (let k = 0; k < 9; k += 1) { // smoke from the chimney
+          const f = (clock * 0.055 + k / 9) % 1;
+          c.globalAlpha = 0.34 * Math.sin(Math.PI * f) ** 0.7;
+          stamp(powder, home.x + home.w * (0.24 + f * f * 0.5 + Math.sin(f * 9 + k) * 0.02), home.y - home.w * (0.8 + f * 0.95), home.w * (0.09 + f * 0.36));
+        }
+        flakes.forEach((p) => { if (p.s < 0.8) { c.globalAlpha = mix(0.5, 0.95, p.s); stamp(flake, p.x, p.y, p.size); } });
+
+        front.slice().reverse().forEach((tree, i) => {
+          const lean = Math.sin(clock * 0.6 + i * 2) * 0.0022 + tree.shaken * Math.sin(clock * 11) * 0.006;
+          tree.image.style.transform = `skewX(${-lean}rad)`;
+          const shine = clamp(lit * 1.4, 0, 1);
+          if (!shine) return;
+          c.globalAlpha = shine * 0.5; // warm light on the snow below
+          stamp(glow, tree.x, tree.y, tree.high * 1.05, tree.high * 0.2);
+          c.globalAlpha = shine * 0.26;
+          stamp(glow, tree.x, tree.y - tree.high * 0.4, tree.high * 0.8, tree.high * 1.1);
+          tree.bulbs.forEach(([u, v, phase], n) => {
+            const power = clamp((lit * 1.15 - n / tree.bulbs.length) * 9, 0, 1);
+            if (!power) return;
+            const y = v * tree.high;
+            const x = tree.x + u * tree.high + (tree.high * 0.998 - y) * lean;
+            const blink = 0.8 + 0.2 * Math.sin(clock * 1.7 + phase);
+            c.globalAlpha = power * blink;
+            stamp(glow, x, tree.y - tree.high + y, tree.high * 0.085);
+            c.globalAlpha = power;
+            stamp(bulb, x, tree.y - tree.high + y, Math.max(tree.high * 0.0115, 3));
+          });
+        });
+
+        pieces.forEach((p) => {
+          const f = p.age / p.life;
+          c.globalAlpha = p.lump ? 1 : 0.8 * (1 - f) ** 1.3;
+          stamp(p.lump ? flake : powder, p.x, p.y, p.size, p.lump ? p.size * 1.15 : p.size * 0.8);
+        });
+        flakes.forEach((p) => { if (p.s >= 0.8) { c.globalAlpha = p.s > 1 ? 0.5 : 0.95; stamp(flake, p.x, p.y, p.size); } });
+      };
+
+      const loop = (now) => {
+        frame = 0;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        step(dt);
+        paint();
+        if (!paused && seen) frame = requestAnimationFrame(loop);
+      };
+      const run = () => {
+        if (frame || paused || !seen) return;
+        last = performance.now();
+        frame = requestAnimationFrame(loop);
+      };
+
+      const fit = () => {
+        const box = view.getBoundingClientRect();
+        // A phone's address bar changes the height a little: no need to draw everything again
+        if (scene && Math.round(box.width) === W && Math.abs(box.height - H) < 110) return;
+        W = Math.round(box.width);
+        H = Math.round(box.height);
+        scale = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(3e6 / (W * H))); // no more than 3 million pixels
+        build();
+        pieces = [];
+        flakes = Array.from({ length: Math.round(clamp(W / 1300, 0.42, 1.25) * FLAKES) }, () => fresh({}, true));
+        paint();
+      };
+
+      root.addEventListener('pointermove', (event) => {
+        const box = view.getBoundingClientRect();
+        air.x = event.clientX - box.left;
+        air.y = event.clientY - box.top;
+        air.vx = clamp(air.vx + event.movementX * 14, -800, 800);
+        air.vy = clamp(air.vy + event.movementY * 14, -800, 800);
+      });
+      view.addEventListener('click', (event) => {
+        if (paused) return;
+        const box = view.getBoundingClientRect();
+        const x = event.clientX - box.left;
+        const y = event.clientY - box.top;
+        const tree = scene.front.find(({ x: middle, y: foot, high }) => {
+          const t = (y - foot + high) / high;
+          return t > 0.02 && t < 0.98 && Math.abs(x - middle) < high * (shape.wide * t + 0.03);
+        });
+        if (tree) slide(tree, x, y);
+      });
+      button.addEventListener('click', () => {
+        on = !on;
+        button.textContent = on ? 'Lights off' : 'Lights on';
+        if (paused) { lit = on ? 1 : 0; paint(); }
+      });
+      pause.addEventListener('click', () => {
+        paused = !paused;
+        pause.textContent = paused ? 'Play' : 'Pause';
+        run();
+      });
+      new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; run(); }).observe(root);
+      let wait = 0;
+      window.addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit, 160); });
+      fit();
+      run();
+    });
+  })();
+</script>

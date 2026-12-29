@@ -1,0 +1,1019 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pack a bag and look inside from two sides at once: from above and from the front. Both views
+     share one scale and one scanner bar, so a thing stands at the same place in both.
+     All sizes are in millimetres and --mm is one of them on the screen.
+
+     The bag: --w, --h and --d are its outside sizes. data-inside is the room inside at the bottom
+     (width, height, depth), data-top the width and depth of that room at the opening.
+     A thing: data-size is width, height, thickness, and is also written under it; data-side the colour of its other sides.
+     --x and --y repeat its width and height, for the drawing on the shelf.
+     data-round marks bottles and tubes, data-lay things that lie down by preference, and
+     data-upright things that stand up even if their top shows. data-tip names that top.
+     data-stick on the views is how far a thing may stick out of the bag, in millimetres. */
+  .bag-fit {
+    --w: 280;
+    --h: 200;
+    --d: 140;
+    --mm: clamp(1px, 0.112vw, 1.75px);
+    --at: 18;
+    --bg: #efe7e1;
+    --ink: #2c1719;
+    --scan: #8d1622;
+    padding: clamp(32px, 4vw, 64px) clamp(20px, 5vw, 80px);
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bag-fit,
+  .bag-fit *,
+  .bag-fit *::before,
+  .bag-fit *::after {
+    box-sizing: border-box;
+  }
+
+  .bag-fit__grid {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 104px);
+    max-width: 1320px;
+    margin: 0 auto;
+  }
+
+  /* The two views, one above the other */
+  .bag-fit__views {
+    position: relative;
+    width: calc(var(--mm) * var(--w));
+    margin: 0 0 34px 52px;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    user-select: none;
+  }
+
+  .bag-fit__view {
+    position: relative;
+    margin: 0;
+  }
+
+  .bag-fit__view + .bag-fit__view {
+    margin-top: 40px; /* room for the round handle of the bar */
+  }
+
+  .bag-fit__view img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bag-fit__view img {
+    position: relative;
+  }
+
+  /* The proportions of the two pictures, also when one fails to load */
+  .bag-fit__view[data-view="above"] { aspect-ratio: 1100 / 640; min-height: 0; }
+  .bag-fit__view[data-view="front"] { aspect-ratio: 371 / 369; min-height: 0; }
+
+  /* Behind the closed bag: only what sticks out at the top can be seen */
+  .bag-fit__peek {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .bag-fit__inside {
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    background: var(--bg);
+    clip-path: inset(0 0 0 calc(var(--at) * 1%));
+  }
+
+  .bag-fit__inside img {
+    opacity: 0.3;
+  }
+
+  .bag-fit__inside > svg {
+    position: absolute;
+    inset: 2px;
+    width: calc(100% - 4px);
+    height: calc(100% - 4px);
+    overflow: visible;
+  }
+
+  .bag-fit__room {
+    fill: rgba(255, 255, 255, 0.4);
+    stroke: var(--scan);
+    stroke-width: 1.2;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bag-fit__item {
+    opacity: 0.9; /* things at the back shine through a little */
+    cursor: pointer;
+    transition: transform 0.55s cubic-bezier(0.3, 1.1, 0.4, 1), opacity 0.25s;
+  }
+
+  .bag-fit svg [data-art] {
+    stroke: var(--ink);
+    stroke-width: 1.3;
+    stroke-linejoin: round;
+  }
+
+  .bag-fit svg [data-art] * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .bag-fit__item.is-picked [data-art] {
+    stroke: var(--scan);
+    stroke-width: 3;
+  }
+
+  .bag-fit__edge {
+    fill: none;
+    stroke: var(--scan);
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+    vector-effect: non-scaling-stroke;
+    pointer-events: none;
+  }
+
+  /* The buttons for the thing that was pressed */
+  .bag-fit__tools {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    color: #fff;
+    background: var(--ink);
+    border-radius: 8px;
+    transform: translate(-50%, -100%);
+    cursor: default;
+  }
+
+  .bag-fit__tools[hidden] {
+    display: none;
+  }
+
+  .bag-fit__tools button {
+    min-height: 44px;
+    padding: 0 16px;
+    font: inherit;
+    white-space: nowrap;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .bag-fit__tools button + button {
+    border-left: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .bag-fit__tools button:disabled {
+    cursor: default;
+    opacity: 0.75;
+  }
+
+  .bag-fit__tools button:not(:disabled):hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .bag-fit .bag-fit__tools button:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: -6px;
+  }
+
+  .bag-fit__views.is-full {
+    animation: bag-fit-shake 0.4s;
+  }
+
+  @keyframes bag-fit-shake {
+    20%, 60% { transform: translateX(-6px); }
+    40%, 80% { transform: translateX(6px); }
+  }
+
+  /* Dimension lines */
+  .bag-fit__size {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bag-fit__size::before,
+  .bag-fit__size::after {
+    content: "";
+    flex: 1;
+    height: 9px;
+    background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+    border: 0 solid currentColor;
+  }
+
+  .bag-fit__size::before { border-left-width: 1px; }
+  .bag-fit__size::after { border-right-width: 1px; }
+
+  .bag-fit__size--wide {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 0;
+    width: 100%;
+  }
+
+  .bag-fit__size--tall,
+  .bag-fit__size--deep {
+    position: absolute;
+    right: calc(100% + 14px);
+    flex-direction: column;
+    gap: 8px;
+    width: 30px;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .bag-fit__size--tall { bottom: 0; height: calc(var(--mm) * var(--h)); }
+  .bag-fit__size--deep { top: calc(var(--mm) * (76 - var(--d) / 2)); height: calc(var(--mm) * var(--d)); }
+
+  .bag-fit__size--tall::before,
+  .bag-fit__size--tall::after,
+  .bag-fit__size--deep::before,
+  .bag-fit__size--deep::after {
+    width: 9px;
+    height: auto;
+    background-size: 1px 100%;
+    border-width: 0;
+  }
+
+  .bag-fit__size--tall::before,
+  .bag-fit__size--deep::before { border-top-width: 1px; }
+  .bag-fit__size--tall::after,
+  .bag-fit__size--deep::after { border-bottom-width: 1px; }
+
+  /* One bar through both views */
+  .bag-fit__bar {
+    position: absolute;
+    top: -14px;
+    bottom: -6px;
+    left: calc(var(--at) * 1%);
+    width: 3px;
+    margin-left: -1px;
+    background: var(--scan);
+  }
+
+  .bag-fit__bar::after {
+    content: "";
+    position: absolute;
+    top: calc(var(--mm) * 163 + 34px);
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    background: var(--scan) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 46' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M18 16l-7 7 7 7M28 16l7 7-7 7'/%3E%3C/svg%3E") center / 100%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .bag-fit__range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none; /* for the keyboard; the mouse and finger use the views themselves */
+  }
+
+  .bag-fit__range:focus-visible + .bag-fit__bar::after {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  /* Text and things to pack */
+  .bag-fit__title {
+    margin: 0 0 12px;
+    font-size: clamp(32px, 4vw, 60px);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .bag-fit__intro {
+    max-width: 460px;
+    margin: 0;
+  }
+
+  .bag-fit__legend {
+    margin: 26px 0 0;
+    font-size: 14px;
+  }
+
+  .bag-fit__shelf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 14px 22px;
+    margin: 14px 0 22px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .bag-fit__thing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 48px;
+    padding: 0 0 6px;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.2;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    cursor: grab;
+    touch-action: manipulation;
+  }
+
+  .bag-fit__thing svg {
+    width: calc(var(--mm) * var(--x) * 0.46);
+    height: calc(var(--mm) * var(--y) * 0.46);
+    overflow: visible;
+    transition: opacity 0.25s;
+  }
+
+  .bag-fit__thing[aria-pressed="true"] {
+    border-color: var(--scan);
+  }
+
+  .bag-fit__thing[aria-pressed="true"] svg {
+    opacity: 0.35;
+  }
+
+  .bag-fit__measure {
+    margin-top: -5px;
+    font-size: 13px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+
+  .bag-fit__ghost {
+    position: fixed;
+    z-index: 10;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .bag-fit__status {
+    max-width: 520px;
+    min-height: 2.9em;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .bag-fit__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+
+  .bag-fit__empty,
+  .bag-fit__shop {
+    min-height: 44px;
+    padding: 10px 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .bag-fit__empty:hover,
+  .bag-fit__shop:hover {
+    text-decoration: none;
+  }
+
+  .bag-fit :is(button, a):focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  .bag-fit:not(.is-live) :is(.bag-fit__empty, .bag-fit__bar, .bag-fit__inside) {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .bag-fit {
+      --mm: clamp(0.8px, calc((100vw - 108px) / 280), 1.5px);
+      padding: 28px 20px 32px;
+    }
+
+    .bag-fit__grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    .bag-fit__text {
+      display: contents;
+    }
+
+    .bag-fit__head {
+      order: -1;
+    }
+
+    .bag-fit__views {
+      margin: 0 auto 28px;
+      left: 22px;
+    }
+
+    .bag-fit__legend {
+      margin: 0 0 -12px;
+    }
+
+    /* One row that can be swiped, right under the bag */
+    .bag-fit__shelf {
+      flex-wrap: nowrap;
+      gap: 20px;
+      margin: 0 -20px;
+      padding: 4px 20px 8px;
+      overflow-x: auto;
+    }
+
+    .bag-fit__shelf li {
+      flex: none;
+    }
+
+    .bag-fit__thing svg {
+      width: calc(var(--x) * 0.52px);
+      height: calc(var(--y) * 0.52px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bag-fit__item,
+    .bag-fit__views.is-full {
+      animation: none;
+      transition: none;
+    }
+  }
+</style>
+
+<section class="bag-fit">
+  <div class="bag-fit__grid">
+    <div class="bag-fit__views" data-inside="260 182 120" data-top="200 84" data-stick="60">
+      <figure class="bag-fit__view" data-view="above">
+        <img src="../../media/craft/cut-red-bag-top.webp" width="1100" height="640" alt="The open red leather handbag seen from above" draggable="false">
+        <div class="bag-fit__inside" aria-hidden="true">
+          <img src="../../media/craft/cut-red-bag-top.webp" width="1100" height="640" alt="" draggable="false">
+          <svg viewBox="0 0 280 163"></svg >
+        </div>
+        <p class="bag-fit__size bag-fit__size--deep">140 mm</p>
+      </figure>
+      <figure class="bag-fit__view" data-view="front">
+        <svg class="bag-fit__peek" viewBox="0 0 280 278.5" aria-hidden="true"></svg >
+        <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="The same handbag seen from the front" draggable="false">
+        <div class="bag-fit__inside" aria-hidden="true">
+          <img src="../../media/craft/cut-red-bag.webp" width="371" height="369" alt="" draggable="false">
+          <svg viewBox="0 0 280 278.5"></svg >
+        </div>
+        <p class="bag-fit__size bag-fit__size--tall">200 mm</p>
+      </figure>
+      <p class="bag-fit__size bag-fit__size--wide">280 mm</p>
+      <input class="bag-fit__range" type="range" min="0" max="100" value="18" aria-label="Move the scanner across the bag">
+      <span class="bag-fit__bar"></span>
+      <div class="bag-fit__tools" role="group" aria-label="Water bottle" hidden>
+        <button type="button" data-turn>Turn</button>
+        <button type="button" data-out>Take out</button>
+      </div>
+    </div>
+
+    <div class="bag-fit__text">
+      <div class="bag-fit__head">
+        <h2 class="bag-fit__title">Will it all fit?</h2>
+        <p class="bag-fit__intro">Put your things in the bag and slide the bar to look inside. Press a thing in the bag to turn it or take it out.</p>
+      </div>
+      <p class="bag-fit__legend">Sizes: height &times; width &times; thickness, in mm</p>
+      <ul class="bag-fit__shelf" aria-label="Things to pack">
+        <li><button class="bag-fit__thing" type="button" data-name="Phone" data-size="72 148 8" data-side="#38485c"><svg style="--x: 72; --y: 148" viewBox="0 0 72 148" aria-hidden="true"><g data-art><rect width="72" height="148" rx="10" fill="#26313f"/><rect x="4" y="4" width="64" height="140" rx="7" fill="#a9c6d8"/><path d="M27 10h18" fill="none"/></g></svg >Phone</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Wallet" data-size="110 90 20" data-side="#3f6350"><svg style="--x: 110; --y: 90" viewBox="0 0 110 90" aria-hidden="true"><g data-art><rect width="110" height="90" rx="6" fill="#4d7760"/><path d="M0 34h110" fill="none"/><path d="M78 40h32v18H78a9 9 0 0 1 0-18z" fill="#6f9a80"/></g></svg >Wallet</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="House key" data-size="25 65 3" data-side="#c4923a" data-lay><svg style="--x: 25; --y: 65" viewBox="0 0 25 65" aria-hidden="true"><g data-art><path d="M8.500 22v39l4 4 4-4v-4l-2.500-2.500 2.500-3v-4l-2.500-2.500 2.500-3v-5l-2-2 2-3V22z" fill="#d9a441"/><circle cx="12.500" cy="12.500" r="12.500" fill="#d9a441"/><circle cx="12.500" cy="7" r="3" fill="#efe7e1"/></g></svg >House key</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Paperback" data-size="129 198 22" data-side="#f3ead2"><svg style="--x: 129; --y: 198" viewBox="0 0 129 198" aria-hidden="true"><g data-art><path d="M0 0h129v198H0z" fill="#e9b44c"/><path d="M10 0v198M34 40h72M34 56h48" fill="none"/><circle cx="70" cy="126" r="27" fill="#c2472f"/></g></svg >Paperback</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Passport" data-size="88 125 6" data-side="#27456b"><svg style="--x: 88; --y: 125" viewBox="0 0 88 125" aria-hidden="true"><g data-art><rect width="88" height="125" rx="6" fill="#2f5687"/><circle cx="44" cy="56" r="19" fill="none" stroke="#e6c67a"/><path d="M25 56h38M44 37c-13 12-13 26 0 38M44 37c13 12 13 26 0 38M28 98h32" fill="none" stroke="#e6c67a"/></g></svg >Passport</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Sunglasses case" data-size="160 60 30" data-side="#b97a4b"><svg style="--x: 160; --y: 60" viewBox="0 0 160 60" aria-hidden="true"><g data-art><rect width="160" height="60" rx="18" fill="#cb8f5f"/><path d="M1 17h158" fill="none"/><path d="M20 27h50c1 15-8 23-23 23S20 42 20 27zM90 27h50c0 15-12 23-27 23S89 42 90 27zM70 30q10-6 20 0" fill="none" opacity="0.6"/></g></svg >Sunglasses case</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Lipstick" data-size="21 76 21" data-side="#1f1a1c" data-round data-lay><svg style="--x: 21; --y: 76" viewBox="0 0 21 76" aria-hidden="true"><g data-art><rect width="21" height="76" rx="2" fill="#2b2326"/><path d="M0 44h21v7H0z" fill="#d9b46a"/></g></svg >Lipstick</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Earphone case" data-size="62 47 22" data-side="#e6e2dc"><svg style="--x: 62; --y: 47" viewBox="0 0 62 47" aria-hidden="true"><g data-art><rect width="62" height="47" rx="19" fill="#f6f3ee"/><path d="M0 18h62" fill="none"/><circle cx="31" cy="27" r="1.500" fill="#2c1719"/></g></svg >Earphone case</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Water bottle" data-size="65 215 65" data-side="#8dbab2" data-round data-upright data-tip="cap"><svg style="--x: 65; --y: 215" viewBox="0 0 65 215" aria-hidden="true"><g data-art><path d="M18 30h29v12c0 12 18 14 18 34v127a12 12 0 0 1-12 12H12a12 12 0 0 1-12-12V76c0-20 18-22 18-34z" fill="#8dbab2"/><path d="M15 0h35v30H15z" fill="#26313f"/><path d="M0 100h65" fill="none"/></g></svg >Water bottle</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Small tablet" data-size="135 195 6" data-side="#5b5558"><svg style="--x: 135; --y: 195" viewBox="0 0 135 195" aria-hidden="true"><g data-art><rect width="135" height="195" rx="9" fill="#3a3538"/><rect x="8" y="8" width="119" height="179" rx="3" fill="#dfe6ec"/></g></svg >Small tablet</button></li>
+        <li><button class="bag-fit__thing" type="button" data-name="Laptop" data-size="304 215 11" data-side="#9aa0a6"><svg style="--x: 304; --y: 215" viewBox="0 0 304 215" aria-hidden="true"><g data-art><rect width="304" height="215" rx="10" fill="#c3c8cd"/><circle cx="152" cy="106" r="13" fill="#e9ecef"/></g></svg >13-inch laptop</button></li>
+      </ul>
+      <div>
+        <p class="bag-fit__status" role="status">Things you can try: a phone, a paperback, a water bottle and more.</p>
+        <div class="bag-fit__foot">
+          <button class="bag-fit__empty" type="button">Empty the bag</button>
+          <a class="bag-fit__shop" href="#">See the bag</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (() => {
+    const START = ['Phone', 'Wallet', 'Paperback']; // already in the bag when the page opens
+    const NS = 'http://www.w3.org/2000/svg';
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const make = (name, attributes, parent) => {
+      const node = document.createElementNS(NS, name);
+      Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
+      parent?.append(node);
+      return node;
+    };
+
+    // The ways a thing can be put down: its size as [width, height, depth], and which of its
+    // faces is seen from the front and from above, turned a quarter or not.
+    const WAYS = [
+      { how: 'stands up', size: ([w, h, d]) => [w, h, d], front: ['face', 0], above: ['end', 0] },
+      { how: 'stands up sideways', size: ([w, h, d]) => [d, h, w], front: ['side', 0], above: ['end', 1] },
+      { how: 'lies on its side', size: ([w, h, d]) => [h, w, d], front: ['face', 1], above: ['side', 1] },
+      { how: 'lies flat', size: ([w, h, d]) => [w, d, h], front: ['end', 0], above: ['face', 0] },
+      { how: 'lies flat lengthways', size: ([w, h, d]) => [h, d, w], front: ['side', 1], above: ['face', 1] },
+    ];
+
+    document.querySelectorAll('.bag-fit').forEach((root) => {
+      const views = root.querySelector('.bag-fit__views');
+      const status = root.querySelector('.bag-fit__status');
+      const range = root.querySelector('.bag-fit__range');
+      const numbers = (text) => text.split(' ').map(Number);
+      const [W, H, D] = numbers(views.dataset.inside);
+      const [topW, topD] = numbers(views.dataset.top);
+      const STICK = Number(views.dataset.stick);
+      const tools = root.querySelector('.bag-fit__tools');
+      const peek = root.querySelector('.bag-fit__peek');
+      const screen = {
+        above: root.querySelector('[data-view="above"] .bag-fit__inside > svg'),
+        front: root.querySelector('[data-view="front"] .bag-fit__inside > svg'),
+      };
+      const MIDDLE = 140;  // the middle of the bag from the left, in both pictures
+      const DEEP = 76;     // the middle of the bag from the top of the upper picture
+      const FLOOR = 272;   // the bottom of the bag from the top of the lower picture
+
+      // The bag gets narrower towards the opening: half the room at a height
+      const halfW = (z) => (W + ((topW - W) * Math.min(z, H)) / H) / 2;
+      const halfD = (z) => (D + ((topD - D) * Math.min(z, H)) / H) / 2;
+
+      make('path', { class: 'bag-fit__room', d: `M${MIDDLE - W / 2} ${FLOOR}h${W}L${MIDDLE + topW / 2} ${FLOOR - H}h${-topW}z` }, screen.front);
+      make('rect', { class: 'bag-fit__room', x: MIDDLE - W / 2, y: DEEP - D / 2, width: W, height: D, rx: 8 }, screen.above);
+      const layer = { front: make('g', {}, screen.front), above: make('g', {}, screen.above) };
+      make('path', { class: 'bag-fit__edge', d: `M${MIDDLE - topW / 2} ${FLOOR - H}h${topW}` }, screen.front); // the opening, over the things
+
+      const things = [...root.querySelectorAll('.bag-fit__thing')].map((button) => {
+        const size = numbers(button.dataset.size);
+        const [w, h, d] = size;
+        const measure = document.createElement('span');
+        measure.className = 'bag-fit__measure';
+        measure.textContent = `${h} \u00d7 ${w} \u00d7 ${d}`;
+        button.append(measure);
+        const { side } = button.dataset;
+        const round = 'round' in button.dataset;
+        const svg = button.querySelector('svg');
+        button.setAttribute('aria-pressed', 'false');
+        const plain = (x, y) => {
+          const r = Math.min(x, y);
+          const line = x > y ? `M${r * 0.4} ${y / 2}H${x - r * 0.4}` : `M${x / 2} ${r * 0.4}V${y - r * 0.4}`;
+          return `<rect width="${x}" height="${y}" rx="${r * 0.28}" fill="${side}"/><path d="${line}" fill="none" opacity="0.45"/>`;
+        };
+        const art = svg.querySelector('[data-art]').innerHTML;
+        const faces = {
+          face: art,
+          side: round ? art : plain(d, h),
+          end: round ? `<ellipse cx="${w / 2}" cy="${d / 2}" rx="${w / 2}" ry="${d / 2}" fill="${side}"/><ellipse cx="${w / 2}" cy="${d / 2}" rx="${w * 0.27}" ry="${d * 0.27}" fill="none"/>` : plain(w, d),
+        };
+        const upright = 'upright' in button.dataset;
+        const order = 'lay' in button.dataset ? [4, 3, 2, 0, 1] : upright ? [0, 2, 4, 3, 1] : [0, 1, 2, 3, 4];
+        // Two ways that take up the same room look the same for a round thing: keep the first
+        const seen = new Set();
+        const ways = order.filter((index) => {
+          const key = WAYS[index].size(size).join() + (round ? '' : index);
+          return !seen.has(key) && seen.add(key);
+        });
+        // What the Turn button offers: a thin thing on its narrow edge is left out
+        const turns = ways.filter((index) => index !== 1 || d > w * 0.25);
+        // `chosen` is the way a visitor turned it to, `anchor` the spot it tries to stay at
+        return { button, svg, size, faces, upright, ways, turns, anchor: null, name: button.dataset.name, tip: button.dataset.tip || 'top', chosen: null, nodes: null };
+      });
+      let packed = []; // { thing, way, x, y, z, size }: x and y from the middle of the bag, z from its floor
+
+      // ---- Does it fit? ----
+      const overlap = (a, b, c, d) => Math.min(b, d) - Math.max(a, c);
+      const sticks = ({ z, size }) => Math.max(Math.round(z + size[1] - H), 0); // how much shows above the opening
+      const free = (box, others, open = true) => {
+        const [w, h, d] = box.size;
+        const high = box.z + h;
+        // Only something that stands on the floor of the bag may stick out, and not too far
+        if (high > H && (!open || box.z || high - H > STICK)) return false;
+        if (box.x < -halfW(high) - 0.01 || box.x + w > halfW(high) + 0.01) return false;
+        if (box.y < -halfD(high) - 0.01 || box.y + d > halfD(high) + 0.01) return false;
+        let held = box.z ? 0 : 1;
+        for (const o of others) {
+          const ox = overlap(box.x, box.x + w, o.x, o.x + o.size[0]);
+          const oy = overlap(box.y, box.y + d, o.y, o.y + o.size[2]);
+          if (ox <= 0.01 || oy <= 0.01) continue;
+          if (overlap(box.z, high, o.z, o.z + o.size[1]) > 0.01) return false;
+          if (Math.abs(o.z + o.size[1] - box.z) < 0.01) held += (ox * oy) / (w * d);
+        }
+        return held > 0.7; // on the floor, or resting on other things
+      };
+      // The best spot for a thing. Without `open` only things that stand up by nature, or that a
+      // visitor turned that way, may stick out. With `keep` a turned thing stays the way it is.
+      // With `near`, the middle of a spot, it is the closest place to that instead.
+      const place = (thing, others, open, keep = true, near = null) => {
+        let best = null;
+        const turned = keep && thing.chosen !== null;
+        (turned ? [thing.chosen] : thing.ways).forEach((index, rank) => {
+          const size = WAYS[index].size(thing.size);
+          const mayStick = open || turned || (thing.upright && index === 0);
+          const [w, h, d] = size;
+          [0, ...new Set(others.map((o) => o.z + o.size[1]))].forEach((z) => {
+            const [x0, y0] = [halfW(z + h), halfD(z + h)];
+            const xs = [-x0, x0 - w, ...others.flatMap((o) => [o.x + o.size[0], o.x - w, o.x])];
+            const ys = [-y0, y0 - d, ...others.flatMap((o) => [o.y + o.size[2], o.y - d, o.y])];
+            if (near) {
+              xs.push(Math.min(Math.max(near.x - w / 2, -x0), x0 - w));
+              ys.push(Math.min(Math.max(near.y - d / 2, -y0), y0 - d));
+            }
+            xs.forEach((x) => ys.forEach((y) => {
+              // Low, in its natural position, at the back and on the left, or close to where it was
+              const spot = near ? Math.abs(x + w / 2 - near.x) + Math.abs(y + d / 2 - near.y) : (y + 60) * 0.5 + (x + 130) * 0.25;
+              const over = Math.max(z + h - H, 0);
+              const score = z * 1.5 + rank * 45 + spot + (over && !thing.upright ? 300 + over : 0);
+              if (best && score >= best.score) return;
+              const box = { thing, index, way: WAYS[index], x, y, z, size };
+              if (free(box, others, mayStick)) best = { ...box, score };
+            }));
+          });
+        });
+        return best;
+      };
+      const volume = ({ size }) => size[0] * size[1] * size[2];
+      const longest = ({ size }) => Math.max(...size);
+      const repack = (list, open, keep) => {
+        for (const rule of [(a, b) => volume(b) - volume(a), (a, b) => longest(b) - longest(a), (a, b) => a.size[2] - b.size[2]]) {
+          const result = [];
+          if ([...list].sort(rule).every((thing) => { const box = place(thing, result, open, keep); if (box) result.push(box); return box; })) return result;
+        }
+        return null;
+      };
+
+      // Everything that has to go in, closed if possible, open if not
+      const arrange = (list) => repack(list, false, true) || repack(list, true, true) || repack(list, false, false) || repack(list, true, false);
+
+      const solid = (list) => list.every((box) => free(box, list.filter((o) => o !== box)));
+      // Every thing stays the way it is and as close as possible to where it was. `list` is in the
+      // order in which they get a spot; what still stands well does not move at all.
+      const steady = (list, result = []) => {
+        for (const box of list) {
+          const { thing } = box;
+          const before = thing.chosen;
+          thing.chosen = box.index;
+          const next = free(box, result) ? box : place(thing, result, true, true, thing.anchor);
+          thing.chosen = before;
+          if (!next) return null;
+          result.push(next);
+        }
+        return result;
+      };
+      const upwards = (list) => [...list].sort((a, b) => a.z - b.z || volume(b.thing) - volume(a.thing));
+      const byVolume = (list) => [...list].sort((a, b) => volume(b.thing) - volume(a.thing));
+      // How far things move from one bag to another, all together
+      const travel = (before, after) => before.reduce((sum, a) => {
+        const b = after.find((o) => o.thing === a.thing);
+        return sum + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) + (b.index === a.index ? 0 : 60);
+      }, 0);
+      const moved = (before, after, thing) => travel(before.filter((box) => box.thing !== thing), after) > 1;
+
+      // All the ways in which a packed thing can lie right now, each with the bag as it would be
+      const options = (thing) => {
+        const now = packed.find((box) => box.thing === thing);
+        const others = packed.filter((box) => box !== now);
+        const list = packed.map((box) => box.thing);
+        const before = thing.chosen;
+        const turns = thing.turns.includes(now.index) ? thing.turns : [now.index, ...thing.turns];
+        const found = turns.map((index) => {
+          if (index === now.index) return { index, next: packed };
+          thing.chosen = index;
+          const beside = place(thing, others, true, true, thing.anchor); // the others stay where they are
+          if (beside && solid([...others, beside])) return { index, next: [...others, beside] };
+          // The others have to move: try a few spots, and keep the bag in which they move the least
+          const spots = [thing.anchor, ...[-1, 1].flatMap((side) => [-1, 1].map((end) => ({ x: (side * W) / 2, y: (end * D) / 2 })))];
+          const bags = spots.flatMap((near) => {
+            const first = place(thing, [], true, true, near);
+            return first ? [steady(upwards(others), [first]), steady(byVolume(others), [first])] : [];
+          });
+          bags.push(repack(list, false, true) || repack(list, true, true));
+          const best = bags.filter(Boolean).sort((a, b) => travel(others, a) - travel(others, b))[0];
+          return best && { index, next: best };
+        }).filter(Boolean);
+        thing.chosen = before;
+        return found;
+      };
+
+      // ---- Drawing ----
+      let picked = null; // the thing whose buttons are shown
+      let pickedIn = 'front';
+      const draw = () => {
+        const shown = new Set(packed.map((box) => box.thing));
+        things.forEach((thing) => {
+          thing.button.setAttribute('aria-pressed', shown.has(thing));
+          if (shown.has(thing) || !thing.nodes) return;
+          Object.values(thing.nodes).forEach((node) => node.remove());
+          thing.nodes = null;
+        });
+        packed.forEach(({ thing, way, x, y, z, size }) => {
+          const [w, h, d] = size;
+          const at = { front: [MIDDLE + x, FLOOR - z - h], above: [MIDDLE + x, DEEP + y] };
+          const across = { front: h, above: d };
+          const isNew = !thing.nodes;
+          thing.nodes ||= { front: make('g', { class: 'bag-fit__item' }, layer.front), above: make('g', { class: 'bag-fit__item' }, layer.above) };
+          ['front', 'above'].forEach((view) => {
+            const node = thing.nodes[view];
+            const [face, turn] = way[view];
+            node.dataset.thing = things.indexOf(thing);
+            node.classList.toggle('is-picked', thing === picked);
+            // A quarter turn, moved back so the corner stays at 0, 0
+            node.innerHTML = `<title>${thing.name}</title><g data-art${turn ? ` transform="translate(${w} 0) rotate(90)"` : ''}>${thing.faces[face]}</g>`;
+            const end = `translate(${at[view][0]}px, ${at[view][1]}px)`;
+            node.style.transform = end;
+            if (isNew && !calm.matches) {
+              const from = view === 'front' ? `translate(${at[view][0]}px, ${at[view][1] - 190}px)` : `translate(${at[view][0] - w * 0.12}px, ${at[view][1] - across[view] * 0.12}px) scale(1.24)`;
+              node.animate([{ transform: from, opacity: 0 }, { transform: end, opacity: 0.9 }], { duration: 520, easing: 'cubic-bezier(0.3, 0.9, 0.4, 1)' });
+            }
+          });
+        });
+        peek.replaceChildren(...packed.filter(sticks).map(({ thing }) => {
+          const copy = thing.nodes.front.cloneNode(true);
+          copy.setAttribute('class', '');
+          return copy;
+        }));
+        // What is closer to the eye is drawn last
+        [...packed].sort((a, b) => a.y + a.size[2] - b.y - b.size[2]).forEach(({ thing }) => layer.front.append(thing.nodes.front));
+        [...packed].sort((a, b) => a.z + a.size[1] - b.z - b.size[1]).forEach(({ thing }) => layer.above.append(thing.nodes.above));
+      };
+
+      // ---- The bar ----
+      let at = Number(range.value);
+      let sliding = 0;
+      const show = (value) => {
+        at = Math.min(Math.max(value, 0), 100);
+        range.value = at;
+        views.style.setProperty('--at', at);
+      };
+      const slideTo = (value) => {
+        cancelAnimationFrame(sliding);
+        if (calm.matches) { show(value); return; }
+        const from = at;
+        const start = performance.now();
+        const move = (now) => {
+          const f = Math.min((now - start) / 450, 1);
+          show(from + (value - from) * (1 - (1 - f) ** 3));
+          if (f < 1) sliding = requestAnimationFrame(move);
+        };
+        sliding = requestAnimationFrame(move);
+      };
+      range.addEventListener('input', () => { cancelAnimationFrame(sliding); show(Number(range.value)); });
+
+      // ---- Putting in and taking out ----
+      const room = () => {
+        const all = (H * (W * D + topW * topD + (W + topW) * (D + topD))) / 6; // a box that gets narrower
+        const left = 100 - (packed.reduce((sum, { thing }) => sum + volume(thing), 0) / all) * 100;
+        return `About ${Math.min(Math.round(left / 5) * 5, 95)}% of the room is left.`;
+      };
+      const zip = () => {
+        const tall = packed.filter(sticks).map((box) => box.thing.name.toLowerCase());
+        return tall.length ? `The zip stays open because of the ${tall.join(' and the ')}.` : 'The bag closes.';
+      };
+      // How a thing sits in the bag, in words
+      const OVER = ' The other things moved over to make room.';
+      const BACK = ' The other things are back where they were.';
+      const describe = (box, rest = '') => {
+        const { thing, way, z } = box;
+        const high = sticks(box);
+        const { how } = way;
+        if (!high) return `${thing.name}: ${how}${z ? ' on top of the rest' : ''}.${rest} ${zip()} ${room()}`;
+        const closed = (picked === thing ? ways : options(thing)).some(({ next }) => !sticks(next.find((o) => o.thing === thing))); // another way that lets the bag close
+        return `${thing.name}: ${how} with the ${thing.tip} showing, ${high} mm above the opening.${rest} The zip stays open.${closed ? ' Turn it and it fits completely.' : ''} ${room()}`;
+      };
+      const shake = () => {
+        views.classList.remove('is-full');
+        void views.offsetWidth;
+        views.classList.add('is-full');
+      };
+      const settle = (next) => {
+        packed = next;
+        packed.forEach((box) => {
+          const { thing, x, y, size } = box;
+          if (thing.chosen !== null) thing.chosen = box.index;
+          thing.anchor = { x: x + size[0] / 2, y: y + size[2] / 2 };
+        });
+      };
+      // Buttons next to the pressed thing
+      const turnButton = tools.querySelector('[data-turn]');
+      let start = null; // the bag as it was when the thing was pressed
+      let ways = []; // the options of the pressed thing, fixed until it is let go: the first one always brings everything back
+      const pick = (thing, view = pickedIn, stay = false) => {
+        picked = thing;
+        pickedIn = view;
+        things.forEach((t) => Object.values(t.nodes || {}).forEach((node) => node.classList.toggle('is-picked', t === thing)));
+        tools.hidden = !thing;
+        if (!thing) return;
+        tools.setAttribute('aria-label', thing.name);
+        const box = packed.find((p) => p.thing === thing);
+        if (!stay) {
+          start = packed;
+          ways = options(thing);
+        }
+        turnButton.disabled = ways.length < 2;
+        turnButton.textContent = ways.length < 2 ? 'Only fits this way' : `Turn (${ways.findIndex(({ index }) => index === box.index) + 1} of ${ways.length})`;
+        if (stay) return; // while turning, the buttons do not move away from the finger
+        const mm = views.clientWidth / 280;
+        const figure = screen[view].closest('.bag-fit__view');
+        // Above the thing, however it is turned
+        const y = Math.min(...ways.map(({ next }) => {
+          const o = next.find((p) => p.thing === thing);
+          return view === 'front' ? FLOOR - o.z - o.size[1] : DEEP + o.y;
+        }));
+        const half = tools.offsetWidth / 2;
+        tools.style.left = `${Math.min(Math.max((MIDDLE + box.x + box.size[0] / 2) * mm, half - 20), views.clientWidth - half + 12)}px`;
+        tools.style.top = `${Math.max(figure.offsetTop + y * mm - 10, 40)}px`;
+      };
+      const reveal = (thing) => { // move the bar aside if it hides the thing
+        const box = packed.find((p) => p.thing === thing);
+        const edge = ((MIDDLE + box.x) / 280) * 100 - 4;
+        if (edge < at) slideTo(edge);
+        return box;
+      };
+      const put = (thing) => {
+        pick(null);
+        thing.chosen = null;
+        const list = [...packed.map((box) => box.thing), thing];
+        const add = (open) => { const spot = place(thing, packed, open); return spot && [...packed, spot]; };
+        const beside = add(false);
+        const next = beside || repack(list, false, true) || add(true) || arrange(list);
+        if (!next) {
+          const small = thing.name.toLowerCase();
+          const [long, wide] = [...thing.size].sort((a, b) => b - a);
+          status.textContent = place(thing, [], true)
+            ? `No room left for the ${small}. Take something out first.`
+            : `The ${small} doesn\u2019t fit, not even with the ${thing.tip} showing: it is ${long} \u00d7 ${wide} mm, and the opening is ${topW} mm wide.`;
+          shake();
+          return;
+        }
+        const over = moved(packed, next, thing);
+        settle(next);
+        draw();
+        status.textContent = describe(reveal(thing), over ? OVER : '');
+      };
+      const turn = (thing) => {
+        const now = packed.find((box) => box.thing === thing);
+        const from = ways.findIndex(({ index }) => index === now.index);
+        const { index, next } = ways[(from + 1) % ways.length];
+        const over = moved(packed, next, thing) && (next === start ? BACK : OVER);
+        thing.chosen = index;
+        settle(next);
+        draw();
+        pick(thing, pickedIn, true);
+        status.textContent = describe(reveal(thing), over || '');
+      };
+      const take = (thing) => {
+        pick(null);
+        thing.chosen = null;
+        packed = packed.filter((box) => box.thing !== thing);
+        // Nothing may be left hanging in the air
+        if (!solid(packed)) settle(steady(upwards(packed)) || arrange(packed.map((box) => box.thing)) || packed);
+        draw();
+        status.textContent = `${thing.name} taken out. ${packed.length ? `${zip()} ${room()}` : 'The bag is empty.'}`;
+      };
+      turnButton.addEventListener('click', () => turn(picked));
+      tools.querySelector('[data-out]').addEventListener('click', () => {
+        const { button } = picked;
+        take(picked);
+        button.focus({ preventScroll: true });
+      });
+      root.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !picked) return;
+        const { button } = picked;
+        pick(null);
+        button.focus({ preventScroll: true });
+      });
+      const isIn = (thing) => packed.some((box) => box.thing === thing);
+
+      // On the shelf: press, or drag with the mouse
+      let held = null;
+      let dragged = false;
+      things.forEach((thing) => {
+        thing.button.addEventListener('click', (event) => {
+          if (dragged) { dragged = false; return; }
+          if (!isIn(thing)) { put(thing); return; }
+          reveal(thing);
+          pick(thing, 'front');
+          if (!event.detail) tools.querySelector('button:not(:disabled)').focus({ preventScroll: true }); // from the keyboard
+        });
+        thing.button.addEventListener('pointerdown', (event) => {
+          dragged = false;
+          if (event.button || event.pointerType === 'touch' || isIn(thing)) return; // on touch a tap is enough
+          event.preventDefault();
+          thing.button.focus({ preventScroll: true });
+          held = { thing, x: event.clientX, y: event.clientY, ghost: null };
+        });
+      });
+      addEventListener('pointermove', (event) => {
+        if (!held) return;
+        if (!held.ghost && Math.hypot(event.clientX - held.x, event.clientY - held.y) < 6) return;
+        const scale = views.clientWidth / 280; // in the hand it has its true size next to the bag
+        if (!held.ghost) {
+          dragged = true;
+          held.ghost = held.thing.svg.cloneNode(true);
+          held.ghost.setAttribute('class', 'bag-fit__ghost');
+          root.append(held.ghost);
+        }
+        const [w, h] = held.thing.size;
+        Object.assign(held.ghost.style, {
+          width: `${w * scale}px`,
+          height: `${h * scale}px`,
+          left: `${event.clientX - (w * scale) / 2}px`,
+          top: `${event.clientY - (h * scale) / 2}px`,
+        });
+      });
+      const drop = (event) => {
+        if (!held) return;
+        const { thing, ghost } = held;
+        held = null;
+        if (!ghost) return;
+        ghost.remove();
+        const box = views.getBoundingClientRect();
+        if (event.type === 'pointerup' && event.clientX > box.left - 40 && event.clientX < box.right + 40 && event.clientY > box.top - 40 && event.clientY < box.bottom + 40) put(thing);
+        setTimeout(() => { dragged = false; }, 0);
+      };
+      addEventListener('pointerup', drop);
+      addEventListener('pointercancel', drop);
+
+      // On the bag: drag to move the bar, press a thing for its buttons
+      let press = null;
+      const follow = (event) => {
+        const box = views.getBoundingClientRect();
+        cancelAnimationFrame(sliding);
+        show(((event.clientX - box.left) / box.width) * 100);
+      };
+      views.addEventListener('pointerdown', (event) => {
+        if (event.button || event.target.closest('.bag-fit__tools')) return;
+        press = { x: event.clientX, item: event.target.closest('.bag-fit__item'), moved: false };
+        views.setPointerCapture(event.pointerId);
+      });
+      views.addEventListener('pointermove', (event) => {
+        if (!press) return;
+        if (!press.moved && Math.abs(event.clientX - press.x) < 5) return;
+        press.moved = true;
+        follow(event);
+      });
+      views.addEventListener('pointerup', (event) => {
+        if (!press) return;
+        const { item, moved } = press;
+        press = null;
+        if (moved) return;
+        if (item) pick(things[item.dataset.thing], item.closest('[data-view]').dataset.view);
+        else if (picked) pick(null);
+        else follow(event);
+      });
+      views.addEventListener('pointercancel', () => { press = null; });
+
+      root.querySelector('.bag-fit__empty').addEventListener('click', () => {
+        pick(null);
+        things.forEach((thing) => { thing.chosen = null; });
+        packed = [];
+        draw();
+        status.textContent = 'The bag is empty.';
+      });
+
+      addEventListener('resize', () => { if (picked) pick(picked); });
+      root.classList.add('is-live');
+      packed = arrange(things.filter((thing) => START.includes(thing.name))) || [];
+      draw();
+      status.textContent = `${packed.length} things are packed already. ${zip()} ${room()}`;
+    });
+  })();
+</script>
