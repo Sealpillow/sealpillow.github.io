@@ -20,7 +20,7 @@ Personal portfolio site for Brian Lua — IT Business Analyst and frontend devel
 ├── myportfolio/            # Portfolio gallery
 │   ├── index.html          # Projects by purpose, with a preview
 │   ├── covers/             # Card pictures
-│   └── editorials/         # Individual HTML project pages (43 listed in the portfolio)
+│   └── editorials/         # Individual HTML project pages (44 listed in the portfolio)
 │       └── images/         # Local images used by editorial pages
 ├── mylayouts/              # Layout snippet library
 │   ├── index.html          # Searchable snippet viewer
@@ -49,7 +49,7 @@ Introduces the site and links to the best of each part. Light and dark themes.
 
 - **Sections**: hero, Selected work, Layouts you can try, QA test runner, From drones to storefronts, Side projects, Get in touch
 - Résumé button downloads `brianlua-resume.pdf`
-- "All 43 pages" is typed by hand: update it when a portfolio page is added
+- "All 44 pages" is typed by hand: update it when a portfolio page is added
 
 ---
 

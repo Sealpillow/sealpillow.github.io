@@ -30,3 +30,5 @@ The `loafer-*.webp` pictures are cut from `product-landscape-2.jpg`: the two sho
 ## Made from scratch
 
 `hide.webp`, `tissue.webp` and the four `cloth-*.webp` pictures were generated for these layouts. No photo was used.
+
+The `lineup-*.webp` pictures are PEDRO product photos from pedroshoes.com (Demi bags PW4-95210012, PW2-75210163, PW2-75210197-2, PW2-75210180, PW2-46390030-1; pumps PW1-25580439, PW1-25580409, PW1-25580412) with the background removed. Not CC0.

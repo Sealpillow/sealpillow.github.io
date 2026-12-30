@@ -1,0 +1,325 @@
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+  /* Pumps on one shelf line, all at the same scale, with the height of every heel beside it.
+     Per shoe, in millimetres:
+       --w      width of the picture
+       --h      height of the heel
+       --below  what the picture shows under the sole (its shadow)
+       --lift   how much higher the heel tip is than the sole in the picture. The shoes are seen
+                slightly from above, so they stand a little in front of the line.
+     The pictures have a transparent background. The sizes in the text come from the shop. */
+  .heel-line {
+    --bg: #efefef;
+    --sink: 9; /* how far the soles stand in front of the line, in mm */
+    container-type: inline-size;
+    padding: 48px 0 40px;
+    overflow: hidden;
+    font-family: proxima-nova, "Helvetica Neue", Arial, sans-serif;
+    color: #000;
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .heel-line,
+  .heel-line *,
+  .heel-line *::before,
+  .heel-line *::after {
+    box-sizing: border-box;
+  }
+
+  .heel-line__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 32px;
+    padding: 0 2.4cqi;
+  }
+
+  .heel-line__title {
+    margin: 0;
+    font-family: Baskerville, "Libre Baskerville", Georgia, serif;
+    font-size: clamp(32px, 3.8cqi, 68px);
+    font-weight: 400;
+    line-height: 1.1;
+  }
+
+  .heel-line__text {
+    max-width: 36ch;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  /* The items fill the row without gaps, so their borders join into full-width lines */
+  .heel-line__list {
+    --unit: 0.108cqi; /* 1 mm on the screen */
+    --side: 2.6cqi;
+    --info: 118px;
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin: 0;
+    padding: 40px 0 0;
+    list-style: none;
+  }
+
+  .heel-line__item {
+    flex: 1 1 calc(var(--w) * var(--unit) + var(--side) * 2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .heel-line__link {
+    display: block;
+    color: inherit;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .heel-line__link:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: -5px;
+  }
+
+  .heel-line__product {
+    position: relative;
+    z-index: 1;
+    display: block;
+    left: 9px; /* room for the mark on the left */
+    width: calc(var(--w) * var(--unit));
+    margin: 0 auto;
+    margin-bottom: calc((var(--below) + var(--sink)) * var(--unit) * -1);
+  }
+
+  .heel-line__img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Height mark: a thin rule beside the product, with a tick at its top */
+  .heel-line__mark {
+    position: absolute;
+    bottom: calc((var(--below) + var(--lift)) * var(--unit));
+    left: -9px;
+    display: block;
+    width: 7px;
+    height: calc(var(--h) * var(--unit));
+    border: solid #6b6b6b;
+    border-width: 1px 0 1px 1px;
+  }
+
+  .heel-line__mm {
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 5px);
+    font-size: 14px;
+    line-height: 1;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+    transform: translateY(-50%) rotate(180deg); /* read upwards, along the mark */
+  }
+
+  /* While a product is pointed at, a line at its height runs behind all the others */
+  .heel-line__level {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--info) + (var(--lift) + var(--h) - var(--sink)) * var(--unit));
+    left: 0;
+    z-index: 0;
+    border-top: 1px dashed #a3121c;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+
+  /* The height is fixed so that a longer name never lifts its product off the shelf */
+  .heel-line__info {
+    display: block;
+    height: var(--info);
+    padding: 26px 6px 0;
+    font-size: 16px;
+    line-height: 22px;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #b5b5b5;
+  }
+
+  .heel-line__name,
+  .heel-line__size,
+  .heel-line__price {
+    display: block;
+  }
+
+  .heel-line__size {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .heel-line__view {
+    margin-left: 6px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* With a mouse the name waits in the middle, then rises to make room for the price */
+  @media (hover: hover) and (min-width: 768px) {
+    .heel-line__name,
+    .heel-line__size {
+      transform: translateY(13px);
+      transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .heel-line__price {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    .heel-line__link:is(:hover, :focus-visible) :is(.heel-line__name, .heel-line__size) {
+      transform: none;
+    }
+
+    .heel-line__link:is(:hover, :focus-visible) .heel-line__price {
+      opacity: 1;
+      transform: none;
+    }
+
+    .heel-line__link:is(:hover, :focus-visible) .heel-line__level {
+      opacity: 1;
+    }
+  }
+
+  /* The marks get short here, so only the number stays */
+  @media (max-width: 1023px) {
+    .heel-line__unit {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .heel-line__info {
+      font-size: 14px;
+      line-height: 20px;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .heel-line {
+      padding: 32px 0 24px;
+    }
+
+    .heel-line__head {
+      display: block;
+      padding: 0 20px;
+    }
+
+    .heel-line__text {
+      margin-top: 10px;
+    }
+
+    /* One shoe per shelf line, all starting at the same edge, so the heels compare downwards */
+    .heel-line__list {
+      --unit: 0.2cqi;
+      --side: 5cqi;
+      padding-top: 12px;
+    }
+
+    .heel-line__item {
+      flex: 0 0 100%;
+      border-bottom: 1px solid #000;
+    }
+
+    .heel-line__link {
+      display: flex;
+      align-items: flex-end;
+      padding-top: 30px;
+      text-align: left;
+    }
+
+    .heel-line__product {
+      flex: none;
+      margin-right: 0;
+      left: 0;
+      margin-left: 34px;
+    }
+
+    .heel-line__info {
+      flex: 1;
+      height: auto;
+      padding: 0 12px 14px 4px;
+      font-size: 14px;
+      line-height: 20px;
+      border: 0;
+    }
+
+    .heel-line__size {
+      font-size: 13px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .heel-line__name,
+    .heel-line__size,
+    .heel-line__price,
+    .heel-line__level {
+      transition: none;
+    }
+  }
+</style>
+
+<section class="heel-line">
+  <div class="heel-line__head">
+    <h2 class="heel-line__title">Pick your heel</h2>
+    <p class="heel-line__text">Three heel heights, drawn to the same scale. Sizes are height &times; width &times; length in mm.</p>
+  </div>
+
+  <ul class="heel-line__list">
+    <li class="heel-line__item" style="--w: 271.1; --h: 50; --below: 8.8; --lift: 4.0">
+      <a class="heel-line__link" href="https://www.pedroshoes.com/sg/women/PW1-25580439_RED.BX.html" target="_blank" rel="noopener">
+        <span class="heel-line__level"></span>
+        <span class="heel-line__product">
+          <img class="heel-line__img" src="../../media/craft/lineup-pump-50.webp" width="891" height="407" alt="Dark red pointed pump with a small bow and a low heel">
+          <span class="heel-line__mark"><span class="heel-line__mm">50<span class="heel-line__unit"> mm</span></span></span>
+        </span>
+        <span class="heel-line__info">
+          <span class="heel-line__name">Rae Leather Heel Pumps</span>
+          <span class="heel-line__size">110 &times; 78 &times; 265</span>
+          <span class="heel-line__price">S$119.90 <span class="heel-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+    <li class="heel-line__item" style="--w: 259.4; --h: 65; --below: 8.7; --lift: 5.5">
+      <a class="heel-line__link" href="https://www.pedroshoes.com/sg/women/PW1-25580409_BLACK.html" target="_blank" rel="noopener">
+        <span class="heel-line__level"></span>
+        <span class="heel-line__product">
+          <img class="heel-line__img" src="../../media/craft/lineup-pump-65.webp" width="893" height="471" alt="Black pointed pump with a small metal emblem and a medium heel">
+          <span class="heel-line__mark"><span class="heel-line__mm">65<span class="heel-line__unit"> mm</span></span></span>
+        </span>
+        <span class="heel-line__info">
+          <span class="heel-line__name">Leather Heel Pumps, Black</span>
+          <span class="heel-line__size">125 &times; 80 &times; 253</span>
+          <span class="heel-line__price">S$109.90 <span class="heel-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+    <li class="heel-line__item" style="--w: 248.6; --h: 90; --below: 8.9; --lift: 6.4">
+      <a class="heel-line__link" href="https://www.pedroshoes.com/sg/women/PW1-25580412_TAUPE.html" target="_blank" rel="noopener">
+        <span class="heel-line__level"></span>
+        <span class="heel-line__product">
+          <img class="heel-line__img" src="../../media/craft/lineup-pump-90.webp" width="898" height="592" alt="Taupe pointed pump with a small metal emblem and a high heel">
+          <span class="heel-line__mark"><span class="heel-line__mm">90<span class="heel-line__unit"> mm</span></span></span>
+        </span>
+        <span class="heel-line__info">
+          <span class="heel-line__name">Leather Heel Pumps, Taupe</span>
+          <span class="heel-line__size">150 &times; 76 &times; 242</span>
+          <span class="heel-line__price">S$119.90 <span class="heel-line__view">View</span></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+</section>
