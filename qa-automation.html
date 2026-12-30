@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QA Test Runner — Brian Lua</title>
+<title>QA Runner — Brian Lua, Business Analyst &amp; Frontend Developer</title>
 <meta name="description" content="Case study: a Playwright test runner that walks the shopper's path on 25 storefronts, screenshots every step and writes the release sign-off report.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article">
@@ -203,13 +203,14 @@
   }
 
   .site-header.scrolled { border-bottom-color: var(--line); }
+  .site-header, .site-footer { line-height: 1.6; }
 
   .site-header .wrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    height: 68px;
+    height: 67px;
   }
 
   .wordmark { font-family: var(--serif); font-size: 24px; color: var(--ink); text-decoration: none; white-space: nowrap; }
@@ -223,8 +224,8 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     background: none;
     border: 1px solid var(--line);
@@ -250,15 +251,13 @@
     margin-top: 28px;
     max-width: 14ch;
     font-family: var(--serif);
-    font-size: clamp(3rem, 7.4vw, 6.8rem);
+    font-size: clamp(2.9rem, 6.6vw, 5.8rem);
     font-weight: 400;
-    line-height: 0.95;
-    letter-spacing: -0.02em;
+    line-height: 0.98;
+    letter-spacing: -0.015em;
     color: var(--ink);
     animation: rise 0.8s ease both;
   }
-
-  .intro h1 em { font-style: italic; color: var(--accent); }
 
   .intro-grid {
     display: grid;
@@ -639,39 +638,25 @@
   .arrow { align-self: center; font-family: var(--serif); font-size: 3rem; color: var(--accent-on-band); }
 
   /* ── Closing */
-  .closing .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 96px); align-items: end; }
-
-  .next { list-style: none; }
-
-  .next a {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
-    font-family: var(--serif);
-    font-size: 1.6rem;
-    line-height: 1.2;
-    color: var(--ink);
-    text-decoration: none;
-    transition: color 0.2s ease, padding 0.25s ease;
-  }
-
-  .next li:first-child a { border-top: 2px solid var(--ink); }
-  .next a span { font-family: var(--sans); font-size: 18px; color: var(--text-2); }
-  .next a:hover { color: var(--accent); padding-left: 6px; }
-
-  .site-footer { border-top: 1px solid var(--line); color: var(--text-2); font-size: 14px; }
-  .site-footer .wrap { display: flex; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 24px; }
+  .site-footer .title { font-family: var(--serif); font-size: clamp(2.3rem, 4.4vw, 3.8rem); font-weight: 400; line-height: 1.02; letter-spacing: -0.01em; color: var(--ink); text-wrap: balance; }
+  .site-footer { color: var(--on-band); background: var(--band); border-top: 1px solid var(--band-edge); }
+  .foot-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(40px, 5vw, 64px); }
+  .foot-main .title { color: inherit; }
+  .foot-main p { max-width: 44ch; margin-top: 16px; color: var(--on-band-2); }
+  .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; list-style: none; }
+  .foot-links a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; text-decoration: none; border-bottom: 1px solid var(--line); transition: color 0.2s ease; }
+  .foot-links a span { color: var(--on-band-2); }
+  .foot-links a:hover { color: var(--accent-on-band); }
+  .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-top: 20px; padding-bottom: 24px; font-size: 14px; color: var(--on-band-2); }
 
   @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
   @keyframes logIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes blink { 50% { opacity: 0.25; } }
   @keyframes pgFadeIn { from { opacity: 0; } to { opacity: 1; } }
-  body { animation: pgFadeIn 0.25s ease both; }
+  body { animation: pgFadeIn 0.25s ease backwards; }
 
   @media (max-width: 960px) {
-    .intro-grid, .journey-head, .closing .wrap { grid-template-columns: 1fr; }
+    .intro-grid, .journey-head, .foot-main { grid-template-columns: 1fr; }
     .numbers .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 24px; }
     .run-body { grid-template-columns: 1fr; }
     .run-side { border-right: 0; border-bottom: 1px solid var(--app-line); }
@@ -685,17 +670,17 @@
   }
 
   @media (max-width: 700px) {
-    .site-header .wrap { height: auto; flex-wrap: wrap; row-gap: 4px; padding-top: 14px; padding-bottom: 10px; }
+    .site-header .wrap { height: 91px; flex-wrap: wrap; align-content: center; gap: 2px 16px; }
     .header-right { display: contents; }
-    .theme-toggle { order: 2; }
-    .nav { order: 3; width: 100%; gap: 22px; }
-    .nav a { font-size: 14px; }
+    .theme-toggle { order: 2; width: 36px; height: 36px; }
+    .nav { order: 3; width: 100%; gap: 20px; }
+    .nav a { padding: 4px 0; font-size: 14px; }
     .notes-grid { grid-template-columns: 1fr; }
     .region { grid-template-columns: 1fr; gap: 4px; }
     .app-tabs { display: none; }
     .log { font-size: 11.5px; padding: 12px 14px; }
     .doc th, .doc td { padding: 7px 5px; white-space: normal; }
-    .site-footer .wrap { flex-direction: column; }
+    .foot-links { grid-template-columns: 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -736,7 +721,7 @@
   <section class="intro" aria-labelledby="title">
     <div class="wrap">
       <p class="crumb"><a href="index.html">Home</a> &nbsp;/&nbsp; Personal project</p>
-      <h1 id="title">A test runner for <em>25</em> storefronts</h1>
+      <h1 id="title">A test runner for 25 storefronts</h1>
 
       <div class="intro-grid">
         <div class="intro-copy">
@@ -961,19 +946,25 @@
         <p class="label" id="closing-title">Want to see the real thing?</p>
         <h2 class="h2">I'm happy to demo it</h2>
         <p class="lede">The runner needs staging access and test accounts, so this page uses sample data. I can walk through a live run in an interview.</p>
-        <p style="margin-top: 24px;"><a class="link" href="mailto:luatan68@hotmail.com">luatan68@hotmail.com</a></p>
       </div>
-      <ul class="next">
-        <li><a href="myportfolio/">Editorial work <span>&rarr;</span></a></li>
-        <li><a href="about.html">About me <span>&rarr;</span></a></li>
-        <li><a href="index.html">Home <span>&rarr;</span></a></li>
-      </ul>
     </div>
   </section>
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
+  <div class="wrap foot-main">
+    <div>
+      <h2 class="title">Get in touch</h2>
+      <p>I'm looking for roles close to the product: frontend, business analysis, or in between.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="mailto:luatan68@hotmail.com">Email <span aria-hidden="true">&rarr;</span></a></li>
+      <li><a href="brianlua-resume.pdf" download>Résumé <span>PDF</span></a></li>
+      <li><a href="https://linkedin.com/in/brian-lua-40237a134" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">&nearr;</span></a></li>
+      <li><a href="https://github.com/Sealpillow" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a></li>
+    </ul>
+  </div>
+  <div class="wrap foot-base">
     <span>&copy; 2026 Brian Lua</span>
     <span>Built by hand in HTML, CSS and JavaScript</span>
   </div>

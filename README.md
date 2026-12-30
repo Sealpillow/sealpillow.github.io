@@ -10,30 +10,33 @@ Personal portfolio site for Brian Lua — IT Business Analyst and frontend devel
 
 ```
 /
-├── index.html              # Homepage — entry point with nav cards
-├── about.html              # About page with progress nav sidebar
+├── index.html              # Homepage
+├── about.html              # About page
 ├── 404.html                # Custom 404 page
-├── brianlua-resume.pdf     # Downloadable resume
+├── brianlua-resume.pdf     # Downloadable resume (one page)
+├── qa-automation.html      # QA test runner page
 ├── favicon.svg
 ├── .gitignore
 ├── myportfolio/            # Portfolio gallery
 │   ├── index.html          # Projects by purpose, with a preview
 │   ├── covers/             # Card pictures
-│   └── editorials/         # Individual HTML project pages (~29 files)
+│   └── editorials/         # Individual HTML project pages (43 listed in the portfolio)
 │       └── images/         # Local images used by editorial pages
-└── mylayouts/              # Layout snippet library
-    ├── index.html          # Searchable snippet viewer
-    ├── ADD_SNIPPET.md      # Guide for adding new snippets
-    └── layouts/
-        ├── prompts.json    # Structured AI prompts keyed by snippet filename (~160 entries)
-        ├── media/          # Placeholder images and videos for previewing snippets
-        └── snippets/       # HTML snippet files organised by category (~160 files)
-            ├── desktop/        web-5050/   web-center/
-            ├── mobile/         web-flexi/  web-grid/
-            ├── fullwidth/      web-image/  web-text/
-            ├── hover/          sliders/
-            ├── redirects/      special/
-            └── tobecategorise/ # Staging folder for uncategorised snippets
+├── mylayouts/              # Layout snippet library
+│   ├── index.html          # Searchable snippet viewer
+│   ├── ADD_SNIPPET.md      # Guide for adding new snippets
+│   └── layouts/
+│       ├── prompts.json    # Structured AI prompts keyed by snippet filename (396 entries)
+│       ├── media/          # Placeholder images and videos for previewing snippets
+│       └── snippets/       # HTML snippet files organised by category (396 files)
+│           ├── desktop/        web-5050/   web-center/
+│           ├── mobile/         web-flexi/  web-grid/
+│           ├── fullwidth/      web-image/  web-text/
+│           ├── hover/          sliders/
+│           ├── redirects/      special/   embed/
+│           └── tobecategorise/ # Staging folder for uncategorised snippets
+├── assets/                 # Images for the home page
+└── catguide/  drinkguide/  layout3D/  puzzlegame/  stocks/   # Side projects
 ```
 
 ---
@@ -42,39 +45,29 @@ Personal portfolio site for Brian Lua — IT Business Analyst and frontend devel
 
 ### `index.html` — Home
 
-Landing page introducing the portfolio with large navigation cards.
+Introduces the site and links to the best of each part. Light and dark themes.
 
-- Three nav cards linking to About, Portfolio, and Layouts pages
-- Card hover: lift transform, box-shadow, gradient opacity, arrow gap expansion, number badge highlight
-- Fade-in on load, fade-out transition on internal link navigation
-- SVG noise texture overlay on background
-- Custom webkit scrollbar (gold accent)
-- Dark theme; fully responsive (3 columns desktop → 1 column mobile at 640px)
+- **Sections**: hero, Selected work, Layouts you can try, QA test runner, From drones to storefronts, Side projects, Get in touch
+- Résumé button downloads `brianlua-resume.pdf`
+- "All 43 pages" is typed by hand: update it when a portfolio page is added
 
 ---
 
 ### `about.html` — About
 
-Professional bio, resume, skills, and contact in a light cream theme.
+Who Brian is and what they do, in the same style and with the same menu as the home page.
 
-- **Hero**: 2-column layout — name/tagline left, contact info right
-- **Profile**: "Current Focus" and "Approach" blocks
-- **Resume**: 2-column grid — sidebar with skills/education, main area with work experience
-- **CTA**: Download CV and email buttons
-- Fixed left sidebar progress nav (desktop): 4-dot section tracker that updates on scroll
-- Bottom horizontal nav bar (mobile): same 4 sections with progress width indicator
-- Back-to-top button appears after scrolling 300px
-- Smooth scroll on section nav clicks; section detection at 40% viewport threshold
+- **Sections**: introduction, What I do (business analyst, frontend developer), From drones to storefronts (work and education), Skills, Earlier projects, Get in touch
+- Résumé button downloads `brianlua-resume.pdf`
 
 ---
 
 ### `404.html` — 404
 
-Minimal error page.
+Same menu, colours and light / dark themes as the other pages.
 
-- Large low-opacity "404" display text
-- Home link with arrow and hover colour transition
-- No JS; responsive `clamp()` text sizing
+- "Go to Home" and "See work" buttons
+- Every link starts with `/`, because GitHub Pages shows this page at any missing address
 
 ---
 
@@ -91,7 +84,7 @@ The pages built for PEDRO's online stores, sorted by what each one is for. Light
 
 ### `mylayouts/index.html` — Layout Snippet Library
 
-Searchable viewer for ~160 HTML layout snippets.
+Searchable viewer for 396 HTML layout snippets. Same menu and footer as the other pages; the search bar stays in view while the menu scrolls away.
 
 - **Filter pills**: multi-select with AND logic (all selected filters must match) — Essentials, All, Web, Desktop, Mobile, 50/50, Flexi, Grid, Carousel, Hover, Scroll, etc.
 - **Search**: matches filename, display name, layout label, and tags
