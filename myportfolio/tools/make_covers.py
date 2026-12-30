@@ -41,7 +41,6 @@ POSES = {
     'design-philosophy-danielle-turnlock': {'scroll': 950},
     'versatility-in-one-v1': {'scroll': 950},
     'versatility-in-one-v2': {'scroll': 3500},
-    'versality-in-one-v4': {'scroll': 2800},
     'gifts-for-her': {'scroll': 1700},
     'gifts-for-him': {'scroll': 1700},
     'future-in-hand': {'scroll': 3000},
