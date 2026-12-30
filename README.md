@@ -17,7 +17,8 @@ Personal portfolio site for Brian Lua — IT Business Analyst and frontend devel
 ├── favicon.svg
 ├── .gitignore
 ├── myportfolio/            # Portfolio gallery
-│   ├── index.html          # Project grid with lightbox and filter
+│   ├── index.html          # Projects by purpose, with a preview
+│   ├── covers/             # Card pictures
 │   └── editorials/         # Individual HTML project pages (~29 files)
 │       └── images/         # Local images used by editorial pages
 └── mylayouts/              # Layout snippet library
@@ -77,18 +78,14 @@ Minimal error page.
 
 ---
 
-### `myportfolio/index.html` — Portfolio
+### `myportfolio/index.html` — Work
 
-Dark-theme gallery of 32 editorial and campaign projects.
+The pages built for PEDRO's online stores, sorted by what each one is for. Light and dark themes.
 
-- **Filter bar**: search input (with clear button) + category filter buttons (Media, Layout, Interaction, Story, Logic)
-- **View toggle**: Featured vs All Projects
-- **Project grid**: 3-column responsive grid, zero-padded card numbering (01, 02…)
-- Card hover: veil overlay fades out, blur applies, card lifts (-3px)
-- Lazy-loaded iframe previews with shimmer skeleton loader (2× scale rendered down to card size)
-- **Lightbox modal**: fullscreen preview with prev/next navigation, position counter, keyboard nav (Escape, arrow keys)
-- `projects` array in the file: each entry has `title`, `file`, `live`, `features[]`, `featured` flag
-- Feature tag types: `media` · `interaction` · `layout` · `logic` · `story`
+- **Groups**: Start here, Product launches, Season campaigns, Design stories, People, Brand news, Shopping help, All. A link can open one directly, e.g. `myportfolio/#help`
+- **Cards**: a still picture from `myportfolio/covers/`, a title and one sentence
+- **Preview**: the real page full screen, with a Desktop / Phone switch, Previous / Next and keyboard control (Escape, arrow keys)
+- `projects` array in the file: each entry has `title`, `file`, `group`, `note`, and optionally `start` and `live`
 
 ---
 
@@ -133,24 +130,16 @@ See [`mylayouts/ADD_SNIPPET.md`](mylayouts/ADD_SNIPPET.md) for naming convention
 
 ## Adding a portfolio project
 
-Add an entry to the `projects` array in `myportfolio/index.html`:
+Place the HTML file in `myportfolio/editorials/` and add an entry to the `projects` array in `myportfolio/index.html`:
 
 ```js
-{
-  title: "Project Name",
-  featured: true,             // show in Featured filter
-  file: "editorials/my-file.html",
-  live: "https://...",        // optional — omit or leave "" if no live URL
-  features: [
-    { label: "Video",            type: "media" },
-    { label: "Splide",           type: "interaction" },
-    { label: "Hover",            type: "interaction" },
-    { label: "Editorial Layout", type: "layout" }
-  ]
-}
+{ title: "Project Name", file: "editorials/my-file.html", group: "product",
+  note: "One plain sentence saying what the page is for." },
 ```
 
-Place the HTML file in `myportfolio/editorials/` and add the entry to the array.
+Then run `python myportfolio/tools/make_covers.py` to make its card picture.
+
+See [`myportfolio/ADD_EDITORIAL.md`](myportfolio/ADD_EDITORIAL.md) for the groups, the optional fields and the full steps.
 
 ---
 

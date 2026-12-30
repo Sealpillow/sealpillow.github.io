@@ -3,1666 +3,583 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Brian Lua - Portfolio</title>
-<meta name="description" content="Frontend portfolio of Brian Lua — editorial pages, campaign layouts, and interactive builds on Salesforce Commerce Cloud.">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<title>Work — Brian Lua, Business Analyst &amp; Frontend Developer</title>
+<meta name="description" content="43 pages Brian Lua built for PEDRO's online stores: product launches, season campaigns, design stories, interviews and shopping help.">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://sealpillow.github.io/myportfolio/">
-<meta property="og:title" content="Brian Lua - Portfolio">
-<meta property="og:description" content="Editorial pages, campaign layouts, and interactive builds on Salesforce Commerce Cloud.">
+<meta property="og:title" content="Work — Brian Lua">
+<meta property="og:description" content="43 pages built for PEDRO's online stores, sorted by what each one was for.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
 
 <style>
-  *, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
+  /* Site palette (same values as the other pages) */
   :root {
-    --cream: #f0ebe3;
-    --bone: #1e1b18;
-    --ink: #141210;
-    --charcoal: #1e1b18;
-    --gold: #c8a96e;
-    --muted: #8a8078;
-    --rule: rgba(255, 255, 255, 0.08);
-    --surface: #1e1b18;
+    --bg: #f6f4f0;
+    --surface: #ece8e1;
+    --ink: #151413;
+    --text: #2e2b28;
+    --text-2: #5c5751;
+    --line: rgba(21, 20, 19, 0.12);
+    --accent: #7d5f26;
+    --gold: #b08d55; /* decorative only: too light for text */
+    --btn-line: rgba(21, 20, 19, 0.28);
+    --ok: #3f7a4a;
+    --header-bg: rgba(246, 244, 240, 0.9);
+    --band: #e5dfd5;
+    --band-edge: transparent;
+    --on-band: #151413;
+    --on-band-2: #5c5751;
+    --accent-on-band: #6f5421;
+    color-scheme: light;
+
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+    --pad: clamp(16px, 5vw, 72px);
+    --max: 1280px;
+    --head: 68px;
+    --gap: clamp(64px, 9vw, 128px);
   }
 
-  html {
-    scroll-behavior: smooth;
+  :root[data-theme="dark"] {
+    --bg: #161412;
+    --surface: #211e1b;
+    --ink: #f3efe8;
+    --text: #dcd6cd;
+    --text-2: #a8a095;
+    --line: rgba(243, 239, 232, 0.14);
+    --accent: #c8a96e;
+    --gold: #c8a96e;
+    --btn-line: rgba(243, 239, 232, 0.3);
+    --ok: #6fb07d;
+    --header-bg: rgba(22, 20, 18, 0.9);
+    --band: #0c0b0a;
+    --band-edge: rgba(243, 239, 232, 0.09);
+    --on-band: #f3efe8;
+    --on-band-2: #a8a095;
+    --accent-on-band: #c8a96e;
+    color-scheme: dark;
   }
+
+  html { scroll-behavior: smooth; scroll-padding-top: var(--head); }
 
   body {
-    font-family: 'Montserrat', sans-serif;
-    background: var(--ink);
-    color: var(--cream);
-    min-height: 100vh;
-    overflow-x: hidden;
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
   }
 
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--bone); }
-  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 0; }
-  ::-webkit-scrollbar-thumb:hover { background: var(--charcoal); }
+  img { display: block; max-width: 100%; height: auto; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.4;
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 var(--pad); }
+
+  .link {
+    padding-bottom: 2px;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 1px solid currentColor;
+    transition: color 0.2s ease;
   }
 
-  .nav-bar {
+  .link:hover { color: var(--ink); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--btn-line);
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .btn:hover { border-color: var(--ink); }
+  .btn-main { color: var(--bg); background: var(--ink); border-color: var(--ink); }
+  .btn-main:hover { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+
+  .title {
+    font-family: var(--serif);
+    font-size: clamp(2.3rem, 4.4vw, 3.8rem);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+
+  /* ── Header */
+  .site-header {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(20, 18, 16, 0.96);
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--rule);
-    padding: 0 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 56px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s ease;
   }
 
-  .nav-left {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-  }
+  .site-header.scrolled { border-bottom-color: var(--line); }
+  .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: calc(var(--head) - 1px); }
+  .wordmark { font-family: var(--serif); font-size: 24px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .header-right { display: flex; align-items: center; gap: 32px; }
+  .nav { display: flex; align-items: center; gap: 28px; }
+  .nav a { font-size: 15px; color: var(--text-2); text-decoration: none; white-space: nowrap; transition: color 0.2s ease; }
+  .nav a:hover, .nav a[aria-current] { color: var(--ink); }
 
-  .nav-logo {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 300;
-    letter-spacing: 0.15em;
-    color: var(--cream);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .nav-logo:hover { color: var(--gold); }
-
-  .nav-links {
-    display: flex;
-    gap: 32px;
-    align-items: center;
-  }
-
-  .nav-link {
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .nav-link:hover,
-  .nav-link.active {
-    color: var(--gold);
-  }
-
-.site-header {
-    position: relative;
-    padding: 80px 60px 60px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    border-bottom: 1px solid var(--rule);
-    animation: fadeDown 1.2s ease both;
-  }
-
-  .eyebrow {
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.4em;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 24px;
-  }
-
-  .site-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(3.5rem, 8vw, 7rem);
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    line-height: 0.9;
-    color: var(--cream);
-  }
-
-  .site-title em {
-    font-style: italic;
-    color: var(--gold);
-  }
-
-  .header-rule {
-    width: 60px;
-    height: 1px;
-    background: var(--gold);
-    margin: 36px auto 24px;
-  }
-
-  .site-subtitle {
-    font-size: 11px;
-    font-weight: 300;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .intro-panel {
-    padding: 28px 60px 0;
-    animation: fadeUp 1s ease 0.15s both;
-  }
-
-  .intro-shell {
-    border: 1px solid var(--rule);
-    background: rgba(255, 255, 255, 0.04);
-    backdrop-filter: blur(10px);
-    display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
-  }
-
-  .intro-copy,
-  .intro-meta {
-    padding: 28px 32px;
-  }
-
-  .intro-copy {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    border-right: 1px solid var(--rule);
-  }
-
-  .section-label {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-
-  .intro-heading {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(1.8rem, 3vw, 2.8rem);
-    font-weight: 400;
-    letter-spacing: 0.03em;
-    line-height: 1.05;
-    color: var(--cream);
-  }
-
-  .intro-text {
-    max-width: 58ch;
-    font-size: 12px;
-    font-weight: 300;
-    letter-spacing: 0.04em;
-    line-height: 1.9;
-    color: var(--muted);
-  }
-
-  .intro-meta {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 22px;
-  }
-
-  .meta-item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .meta-kicker {
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .meta-value {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 24px;
-    font-weight: 400;
-    letter-spacing: 0.03em;
-    color: var(--cream);
-    line-height: 1;
-  }
-
-  .meta-note {
-    font-size: 10px;
-    font-weight: 300;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-
-  .grid-wrapper {
-    padding: 36px 60px 60px;
-    animation: fadeUp 1s ease 0.3s both;
-  }
-
-  .projects-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2px;
-  }
-
-  .project-card {
-    position: relative;
-    background: var(--surface);
-    overflow: hidden;
-    cursor: pointer;
-    text-decoration: none;
-    transition: box-shadow 0.4s ease, transform 0.4s ease;
-  }
-
-  .project-card:hover {
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    transform: translateY(-3px);
-    z-index: 2;
-  }
-
-  .card-index {
-    position: absolute;
-    top: 18px;
-    left: 20px;
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 11px;
-    font-weight: 300;
-    letter-spacing: 0.2em;
-    color: var(--gold);
-    z-index: 10;
-    opacity: 0;
-    transform: translateY(-4px);
-    transition: opacity 0.3s ease, transform 0.3s ease;
-  }
-
-  .project-card:hover .card-index {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .iframe-wrap {
-    position: relative;
-    width: 100%;
-    height: 480px;
-    overflow: hidden;
-  }
-
-  .preview-frame {
-    width: 200%;
-    height: 200%;
-    border: none;
-    transform: scale(0.5);
-    transform-origin: top left;
-    pointer-events: none;
-    display: block;
-    transition: filter 0.5s ease;
-  }
-
-  .iframe-veil {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg, rgba(20, 18, 16, 0.04) 12%, rgba(20, 18, 16, 0.72) 100%);
-    transition: opacity 0.4s ease;
-  }
-
-  .project-card:hover .iframe-veil {
-    opacity: 0;
-  }
-
-  .project-card:hover .preview-frame {
-    filter: saturate(1.02) contrast(1.02);
-  }
-
-  .card-footer {
-    padding: 20px 24px 22px;
-    border-top: 1px solid var(--rule);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    background: var(--surface);
-  }
-
-  .card-title-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .card-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .card-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 0.03em;
-    color: var(--cream);
-    line-height: 1.2;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .card-url {
-    font-size: 9px;
-    font-weight: 300;
-    letter-spacing: 0.15em;
-    color: var(--gold);
-    text-decoration: none;
-    text-transform: uppercase;
-    transition: color 0.2s ease;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .card-url:hover {
-    color: var(--cream);
-  }
-
-  .feature-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .feature-tag {
+  .theme-toggle {
     display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-
-  .feature-tag--media,
-  .feature-tag--layout,
-  .feature-tag--interaction,
-  .feature-tag--logic,
-  .feature-tag--story {
-    border: 1px solid rgba(200,169,110,0.35);
-    background: rgba(200,169,110,0.08);
-    color: #c8a96e;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    flex-shrink: 0;
-  }
-
-  .btn-icon,
-  .btn-open {
-    padding: 0 16px;
-    height: 36px;
-    border: 1px solid rgba(255,255,255,0.25);
-    background: transparent;
-    cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--cream);
-    transition: all 0.25s ease;
-    white-space: nowrap;
-  }
-
-  .btn-icon:hover,
-  .btn-open:hover {
-    background: var(--cream);
-    color: var(--ink);
-  }
-
-  .btn-live {
-    padding: 0 16px;
-    height: 36px;
-    border: 1px solid rgba(200,169,110,0.35);
-    background: transparent;
-    cursor: pointer;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--gold);
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-  }
-
-  .btn-live::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #e05252;
-    flex-shrink: 0;
-  }
-
-  .btn-live:hover {
-    background: rgba(200,169,110,0.1);
-    border-color: var(--gold);
-    color: var(--cream);
-  }
-
-  .project-card:focus-visible,
-  .btn-icon:focus-visible,
-  .btn-open:focus-visible,
-  .btn-live:focus-visible,
-  .nav-link:focus-visible,
-  .footer-about:focus-visible,
-  .lb-btn:focus-visible {
-    outline: 1px solid var(--gold);
-    outline-offset: 3px;
-  }
-
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    background: rgba(20, 18, 15, 0.96);
-    flex-direction: column;
-    animation: fadeIn 0.25s ease;
-  }
-
-  .lightbox.active {
-    display: flex;
-  }
-
-  .lightbox-header {
-    flex-shrink: 0;
-    height: 64px;
-    padding: 0 40px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .lightbox-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    font-weight: 300;
-    letter-spacing: 0.12em;
-    color: var(--cream);
-    font-style: italic;
-  }
-
-  .lightbox-controls {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-  }
-
-  .lb-btn {
-    padding: 8px 20px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: transparent;
-    color: rgba(255, 255, 255, 0.7);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .lb-btn:hover {
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-
-  .lb-btn.close {
-    border-color: rgba(255, 255, 255, 0.15);
-    color: rgba(255, 255, 255, 0.5);
-  }
-
-  .lb-btn.close:hover {
-    border-color: #ff6b6b;
-    color: #ff6b6b;
-  }
-
-  .fullscreen-frame {
-    flex: 1;
-    width: 100%;
-    border: none;
-    background: white;
-  }
-
-  .site-footer {
-    border-top: 1px solid var(--rule);
-    padding: 40px 60px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .footer-mark {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 13px;
-    font-weight: 300;
-    letter-spacing: 0.2em;
-    color: var(--muted);
-  }
-
-  .footer-right {
-    display: flex;
-    align-items: center;
-    gap: 32px;
-  }
-
-  .footer-about {
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--gold);
-    text-decoration: none;
-    transition: color 0.2s ease;
-  }
-
-  .footer-about:hover {
-    color: var(--cream);
-  }
-
-  .footer-count {
-    font-size: 10px;
-    letter-spacing: 0.3em;
-    color: var(--gold);
-    text-transform: uppercase;
-  }
-
-  @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
-
-  .project-card:nth-child(1) { animation: fadeUp 0.6s ease 0.1s both; }
-  .project-card:nth-child(2) { animation: fadeUp 0.6s ease 0.15s both; }
-  .project-card:nth-child(3) { animation: fadeUp 0.6s ease 0.2s both; }
-  .project-card:nth-child(4) { animation: fadeUp 0.6s ease 0.25s both; }
-  .project-card:nth-child(5) { animation: fadeUp 0.6s ease 0.3s both; }
-  .project-card:nth-child(6) { animation: fadeUp 0.6s ease 0.35s both; }
-  .project-card:nth-child(7) { animation: fadeUp 0.6s ease 0.4s both; }
-  .project-card:nth-child(8) { animation: fadeUp 0.6s ease 0.45s both; }
-  .project-card:nth-child(n+9) { animation: fadeUp 0.6s ease 0.5s both; }
-
-  /* Filter bar */
-  .filter-bar {
-    padding: 20px 60px;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px 20px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .filter-search-wrap {
-    position: relative;
-    flex: 0 0 220px;
-  }
-
-  .filter-search-wrap svg {
-    position: absolute;
-    left: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 13px;
-    height: 13px;
-    stroke: var(--muted);
-    fill: none;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    pointer-events: none;
-  }
-
-  .filter-search {
-    width: 100%;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid var(--rule);
-    padding: 8px 28px 8px 30px;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 10px;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    color: var(--cream);
-    outline: none;
-    transition: border-color 0.2s ease;
-  }
-
-  .filter-search:focus { border-color: var(--gold); }
-  .filter-search::placeholder { color: var(--muted); }
-
-  .search-clear {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    background: none; border: none; cursor: pointer; color: var(--muted);
-    font-size: 13px; line-height: 1; padding: 2px 4px; display: none; transition: color 0.2s ease;
-  }
-  .search-clear:hover { color: var(--cream); }
-  .search-clear.visible { display: block; }
-
-  .filter-btns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .filter-btn {
-    padding: 6px 14px;
-    border: 1px solid var(--rule);
-    background: transparent;
-    font-family: 'Montserrat', sans-serif;
-    font-size: 8px;
-    font-weight: 500;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--muted);
-    cursor: pointer;
-    transition: all 0.2s ease;
-  }
-
-  .filter-btn:hover { border-color: var(--gold); color: var(--gold); }
-
-  .filter-btn.active {
-    background: var(--ink);
-    border-color: var(--ink);
-    color: var(--cream);
-  }
-
-  .filter-count {
-    margin-left: auto;
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  /* Featured / View all toggle */
-  .view-toggle-wrap {
-    padding: 40px 60px 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-  }
-
-  .view-toggle-label {
-    display: flex;
-    align-items: baseline;
-    gap: 12px;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.35em;
-    text-transform: uppercase;
-    color: var(--gold);
-  }
-
-  .view-toggle-count {
-    font-size: 9px;
-    font-weight: 400;
-    letter-spacing: 0.2em;
-    color: var(--muted);
-  }
-
-  .view-toggle-btn {
-    font-family: 'Montserrat', sans-serif;
-    font-size: 9px;
-    font-weight: 500;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
-    color: var(--cream);
-    background: transparent;
-    border: 1px solid var(--rule);
-    padding: 10px 24px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-    white-space: nowrap;
-  }
-
-  .view-toggle-btn:hover {
-    border-color: var(--cream);
-    background: var(--cream);
-    color: var(--ink);
-  }
-
-  @media (max-width: 768px) {
-    .view-toggle-wrap { padding: 24px 24px 0; flex-direction: column; align-items: flex-start; }
-  }
-
-  .no-results {
-    grid-column: 1 / -1;
-    padding: 60px 0;
-    text-align: center;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--muted);
-  }
-
-  /* Lightbox prev/next */
-  .lb-nav {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .lb-counter {
-    font-size: 9px;
-    letter-spacing: 0.2em;
-    color: rgba(255,255,255,0.35);
-    min-width: 40px;
-    text-align: center;
-  }
-
-  .lb-btn:disabled {
-    opacity: 0.25;
-    pointer-events: none;
-  }
-
-  @media (max-width: 768px) {
-    .filter-bar { padding: 16px 24px; }
-    .filter-search-wrap { flex: 0 0 100%; }
-    .filter-count { margin-left: 0; }
-    .site-header { padding: 50px 24px 40px; }
-    .nav-bar { padding: 0 24px; }
-    .nav-left { gap: 20px; }
-    .intro-panel { padding: 24px 24px 0; }
-    .intro-shell { grid-template-columns: 1fr; }
-    .intro-copy { border-right: none; border-bottom: 1px solid var(--rule); }
-    .intro-copy, .intro-meta { padding: 22px 20px; }
-    .grid-wrapper { padding: 24px; }
-    .projects-grid { grid-template-columns: 1fr; gap: 2px; }
-    .card-actions { width: 100%; }
-    .site-footer { padding: 30px 24px; flex-direction: column; gap: 12px; text-align: center; }
-    .lightbox-header {
-      height: auto;
-      min-height: 64px;
-      padding: 16px 20px;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 14px;
-    }
-    .lightbox-controls { width: 100%; flex-wrap: wrap; }
-    .footer-right { flex-direction: column; gap: 8px; }
-  }
-
-  @keyframes pgFadeIn {
-    from { opacity: 0; }
-    to   { opacity: 1; }
-  }
-  body { animation: pgFadeIn 0.25s ease both; }
-
-  /* Back to top */
-  .back-to-top {
-    position: fixed;
-    bottom: 32px;
-    right: 32px;
-    z-index: 90;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--rule);
-    background: rgba(30, 27, 24, 0.92);
-    backdrop-filter: blur(8px);
-    color: var(--muted);
-    cursor: pointer;
-    display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease, color 0.2s ease;
-    pointer-events: none;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    color: var(--text-2);
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transition: color 0.2s ease, border-color 0.2s ease;
   }
-  .back-to-top.visible {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+
+  .theme-toggle:hover { color: var(--ink); border-color: var(--text-2); }
+  .theme-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .theme-toggle .icon-sun, :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+  :root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+  /* ── Opening and the group picker */
+  .top { padding: clamp(36px, 5vw, 72px) 0 0; }
+  .top-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px clamp(32px, 5vw, 80px); align-items: end; }
+  .top h1 { font-family: var(--serif); font-size: clamp(2.5rem, 4.8vw, 4.2rem); font-weight: 400; line-height: 1; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
+  .top-head p { max-width: 52ch; }
+
+  .groups { position: relative; display: flex; flex-wrap: wrap; gap: 0 clamp(18px, 2vw, 28px); margin-top: clamp(24px, 3vw, 40px); border-bottom: 1px solid var(--line); }
+  .groups button { padding: 12px 0 11px; font-size: 15px; white-space: nowrap; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color 0.2s ease, border-color 0.2s ease; }
+  .groups button:hover { color: var(--ink); }
+  .groups button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--gold); }
+  .groups small { margin-left: 4px; font-size: 13px; color: var(--text-2); }
+  .about-group { margin: 20px 0 22px; color: var(--text-2); }
+
+  /* ── Projects */
+  .projects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px clamp(20px, 2.4vw, 32px); padding-bottom: var(--gap); list-style: none; }
+  .projects a { display: block; text-decoration: none; }
+  .cover { display: block; overflow: hidden; background: var(--surface); }
+  .cover img { width: 100%; aspect-ratio: 8 / 5; object-fit: cover; transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .projects a:hover img { transform: scale(1.025); }
+  .projects b { display: block; margin-top: 12px; font-family: var(--serif); font-size: 1.45rem; font-weight: 400; line-height: 1.15; color: var(--ink); transition: color 0.2s ease; }
+  .projects a:hover b { color: var(--accent); }
+  .projects a > span:last-child span { display: block; margin-top: 4px; font-size: 15px; line-height: 1.45; color: var(--text-2); }
+  .no-script { padding-bottom: var(--gap); }
+
+  /* ── Preview: the real page, at desktop or phone width */
+  .preview { width: 100%; max-width: none; height: 100%; max-height: none; color: var(--text); background: var(--bg); border: 0; }
+  .preview[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+  .preview::backdrop { background: var(--bg); }
+  .bar { display: flex; align-items: center; gap: 8px 24px; min-height: 60px; padding: 8px clamp(16px, 2.4vw, 32px); border-bottom: 1px solid var(--line); }
+  .bar h2 { flex: 1; min-width: 0; overflow: hidden; font-family: var(--serif); font-size: 1.4rem; font-weight: 400; line-height: 1.2; color: var(--ink); white-space: nowrap; text-overflow: ellipsis; }
+  .bar button, .bar a { min-height: 40px; font-size: 15px; line-height: 40px; color: var(--text-2); text-decoration: none; white-space: nowrap; transition: color 0.2s ease; }
+  .bar button:hover, .bar a:hover { color: var(--ink); }
+  .bar button[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -2px var(--gold); }
+  .sizes, .steps { display: flex; gap: 16px; }
+  .steps span { min-width: 58px; font-size: 14px; line-height: 40px; text-align: center; font-variant-numeric: tabular-nums; color: var(--text-2); }
+  .bar .close { padding: 0 18px; color: var(--ink); border: 1px solid var(--btn-line); }
+  .bar button:disabled { opacity: 0.4; cursor: default; }
+  .bar .close:hover { border-color: var(--ink); }
+  .stage { min-height: 0; background: var(--band); }
+  .stage iframe { display: block; width: 100%; height: 100%; margin: 0 auto; background: #fff; border: 0; }
+  .stage.is-phone { padding: 24px 0; }
+  .stage.is-phone iframe { width: 390px; max-height: 844px; box-shadow: 0 0 0 1px var(--line); }
+
+  /* ── Footer: contact */
+  .site-footer { color: var(--on-band); background: var(--band); border-top: 1px solid var(--band-edge); }
+  .foot-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(40px, 5vw, 64px); }
+  .foot-main .title { color: inherit; }
+  .foot-main p { max-width: 44ch; margin-top: 16px; color: var(--on-band-2); }
+  .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; list-style: none; }
+  .foot-links a { display: flex; justify-content: space-between; gap: 12px; padding: 14px 0; text-decoration: none; border-bottom: 1px solid var(--line); transition: color 0.2s ease; }
+  .foot-links a span { color: var(--on-band-2); }
+  .foot-links a:hover { color: var(--accent-on-band); }
+  .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; padding-top: 20px; padding-bottom: 24px; font-size: 14px; color: var(--on-band-2); }
+
+  /* ── Smaller screens */
+  @media (max-width: 899px) {
+    .projects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .top-head, .foot-main { grid-template-columns: minmax(0, 1fr); }
+    .sizes, .wide-only { display: none; } /* the screen is already narrow */
   }
-  .back-to-top:hover {
-    border-color: var(--gold);
-    color: var(--gold);
+
+  @media (max-width: 700px) {
+    :root { --head: 92px; }
+    .site-header .wrap { flex-wrap: wrap; align-content: center; gap: 2px 16px; }
+    .header-right { display: contents; }
+    .nav { order: 3; width: 100%; gap: 20px; }
+    .nav a { padding: 4px 0; font-size: 14px; }
+    .theme-toggle { width: 36px; height: 36px; }
+
+    /* The groups become one row to swipe */
+    .groups { flex-wrap: nowrap; gap: 22px; margin-inline: calc(var(--pad) * -1); padding-inline: var(--pad); overflow-x: auto; scrollbar-width: none; }
+    .groups button { margin-bottom: 0; }
+    .about-group { margin: 16px 0 6px; font-size: 15px; }
+
+    /* Projects become a list: picture left, words right */
+    .projects { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .projects a { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .projects b { margin-top: 0; font-size: 1.25rem; }
+    .projects a > span:last-child span { font-size: 14px; }
+
+    .bar { flex-wrap: wrap; padding-bottom: 0; }
+    .bar h2 { flex-basis: calc(100% - 110px); }
+    .bar .close { order: 1; }
+    .steps { order: 2; flex: 1; }
+    .bar a { order: 3; }
+    .foot-links { grid-template-columns: 1fr; }
   }
-  .back-to-top svg {
-    width: 14px;
-    height: 14px;
-    stroke: currentColor;
-    fill: none;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
   }
 </style>
+<script>
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
 </head>
 <body>
 
-<nav class="nav-bar">
-  <div class="nav-left">
-    <a href="../index.html" class="nav-logo">Brian Lua</a>
-    <div class="nav-links">
-      <a href="../about.html" class="nav-link">About</a>
-      <a href="../myportfolio/" class="nav-link active">Work</a>
-      <a href="../mylayouts/" class="nav-link">Layouts</a>
+<header class="site-header" id="siteHeader">
+  <div class="wrap">
+    <a href="../index.html" class="wordmark">Brian Lua</a>
+    <div class="header-right">
+      <nav class="nav" aria-label="Main">
+        <a href="../about.html">About</a>
+        <a href="./" aria-current="page">Work</a>
+        <a href="../mylayouts/">Layouts</a>
+        <a href="../qa-automation.html">QA Runner</a>
+      </nav>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch to dark theme">
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
     </div>
   </div>
-</nav>
-
-<header class="site-header">
-  <div class="eyebrow">Selected Works</div>
-  <h1 class="site-title">My <em>Portfolio</em></h1>
-  <div class="header-rule"></div>
-  <p class="site-subtitle">A curated collection of HTML projects</p>
 </header>
 
-<section class="intro-panel" aria-label="Portfolio overview">
-  <div class="intro-shell">
-    <div class="intro-copy">
-      <span class="section-label">Overview</span>
-      <h2 class="intro-heading">Selected HTML work across campaign pages, editorial layouts, and user-facing digital builds.</h2>
-      <p class="intro-text">
-        This portfolio brings together a curated set of front-end work that reflects my experience in responsive layout, multimedia presentation,
-        interaction patterns, and implementation detail. The selection includes projects that vary in format and complexity, from campaign storytelling
-        pages to more feature-driven digital experiences.
-      </p>
+<main>
+  <section class="top">
+    <div class="wrap">
+      <div class="top-head">
+        <h1>Pages I've built for PEDRO's online stores</h1>
+        <p>Pick one to open the real page<span class="wide-only">, then switch it between desktop and phone</span>. Photography and brand material belong to PEDRO.</p>
+      </div>
+      <div class="groups" id="groups" role="group" aria-label="Show projects by purpose"></div>
+      <p class="about-group" id="aboutGroup" aria-live="polite"></p>
     </div>
-    <div class="intro-meta">
-      <div class="meta-item">
-        <span class="meta-kicker">Format</span>
-        <span class="meta-value">HTML</span>
-        <span class="meta-note">Independent pages</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-kicker">Focus</span>
-        <span class="meta-value">Editorial</span>
-        <span class="meta-note">Brand storytelling</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-kicker">View</span>
-        <span class="meta-value">Grid</span>
-        <span class="meta-note">Quick comparison</span>
-      </div>
-      <div class="meta-item">
-        <span class="meta-kicker">Access</span>
-        <span class="meta-value">Preview</span>
-        <span class="meta-note">Fullscreen or new tab</span>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
 
-<div class="view-toggle-wrap" id="viewToggleWrap">
-  <span class="view-toggle-label"><span id="viewToggleLabel">Featured Works</span><span class="view-toggle-count" id="viewToggleCount"></span></span>
-  <button class="view-toggle-btn" id="viewToggleBtn">View All Projects</button>
-</div>
-
-<div class="filter-bar" id="filterBar" style="display:none">
-  <div class="filter-search-wrap">
-    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-    <input class="filter-search" id="searchInput" type="text" placeholder="Search projects...">
-    <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">✕</button>
-  </div>
-  <div class="filter-btns">
-    <button class="filter-btn active" data-filter="all">All</button>
-    <button class="filter-btn" data-filter="media">Media</button>
-    <button class="filter-btn" data-filter="layout">Layout</button>
-    <button class="filter-btn" data-filter="interaction">Interaction</button>
-    <button class="filter-btn" data-filter="story">Story</button>
-    <button class="filter-btn" data-filter="logic">Logic</button>
-  </div>
-  <span class="filter-count" id="filterCount"></span>
-</div>
-
-<main class="grid-wrapper">
-  <div class="projects-grid" id="projectsGrid"></div>
+  <section class="wrap" aria-label="Projects">
+    <ul class="projects" id="projects"></ul>
+    <noscript><p class="no-script">This list needs JavaScript. You can still see selected work on the <a class="link" href="../index.html">home page</a>.</p></noscript>
+  </section>
 </main>
 
+<dialog class="preview" id="preview" aria-labelledby="previewTitle">
+  <div class="bar">
+    <h2 id="previewTitle"></h2>
+    <div class="sizes" role="group" aria-label="Preview size">
+      <button type="button" data-size="desktop" aria-pressed="true">Desktop</button>
+      <button type="button" data-size="phone" aria-pressed="false">Phone</button>
+    </div>
+    <div class="steps">
+      <button type="button" data-step="-1">Previous</button>
+      <span id="previewCount"></span>
+      <button type="button" data-step="1">Next</button>
+    </div>
+    <a id="previewLive" target="_blank" rel="noopener">On pedroshoes.com</a>
+    <a id="previewOpen" target="_blank" rel="noopener">New tab</a>
+    <button class="close" type="button" id="previewClose">Close</button>
+  </div>
+  <div class="stage" id="stage"></div>
+</dialog>
+
 <footer class="site-footer">
-  <span class="footer-mark">Portfolio</span>
-  <div class="footer-right">
-    <a href="../about.html" class="footer-about">About Me -></a>
-    <span class="footer-count" id="footerCount"></span>
+  <div class="wrap foot-main">
+    <div>
+      <h2 class="title">Get in touch</h2>
+      <p>I'm looking for roles close to the product: frontend, business analysis, or in between.</p>
+    </div>
+    <ul class="foot-links">
+      <li><a href="mailto:luatan68@hotmail.com">Email <span aria-hidden="true">&rarr;</span></a></li>
+      <li><a href="../brianlua-resume.pdf" download>Résumé <span>PDF</span></a></li>
+      <li><a href="https://linkedin.com/in/brian-lua-40237a134" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">&nearr;</span></a></li>
+      <li><a href="https://github.com/Sealpillow" target="_blank" rel="noopener">GitHub <span aria-hidden="true">&nearr;</span></a></li>
+    </ul>
+  </div>
+  <div class="wrap foot-base">
+    <span>&copy; 2026 Brian Lua</span>
+    <span>Built by hand in HTML, CSS and JavaScript</span>
   </div>
 </footer>
 
-<div class="lightbox" id="lightbox">
-  <div class="lightbox-header">
-    <span class="lightbox-title" id="lightboxTitle"></span>
-    <div class="lightbox-controls">
-      <div class="lb-nav">
-        <button class="lb-btn" id="lbPrev" type="button">← Prev</button>
-        <span class="lb-counter" id="lbCounter"></span>
-        <button class="lb-btn" id="lbNext" type="button">Next →</button>
-      </div>
-      <button class="lb-btn" id="lbNewTab" type="button">Open in New Tab -></button>
-      <button class="lb-btn close" type="button" onclick="closeLightbox()">Close</button>
-    </div>
-  </div>
-  <iframe class="fullscreen-frame" id="lightboxFrame" title="Project preview"></iframe>
-</div>
-
 <script>
-  // ─────────────────────────────────────────────
-  // PROJECTS DATA ARRAY
-  // Each object registers one editorial/project page.
-  // Fields: title, file (path to HTML), live (URL or ""), features[] ({label, type}), optional featured:true
-  // feature type values: "media" | "interaction" | "layout" | "logic" | "story"
-  // featured:true → shown in the default "Featured Works" view
-  // ─────────────────────────────────────────────
+  /* ── Projects. To add one, copy an entry:
+       title, file   the name on the card and the page it opens
+       group         one of the keys in `groups` below
+       note          one plain sentence: what the page is for
+       start         optional: its place in "Start here"
+       live          optional: its address on the PEDRO site
+     Then run  python myportfolio/tools/make_covers.py  to photograph it for the card. */
   const projects = [
-    {
-      title: "Material Story",
-      featured: true,
-      file: "editorials/material-story.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Swiper", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Demi",
-      featured: true,
-      file: "editorials/design-philosophy-demi.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Swiper", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Responsive Layout", type: "layout" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "Versatility in One - III",
-      featured: true,
-      file: "editorials/versatility-in-one-v3.html",
-      live: "",
-      features: [
-        { label: "Multimedia", type: "media" },
-        { label: "Nested Dropdowns", type: "interaction" },
-        { label: "Responsive Positioning", type: "layout" },
-        { label: "Layout System", type: "layout" }
-      ]
-    },
-    {
-      title: "The Art of Perspective",
-      featured: true,
-      file: "editorials/the-art-of-perspective-season-that-remembers.html",
-      live: "",
-      features: [
-        { label: "Video Sequence", type: "media" },
-        { label: "Hover Composition", type: "interaction" },
-        { label: "Positioning", type: "layout" },
-        { label: "Storytelling", type: "story" }
-      ]
-    },
-    {
-      title: "In Conversation - Carlotta Scholz",
-      file: "editorials/in-conversation-with-carlotta-scholz.html",
-      live: "",
-      features: [
-        { label: "Interview Format", type: "story" },
-        { label: "Splide", type: "interaction" },
-        { label: "Slider Build", type: "interaction" },
-        { label: "Mobile Adaptation", type: "layout" }
-      ]
-    },
-    {
-      title: "Meet the Pedro Sidekicks",
-      file: "editorials/meet-the-pedro-sidekicks.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Mixed Media", type: "media" },
-        { label: "Responsive Layout", type: "layout" },
-        { label: "Editorial Flow", type: "story" }
-      ]
-    },
-    {
-      title: "ARI SG Exclusive - Spirit of the Island",
-      featured: true,
-      file: "editorials/ari-sg-exclusive-spirit-of-the-island.html",
-      live: "",
-      features: [
-        { label: "Scroll Video", type: "media" },
-        { label: "Fixed Positioning", type: "layout" },
-        { label: "Desktop-Mobile Variants", type: "layout" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "Spring '26 - The New Cult Classic",
-      file: "editorials/spring-26-the-new-cult-classic.html",
-      live: "",
-      features: [
-        { label: "Campaign Layout", type: "layout" },
-        { label: "Responsive Sections", type: "layout" },
-        { label: "Side-by-Side Composition", type: "layout" },
-        { label: "Editorial Story", type: "story" }
-      ]
-    },
-    {
-      title: "Of Myth and Memory - LNY 26",
-      file: "editorials/of-myth-and-memory-lny-26.html",
-      live: "",
-      features: [
-        { label: "Narrative Layout", type: "layout" },
-        { label: "Responsive Composition", type: "layout" },
-        { label: "Image Sequencing", type: "story" },
-        { label: "Campaign Story", type: "story" }
-      ]
-    },
-    {
-      title: "Design Philosophy",
-      file: "editorials/design-philosophy.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Horseprint",
-      file: "editorials/design-philosophy-horseprint.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Jatte",
-      file: "editorials/design-philosophy-jatte.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Hover", type: "interaction" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Novo",
-      file: "editorials/design-philosophy-novo.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Hover", type: "interaction" }
-      ]
-    },
-    {
-      title: "Design Philosophy - The Emblem",
-      file: "editorials/design-philosophy-the-emblem.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "Echoes of Glamour",
-      file: "editorials/echoes-of-glamour.html",
-      live: "",
-      features: [
-        { label: "Splide", type: "interaction" },
-        { label: "Campaign Layout", type: "layout" },
-        { label: "Editorial Story", type: "story" }
-      ]
-    },
-    {
-      title: "Gifts for Her",
-      file: "editorials/gifts-for-her.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Hover", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Gifts for Him",
-      file: "editorials/gifts-for-him.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Hover", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Pedro Opens at Grand Indonesia",
-      file: "editorials/pedro-opens-at-grand-indonesia.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Campaign Layout", type: "layout" },
-        { label: "Brand Story", type: "story" }
-      ]
-    },
-    {
-      title: "Summer - Demi Pastel Edition",
-      file: "editorials/summer-demi-pastel-edition.html",
-      live: "",
-      features: [
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Campaign Story", type: "story" }
-      ]
-    },
-    {
-      title: "Versatility in One - IV",
-      file: "editorials/versality-in-one-v4.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Responsive Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Versatility in One - I",
-      file: "editorials/versatility-in-one-v1.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Hover", type: "interaction" }
-      ]
-    },
-    {
-      title: "Versatility in One - II",
-      file: "editorials/versatility-in-one-v2.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Hover", type: "interaction" }
-      ]
-    },
-    {
-      title: "Winter Textures of Thought",
-      file: "editorials/winter-textures-of-thought.html",
-      live: "",
-      features: [
-        { label: "Splide", type: "interaction" },
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Campaign Story", type: "story" }
-      ]
-    },
-    {
-      title: "Tom Butterworth on Materiality",
-      file: "editorials/tom-butterworth-on-materiality.html",
-      live: "",
-      features: [
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Interview Format", type: "story" },
-        { label: "Editorial Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "The Splash - Summer '26",
-      file: "editorials/the-splash-summer26.html",
-      live: "",
-      features: [
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Campaign Layout", type: "layout" },
-        { label: "Editorial Story", type: "story" }
-      ]
-    },
-    {
-      title: "On the Move with Jones Backpack",
-      file: "editorials/on-the-move-with-jones-backpack.html",
-      live: "https://www.pedroshoes.com/sg/thejournal/conversations/on-the-move-with-jones-backpack.html",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Hover", type: "interaction" },
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Product Story", type: "story" }
-      ]
-    },
-    {
-      title: "Future in Hand",
-      featured: true,
-      file: "editorials/future-in-hand.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Hover", type: "interaction" },
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Campaign Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Metro Med",
-      file: "editorials/metro-med.html",
-      live: "",
-      features: [
-        { label: "Scroll Animation", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Product Story", type: "story" }
-      ]
-    },
-    {
-      title: "Customer Care",
-      file: "editorials/customer-care.html",
-      live: "",
-      features: [
-        { label: "Dropdown", type: "interaction" },
-        { label: "Hover", type: "interaction" },
-        { label: "Utility Layout", type: "layout" }
-      ]
-    },
-    {
-      title: "Homecoming",
-      file: "editorials/homecoming-fall-2026.html",
-      live: "",
-      features: [
-        { label: "Responsive Images", type: "media" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Campaign Story", type: "story" }
-      ]
-    },
-    {
-      title: "AXXIS: A Pattern in Motion",
-      file: "editorials/axxis-pattern-in-motion.html",
-      live: "",
-      features: [
-        { label: "Vertical Slider", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Product Story", type: "story" }
-      ]
-    },
-    {
-      title: "Classic Redefined",
-      file: "editorials/classic-redefined.html",
-      live: "",
-      features: [
-        { label: "Vertical Slider", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Product Story", type: "story" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Mirelle",
-      file: "editorials/design-philosophy-mirelle.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Swiper", type: "interaction" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Responsive Layout", type: "layout" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "In Dialogue With Ana Kraš",
-      file: "editorials/in-dialogue-with-ana-kras.html",
-      live: "",
-      features: [
-        { label: "Vimeo Video", type: "media" },
-        { label: "Custom Video Controls", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Interview", type: "story" }
-      ]
-    },
-    {
-      title: "Pedro: 20 Years On",
-      file: "editorials/pedro-20-years-on.html",
-      live: "",
-      features: [
-        { label: "Scroll Stack", type: "interaction" },
-        { label: "Video", type: "media" },
-        { label: "Cursor Follower", type: "interaction" },
-        { label: "Brand Story", type: "story" }
-      ]
-    },
-    {
-      title: "Design Philosophy - Danielle Turnlock",
-      file: "editorials/design-philosophy-danielle-turnlock.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Custom Video Controls", type: "interaction" },
-        { label: "Splide", type: "interaction" },
-        { label: "Dropdown", type: "interaction" },
-        { label: "Art Direction", type: "story" }
-      ]
-    },
-    {
-      title: "A Shared Ground",
-      file: "editorials/a-shared-ground.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Custom Video Controls", type: "interaction" },
-        { label: "Hover", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Interview Format", type: "story" }
-      ]
-    },
-    {
-      title: "Every Day with Pedro",
-      file: "editorials/everyday-with-pedro.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Responsive Images", type: "media" },
-        { label: "Custom Video Controls", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Brand Story", type: "story" }
-      ]
-    },
-    {
-      title: "Flow State",
-      file: "editorials/flow-state.html",
-      live: "",
-      features: [
-        { label: "Video", type: "media" },
-        { label: "Custom Video Controls", type: "interaction" },
-        { label: "Editorial Layout", type: "layout" },
-        { label: "Interview Format", type: "story" }
-      ]
-    },
-    {
-      title: "In Quiet Company - Winter 2026",
-      file: "editorials/in-quiet-company-winter-2026.html",
-      live: "",
-      features: [
-        { label: "Responsive Images", type: "media" },
-        { label: "Scroll Stack", type: "interaction" },
-        { label: "Campaign Layout", type: "layout" },
-        { label: "Campaign Story", type: "story" }
-      ]
-    }
+    { title: "Off the Court, Into Everyday", file: "editorials/off-the-court.html", group: "product",
+      note: "A pickleball collection made to go from the court to the city." },
+    { title: "Two for the Road", file: "editorials/two-for-the-road-tyson.html", group: "product",
+      note: "The Tyson Pet Carrier, for plans that include your pet." },
+    { title: "ARI SG Exclusive - Spirit of the Island", file: "editorials/ari-sg-exclusive-spirit-of-the-island.html", group: "product", start: 1,
+      note: "A bag sold only in Singapore, with an orchid that opens as you scroll." },
+    { title: "Meet the Pedro Sidekicks", file: "editorials/meet-the-pedro-sidekicks.html", group: "product", start: 3,
+      note: "Four collectible dolls to switch between, each with its own story." },
+    { title: "Summer - Demi Pastel Edition", file: "editorials/summer-demi-pastel-edition.html", group: "product",
+      note: "A familiar bag, relaunched in pastel colours." },
+    { title: "AXXIS: A Pattern in Motion", file: "editorials/axxis-pattern-in-motion.html", group: "product",
+      note: "A twentieth-anniversary print and the pieces that carry it." },
+    { title: "Classic Redefined", file: "editorials/classic-redefined.html", group: "product",
+      note: "The Hybrix loafer collection, one style at a time." },
+    { title: "Versatility in One - IV", file: "editorials/versality-in-one-v4.html", group: "product",
+      note: "Different ways to carry one bag, with a menu to change bags." },
+    { title: "Versatility in One - III", file: "editorials/versatility-in-one-v3.html", group: "product",
+      note: "The third version of the same idea, with nested menus." },
+    { title: "Versatility in One - II", file: "editorials/versatility-in-one-v2.html", group: "product",
+      note: "The second version, with the three ways to carry side by side." },
+    { title: "Versatility in One - I", file: "editorials/versatility-in-one-v1.html", group: "product",
+      note: "Where it started: one page that swaps between bags." },
+    { title: "Point of Connection", file: "editorials/point-of-connection.html", group: "season",
+      note: "Christmas 2026, and the moments just before an evening begins." },
+    { title: "The Art of Perspective", file: "editorials/the-art-of-perspective-season-that-remembers.html", group: "season", start: 4,
+      note: "An AI-driven Fall story, with images that appear on hover." },
+    { title: "Homecoming", file: "editorials/homecoming-fall-2026.html", group: "season",
+      note: "Fall 2026, built around the idea of home." },
+    { title: "In Quiet Company - Winter 2026", file: "editorials/in-quiet-company-winter-2026.html", group: "season",
+      note: "Winter 2026, with pictures that stack as you scroll." },
+    { title: "The Splash - Summer '26", file: "editorials/the-splash-summer26.html", group: "season",
+      note: "Summer 2026 on the coast, with numbered products." },
+    { title: "Spring '26 - The New Cult Classic", file: "editorials/spring-26-the-new-cult-classic.html", group: "season",
+      note: "Spring 2026 and its key pieces, in paired pictures." },
+    { title: "Of Myth and Memory - LNY 26", file: "editorials/of-myth-and-memory-lny-26.html", group: "season",
+      note: "Lunar New Year 2026, the Year of the Horse." },
+    { title: "Metro Med", file: "editorials/metro-med.html", group: "season",
+      note: "A summer collection shaped by city life." },
+    { title: "Echoes of Glamour", file: "editorials/echoes-of-glamour.html", group: "season",
+      note: "A festive collection, dressed up for the season." },
+    { title: "Winter Textures of Thought", file: "editorials/winter-textures-of-thought.html", group: "season",
+      note: "Grano leather, shown through a winter collection." },
+    { title: "Material Story", file: "editorials/material-story.html", group: "design",
+      note: "How PEDRO's materials are chosen and made." },
+    { title: "Design Philosophy", file: "editorials/design-philosophy.html", group: "design",
+      note: "The overview page that ties the series together." },
+    { title: "Design Philosophy - Demi", file: "editorials/design-philosophy-demi.html", group: "design",
+      note: "Where the shape of the Demi bag comes from." },
+    { title: "Design Philosophy - Mirelle", file: "editorials/design-philosophy-mirelle.html", group: "design",
+      note: "A shoulder bag that closes with a padlock." },
+    { title: "Design Philosophy - Danielle Turnlock", file: "editorials/design-philosophy-danielle-turnlock.html", group: "design",
+      note: "A bag designed around its turn-lock clasp." },
+    { title: "Design Philosophy - Jatte", file: "editorials/design-philosophy-jatte.html", group: "design",
+      note: "The details that tie the Jatte bags together." },
+    { title: "Design Philosophy - Novo", file: "editorials/design-philosophy-novo.html", group: "design",
+      note: "A sneaker influenced by streetwear." },
+    { title: "Design Philosophy - Horseprint", file: "editorials/design-philosophy-horseprint.html", group: "design",
+      note: "A print made for the Year of the Horse." },
+    { title: "Design Philosophy - The Emblem", file: "editorials/design-philosophy-the-emblem.html", group: "design",
+      note: "What the brand's emblem stands for." },
+    { title: "A Shared Ground", file: "editorials/a-shared-ground.html", group: "people",
+      note: "A sculptor and a photographer on how they each work." },
+    { title: "Flow State", file: "editorials/flow-state.html", group: "people",
+      note: "Painter Kim Rose on her Winter 2026 collaboration." },
+    { title: "Every Day with Pedro", file: "editorials/everyday-with-pedro.html", group: "people",
+      note: "A florist, a hairstylist and a furniture curator in the same loafers." },
+    { title: "In Dialogue With Ana Kraš", file: "editorials/in-dialogue-with-ana-kras.html", group: "people",
+      note: "The Paris-based designer on space and presence." },
+    { title: "In Conversation - Carlotta Scholz", file: "editorials/in-conversation-with-carlotta-scholz.html", group: "people",
+      note: "The designer on her studio and the way she works." },
+    { title: "Tom Butterworth on Materiality", file: "editorials/tom-butterworth-on-materiality.html", group: "people",
+      note: "A Sydney sculptor on material and identity." },
+    { title: "On the Move with Jones Backpack", file: "editorials/on-the-move-with-jones-backpack.html", group: "people", live: "https://www.pedroshoes.com/sg/thejournal/conversations/on-the-move-with-jones-backpack.html",
+      note: "Illustrator Kenneth's take on the Jones Backpack." },
+    { title: "Future in Hand", file: "editorials/future-in-hand.html", group: "brand", start: 5,
+      note: "The makers behind a collaboration, told in video as you scroll." },
+    { title: "Pedro: 20 Years On", file: "editorials/pedro-20-years-on.html", group: "brand", start: 6,
+      note: "The anniversary page, with a film and sections that stack." },
+    { title: "Pedro Opens at Grand Indonesia", file: "editorials/pedro-opens-at-grand-indonesia.html", group: "brand",
+      note: "A new store opening in Jakarta." },
+    { title: "Customer Care", file: "editorials/customer-care.html", group: "help", start: 2,
+      note: "Searchable answers on delivery, returns, orders and payment." },
+    { title: "Gifts for Her", file: "editorials/gifts-for-her.html", group: "help",
+      note: "Gift ideas sorted into bags, shoes and accessories." },
+    { title: "Gifts for Him", file: "editorials/gifts-for-him.html", group: "help",
+      note: "The same gift guide, for him." },
   ];
 
-  // ─────────────────────────────────────────────
-  // STATE
-  // ─────────────────────────────────────────────
-  let activeFilter = 'all';         // currently active feature-type filter button
-  let searchQuery = '';             // current search input value
-  let currentLightboxIndex = -1;   // index within the filtered array; -1 means closed
-  let showAll = false;              // false = Featured only, true = all projects
+  const groups = {
+    start: ["Start here", "Six pages that show the range."],
+    product: ["Product launches", "Pages that introduce one product or collection."],
+    season: ["Season campaigns", "The story and key pieces for a new season."],
+    design: ["Design stories", "How a product or material came to be. Mostly one format, reused for each collection."],
+    people: ["People", "Interviews and collaborations."],
+    brand: ["Brand news", "Milestones, partners and store openings."],
+    help: ["Shopping help", "Pages that answer a question or help someone choose."],
+    all: ["All", "Everything, grouped by purpose."]
+  };
 
-  // Returns the subset of projects matching the current showAll, activeFilter, and searchQuery state.
-  // Filter is OR logic on feature types — a project matches if any of its features has the selected type.
-  function getFiltered() {
-    let list = showAll ? projects : projects.filter(p => p.featured);
-    return list.filter(p => {
-      const matchesFilter = activeFilter === 'all' || p.features.some(f => f.type === activeFilter);
-      const matchesSearch = !searchQuery || p.title.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesFilter && matchesSearch;
-    });
-  }
+  const inGroup = (key) => {
+    if (key === 'all') return projects;
+    if (key === 'start') return projects.filter((p) => p.start).sort((a, b) => a.start - b.start);
+    return projects.filter((p) => p.group === key);
+  };
 
-  // ─────────────────────────────────────────────
-  // LIGHTBOX
-  // ─────────────────────────────────────────────
+  let shown = []; // the projects on screen; Previous and Next move through these
 
-  // Opens the fullscreen lightbox for the project at `index` within the current filtered list.
-  // Locks body scroll and wires the "Open in New Tab" button to the current project's file.
-  function openLightbox(index) {
-    currentLightboxIndex = index;
-    const filtered = getFiltered();
-    const project = filtered[index];
-    document.getElementById('lightboxTitle').textContent = project.title;
-    document.getElementById('lightboxFrame').src = project.file;
-    document.getElementById('lbNewTab').onclick = () => window.open(project.file, '_blank');
-    document.getElementById('lightbox').classList.add('active');
-    document.body.style.overflow = 'hidden';
-    updateLightboxNav();
-  }
+  // Group picker and cards
+  (() => {
+    const picker = document.getElementById('groups');
+    const list = document.getElementById('projects');
 
-  // Refreshes the Prev/Next disabled state and the "X / total" counter based on the current index.
-  function updateLightboxNav() {
-    const filtered = getFiltered();
-    document.getElementById('lbPrev').disabled = currentLightboxIndex <= 0;
-    document.getElementById('lbNext').disabled = currentLightboxIndex >= filtered.length - 1;
-    document.getElementById('lbCounter').textContent = `${currentLightboxIndex + 1} / ${filtered.length}`;
-  }
-
-  // Closes lightbox, clears the iframe src (stops the page running in background), restores scroll.
-  function closeLightbox() {
-    document.getElementById('lightbox').classList.remove('active');
-    document.getElementById('lightboxFrame').src = '';
-    document.body.style.overflow = '';
-    currentLightboxIndex = -1;
-  }
-
-  // ─────────────────────────────────────────────
-  // RENDER
-  // ─────────────────────────────────────────────
-
-  // Rebuilds the project grid from scratch using the current filtered list.
-  // Each card gets a zero-padded index number (01, 02…), an iframe thumbnail,
-  // feature tags, and action buttons (Preview, New Tab, Live).
-  function renderProjects() {
-    const filtered = getFiltered();
-    const grid = document.getElementById('projectsGrid');
-    grid.innerHTML = '';
-
-    document.getElementById('footerCount').textContent = `${filtered.length} Works`;
-    const countEl = document.getElementById('filterCount');
-    if (activeFilter === 'all' && !searchQuery) {
-      countEl.textContent = '';
-      countEl.style.display = 'none';
-    } else {
-      countEl.textContent = `${filtered.length} of ${projects.length}`;
-      countEl.style.display = '';
-    }
-    document.getElementById('viewToggleCount').textContent = `${filtered.length} projects`;
-
-    if (!filtered.length) {
-      grid.innerHTML = '<p class="no-results">No projects match your filters.</p>';
-      return;
+    for (const key in groups) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.group = key;
+      button.innerHTML = `${groups[key][0]} <small>${inGroup(key).length}</small>`;
+      picker.append(button);
     }
 
-    filtered.forEach((project, index) => {
-      const num = String(index + 1).padStart(2, '0');
-      const card = document.createElement('article');
-      card.className = 'project-card';
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `Open preview for ${project.title}`);
-
-      card.addEventListener('click', () => openLightbox(index));
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          openLightbox(index);
-        }
+    const show = (key) => {
+      shown = inGroup(key);
+      picker.querySelectorAll('button').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.group === key);
+        if (b.dataset.group === key) picker.scrollLeft = b.offsetLeft - (picker.clientWidth - b.offsetWidth) / 2; // phones swipe this row
       });
+      document.getElementById('aboutGroup').textContent = groups[key][1];
+      list.innerHTML = shown.map((p, i) => `
+        <li><a href="${p.file}" data-index="${i}">
+          <span class="cover"><img src="${p.file.replace('editorials/', 'covers/').replace('.html', '.webp')}" alt="" width="800" height="500"${i > 5 ? ' loading="lazy"' : ''}></span>
+          <span><b>${p.title}</b><span>${p.note}</span></span>
+        </a></li>`).join('');
+    };
 
-      // Only render the Live button if a live URL exists for this project
-      const liveLink = project.live
-        ? `<a class="btn-live" href="${project.live}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Live ↗</a>`
-        : ``;
-      const featureTags = (project.features || [])
-        .map(f => `<span class="feature-tag feature-tag--${f.type || 'layout'}">${f.label || ''}</span>`)
-        .join('');
-
-      card.innerHTML = `
-        <span class="card-index">${num}</span>
-        <div class="iframe-wrap">
-          <iframe class="preview-frame" src="${project.file}" loading="lazy" tabindex="-1" title="${project.title}"></iframe>
-          <div class="iframe-veil" aria-hidden="true"></div>
-        </div>
-        <div class="card-footer">
-          <div class="card-title-wrap">
-            <span class="card-title">${project.title}</span>
-            <div class="card-meta">
-              <div class="feature-tags">${featureTags}</div>
-            </div>
-          </div>
-          <div class="card-actions">
-            <button class="btn-icon" type="button" onclick="event.stopPropagation(); openLightbox(${index})">Preview</button>
-            <button class="btn-open" type="button" onclick="event.stopPropagation(); window.open('${project.file}', '_blank')">New Tab</button>
-            ${liveLink}
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
+    picker.addEventListener('click', (e) => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      show(button.dataset.group);
+      history.replaceState(null, '', button.dataset.group === 'start' ? location.pathname : '#' + button.dataset.group);
     });
-  }
 
-  // ─────────────────────────────────────────────
-  // CONTROLS
-  // ─────────────────────────────────────────────
-
-  // Featured ↔ All toggle: switches showAll, updates label/button text,
-  // shows/hides the filter bar, and resets filters when returning to Featured.
-  document.getElementById('viewToggleBtn').addEventListener('click', () => {
-    showAll = !showAll;
-    const label = document.getElementById('viewToggleLabel');
-    const btn = document.getElementById('viewToggleBtn');
-    const filterBar = document.getElementById('filterBar');
-    if (showAll) {
-      label.textContent = 'All Works';
-      btn.textContent = 'Show Featured Only';
-      filterBar.style.display = '';           // reveal filter bar in All mode
-    } else {
-      label.textContent = 'Featured Works';
-      btn.textContent = 'View All Projects';
-      filterBar.style.display = 'none';       // hide filter bar in Featured mode
-      activeFilter = 'all';
-      searchQuery = '';
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
-      document.getElementById('searchInput').value = '';
-    }
-    renderProjects();
-  });
-
-  // Feature-type filter buttons (single-select — clicking a new one deactivates the previous)
-  document.querySelectorAll('.filter-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      activeFilter = btn.dataset.filter;
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderProjects();
-    });
-  });
-
-  // Search by project title; clear button appears when there is input
-  const searchClear = document.getElementById('searchClear');
-  document.getElementById('searchInput').addEventListener('input', e => {
-    searchQuery = e.target.value.trim();
-    searchClear.classList.toggle('visible', e.target.value.length > 0);
-    renderProjects();
-  });
-  searchClear.addEventListener('click', () => {
-    const input = document.getElementById('searchInput');
-    input.value = '';
-    input.dispatchEvent(new Event('input'));
-    input.focus();
-  });
-
-  // Lightbox Prev / Next buttons navigate within the current filtered list
-  document.getElementById('lbPrev').addEventListener('click', () => {
-    if (currentLightboxIndex > 0) openLightbox(currentLightboxIndex - 1);
-  });
-  document.getElementById('lbNext').addEventListener('click', () => {
-    const filtered = getFiltered();
-    if (currentLightboxIndex < filtered.length - 1) openLightbox(currentLightboxIndex + 1);
-  });
-
-  // Keyboard shortcuts while lightbox is open: Escape closes, Left/Right navigates
-  document.addEventListener('keydown', event => {
-    if (!document.getElementById('lightbox').classList.contains('active')) return;
-    if (event.key === 'Escape') closeLightbox();
-    if (event.key === 'ArrowLeft') { if (currentLightboxIndex > 0) openLightbox(currentLightboxIndex - 1); }
-    if (event.key === 'ArrowRight') { const f = getFiltered(); if (currentLightboxIndex < f.length - 1) openLightbox(currentLightboxIndex + 1); }
-  });
-
-  // Clicking the lightbox backdrop (not its children) also closes it
-  document.getElementById('lightbox').addEventListener('click', event => {
-    if (event.target.id === 'lightbox') closeLightbox();
-  });
-
-  renderProjects(); // initial render on page load
-</script>
-<button class="back-to-top" id="backToTop" aria-label="Back to top">
-  <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
-</button>
-<script>
-  (function(){
-    const btn = document.getElementById('backToTop');
-    window.addEventListener('scroll', () => {
-      btn.classList.toggle('visible', window.scrollY > 300);
-    }, { passive: true });
-    btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    // A link can open a group directly, for example myportfolio/#help
+    const fromLink = () => {
+      const key = location.hash.slice(1);
+      show(Object.hasOwn(groups, key) ? key : 'start');
+    };
+    window.addEventListener('hashchange', fromLink);
+    fromLink();
   })();
-</script>
-<script>
-  // Fade-out page transition for internal navigation links (skips anchors, mailto, external, _blank)
-  document.addEventListener('click', function(e) {
-    var link = e.target.closest('a');
-    if (!link) return;
-    var href = link.getAttribute('href');
-    if (!href || href.startsWith('#') || href.startsWith('mailto') || href.startsWith('tel') || href.startsWith('http') || link.target === '_blank') return;
-    e.preventDefault();
-    document.body.style.transition = 'opacity 0.2s ease';
-    document.body.style.opacity = '0';
-    setTimeout(function() { window.location.href = href; }, 200);
-  });
+
+  // Preview
+  (() => {
+    const dialog = document.getElementById('preview');
+    const stage = document.getElementById('stage');
+    const live = document.getElementById('previewLive');
+    const [back, next] = dialog.querySelectorAll('[data-step]');
+    let at = 0;
+
+    const open = (index) => {
+      at = index;
+      const p = shown[at];
+      const frame = document.createElement('iframe'); // a new frame each time keeps the Back button clean
+      frame.src = p.file;
+      frame.title = p.title;
+      stage.replaceChildren(frame);
+      document.getElementById('previewTitle').textContent = p.title;
+      document.getElementById('previewCount').textContent = `${at + 1} of ${shown.length}`;
+      document.getElementById('previewOpen').href = p.file;
+      live.hidden = !p.live;
+      if (p.live) live.href = p.live;
+      back.disabled = at === 0;
+      next.disabled = at === shown.length - 1;
+      if (!dialog.open) {
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }
+    };
+
+    document.getElementById('projects').addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // let people open a new tab
+      e.preventDefault();
+      open(+link.dataset.index);
+    });
+
+    dialog.addEventListener('click', (e) => {
+      const step = e.target.closest('[data-step]');
+      const size = e.target.closest('[data-size]');
+      if (step) open(at + +step.dataset.step);
+      if (size) {
+        stage.classList.toggle('is-phone', size.dataset.size === 'phone');
+        dialog.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', b === size));
+      }
+    });
+
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' && at > 0) open(at - 1);
+      if (e.key === 'ArrowRight' && at < shown.length - 1) open(at + 1);
+    });
+
+    document.getElementById('previewClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren(); // stops any video
+      document.documentElement.style.overflow = '';
+    });
+  })();
+
+  // Header line once the page has moved
+  (() => {
+    const header = document.getElementById('siteHeader');
+    const update = () => header.classList.toggle('scrolled', window.scrollY > 8);
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  })();
+
+  // Theme toggle: an explicit choice is remembered; otherwise the page follows the system setting
+  (() => {
+    const root = document.documentElement;
+    const btn = document.getElementById('themeToggle');
+    const saved = () => { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+    const label = () => btn.setAttribute('aria-label', root.dataset.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.addEventListener('click', () => {
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+      label();
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+      if (saved() === 'light' || saved() === 'dark') return;
+      root.dataset.theme = e.matches ? 'dark' : 'light';
+      label();
+    });
+    label();
+  })();
 </script>
 </body>
 </html>

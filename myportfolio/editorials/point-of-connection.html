@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="https://use.typekit.net/dzf2sjt.css" />
+<link rel="stylesheet" href="https://use.typekit.net/pkr8irj.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" />
+
+<!-- Scripts -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/lozad/dist/lozad.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+
+<!-- BootStrap -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+/* Base text colour (Bootstrap defaults to #212529) */
+body {
+    color: black;
+}
+
+/* Override Bootstrap's blue links: follow the surrounding text colour */
+a,
+a:hover {
+    color: inherit;
+}
+
+/* Force icons to be black */
+.theme_light .menu-group .theme_color, .theme_light .page_header-left .theme_color, .theme_light .page_header-right .theme_color {
+  color: black;
+}
+
+/* force search bar to be black */
+@media (min-width: 1024px) {
+
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search-field,
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search .visenze_button {
+        color: #000 !important;
+        caret-color: #000 !important;
+    }
+
+    /* Underline lives on the platform's wrapper — recolour it instead of adding borders to the input/button */
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search-input_wrapper {
+        border-bottom-color: #000 !important;
+    }
+
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search-field::placeholder {
+        color: #000 !important;
+        opacity: 1;
+    }
+
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search .visenze_button .icon--camera {
+        color: #000 !important;
+        fill: #000 !important;
+    }
+
+    .theme_light .header_login-icon,
+    .theme_light .minicart.active .minicart-quantity {
+        color: #000 !important;
+    }
+
+    .header_search-field::placeholder {
+        color: #000 !important;
+        opacity: 1;
+    }
+
+    .header_search-field::-webkit-input-placeholder {
+        color: #000 !important;
+        opacity: 1;
+    }
+
+    .header_search-field::-moz-placeholder {
+        color: #000 !important;
+        opacity: 1;
+    }
+
+    .header_search-field:-ms-input-placeholder {
+        color: #000 !important;
+    }
+}
+
+/* theme_light present -> black logo instead */
+.page_header.theme_light .logo_static img.logo-white {
+    display: none !important;
+}
+
+.page_header.theme_light .logo_static img.logo-black {
+    display: inline-block !important;
+}
+
+
+/* ---------- tone switch: smooth transition ---------- */
+.page_header .theme_color,
+.page_header .header_login-icon,
+.page_header .minicart-quantity,
+.page_header .header_search-field,
+.page_header .header_search-input_wrapper,
+.page_header .header_search .visenze_button,
+.page_header .header_search .visenze_button .icon--camera,
+.page_header .logo_static img {
+    transition: color .35s ease, fill .35s ease, border-color .35s ease, filter .35s ease;
+}
+
+/* ---------- tone switch: dark -> white icons ---------- */
+.page_header.theme_light.page_header--tone-dark .page_header-left .theme_color,
+.page_header.theme_light.page_header--tone-dark .menu-group .theme_color,
+.page_header.theme_light.page_header--tone-dark .page_header-right .theme_color {
+    color: #fff;
+}
+
+.page_header.theme_light.page_header--tone-dark .header_login-icon,
+.page_header.theme_light.page_header--tone-dark .minicart.active .minicart-quantity {
+    color: #fff !important;
+}
+
+/* black logo inverted to white */
+.page_header.theme_light.page_header--tone-dark .logo_static img.logo-black {
+    filter: invert(1);
+}
+
+/* search bar (desktop) */
+@media (min-width: 1024px) {
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search-field,
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search .visenze_button {
+        color: #fff !important;
+        caret-color: #fff !important;
+    }
+
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search-input_wrapper {
+        border-bottom-color: #fff !important;
+    }
+
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search .visenze_button .icon--camera {
+        color: #fff !important;
+        fill: #fff !important;
+    }
+
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search-field::placeholder {
+        color: #fff !important;
+    }
+
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search-field::-webkit-input-placeholder {
+        color: #fff !important;
+    }
+
+    html body:not(.modal-open) header.page_header.theme_light.page_header--tone-dark .page_header-right .header_search-field::-moz-placeholder {
+        color: #fff !important;
+    }
+}
+/* =============== /HEADER TONE SWITCH =============== */
+
+
+html, body {
+    overflow-x: hidden;   /* fallback for old browsers */
+    overflow-x: clip;     /* clip doesn't break position: sticky, hidden does */
+    height: auto;
+    margin: 0;
+    padding: 0;
+}
+/* Folder Header */
+.folder-header {
+  display: none;
+  visibility: hidden;
+}
+
+/* Folder_Post > Folder Container > Container */
+.folder_post .folder-container .container {
+  display: none;
+}
+
+/* Page > Parallax */
+.page.parallax {
+  padding-top: 0px !important;
+}
+
+.poc {
+--poc-sticky-top: 0px;              /* set to header height if header is sticky */
+--poc-gap-xl: clamp(64px, 11vw, 180px);
+--poc-gap-lg: clamp(48px, 8.3vw, 130px);
+--poc-text-size: 14px;
+--poc-text-lh: 1.5;
+--poc-color: #000;
+--poc-placeholder: #f0f0f0;
+
+color: var(--poc-color);
+font-size: var(--poc-text-size);
+line-height: var(--poc-text-lh);
+}
+
+.poc *,
+.poc *::before,
+.poc *::after {
+box-sizing: border-box;
+}
+
+/* ---------- shared media ---------- */
+.poc__media {
+position: relative;
+width: 100%;
+overflow: hidden;
+background: var(--poc-placeholder);
+}
+
+.poc__link {
+display: block;
+width: 100%;
+height: 100%;
+color: inherit;
+text-decoration: none;
+}
+
+.poc__link:focus-visible {
+outline: 1px solid #000;
+outline-offset: -3px;
+}
+
+.poc__img {
+display: block;
+width: 100%;
+height: auto;
+object-fit: cover;
+}
+
+.poc__media--hero { aspect-ratio: 720 / 838; }
+.poc__media--portrait { aspect-ratio: 4 / 5; }
+.poc__media--landscape { aspect-ratio: 4 / 3; }
+.poc__media--split-sm { aspect-ratio: 491 / 646; }
+.poc__media--split-lg { aspect-ratio: 949 / 1162; }
+.poc__media--full { aspect-ratio: 1440 / 980; }
+.poc__media--pair-lg { aspect-ratio: 908 / 728; }
+.poc__media--pair-sm { aspect-ratio: 341 / 448; }
+
+/* ---------- section spacing ---------- */
+.poc__section + .poc__section {
+margin-top: var(--poc-gap-lg);
+}
+
+.poc__section + .poc__section--spaced {
+margin-top: var(--poc-gap-xl);
+}
+
+/* ---------- 1. hero duo ---------- */
+.poc__duo {
+display: grid;
+grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- 2. intro (image + title/copy) ---------- */
+.poc__intro {
+display: grid;
+grid-template-columns: 13.85fr 40.6fr 21.75fr 19.1fr 4.7fr;
+align-items: start;
+}
+
+.poc__intro .poc__media {
+grid-column: 2;
+}
+
+.poc__intro-text {
+grid-column: 4;
+}
+
+.poc__eyebrow {
+  margin: 0 0 8px;
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+}
+
+.poc__title {
+  margin: 0 0 clamp(40px, 6vw, 86px);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: 0;
+  font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+}
+
+.poc__copy {
+  margin: 0;
+  font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+}
+
+/* ---------- asymmetric split with sticky small image ---------- */
+.poc__split {
+display: grid;
+grid-template-columns: 34.08% 65.92%;
+align-items: start;
+}
+
+.poc__split--sticky-right {
+grid-template-columns: 65.92% 34.08%;
+}
+
+.poc__media--sticky {
+position: sticky;
+top: var(--poc-sticky-top);
+}
+
+/* ---------- centred text / single image column ---------- */
+.poc__column {
+width: 35.5%;
+margin-left: auto;
+margin-right: auto;
+}
+
+/* ---------- full-bleed ---------- */
+.poc__full {
+width: 100%;
+}
+
+/* ---------- offset pair ---------- */
+.poc__pair {
+    display: grid;
+    grid-template-columns: 4.38fr 63.08fr 4.5fr 23.67fr 4.37fr;
+    align-items: start;
+}
+
+.poc__pair .poc__media:first-child { grid-column: 2; }
+.poc__pair .poc__media:last-child { grid-column: 4; }
+
+
+
+/* ---------- tablet ---------- */
+@media (max-width: 1023.98px) {
+    .poc__column {
+        width: 50%;
+    }
+
+    .poc__intro {
+        grid-template-columns: 8fr 46fr 8fr 32fr 6fr;
+    }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 767.98px) {
+    .poc {
+        --poc-text-size: 14px;
+        --poc-text-lh: 20px;
+        --poc-gap-m: 50px;
+        --poc-pad-text: 32px;
+        --poc-inset: 86%;      /* inset images: 356px on a 414px screen */
+        --poc-small: 60%;      /* right-aligned small images: 248px on 414px */
+    }
+
+    /* every section 50px apart */
+    .poc__section + .poc__section,
+    .poc__section + .poc__section--spaced {
+        margin-top: var(--poc-gap-m);
+    }
+
+    /* hero -> intro text */
+    .poc__section + .poc__intro {
+        margin-top: 40px;
+    }
+
+    /* last image -> published */
+    .poc__section + .poc__meta {
+        margin-top: 140px;
+    }
+
+    /* ----- 1. hero: stacked, standing look first ----- */
+    .poc__duo {
+        grid-template-columns: 1fr;
+    }
+
+    .poc__duo .poc__media:first-child {
+        order: 2;
+    }
+
+    .poc__media--hero {
+        aspect-ratio: 414 / 542;
+    }
+
+    /* ----- 2. intro: text first, then inset image ----- */
+    .poc__intro {
+        grid-template-columns: 1fr;
+        row-gap: var(--poc-gap-m);
+    }
+
+    .poc__intro .poc__media,
+    .poc__intro-text {
+        grid-column: 1;
+    }
+
+    .poc__intro-text {
+        order: -1;
+        padding: 0 var(--poc-pad-text);
+    }
+
+    .poc__intro .poc__media {
+        width: var(--poc-inset);
+        margin: 0 auto;
+    }
+
+    .poc__title {
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .poc__title br {
+        display: none;
+    }
+    poc__copy{
+      font-size: 16px;
+    }
+    /* ----- splits: small right-aligned on top, large full width below ----- */
+    .poc__split,
+    .poc__split--sticky-right {
+        grid-template-columns: 1fr;
+    }
+
+    .poc__media--sticky {
+        position: static;
+    }
+
+    .poc__split .poc__media--split-sm {
+        order: -1;
+        width: var(--poc-small);
+        margin-left: auto;
+    }
+
+    .poc__media--split-lg {
+        aspect-ratio: 414 / 544;
+    }
+
+    /* ----- copy ----- */
+    .poc__column {
+        width: auto;
+        padding: 0 var(--poc-pad-text);
+    }
+
+    /* ----- single images ----- */
+    .poc__column--media {
+        width: var(--poc-inset);
+        padding: 0;
+    }
+
+    .poc__column--bleed {
+        width: 100%;
+    }
+
+    .poc__media--landscape,
+    .poc__media--full {
+        aspect-ratio: 414 / 335;
+    }
+
+    /* ----- 9. pair: large full width, small inset below ----- */
+    .poc__pair {
+        grid-template-columns: 1fr;
+        row-gap: var(--poc-gap-m);
+    }
+
+    .poc__pair .poc__media:first-child,
+    .poc__pair .poc__media:last-child {
+        grid-column: 1;
+    }
+
+    .poc__media--pair-lg {
+        aspect-ratio: 414 / 542;
+    }
+
+    .poc__pair .poc__media--pair-sm {
+        width: var(--poc-inset);
+        margin: 0 auto;
+        aspect-ratio: 4 / 5;
+    }
+
+}
+
+  /* Closing block for an editorial page: publish date, then a short list of
+     shop links. Left-aligned to the page gutter. */
+  .publish-section {
+    padding: 0 24px 80px;
+    color: #000;
+    background: #fff;
+  }
+
+  .publish-section__inner {
+    max-width: none;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  .publish-section__date {
+    margin: 0 0 14px;
+    font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #333;
+  }
+
+  .publish-section__links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .publish-section__item {
+    margin: 0 0 6px;
+  }
+
+  .publish-section__item:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Underline grows in from the left on hover / focus */
+  .publish-section__link {
+    padding-bottom: 2px;
+    font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+    font-size: 18px;
+    line-height: 1.4;
+    color: #000;
+    text-decoration: none;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition: background-size 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .publish-section__link:hover,
+  .publish-section__link:focus-visible {
+    text-decoration: none;
+    background-size: 100% 1px;
+  }
+
+  .publish-section__link:focus-visible {
+    outline: 1px solid #000;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .publish-section__link {
+      transition: none;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 767.98px) {
+    .publish-section {
+      padding-bottom: 56px;
+    }
+
+    .publish-section__date,
+    .publish-section__link {
+      font-size: 14px;
+    }
+  }
+
+</style>
+</head>
+
+<body>
+
+<!--
+  The header samples ONE point (centre of the screen, header height).
+  data-header-tone="dark"         -> whole header turns WHITE when this element is under that point
+  data-header-tone-mobile="dark"  -> same, but only below 768px (overrides data-header-tone on mobile)
+  no attribute / "light"          -> header stays BLACK
+-->
+<div class="poc">
+
+  <!-- 1. Hero duo -->
+  <section class="poc__section poc__duo">
+    <div class="poc__media poc__media--hero" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-collection-popup-url="$url('Page-CollectionProductsPopup')$" data-pid="PW2-76390143_WINE" href="$url('Product-Show', 'pid', 'PW2-76390143_WINE')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-a1.webp?$staticlink$" alt="Model holding a burgundy top-handle bag over her shoulder">
+      </a>
+    </div>
+    <div class="poc__media poc__media--hero" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-collection-popup-url="$url('Page-CollectionProductsPopup')$" data-pid="PW2-76390143_WINE,PW1-26480111-1_BUR.PA" href="$url('Product-Show', 'pid', 'PW2-76390143_WINE')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-a2.webp?$staticlink$" alt="Model in black standing against a pale blue wall with a burgundy mini bag">
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. Intro -->
+  <section class="poc__section poc__section--spaced poc__intro">
+    <div class="poc__media poc__media--portrait" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-76390143_CHALK,PW1-26480112_CHK.PA" href="$url('Product-Show', 'pid', 'PW2-76390143_CHALK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-b1.webp?$staticlink$" alt="Model in a corner of a wood-panelled room with a cream shoulder bag" loading="lazy">
+      </a>
+    </div>
+    <div class="poc__intro-text">
+      <p class="poc__eyebrow">Christmas '26</p>
+      <h1 class="poc__title">Point Of <br>Connection</h1>
+      <p class="poc__copy">There is a particular kind of hush just before an evening begins: the pause at a doorway, the long walk down a corridor, the moment before a room turns to greet you. This season of celebration, we linger in those thresholds, looking at how we move from one space to the next, and at the anticipation that carries us there.​</p>
+    </div>
+  </section>
+
+  <!-- 3. Split — sticky left -->
+  <section class="poc__section poc__section--spaced poc__split">
+    <div class="poc__media poc__media--split-sm poc__media--sticky" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-76390143_CHALK" href="$url('Product-Show', 'pid', 'PW2-76390143_CHALK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-c1.webp?$staticlink$" alt="Model holding a cream top-handle bag" loading="lazy">
+      </a>
+    </div>
+    <div class="poc__media poc__media--split-lg" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-16390013_WINE,PW1-26480111-1_BUR.PA" href="$url('Product-Show', 'pid', 'PW2-16390013_WINE')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-c2.webp?$staticlink$" alt="Model in an ivory blouse and black trousers with a fringed burgundy bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. Copy -->
+  <section class="poc__section poc__column">
+    <p class="poc__copy">The festive ensemble balances spectacle with presence, crafted in materials rich in depth and luxe in tone. Sculptural silhouettes lend an ornate take on evening, where the detail is felt before it is seen.​</p>
+  </section>
+
+  <!-- 5. Single portrait -->
+  <section class="poc__section poc__column poc__column--media">
+    <div class="poc__media poc__media--portrait" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-16390013_WINE" href="$url('Product-Show', 'pid', 'PW2-16390013_WINE')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-d1.webp?$staticlink$" alt="Model in a sheer black blouse holding a fringed burgundy bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 6. Full bleed -->
+  <section class="poc__section poc__full">
+    <div class="poc__media poc__media--full" data-header-tone="dark">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-76390143_CHALK,PW1-26480112_CHK.PA" href="$url('Product-Show', 'pid', 'PW2-76390143_CHALK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-e1.webp?$staticlink$" alt="Model in a wood-panelled room carrying a cream top-handle bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 7. Copy -->
+  <section class="poc__section poc__column">
+    <p class="poc__copy">In the details, we find connection in design, where craft meets the occasion and every finishing touch feels intentional.​</p>
+  </section>
+
+  <!-- 8. Single landscape (full width on mobile) -->
+  <section class="poc__section poc__column poc__column--media poc__column--bleed">
+    <div class="poc__media poc__media--landscape" data-header-tone="light" data-header-tone-mobile="dark">
+      <a class="poc__link js-shop-the-collection" data-pid="PW1-26480110_BLACK,PW2-76390144_BLACK" href="$url('Product-Show', 'pid', 'PW1-26480110_BLACK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-f1.webp?$staticlink$" alt="Model seated on a stool holding a black mini bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 9. Offset pair -->
+  <section class="poc__section poc__section--spaced poc__pair">
+    <div class="poc__media poc__media--pair-lg" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-76390143_WINE,PW1-26480111-1_BUR.PA" href="$url('Product-Show', 'pid', 'PW2-76390143_WINE')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-g1.webp?$staticlink$" alt="Model crouching with a burgundy top-handle bag" loading="lazy">
+      </a>
+    </div>
+    <div class="poc__media poc__media--pair-sm poc__media--sticky" data-header-tone="light">
+      <img class="poc__img" src="images/point-of-connection/point-of-connection-g2.webp?$staticlink$" alt="Close-up portrait of model with red lips" loading="lazy">
+    </div>
+  </section>
+
+  <!-- 10. Copy -->
+  <section class="poc__section poc__column">
+    <p class="poc__copy">There is a revival at play: a return to dressing with imagination and a sense of ritual. Embracing a celebratory approach to life fosters joy and creativity, and getting ready becomes part of the evening itself.​</p>
+  </section>
+
+  <!-- 11. Split — sticky right -->
+  <section class="poc__section poc__split poc__split--sticky-right">
+    <div class="poc__media poc__media--split-lg" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW1-26480110_BLACK,PW2-76390144_BLACK" href="$url('Product-Show', 'pid', 'PW1-26480110_BLACK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-h1.webp?$staticlink$" alt="Model in profile in a sheer black blouse holding a black mini bag" loading="lazy">
+      </a>
+    </div>
+    <div class="poc__media poc__media--split-sm poc__media--sticky" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW1-25580430_DBW.SU" href="$url('Product-Show', 'pid', 'PW1-25580430_DBW.SU')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-h2.webp?$staticlink$" alt="Brown slingback heel on a plum background" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 12. Copy -->
+  <section class="poc__section poc__column">
+    <p class="poc__copy">As the doors open and the night begins, we invite you to step through with intention, and to meet every reunion, arrival and shared moment in something made to be remembered.​</p>
+  </section>
+
+  <!-- 13. Single landscape (full width on mobile) -->
+  <section class="poc__section poc__column poc__column--media poc__column--bleed">
+    <div class="poc__media poc__media--landscape" data-header-tone="light" data-header-tone-mobile="dark">
+      <a class="poc__link js-shop-the-collection" data-pid="PW2-76390144_BLACK" href="$url('Product-Show', 'pid', 'PW2-76390144_BLACK')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-i1.webp?$staticlink$" alt="Model leaning on a wood-panelled wall with a black mini bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 14. Split — sticky left -->
+  <section class="poc__section poc__split">
+    <div class="poc__media poc__media--split-sm poc__media--sticky" data-header-tone="light">
+      <a class="poc__link js-shop-the-collection" data-pid="PW1-25580430_DBW.SU" href="$url('Product-Show', 'pid', 'PW1-25580430_DBW.SU')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-j1.webp?$staticlink$" alt="Brown suede slingback heel" loading="lazy">
+      </a>
+    </div>
+    <div class="poc__media poc__media--split-lg" data-header-tone="dark">
+      <a class="poc__link js-shop-the-collection" data-pid="PW1-66220040-5_BLK.FA,PW2-75940008-15_BLK.F2" href="$url('Product-Show', 'pid', 'PW1-66220040-5_BLK.FA')$">
+        <img class="poc__img" src="images/point-of-connection/point-of-connection-j2.webp?$staticlink$" alt="Seated model holding a studded black vanity bag" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <section class="poc__section publish-section">
+    <div class="publish-section__inner">
+      <p class="publish-section__date">Published on <time datetime="2026-11-30">30 Nov 2026</time></p>
+      <ul class="publish-section__links">
+        <li class="publish-section__item"><a class="publish-section__link" href="#">Shop Women's New Arrivals &gt;</a></li>
+        <li class="publish-section__item"><a class="publish-section__link" href="#">Shop Men's New Arrivals &gt;</a></li>
+      </ul>
+    </div>
+  </section>
+
+</div>
+<!-- =================== /POINT OF CONNECTION — EDITORIAL =================== -->
+
+
+
+
+<!-- force transparent header -->
+<script>
+(function () {
+  var header = document.querySelector('.page_header');
+  if (!header) return;
+
+  function forceThemeLight() {
+    if (!header.classList.contains('theme_light')) {
+      header.classList.add('theme_light');
+    }
+  }
+
+  forceThemeLight();
+
+  // re-apply whenever the site's scroll handler strips theme_light
+  new MutationObserver(forceThemeLight).observe(header, { attributes: true, attributeFilter: ['class'] });
+})();
+</script>
+
+
+<!-- tone switch: checks what's behind the centre of the header and flips icons black/white -->
+<script>
+(function () {
+  var header = document.querySelector('.page_header');
+  if (!header || !document.elementsFromPoint) return;
+
+  var mobile = window.matchMedia('(max-width: 767.98px)');
+  var ticking = false;
+
+  function toneOf(el) {
+    if (mobile.matches && el.hasAttribute('data-header-tone-mobile')) {
+      return el.getAttribute('data-header-tone-mobile');
+    }
+    return el.getAttribute('data-header-tone');
+  }
+
+  function update() {
+    ticking = false;
+    var dark = false;
+
+    if (!document.body.classList.contains('modal-open')) {
+      var r = header.getBoundingClientRect();
+      var stack = document.elementsFromPoint(window.innerWidth / 2, r.top + r.height / 2);
+
+      for (var i = 0; i < stack.length; i++) {
+        if (header.contains(stack[i])) continue;
+        var toned = stack[i].closest('[data-header-tone], [data-header-tone-mobile]');
+        dark = !!toned && toneOf(toned) === 'dark';
+        break;
+      }
+    }
+
+    header.classList.toggle('page_header--tone-dark', dark);
+  }
+
+  function requestUpdate() {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  }
+
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
+  window.addEventListener('load', requestUpdate);
+
+  // menu / search modal open -> revert to black
+  new MutationObserver(requestUpdate).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+  update();
+})();
+</script>
+
+</body>
+
+</html>

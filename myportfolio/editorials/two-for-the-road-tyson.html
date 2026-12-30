@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="https://use.typekit.net/dzf2sjt.css" />
+<link rel="stylesheet" href="https://use.typekit.net/pkr8irj.css" />
+
+<!-- BootStrap -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+/* Override Bootstrap's blue links: follow the surrounding text colour */
+a,
+a:hover {
+    color: inherit;
+}
+
+/* Force icons to be black */
+.theme_light .menu-group .theme_color, .theme_light .page_header-left .theme_color, .theme_light .page_header-right .theme_color {
+  color: black;
+}
+
+@media (min-width: 1024px) {
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search-field,
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search .visenze_button {
+        color: #000 !important;
+        caret-color: #000 !important;
+    }
+
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search-field::placeholder {
+        color: #000 !important;
+        opacity: 1;
+    }
+
+    body:not(.modal-open) header.page_header.theme_light:not(.is-sticky) .page_header-right .header_search .visenze_button .icon--camera {
+        color: #000 !important;
+        fill: #000 !important;
+    }
+
+    .theme_light .header_login-icon,
+    .theme_light .minicart.active .minicart-quantity {
+        color: #000 !important;
+    }
+}
+
+/* theme_light present -> black logo instead */
+.page_header.theme_light .logo_static img.logo-white {
+    display: none !important;
+}
+
+.page_header.theme_light .logo_static img.logo-black {
+    display: inline-block !important;
+}
+
+
+html,
+body {
+  overflow-x: hidden;   /* fallback for old browsers */
+  overflow-x: clip;     /* clip doesn't break position: sticky, hidden does */
+  color: black;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.folder-header {
+  display: none;
+  visibility: hidden;
+}
+
+.folder_post .folder-container .container {
+  display: none;
+}
+
+.page.parallax {
+  padding-top: 0px !important;
+}
+
+/* =============== TWO FOR THE ROAD — EDITORIAL =============== */
+.tftr,
+.tftr * {
+  --tftr-sticky-top: 0px;              /* set to header height if header is sticky */
+  --tftr-gap-xl: clamp(64px, 12.5vw, 180px);
+  --tftr-gap-lg: clamp(48px, 7vw, 100px);
+  --tftr-placeholder: #f0f0f0;
+
+  color: #000;
+  font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 350;
+}
+
+.tftr *,
+.tftr *::before,
+.tftr *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- shared media ---------- */
+.tftr__media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: var(--tftr-placeholder);
+}
+
+.tftr__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.tftr__link:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: -3px;
+}
+
+/* images and videos both fill their box */
+.tftr__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0);
+}
+
+/* desktop aspect ratios */
+.tftr__media--hero     { aspect-ratio: 1440 / 900; }
+.tftr__media--split-lg { aspect-ratio: 949 / 1162; }
+.tftr__media--split-sm { aspect-ratio: 491 / 646; }
+.tftr__media--portrait { aspect-ratio: 4 / 5; }
+.tftr__media--half     { aspect-ratio: 720 / 880; }
+
+/* ---------- hero mute / unmute (bottom-left) ---------- */
+.tftr__sound {
+  position: absolute;
+  left: 24px;
+  bottom: 24px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: black;
+  cursor: pointer;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
+}
+
+.tftr__sound:hover {
+  opacity: 1;
+}
+
+/* no border / tap highlight when clicked or focused */
+.tftr__sound,
+.tftr__sound:focus,
+.tftr__sound:focus-visible,
+.tftr__sound:active {
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* white icon, faint shadow so it still shows on light parts of the video */
+.tftr__sound svg {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.25));
+}
+
+/* muted -> plain speaker; sound on -> speaker with waves */
+.tftr__sound .tftr__sound-on { display: none; }
+.tftr__sound[aria-pressed="true"] .tftr__sound-on { display: block; }
+.tftr__sound[aria-pressed="true"] .tftr__sound-off { display: none; }
+
+@media (max-width: 767.98px) {
+  .tftr__sound {
+    left: 16px;
+    bottom: 16px;
+  }
+}
+
+/* ---------- section spacing ---------- */
+.tftr__section + .tftr__section {
+  margin-top: var(--tftr-gap-lg);
+}
+
+.tftr__section + .tftr__section--spaced {
+  margin-top: var(--tftr-gap-xl);
+}
+
+/* ---------- centred column (intro, copy, single image) ---------- */
+.tftr__column {
+  width: 35.5%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.tftr__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.tftr__subtitle {
+  margin: 4px 0 40px;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.tftr__copy {
+  margin: 0;
+}
+
+/* ---------- split: large left, small right (sticky) ---------- */
+.tftr__split {
+  display: grid;
+  grid-template-columns: 65.92% 34.08%;
+  align-items: start;
+}
+
+.tftr__media--sticky {
+  position: sticky;
+  top: var(--tftr-sticky-top);
+}
+
+/* ---------- two equal halves, full bleed ---------- */
+.tftr__halves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+/* ---------- two small images, centred ---------- */
+.tftr__duo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 2.2%;
+  width: 57.5%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- tablet ---------- */
+@media (max-width: 1023.98px) {
+  .tftr__column {
+    width: 50%;
+  }
+
+  .tftr__duo {
+    width: 75%;
+  }
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 767.98px) {
+  .tftr {
+    font-size: 16px;
+    --tftr-gap: 50px;
+    --tftr-pad-text: 32px;
+    --tftr-inset: 86%;      /* centred images */
+    --tftr-small: 60%;      /* right-aligned small images */
+  }
+
+  .tftr__section + .tftr__section,
+  .tftr__section + .tftr__section--spaced {
+    margin-top: var(--tftr-gap);
+  }
+
+  .tftr__section + .tftr__intro {
+    margin-top: 40px;
+  }
+
+  .tftr__section + .publish-section {
+    margin-top: 80px;
+  }
+
+  /* hero: taller crop */
+  .tftr__media--hero {
+    aspect-ratio: 414 / 740;
+  }
+
+  /* text columns: full width with side padding, left aligned */
+  .tftr__column {
+    width: auto;
+    padding: 0 var(--tftr-pad-text);
+  }
+
+  .tftr__title{
+    text-align: left;
+  }
+  .tftr__subtitle {
+    margin-bottom: 24px;
+  }
+
+  /* single image: inset */
+  .tftr__column--media {
+    width: var(--tftr-inset);
+    padding: 0;
+  }
+
+  /* split: small right-aligned on top, large full width below */
+  .tftr__split {
+    grid-template-columns: 1fr;
+    /*row-gap: var(--tftr-gap); */
+  }
+
+  .tftr__split .tftr__media--split-sm {
+    order: -1;
+    width: var(--tftr-small);
+    margin-left: auto;
+  }
+
+  .tftr__media--sticky {
+    position: static;
+  }
+
+  .tftr__media--split-lg {
+    aspect-ratio: 414 / 530;
+  }
+
+  /* halves: stacked, right image first (as in the mobile design) */
+  .tftr__halves {
+    grid-template-columns: 1fr;
+    row-gap: var(--tftr-gap);
+  }
+
+  .tftr__halves .tftr__media:last-child {
+    order: -1;
+  }
+
+  .tftr__media--half-a { aspect-ratio: 414 / 620; }
+  .tftr__media--half-b { aspect-ratio: 414 / 460; }
+
+  /* duo: stacked, both inset */
+  .tftr__duo {
+    grid-template-columns: 1fr;
+    row-gap: var(--tftr-gap);
+    width: var(--tftr-inset);
+  }
+}
+
+/* ---------- publish date + shop links ---------- */
+.publish-section {
+  padding: 0 24px 80px;
+  color: #000;
+  background: #fff;
+}
+
+.publish-section__date {
+  margin: 0 0 14px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #333;
+}
+
+.publish-section__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.publish-section__item {
+  margin: 0 0 6px;
+}
+
+.publish-section__item:last-child {
+  margin-bottom: 0;
+}
+
+.publish-section__link {
+  padding-bottom: 2px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #000;
+  text-decoration: none;
+  text-transform: uppercase;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.publish-section__link:hover,
+.publish-section__link:focus-visible {
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publish-section__link {
+    transition: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .publish-section {
+    padding-bottom: 56px;
+  }
+
+  .publish-section__date,
+  .publish-section__link {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!--
+  Two For The Road — with the Tyson Pet Carrier
+  Desktop: sections as in the desktop design. Mobile (<768px): everything stacks in one column.
+
+  Images: replace the paths under images/two-for-the-road-tyson/
+  Product IDs: replace every PRODUCT-ID with the real product ID (data-pid + $url link).
+-->
+<div class="tftr">
+
+  <!-- 1. Hero video -->
+  <section class="tftr__section tftr__hero js-vertical-slider">
+    <div class="tftr__media tftr__media--hero">
+      <video class="tftr__img" autoplay muted loop playsinline preload="metadata"
+             poster="images/two-for-the-road-tyson/pet-editorial-a1.jpg?$staticlink$">
+        <source src="images/two-for-the-road-tyson/pet-editorial-a1.mp4?$staticlink$" type="video/mp4">
+      </video>
+      <!-- Mute / unmute toggle: video starts muted (browsers only autoplay muted video) -->
+      <button type="button" class="tftr__sound" aria-pressed="false" aria-label="Turn sound on">
+        <!-- muted icon: speaker only -->
+        <svg class="tftr__sound-off" viewBox="0 0 34 34" aria-hidden="true">
+          <path fill="currentColor" d="M0 11h8L19.5 1v32L8 23H0z"/>
+        </svg>
+        <!-- sound on icon: speaker + two waves -->
+        <svg class="tftr__sound-on" viewBox="0 0 34 34" aria-hidden="true">
+          <path fill="currentColor" d="M0 11h8L19.5 1v32L8 23H0z"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M25 10a15 15 0 0 1 0 14M28 5.5a16 16 0 0 1 0 23"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. Intro -->
+  <section class="tftr__section tftr__intro tftr__column">
+    <h1 class="tftr__title">Two For The Road</h1>
+    <p class="tftr__subtitle">With the Tyson Pet Carrier</p>
+    <p class="tftr__copy">Plans change when there's a pet in the picture, and for most people that's the point. Dinner is somewhere they're welcome. The trip out of town is somewhere they can come. We reimagined the pet carrier for that way of living, with a passenger in mind, so your pet is there for all of it.</p>
+  </section>
+
+  <!-- 3. Split — large left, small right -->
+  <section class="tftr__section tftr__split">
+    <div class="tftr__media tftr__media--split-lg">
+      <a class="tftr__link js-shop-the-collection" data-collection-popup-url="$url('Page-CollectionProductsPopup')$" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-b1.webp?$staticlink$" alt="Cat stepping out of a beige Tyson pet carrier" loading="lazy">
+      </a>
+    </div>
+    <div class="tftr__media tftr__media--split-sm tftr__media--sticky">
+      <a class="tftr__link js-shop-the-collection" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-b2.webp?$staticlink$" alt="Beige Tyson pet carrier seen from the side" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 4. Single portrait, centred -->
+  <section class="tftr__section tftr__section--spaced tftr__column tftr__column--media">
+    <div class="tftr__media tftr__media--portrait">
+      <a class="tftr__link js-shop-the-collection" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-c1.webp?$staticlink$" alt="Cat walking in front of a brown Tyson pet carrier" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 5. Two halves, full bleed (mobile: right image first) -->
+  <section class="tftr__section tftr__section--spaced tftr__halves">
+    <div class="tftr__media tftr__media--half tftr__media--half-a">
+      <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-d1.webp?$staticlink$" alt="Cat seen from above, tail raised" loading="lazy">
+    </div>
+    <div class="tftr__media tftr__media--half tftr__media--half-b">
+      <a class="tftr__link js-shop-the-collection" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-d2.webp?$staticlink$" alt="Beige Tyson pet carrier on a dark background" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 6. Copy -->
+  <section class="tftr__section tftr__column">
+    <p class="tftr__copy">Made for the detour, the find, and the change of course. Nothing to prepare and nothing to leave behind, only the freedom to say yes to the plans you didn't see coming. It's two bags in one, and one less thing to think about.</p>
+  </section>
+
+  <!-- 7. Split — large left, small right -->
+  <section class="tftr__section tftr__split">
+    <div class="tftr__media tftr__media--split-lg">
+      <a class="tftr__link js-shop-the-collection" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-e1.webp?$staticlink$" alt="Beige Tyson pet carrier with black straps" loading="lazy">
+      </a>
+    </div>
+    <div class="tftr__media tftr__media--split-sm tftr__media--sticky">
+      <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-e2.webp?$staticlink$" alt="Cat eating from a white plate" loading="lazy">
+    </div>
+  </section>
+
+  <!-- 8. Two small images, centred: image + video -->
+  <section class="tftr__section tftr__section--spaced tftr__duo">
+    <div class="tftr__media tftr__media--portrait">
+      <img class="tftr__img" src="images/two-for-the-road-tyson/pet-editorial-f1.webp?$staticlink$" alt="Cat sitting against a blue-grey backdrop" loading="lazy">
+    </div>
+    <div class="tftr__media tftr__media--portrait">
+      <a class="tftr__link js-shop-the-collection" data-pid="PM2-26320301_TAU.NY" href="$url('Product-Show', 'pid', 'PM2-26320301_TAU.NY')$">
+        <video class="tftr__img" autoplay muted loop playsinline preload="none"
+               poster="images/two-for-the-road-tyson/pet-editorial-f2.jpg?$staticlink$">
+          <source src="images/two-for-the-road-tyson/pet-editorial-f2.mp4?$staticlink$" type="video/mp4">
+        </video>
+      </a>
+    </div>
+  </section>
+
+  <!-- 9. Published + shop links -->
+  <section class="tftr__section publish-section">
+    <p class="publish-section__date">Published on 28 December 2026</p>
+    <ul class="publish-section__links">
+      <li class="publish-section__item"><a class="publish-section__link" href="$url('Search-Show','cgid','pwnewarrivals')$">Shop Women's New Arrivals &gt;</a></li>
+      <li class="publish-section__item"><a class="publish-section__link" href="$url('Search-Show','cgid','pmnewarrivals')$">Shop Men's New Arrivals &gt;</a></li>
+    </ul>
+  </section>
+
+</div>
+<!-- =============== /TWO FOR THE ROAD — EDITORIAL =============== -->
+
+
+
+
+<!-- hero video mute / unmute -->
+<script>
+(function () {
+  document.querySelectorAll('.tftr__sound').forEach(function (button) {
+    var video = button.parentNode.querySelector('video');
+    if (!video) return;
+
+    button.addEventListener('click', function () {
+      video.muted = !video.muted;
+      if (!video.muted && video.paused) video.play();
+
+      button.setAttribute('aria-pressed', String(!video.muted));
+      button.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+    });
+  });
+})();
+</script>
+
+</body>
+
+</html>

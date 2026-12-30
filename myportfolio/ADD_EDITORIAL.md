@@ -8,7 +8,7 @@ I have an editorial portfolio at `myportfolio/`. Each editorial is a standalone 
 
 - The editorial HTML file name, e.g. `design-philosophy-danielle-turnlock.html`
 - The image folder I dropped into `editorials/images/`, e.g. `demi-turnlock`
-- Optional: a display title, whether it is `featured`, and any rename I want
+- Optional: a display title, its group, whether it belongs in "Start here", and any rename I want
 
 If I don't give a title, infer one from the page's main heading and confirm it in your summary.
 
@@ -19,6 +19,8 @@ If I don't give a title, infer one from the page's main heading and confirm it i
 ```
 myportfolio/
 ├── index.html                       ← projects array (portfolio registry)
+├── covers/<slug>.webp               ← card picture, made by the tool in step 5
+├── tools/make_covers.py             ← photographs a page for its card
 └── editorials/
     ├── a-html-standard-structure.html   ← page skeleton template
     ├── <slug>.html                      ← one page per editorial
@@ -121,48 +123,44 @@ Rules:
 
 ## Step 4 — Register in `myportfolio/index.html`
 
-Append a new object to the **end** of the `projects` array (newest last):
+Add a new object to the `projects` array, at the **top of its group** (newest first):
 
 ```js
-{
-  title: "Design Philosophy - Danielle Turnlock",
-  file: "editorials/design-philosophy-danielle-turnlock.html",
-  live: "",
-  features: [
-    { label: "Video", type: "media" },
-    { label: "Custom Video Controls", type: "interaction" },
-    { label: "Splide", type: "interaction" },
-    { label: "Dropdown", type: "interaction" },
-    { label: "Art Direction", type: "story" }
-  ]
-},
+{ title: "Design Philosophy - Danielle Turnlock", file: "editorials/design-philosophy-danielle-turnlock.html", group: "design",
+  note: "A bag designed around its turn-lock clasp." },
 ```
 
 - `title`: Title Case. Use the series pattern if one exists (`Design Philosophy - <Name>`, `Versatility in One - III`).
-- `live`: `""` unless I give a live URL.
-- `featured: true` (on the line after `title`): add it only if I ask. It puts the editorial in the default "Featured Works" view.
-- `features`: 3–5 entries, worked out from what the page actually uses. `type` must be one of `media` | `interaction` | `layout` | `story`.
+- `group`: what the page is **for**, not how it is built. Pick one:
 
-### Feature labels already in use (reuse these)
+| group | shown as | for |
+|---|---|---|
+| `product` | Product launches | introducing one product or collection |
+| `season` | Season campaigns | the story and key pieces for a season or festive period |
+| `design` | Design stories | how a product or material came to be |
+| `people` | People | interviews and collaborations |
+| `brand` | Brand news | milestones, partners and store openings |
+| `help` | Shopping help | answering a question or helping someone choose |
 
-| type | labels |
-|---|---|
-| `media` | `Video` · `Vimeo Video` · `Scroll Video` · `Video Sequence` · `Mixed Media` · `Multimedia` · `Responsive Images` |
-| `interaction` | `Splide` · `Swiper` · `Dropdown` · `Nested Dropdowns` · `Hover` · `Hover Composition` · `Scroll Animation` · `Scroll Stack` · `Vertical Slider` · `Slider Build` · `Custom Video Controls` · `Cursor Follower` |
-| `layout` | `Editorial Layout` · `Campaign Layout` · `Responsive Layout` · `Narrative Layout` · `Desktop-Mobile Variants` · `Mobile Adaptation` · `Responsive Sections` · `Layout System` |
-| `story` | `Art Direction` · `Product Story` · `Campaign Story` · `Editorial Story` · `Brand Story` · `Interview Format` · `Storytelling` |
+- `note`: one plain sentence, about 70 characters, saying what the page is for. Take it from the page's own text. No tool names (`Splide`, `Dropdown`) and no claims the page doesn't support.
+- `live`: add `live: "https://..."` only if I give a live URL.
+- `start`: add `start: <number>` only if I ask. It puts the page in "Start here" at that position; renumber the others and keep it to six.
 
-How to read the code:
-- `new Splide(` → `Splide`. `new Swiper(` → `Swiper`.
-- `<video>` → `Video`. A Vimeo `<iframe>` or `player.js` → `Vimeo Video`.
-- `.controls` / `.progressBar` / `.seek` → `Custom Video Controls`.
-- `toggleDropdown` / `.dropdown1` → `Dropdown`.
-- Separate `d-md-none` / `d-none d-md-block` blocks → `Desktop-Mobile Variants` or `Responsive Layout`.
-- Design-philosophy or product deep-dive pages → `Art Direction` or `Product Story`.
+The counts beside each group update by themselves. The "40 pages" in the page's `<meta>` descriptions does not: update it there.
 
 ---
 
-## Step 5 — Verify
+## Step 5 — Make the card picture
+
+```
+python myportfolio/tools/make_covers.py
+```
+
+It photographs only the projects that have no picture yet and saves `myportfolio/covers/<slug>.webp`. **Look at the result.** If the first screen isn't the page's best, add the slug to `POSES` in the tool with how far to scroll, then run it again with the slug: `python myportfolio/tools/make_covers.py <slug>`.
+
+---
+
+## Step 6 — Verify
 
 Run these checks and include the results in your reply:
 
@@ -171,10 +169,11 @@ Run these checks and include the results in your reply:
 3. No old SFCC folder paths remain (e.g. `curated-by-the-house`).
 4. The page has exactly one `<!DOCTYPE html>`, `<head>`, `</head>`, `<body>`, `</body>` and `</html>`, in that order.
 5. The new `projects` entry is valid JS: commas and braces are correct, and the array still closes with `];`.
+6. The card shows its picture, and the page opens in the preview at both Desktop and Phone size.
 
 ---
 
-## Step 6 — Flag leftovers (don't fix unless I ask)
+## Step 7 — Flag leftovers (don't fix unless I ask)
 
 Exports are often copied from an older editorial. Point out:
 - `alt` text, headings or comments naming a **different** product or campaign (e.g. `alt="Jatte Vibe"` on a Danielle page)

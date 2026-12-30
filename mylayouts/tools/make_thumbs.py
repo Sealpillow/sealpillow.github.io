@@ -80,7 +80,7 @@ POSES = {
     'special/ScrollPostersPeelOff.html': {'scroll': 420},
     'special/ScrollBookPagesTurn.html': {'scroll': 350},
     'mobile/MobileWindowBlindPull.html': {'wait': 200},
-    'web-grid/WebProductLineupBaseline.html': {'hover': (430, 330)},
+    'special/WebProductLineupBaseline.html': {'hover': (430, 330)},
     'web-grid/WebMaterialSwatchWall.html': {'hover': (538, 500)},
     'web-text/WebEventInviteTicketStub.html': {'hover': (640, 300)},
     'special/ScrollSketchBecomesShoe.html': {'scroll': 806},

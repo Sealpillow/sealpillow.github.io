@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Stylesheets -->
+<link rel="stylesheet" href="https://use.typekit.net/dzf2sjt.css" />
+<link rel="stylesheet" href="https://use.typekit.net/pkr8irj.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/css/splide.min.css" />
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@splidejs/splide@4.1.4/dist/js/splide.min.js"></script>
+
+<!-- BootStrap -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<style>
+/* Override Bootstrap's blue links: follow the surrounding text colour */
+a,
+a:hover {
+    color: inherit;
+}
+
+/* Header: no colour overrides here. The hero is dark, so the platform's white icons/logo are kept. */
+
+html,
+body {
+  overflow-x: hidden;   /* fallback for old browsers */
+  overflow-x: clip;     /* clip doesn't break position: sticky, hidden does */
+  color: black;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+.folder-header {
+  display: none;
+  visibility: hidden;
+}
+
+.folder_post .folder-container .container {
+  display: none;
+}
+
+.page.parallax {
+  padding-top: 0px !important;
+}
+
+/* =============== OFF THE COURT, INTO EVERYDAY — EDITORIAL =============== */
+.pkl {
+  --pkl-sticky-top: 0px;                    /* set to header height if header is sticky */
+  --pkl-gap: clamp(64px, 8vw, 130px);       /* space between sections */
+  --pkl-gap-xl: clamp(80px, 11.4vw, 180px); /* space above the large split */
+  --pkl-text-width: 640px;                  /* centred copy */
+}
+
+.pkl,
+.pkl * {
+  color: #000;
+  font-family: 'Inter', "Helvetica Neue", Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 350;
+  line-height: 1.5;
+}
+
+.pkl *,
+.pkl *::before,
+.pkl *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- shared media ---------- */
+.pkl__media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background: #f0f0f0;
+}
+
+.pkl__link {
+  display: block;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+}
+
+.pkl__media picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pkl__link:focus-visible {
+  outline: 1px solid #000;
+  outline-offset: -3px;
+}
+
+/* images and videos both fill their box */
+.pkl__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+video.pkl__img {
+  filter: grayscale(0);
+}
+
+.pkl__media--hero     { aspect-ratio: 1440 / 880; }
+.pkl__media--half     { aspect-ratio: 720 / 946; }
+.pkl__media--bags     { aspect-ratio: 402 / 527; }
+.pkl__media--video    { aspect-ratio: 9 / 16; }
+.pkl__media--split-lg { aspect-ratio: 949 / 1162; }
+.pkl__media--split-sm { aspect-ratio: 491 / 646; }
+.pkl__media--slide    { aspect-ratio: 291 / 382; }
+.pkl__media--full     { aspect-ratio: 1440 / 880; }
+
+/* ---------- section spacing ---------- */
+.pkl__section + .pkl__section {
+  margin-top: var(--pkl-gap);
+}
+
+/* ---------- text ---------- */
+.pkl__eyebrow {
+  margin: 0 0 4px;
+  padding: 0 32px;
+  letter-spacing: .04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pkl__title {
+  margin: 0 0 40px;
+  padding: 0 32px;
+  font-size: 20px;
+  font-weight: 450;
+  line-height: 1.3;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.pkl__copy {
+  margin: 0;
+}
+
+/* centred copy: width is capped, not a % */
+.pkl__copy--centred {
+  max-width: var(--pkl-text-width);
+  margin: 0 auto;
+}
+
+/* intro (tablet + desktop): the block is as wide as the one-line title, and the copy fills that same width */
+@media (min-width: 768px) {
+  .pkl__intro {
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .pkl__intro .pkl__title {
+    padding: 0;
+  }
+
+  .pkl__intro .pkl__copy {
+    width: 0;
+    min-width: 100%;
+    max-width: none;
+  }
+}
+
+.pkl__hashtag {
+  margin: 32px 0 0;
+  text-align: center;
+}
+
+/* ---------- 3. image left, copy right ---------- */
+.pkl__half {
+  display: grid;
+  grid-template-columns: 50% 9.4% 32.5%;
+  align-items: center;
+}
+
+.pkl__half .pkl__copy {
+  grid-column: 3;
+}
+
+/* ---------- 4. video bottom-left, bags top-right, copy bottom-right ---------- */
+.pkl__feature {
+  display: grid;
+  grid-template-columns: 14.6% 26.5% 18.3% 32.5%;
+  grid-template-areas:
+    ". video . bags"
+    ". video . copy";
+  row-gap: clamp(64px, 16vw, 260px);
+}
+
+.pkl__section + .pkl__feature {
+  margin-top: clamp(48px, 4.8vw, 80px);
+}
+
+.pkl__media--bags  { grid-area: bags; }
+.pkl__media--video { grid-area: video; align-self: end; }
+.pkl__feature .pkl__copy { grid-area: copy; align-self: end; }
+
+/* ---------- 5. split: large left, small right (sticky) ---------- */
+.pkl__split {
+  display: grid;
+  grid-template-columns: 65.92% 34.08%;
+  align-items: start;
+}
+
+.pkl__section + .pkl__split {
+  margin-top: var(--pkl-gap-xl);
+}
+
+.pkl__media--sticky {
+  position: sticky;
+  top: var(--pkl-sticky-top);
+}
+
+/* ---------- mute / unmute (bottom-left of the video) ---------- */
+.pkl__sound {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.pkl__sound,
+.pkl__sound:focus,
+.pkl__sound:active {
+  outline: none;
+  box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pkl__sound svg {
+  width: 22px;
+  height: 22px;
+  color: #fff;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.25));
+}
+
+.pkl__sound path {
+  color: #fff;   /* white icon */
+}
+
+/* muted -> plain speaker; sound on -> speaker with waves */
+.pkl__sound .pkl__sound-on { display: none; }
+.pkl__sound[aria-pressed="true"] .pkl__sound-on { display: block; }
+.pkl__sound[aria-pressed="true"] .pkl__sound-off { display: none; }
+
+/* ---------- carousel ---------- */
+.pkl .splide__track { cursor: grab; }
+.pkl .splide__track:active { cursor: grabbing; }
+
+/* ---------- publish date + shop links ---------- */
+.pkl .publish-section {
+  padding: 0 24px 80px;
+}
+
+.pkl .publish-section__date {
+  margin: 0 0 14px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: #333;
+}
+
+.pkl .publish-section__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pkl .publish-section__item {
+  margin: 0 0 6px;
+}
+
+.pkl .publish-section__link {
+  padding-bottom: 2px;
+  font-size: 18px;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: uppercase;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% 1px no-repeat;
+  transition: background-size 0.4s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.pkl .publish-section__link:hover,
+.pkl .publish-section__link:focus-visible {
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+/* ---------- mobile: everything in one column ---------- */
+@media (max-width: 767.98px) {
+  .pkl {
+    --pkl-gap: 64px;
+    --pkl-gap-xl: 64px;
+  }
+
+  .pkl__section + .pkl__intro {
+    margin-top: 52px;
+  }
+
+  .pkl__copy,
+  .pkl__copy--centred {
+    max-width: none;
+    padding: 0 32px;
+  }
+
+  .pkl__media--hero     { aspect-ratio: 414 / 734; }
+  .pkl__media--bags     { aspect-ratio: 4 / 5; }
+  .pkl__media--split-lg { aspect-ratio: 414 / 541; }
+
+  /* image, then copy */
+  .pkl__half {
+    display: block;
+  }
+
+  .pkl__half .pkl__copy {
+    margin-top: var(--pkl-gap);
+  }
+
+  /* bags (inset), then video (full width), then copy */
+  .pkl__section + .pkl__feature {
+    margin-top: var(--pkl-gap);
+  }
+
+  .pkl__feature {
+    grid-template-columns: 100%;
+    grid-template-areas: "bags" "video" "copy";
+    row-gap: var(--pkl-gap);
+  }
+
+  .pkl__media--bags {
+    width: 86%;
+    margin: 0 auto;
+  }
+
+  /* small image right-aligned on top, large image directly below */
+  .pkl__split {
+    grid-template-columns: 100%;
+  }
+
+  .pkl__media--split-sm {
+    order: -1;
+    width: 60%;
+    margin-left: auto;
+  }
+
+  .pkl__media--sticky {
+    position: static;
+  }
+
+  .pkl .publish-section {
+    padding: 0 16px 56px;
+  }
+
+  .pkl .publish-section__date,
+  .pkl .publish-section__link {
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!--
+  Off The Court, Into Everyday — Pickleball Collection
+  Desktop + mobile in one page. Below 768px everything stacks in one column.
+
+  Images:      replace the paths under images/off-the-court/
+  Product IDs: replace every PRODUCT-ID (data-pid + $url link). For several products use data-pid="ID1,ID2".
+-->
+<div class="pkl">
+
+  <!-- 1. Hero -->
+  <section class="pkl__section js-vertical-slider">
+    <div class="pkl__media pkl__media--hero">
+      <a class="pkl__link js-shop-the-collection" data-collection-popup-url="$url('Page-CollectionProductsPopup')$" data-pid="PRODUCT-ID" href="$url('Product-Show', 'pid', 'PRODUCT-ID')$">
+        <picture>
+          <source media="(max-width: 767.98px)" srcset="images/off-the-court/tw-pickleball-a1_mobile.webp?$staticlink$">
+          <img class="pkl__img" src="images/off-the-court/tw-pickleball-a1.webp?$staticlink$" alt="Model seated on a red chair beside a taupe pickleball tote" fetchpriority="high">
+        </picture>
+      </a>
+    </div>
+  </section>
+
+  <!-- 2. Intro -->
+  <section class="pkl__section pkl__intro">
+    <p class="pkl__eyebrow">Off The Court, Into Everyday</p>
+    <h1 class="pkl__title">A Modern Sporty Style From The Court To The City</h1>
+    <p class="pkl__copy pkl__copy--centred">In recent years, pickleball has taken the world by storm. Easy to pick up, fun to play, and inherently social, it has become a popular leisure activity among today's urbanites. The new Pickleball Collection redefines the boundaries between sports equipment and everyday accessories through PEDRO's signature minimalist, modern aesthetic.</p>
+  </section>
+
+  <!-- 3. Image left, copy right -->
+  <section class="pkl__section pkl__half">
+    <div class="pkl__media pkl__media--half">
+      <a class="pkl__link js-shop-the-collection" data-pid="PRODUCT-ID" href="$url('Product-Show', 'pid', 'PRODUCT-ID')$">
+        <img class="pkl__img" src="images/off-the-court/tw-pickleball-b1.webp?$staticlink$" alt="Model standing with a taupe pickleball tote and black cap" loading="lazy">
+      </a>
+    </div>
+    <p class="pkl__copy">For the new collection, acclaimed singer Feng Ze Chiu effortlessly styles the taupe nylon pickleball tote with sneakers from the Universal gender-neutral collection, showcasing a versatile look that transitions seamlessly from the daily commute to the court.</p>
+  </section>
+
+  <!-- 4. Desktop: video bottom-left, bags top-right, copy bottom-right. Mobile: bags, video, copy -->
+  <section class="pkl__section pkl__feature">
+    <div class="pkl__media pkl__media--bags">
+      <a class="pkl__link js-shop-the-collection" data-pid="PRODUCT-ID" href="$url('Product-Show', 'pid', 'PRODUCT-ID')$">
+        <img class="pkl__img" src="images/off-the-court/tw-pickleball-c1.webp?$staticlink$" alt="Taupe pickleball crossbody bag and black pickleball tote on a blue court" loading="lazy">
+      </a>
+    </div>
+    <div class="pkl__media pkl__media--video">
+      <video class="pkl__img" autoplay muted loop playsinline preload="metadata"
+             poster="images/off-the-court/tw-pickleball-d1.jpg?$staticlink$">
+        <source src="images/off-the-court/tw-pickleball-d1.mp4?$staticlink$" type="video/mp4">
+      </video>
+      <!-- Video starts muted (browsers only autoplay muted video) -->
+      <button type="button" class="pkl__sound" aria-pressed="false" aria-label="Turn sound on">
+        <svg class="pkl__sound-off" viewBox="0 0 34 34" aria-hidden="true">
+          <path fill="currentColor" d="M0 11h8L19.5 1v32L8 23H0z"/>
+        </svg>
+        <svg class="pkl__sound-on" viewBox="0 0 34 34" aria-hidden="true">
+          <path fill="currentColor" d="M0 11h8L19.5 1v32L8 23H0z"/>
+          <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M25 10a15 15 0 0 1 0 14M28 5.5a16 16 0 0 1 0 23"/>
+        </svg>
+      </button>
+    </div>
+    <p class="pkl__copy">The spacious pickleball tote features a front paddle pocket and a matching mini pouch with a clasp, offering effortless storage for all your essentials. The pickleball crossbody bag is designed with a side slot, front elastic cord and a wide, comfortable strap for a more relaxed carrying experience. With two ways to wear, both styles offer lightweight versatility for an easy transition between the street and the court.</p>
+  </section>
+
+  <!-- 5. Split: large left, small right (mobile: small first) -->
+  <section class="pkl__section pkl__split">
+    <div class="pkl__media pkl__media--split-lg">
+      <a class="pkl__link js-shop-the-collection" data-pid="PRODUCT-ID" href="$url('Product-Show', 'pid', 'PRODUCT-ID')$">
+        <img class="pkl__img" src="images/off-the-court/tw-pickleball-e1.webp?$staticlink$" alt="Taupe pickleball bag with a paddle and ball on a blue court" loading="lazy">
+      </a>
+    </div>
+    <div class="pkl__media pkl__media--split-sm pkl__media--sticky">
+      <a class="pkl__link js-shop-the-collection" data-pid="PRODUCT-ID" href="$url('Product-Show', 'pid', 'PRODUCT-ID')$">
+        <img class="pkl__img" src="images/off-the-court/tw-pickleball-e2.webp?$staticlink$" alt="Pickleball paddle and balls on a navy PEDRO towel" loading="lazy">
+      </a>
+    </div>
+  </section>
+
+  <!-- 6. Copy (the design repeats the section 4 text here) -->
+  <section class="pkl__section">
+    <p class="pkl__copy pkl__copy--centred">The spacious pickleball tote features a front paddle pocket and a matching mini pouch with a clasp, offering effortless storage for all your essentials. The pickleball crossbody bag is designed with a side slot, front elastic cord and a wide, comfortable strap for a more relaxed carrying experience. With two ways to wear, both styles offer lightweight versatility for an easy transition between the street and the court.</p>
+  </section>
+
+  <!-- 7. Event carousel: copy an <li> to add a slide -->
+  <section class="pkl__section">
+    <div class="splide" id="pkl-carousel" aria-label="Pickleball Collection event">
+      <div class="splide__track">
+        <ul class="splide__list">
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f1.webp?$staticlink$" alt="Two guests posing back to back with pickleball bags">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f2.webp?$staticlink$" alt="Guest in a headband carrying a black pickleball tote">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f3.webp?$staticlink$" alt="Two guests seated on the court with paddles">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f4.webp?$staticlink$" alt="Guest in front of a display of pickleball bags and paddles">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f5.webp?$staticlink$" alt="Guest at the Pickleball Collection event">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f6.webp?$staticlink$" alt="Guest at the Pickleball Collection event">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f7.webp?$staticlink$" alt="Guest at the Pickleball Collection event">
+            </div>
+          </li>
+          <li class="splide__slide">
+            <div class="pkl__media pkl__media--slide">
+              <img class="pkl__img" src="images/off-the-court/tw-pickleball-f8.webp?$staticlink$" alt="Guest at the Pickleball Collection event">
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Copy -->
+  <section class="pkl__section">
+    <p class="pkl__copy pkl__copy--centred">Stylish KOLs gathered at the event, each interpreting the new Pickleball Collection through their own distinctive style. Whether carried as a tote or worn crossbody, the collection showcases how sports-inspired functionality can be effortlessly integrated into everyday dressing.</p>
+  </section>
+
+  <!-- 9. Full-width image -->
+  <section class="pkl__section">
+    <div class="pkl__media pkl__media--full">
+      <img class="pkl__img" src="images/off-the-court/tw-pickleball-g1.webp?$staticlink$" alt="Doubles pickleball game on a pink and blue PEDRO court" loading="lazy">
+    </div>
+  </section>
+
+  <!-- 10. Closing copy -->
+  <section class="pkl__section">
+    <p class="pkl__copy pkl__copy--centred">From commuting to work and heading to the court after hours, to relaxed weekend gatherings, the collection effortlessly adapts to every aspect of modern life&mdash;adding just the right touch of sporty energy to everyday style.</p>
+    <!-- TODO: hashtag is too small to read in the design -->
+    <p class="pkl__hashtag">#pedroxme</p>
+  </section>
+
+  <!-- 11. Published + shop links -->
+  <section class="pkl__section publish-section">
+    <p class="publish-section__date">Published on 4 Jan 2027</p>
+    <ul class="publish-section__links">
+      <li class="publish-section__item"><a class="publish-section__link" href="$url('Search-Show','cgid','pwnewarrivals')$">Shop Women's New Arrivals &gt;</a></li>
+      <li class="publish-section__item"><a class="publish-section__link" href="$url('Search-Show','cgid','pmnewarrivals')$">Shop Men's New Arrivals &gt;</a></li>
+    </ul>
+  </section>
+
+</div>
+<!-- =============== /OFF THE COURT, INTO EVERYDAY — EDITORIAL =============== -->
+
+
+<script>
+(function () {
+  function init() {
+    // Event carousel: about 4.1 images on desktop, 1.3 on mobile
+    if (window.Splide && document.getElementById('pkl-carousel')) {
+      new Splide('#pkl-carousel', {
+        type: 'loop',
+        drag: 'free',
+        focus: 0,
+        perPage: 4,
+        gap: 10,
+        arrows: false,
+        pagination: false,
+        padding: { left: 0, right: '3%' },
+        breakpoints: {
+          1023: { perPage: 3, padding: { left: 0, right: '8%' } },
+          767: { perPage: 1, padding: { left: 0, right: '22%' } }
+        }
+      }).mount();
+    }
+
+    // Mute / unmute
+    document.querySelectorAll('.pkl__sound').forEach(function (button) {
+      var video = button.parentNode.querySelector('video');
+      if (!video) return;
+
+      button.addEventListener('click', function () {
+        video.muted = !video.muted;
+        if (!video.muted && video.paused) video.play();
+
+        button.setAttribute('aria-pressed', String(!video.muted));
+        button.setAttribute('aria-label', video.muted ? 'Turn sound on' : 'Turn sound off');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
+
+</body>
+
+</html>
