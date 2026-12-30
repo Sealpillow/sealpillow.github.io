@@ -40,6 +40,7 @@
   #start { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 47fr) clamp(56px, 6vw, 92px) minmax(0, 47fr); overflow: hidden; }
   .cover { display: flex; flex-direction: column; justify-content: space-between; padding: 22px var(--edge) clamp(26px, 5vh, 54px); }
   .cover h1 { font-size: clamp(46px, min(6.6vw, 13vh), 112px); line-height: .98; letter-spacing: -.05em; }
+  .cover .concept { max-width: none; margin: 16px 0 0; font-size: 14px; }
   .cover p { max-width: 36ch; margin: clamp(14px, 3vh, 28px) 0 clamp(18px, 3.4vh, 32px); font-size: 19px; color: var(--soft); text-wrap: pretty; }
   .edge { display: grid; grid-auto-rows: 1fr; }
   .edge i { background-size: 420px; } .edge i:nth-child(even) { background-position: 60% 40%; } .edge i:nth-child(3n) { background-position: 20% 80%; }
@@ -2169,7 +2170,7 @@ function picture(q, o) {
 }
 function intro() {
   stopCam(); step = -1;
-  $('start').innerHTML = `<div class="cover"><a class="brand" href="https://www.pedroshoes.com/sg">PEDRO</a><div><h1 tabindex="-1">Find the colours that suit you</h1><p>Answer 8 quick picture questions. Then see your colours, with PEDRO outfits to match.</p><button class="btn" id="go" type="button">Start</button></div></div>
+  $('start').innerHTML = `<div class="cover"><a class="brand" href="https://www.pedroshoes.com/sg">PEDRO</a><div><h1 tabindex="-1">Find the colours that suit you</h1><p>Answer 8 quick picture questions. Then see your colours, with PEDRO outfits to match.</p><button class="btn" id="go" type="button">Start</button><p class="concept">A concept by Brian Lua, not an official PEDRO page.</p></div></div>
     <div class="edge" aria-hidden="true">${COVER.map(c => `<i class="silk" style="background-color:${c}"></i>`).join('')}</div><div class="photo">${img(shot(SHOTS.cover, p => p.type==='bags'), 'sw=1500&sh=2000')}</div>`;
   show('start');
   $('go').onclick = () => { A = blank(); F = { ...FILTERS }; step = 0; ask(); };
@@ -2293,7 +2294,7 @@ function finish(fromLink) {
     <div class="choose"><h3>Your colours</h3><div class="picks">${swatches(t.pal, 0)}</div><h3>Go easy on these</h3><div class="picks no">${swatches(no, 8)}</div></div>
     <figure class="glass"><i class="silk" style="background-color:${c}"></i><figcaption role="status">${t.pal[first][0]}</figcaption></figure></div></section>
   <div class="wrap"><div class="foot"><button class="btn" id="copy" type="button">Copy link to my result</button><button class="btn quiet" id="print" type="button">Print or save as PDF</button><button class="btn quiet" id="again" type="button">Start again</button></div>
-    <p class="note">This is a quick guide, not a studio test, and your light and screen affect it. Prices are from pedroshoes.com/sg on ${TAKEN_TEXT} and may have changed.${AGE>SALE_DAYS?' This list is '+AGE+' days old, so sale prices are not shown.':''}</p></div>`;
+    <p class="note">A concept by Brian Lua, not an official PEDRO page. This is a quick guide, not a studio test, and your light and screen affect it. Prices are from pedroshoes.com/sg on ${TAKEN_TEXT} and may have changed.${AGE>SALE_DAYS?' This list is '+AGE+' days old, so sale prices are not shown.':''}</p></div>`;
 
   let tab = 'all', n = 4, all = [], rest = [];
   const at = { looks:0, loved:0 };                         // which outfit and which colour are open
